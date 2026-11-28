@@ -366,8 +366,12 @@ tab in the 390 px parity check.
   task with only unpriced items), and `test/budget_web_test.dart` finds every figure of the web:
   31.60 a year for the filter, as on the web.
 - `test/web_parity_test.dart` measures the Equipment tab against the web, measured alone at
-  v0.5.1 (`tool/web_parity.py --only equipment`); the other screens keep the measure they were
-  taken at, named in `carried`.
+  v0.5.1 (`tool/web_parity.py --only equipment`). Since the realignment on v0.5.2 every screen
+  is measured again at that release (no `carried`), with the pills, the figures and the
+  comparison; the lists of the web are read in their results container and its gauge by its
+  class `gauge`, and the demonstration of the test has the espresso machine, its water filter
+  and the two tasks of the bathroom project. The history of the web names who did a task: the
+  measure is taken on a demonstration that names nobody, as the app has no members yet (lot 5).
 - Goldens of the Cost card and of the form at 360 px, in English and French, at text scale 1
   and 2; no `double` on an amount; no network in `lib/` (but the two modules the test of the
   imports tolerates, lot 3g).
@@ -408,9 +412,9 @@ five were already in the app, and only the **comparison of projects** was missin
   EUR and CHF (`test/projects_compare_test.dart`).
 - Screens aligned with the web at 390 px: `test/web_parity_compare_test.dart` compares the list,
   its mode of comparison, the comparison and the comparison of one project with
-  `test/parity/web_compare_fr_390.json`, measured by `tool/web_parity_compare.py` at v0.5.1, the
-  release that brought the mode of comparison (later than the pin of `web_parity`, v0.3.2; the
-  test fails when the latest release pinned in `tool/web_alignment.json` is not the one measured).
+  `test/parity/web_compare_fr_390.json`, measured by `tool/web_parity_compare.py` at v0.5.2 (the
+  release that brought the mode of comparison is v0.5.1; the test fails when the latest release
+  pinned in `tool/web_alignment.json` is not the one measured).
 - The accessibility guidelines on both platforms, the goldens of the list in its mode and of the
   comparison at 390 px ×1 and 320 px ×2, in English and French, on Android and iPhone.
 

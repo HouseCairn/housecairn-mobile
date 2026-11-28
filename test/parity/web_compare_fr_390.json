@@ -2,8 +2,8 @@
  "$comment": "Measures of the comparison of projects of the web application at 390 x 844 CSS px, factor 3, in French, with its demonstration data, written by tool/web_parity_compare.py; read by test/web_parity_compare_test.dart.",
  "web": {
   "repository": "HouseCairn/housecairn",
-  "release": "v0.5.1",
-  "commit": "274246909fcc010cc101b95b79dbffdd0f5a49cd"
+  "release": "v0.5.2",
+  "commit": "6fb51f0fdd9380d53f6074c3df30665ee9344156"
  },
  "screens": {
   "projects": {

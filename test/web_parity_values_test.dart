@@ -33,10 +33,8 @@ import 'web_parity_test.dart' show Demo, drawnStyle;
 /// The measures the app keeps apart from the web on purpose, with the value
 /// the app has instead and the reason (docs/adr/0011).
 const adaptations = <String, ({double app, String why})>{
-  // The web draws the browser's own `progress` (16 high in Chromium, its
-  // width fixed at 10 em); the app draws the gauge of the design, 8 high,
-  // across the card, its text at the right as on the web.
-  'progress.height': (app: HcProgress.height, why: 'gauge of the design'),
+  // None now: the web draws the gauge of the design too since v0.5.0 (8 high,
+  // web #181), where it drew the browser's own `progress` (16 high) before.
 };
 
 String css(Color c) =>
