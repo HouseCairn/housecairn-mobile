@@ -2,8 +2,8 @@
  "$comment": "Measures of the figures of the web application at 390 x 844 CSS px, factor 3, in French, with its demonstration data, written by tool/web_parity_values.py; read by test/web_parity_values_test.dart. Measure again when the pin of web_parity moves.",
  "web": {
   "repository": "HouseCairn/housecairn",
-  "release": "v0.3.2",
-  "commit": "a76837fe30b5a313980184703454654a45b1f031"
+  "release": "v0.5.2",
+  "commit": "6fb51f0fdd9380d53f6074c3df30665ee9344156"
  },
  "screens": {
   "budget": {
@@ -46,7 +46,7 @@
    },
    "figure": null,
    "progress": {
-    "height": 16,
+    "height": 8,
     "text": {
      "font": 13,
      "weight": 400,

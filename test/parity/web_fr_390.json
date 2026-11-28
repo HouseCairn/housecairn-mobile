@@ -2,8 +2,8 @@
  "$comment": "Measures of the web application at 390 x 844 CSS px, factor 3, in French, with its demonstration data, written by tool/web_parity.py; read by test/web_parity_test.dart. Regenerate when the web reference of tool/web_alignment.json changes.",
  "web": {
   "repository": "HouseCairn/housecairn",
-  "release": "v0.5.1",
-  "commit": "274246909fcc010cc101b95b79dbffdd0f5a49cd"
+  "release": "v0.5.2",
+  "commit": "6fb51f0fdd9380d53f6074c3df30665ee9344156"
  },
  "viewport": {
   "width": 390,
@@ -11,7 +11,7 @@
   "device_scale_factor": 3,
   "locale": "fr-FR"
  },
- "today": "2026-11-15",
+ "today": "2026-11-28",
  "screens": {
   "today": {
    "h1_font": 24,
@@ -57,8 +57,8 @@
        "height": 90.84375
       },
       {
-       "title": "Détartrer la bouilloire",
-       "text": "Cuisine",
+       "title": "Détartrage",
+       "text": "Cuisine · Machine expresso",
        "pills": [
         "Aujourd'hui"
        ],
@@ -73,7 +73,7 @@
        "title": "Entretien annuel de la chaudière",
        "text": "Buanderie",
        "pills": [
-        "21 nov. 2026"
+        "4 déc. 2026"
        ],
        "height": 90.84375
       }
@@ -86,7 +86,7 @@
        "title": "Traiter la terrasse",
        "text": "Jardin",
        "pills": [
-        "5 déc. 2026"
+        "18 déc. 2026"
        ],
        "height": 90.84375
       }
@@ -192,7 +192,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1009,
+   "doc_height": 1025,
    "url": "/h/<id>/tasks/new/"
   },
   "homes": {
@@ -261,7 +261,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 667.0625,
+    "y": 638.0625,
     "w": 172,
     "h": 45.1875
    },
@@ -303,7 +303,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 1111.3125,
+    "y": 1071.65625,
     "w": 358,
     "h": 45.1875
    },
@@ -318,7 +318,7 @@
    "content_left": 16,
    "field_height": null,
    "label_font": null,
-   "doc_height": 1505,
+   "doc_height": 1493,
    "url": "/h/<id>/rooms/<id>/"
   },
   "room_form": {
@@ -368,12 +368,12 @@
    },
    "h2_font": 13,
    "h2_weight": 700,
-   "row_title_font": null,
-   "row_text_font": null,
-   "row_title_weight": null,
-   "row_text_weight": null,
-   "row_title_line": null,
-   "row_text_line": null,
+   "row_title_font": 16,
+   "row_text_font": 13,
+   "row_title_weight": 600,
+   "row_text_weight": 400,
+   "row_title_line": 20.8,
+   "row_text_line": 17.55,
    "pill_font": null,
    "pill_weight": null,
    "sections": [],
@@ -382,7 +382,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 611.1875,
+    "y": 909.3125,
     "w": 358,
     "h": 45.1875
    },
@@ -390,14 +390,14 @@
    "add_class": "button button-secondary button-block",
    "add_font": 16,
    "add_text": "Ajouter une tâche",
-   "add_gap": 8,
+   "add_gap": 12,
    "done_font": null,
    "appbar_height": 60,
    "nav_height": 64,
    "content_left": 16,
    "field_height": null,
    "label_font": null,
-   "doc_height": 844,
+   "doc_height": 1051,
    "url": "/h/<id>/items/<id>/"
   },
   "item_form": {
@@ -434,7 +434,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1776,
+   "doc_height": 2620,
    "url": "/h/<id>/rooms/<id>/items/new/"
   },
   "contractors": {
@@ -461,7 +461,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 240.34375,
+    "y": 371.03125,
     "w": 358,
     "h": 45.1875
    },
@@ -487,14 +487,14 @@
     "w": 358,
     "h": 30
    },
-   "h2_font": null,
-   "h2_weight": null,
-   "row_title_font": null,
-   "row_text_font": null,
-   "row_title_weight": null,
-   "row_text_weight": null,
-   "row_title_line": null,
-   "row_text_line": null,
+   "h2_font": 13,
+   "h2_weight": 700,
+   "row_title_font": 16,
+   "row_text_font": 13,
+   "row_title_weight": 600,
+   "row_text_weight": 400,
+   "row_title_line": 20.8,
+   "row_text_line": 17.55,
    "pill_font": null,
    "pill_weight": null,
    "sections": [],
@@ -512,8 +512,8 @@
    "nav_height": 64,
    "content_left": 16,
    "field_height": 50,
-   "label_font": 14,
-   "doc_height": 2887,
+   "label_font": 16,
+   "doc_height": 3010,
    "url": "/h/<id>/tasks/templates/"
   },
   "more": {
@@ -550,7 +550,7 @@
    "content_left": 16,
    "field_height": null,
    "label_font": null,
-   "doc_height": 1478,
+   "doc_height": 1664,
    "url": "/more/"
   },
   "reminders": {
@@ -661,7 +661,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1097,
+   "doc_height": 1113,
    "url": "/h/<id>/contractors/new/"
   },
   "stock": {
@@ -688,7 +688,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 498.03125,
+    "y": 560.375,
     "w": 358,
     "h": 45.1875
    },
@@ -782,7 +782,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1797,
+   "doc_height": 1988,
    "url": "/h/<id>/stock/new/"
   },
   "supplier_form": {
@@ -846,7 +846,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 702.03125,
+    "y": 820.375,
     "w": 358,
     "h": 45.1875
    },
@@ -861,7 +861,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 844,
+   "doc_height": 962,
    "url": "/h/<id>/projects/"
   },
   "project": {
@@ -898,7 +898,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 3055,
+   "doc_height": 2522,
    "url": "/h/<id>/projects/<id>/"
   },
   "project_form": {
@@ -935,7 +935,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1008,
+   "doc_height": 1024,
    "url": "/h/<id>/projects/new/"
   },
   "budget": {
@@ -972,7 +972,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 2444,
+   "doc_height": 2357,
    "url": "/h/<id>/budget/"
   },
   "reports": {
@@ -991,15 +991,15 @@
    "row_text_weight": 400,
    "row_title_line": 20.8,
    "row_text_line": 17.55,
-   "pill_font": 13,
-   "pill_weight": 700,
+   "pill_font": null,
+   "pill_weight": null,
    "sections": [],
    "body_font": 16,
    "row_height": null,
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 275.84375,
+    "y": 297.34375,
     "w": 358,
     "h": 45.1875
    },
@@ -1093,8 +1093,8 @@
        "height": 91.84375
       },
       {
-       "title": "Détartrer la bouilloire",
-       "text": "Cuisine",
+       "title": "Détartrage",
+       "text": "Cuisine · Machine expresso",
        "pills": [
         "Aujourd'hui"
        ],
@@ -1104,7 +1104,15 @@
        "title": "Entretien annuel de la chaudière",
        "text": "Buanderie",
        "pills": [
-        "21 nov. 2026"
+        "4 déc. 2026"
+       ],
+       "height": 91.84375
+      },
+      {
+       "title": "Choisir le carrelage",
+       "text": "Salle de bain",
+       "pills": [
+        "8 déc. 2026"
        ],
        "height": 91.84375
       },
@@ -1112,7 +1120,7 @@
        "title": "Nettoyer les gouttières",
        "text": "Jardin",
        "pills": [
-        "27 nov. 2026"
+        "10 déc. 2026"
        ],
        "height": 91.84375
       },
@@ -1120,7 +1128,7 @@
        "title": "Purger les radiateurs",
        "text": "Salon",
        "pills": [
-        "5 déc. 2026"
+        "18 déc. 2026"
        ],
        "height": 91.84375
       },
@@ -1128,7 +1136,15 @@
        "title": "Traiter la terrasse",
        "text": "Jardin",
        "pills": [
-        "5 déc. 2026"
+        "18 déc. 2026"
+       ],
+       "height": 91.84375
+      },
+      {
+       "title": "Déposer l'ancienne baignoire",
+       "text": "Salle de bain",
+       "pills": [
+        "28 déc. 2026"
        ],
        "height": 91.84375
       }
@@ -1139,13 +1155,13 @@
    "row_height": 90.84375,
    "done_button": {
     "x": 310,
-    "y": 255.421875,
+    "y": 306.421875,
     "w": 51,
     "h": 48
    },
    "add_button": {
     "x": 16,
-    "y": 935.90625,
+    "y": 1170.59375,
     "w": 358,
     "h": 45.1875
    },
@@ -1160,7 +1176,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1122,
+   "doc_height": 1365,
    "url": "/h/<id>/tasks/"
   },
   "history": {
@@ -1189,7 +1205,7 @@
        "title": "Faire vérifier les extincteurs",
        "text": "Cuisine",
        "pills": [
-        "Ignorée · 15 nov. 2026"
+        "Ignorée · 28 nov. 2026"
        ],
        "height": 91.84375
       },
@@ -1197,7 +1213,7 @@
        "title": "Changer la pile du détecteur",
        "text": "Entrée",
        "pills": [
-        "Fait · 13 nov. 2026"
+        "Fait · 26 nov. 2026"
        ],
        "height": 111.390625
       }
@@ -1300,41 +1316,7 @@
    "label_font": 14,
    "doc_height": 844,
    "url": "/h/<id>/items/",
-   "day": "2026-11-18"
+   "day": "2026-11-28"
   }
- },
- "carried": {
-  "release": "v0.3.2",
-  "commit": "a76837fe30b5a313980184703454654a45b1f031",
-  "screens": [
-   "article",
-   "article_form",
-   "budget",
-   "contractor",
-   "contractor_form",
-   "contractors",
-   "history",
-   "homes",
-   "item",
-   "item_form",
-   "more",
-   "occurrence_form",
-   "project",
-   "project_form",
-   "projects",
-   "reminders",
-   "report_form",
-   "reports",
-   "room",
-   "room_form",
-   "rooms",
-   "stock",
-   "supplier_form",
-   "task",
-   "task_form",
-   "tasks",
-   "templates",
-   "today"
-  ]
  }
 }

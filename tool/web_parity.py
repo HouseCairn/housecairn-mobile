@@ -13,7 +13,8 @@ beyond the week, a task hidden until its date gets closer; `Demo.seed` of
 test/web_parity_test.dart lists them), and three stock items
 ('Filtre de VMC', 'Pile 9 V', 'Peinture blanche') with a supplier ("Magasin d'exemple", for
 the first) and movements (the first one left low), and one open report ('Le robinet de la
-cuisine fuit', in the kitchen):
+cuisine fuit', in the kitchen), the two tasks done and skipped with nobody named as who did
+them (the app has no members yet; the history of the web names the person otherwise):
 
     uv run python tool/web_parity.py <capture directory> [<base URL>] [--only <screen> ...]
 
@@ -92,9 +93,9 @@ MEASURE = """
         height: li.getBoundingClientRect().height,
       })),
     }));
-  // A list with no heading (the list of all tasks, the history): its rows as
-  // one section without a title.
-  const plain = [...document.querySelectorAll('main > .task-list > li')];
+  // A list with no heading (the list of all tasks, the history), which the web draws in a
+  // results container since the filters (web v0.5): its rows as one section without a title.
+  const plain = [...document.querySelectorAll('main .task-list > li')];
   if (!sections.length && plain.length) {
     sections.push({
       heading: '',

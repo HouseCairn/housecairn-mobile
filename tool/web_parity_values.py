@@ -52,7 +52,8 @@ MEASURE = """
   const first = rows[0];
   const td = q('main .table-stack td[data-label]');
   const qty = q('main .stock-quantity');
-  const progress = q('main .envelope-gauge progress');
+  // The envelope gauge is the first of the page (web #181 gave every gauge the class `gauge`).
+  const progress = q('main .gauge progress');
   return {
     facts: first ? {
       label: style(first.querySelector('dt')),

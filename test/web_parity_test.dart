@@ -54,6 +54,8 @@ class Demo {
   late String home;
   late String utility;
   late String boiler;
+  late String machine;
+  late String descaling;
   late String plumber;
   late String filter;
   late String shop;
@@ -94,6 +96,13 @@ class Demo {
     }
     utility = rooms['Buanderie']!;
     boiler = await r.createItem(home, roomId: utility, name: 'Chaudière');
+    // The espresso machine of the web's demonstration (`load_demo_data.py`,
+    // scenario A), the item its descaling task is on.
+    machine = await r.createItem(
+      home,
+      roomId: rooms['Cuisine']!,
+      name: 'Machine expresso',
+    );
     plumber = await r.createContractor(
       home,
       name: "Plombier d'exemple",
@@ -104,17 +113,19 @@ class Demo {
     for (final (title, room, days) in [
       ('Tester le détecteur de fumée', 'Entrée', -3),
       ('Nettoyer le filtre de la VMC', 'Salle de bain', 0),
-      ('Détartrer la bouilloire', 'Cuisine', 0),
+      ('Détartrage', 'Cuisine', 0),
       ('Entretien annuel de la chaudière', 'Buanderie', 6),
     ]) {
-      await r.createTask(
+      final id = await r.createTask(
         home,
         TaskInput(
           title: title,
           dueOn: today.addDays(days),
           roomId: rooms[room],
+          itemId: title == 'Détartrage' ? machine : null,
         ),
       );
+      if (title == 'Détartrage') descaling = id;
       clock.advance(const Duration(seconds: 1));
     }
     // The two tasks of the web's demonstration beyond the week of Today, and
@@ -123,8 +134,12 @@ class Demo {
     // day, beyond the week) and one hidden until its date gets closer.
     // The people of the history are left out: they come with lot 5.
     for (final (title, room, days) in [
+      // The two tasks of the bathroom project of the demonstration, which the
+      // project of the app below does not link: the lists show the rows alone.
+      ('Choisir le carrelage', 'Salle de bain', 10),
       ('Nettoyer les gouttières', 'Jardin', 12),
       ('Purger les radiateurs', 'Salon', 20),
+      ("Déposer l'ancienne baignoire", 'Salle de bain', 30),
     ]) {
       await r.createTask(
         home,
@@ -193,6 +208,26 @@ class Demo {
         manufacturerReference: 'F-100',
       ),
     );
+    // The water filter of the demonstration's scenario A: in stock for the
+    // espresso machine, taken by its descaling task.
+    final waterFilter = await r.addArticle(
+      home,
+      ArticleInput(
+        name: 'Filtre à eau',
+        unit: 'piece',
+        threshold: '1',
+        unitPrice: '7.90',
+        storageLocation: 'Cuisine, placard du haut',
+        itemIds: [machine],
+      ),
+    );
+    await r.recordMovement(
+      waterFilter,
+      kind: 'entry',
+      quantity: '2',
+      on: today.addDays(-30),
+    );
+    await r.addMaterial(descaling, waterFilter, '1');
     shop = await r.addSupplier(
       filter,
       const SupplierInput(
@@ -657,7 +692,7 @@ final screens = <Screen>[
   (
     name: 'item',
     open: (tester, demo) =>
-        openScreen(tester, ItemScreen(homeId: demo.home, itemId: demo.boiler)),
+        openScreen(tester, ItemScreen(homeId: demo.home, itemId: demo.machine)),
     measure: (t) => measure(t, add: 'Ajouter une tâche'),
   ),
   (
@@ -813,9 +848,6 @@ const absences = <String, String>{
       'the memory of the room is in this form, a screen of its own on the web',
   'item_form.h2_font': 'the links and the contract are in this form, screens of their own on the web',
   'item_form.h2_weight': 'the links and the contract are in this form, screens of their own on the web',
-  'item.row_text_font': 'the card of the item writes its room and kind in the style of a row text, the web as `.small` (same size and weight)',
-  'item.row_text_weight': 'the card of the item writes its room and kind in the style of a row text, the web as `.small` (same size and weight)',
-  'item.row_text_line': 'the card of the item writes its room and kind in the style of a row text, the web as `.small` (same size and weight)',
   'projects.label_font': 'the web has a search field and filters above the projects; the app has the tabs only',
   'projects.field_height': 'the web has a search field and filters above the projects; the app has the tabs only',
   'project.label_font': 'the web adds a line, a quote or a task by forms on the page; the app opens a form',
