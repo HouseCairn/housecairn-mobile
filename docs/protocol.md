@@ -1,6 +1,8 @@
 # Sync and relay protocol, version 1
 
-- Status: draft for review (lot 0). Nothing here is implemented yet.
+- Status: draft for review (lot 0). The byte formats of sections 2.3, 2.4, 2.6, 2.9 and 5 are
+  implemented in `lib/sync/crypto/` (lot 5a) and checked by the vectors of
+  `test/fixtures/protocol_vectors.json` (`tool/protocol_vectors.py`); nothing sends them yet.
 - Decisions behind it: [ADR 0003](adr/0003-sync-protocol.md) (operations, clock, merge),
   [ADR 0004](adr/0004-encryption-and-family-keys.md) (keys), [ADR 0005](adr/0005-relay-server.md)
   (relay), [ADR 0006](adr/0006-subscription.md) (entitlement).
@@ -135,10 +137,13 @@ The merged state of the space, so that a new phone need not replay every batch.
 
 `header` = `{"v": 1, "space", "epoch", "device", "covers": pos, "vv": {device_b64: seq}, "sv"}`:
 `covers` is the last relay position merged; `vv` the last `seq` merged per device. Stream key =
-snapshot key; additional data of the first chunk = the bytes before it. Plaintext is JSON lines,
+snapshot key; additional data of the first chunk = the bytes before it (magic to stream header
+included), of the others empty. `signature` = `sign(device signing key, everything above)`, by
+the header's `device`, as for a batch. Plaintext is JSON lines,
 one per row: `{"t", "h", "id", "f": {field: [value, hlc, device_b64]}}`, tombstones included,
 then the space settings. Rows of a purged home are not written; the purged homes are those of
-the membership log. Chunks of 64 KiB, last chunk tagged `FINAL`.
+the membership log; it is not padded. Chunks of 64 KiB of plaintext, the last one holding the
+rest (empty only when the plaintext is) and tagged `FINAL`, every other one tagged as a message.
 
 ### 2.5 Membership log
 
@@ -511,4 +516,6 @@ Key = `pwhash(32, passphrase, salt, opslimit, memlimit, Argon2id13)`; defaults a
 version, app version, date, the list of homes with their id, name and archived state, SHA-256
 and size of each entry), `data/<app>.json` (rows with `h`, every field and its clock,
 tombstones included; `family.member` and `family.settings` without `h`) and
-`files/<blob id>` (plaintext of each file). Chunks of 64 KiB, the last one tagged `FINAL`.
+`files/<blob id>` (plaintext of each file). Chunks of 64 KiB of plaintext, as in section 2.4, the
+last one tagged `FINAL`; no chunk has additional data (the salt and the limits are bound to the
+key that opens them). The passphrase is the UTF-8 bytes of the text typed, unchanged.

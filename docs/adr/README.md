@@ -7,7 +7,7 @@ repository (`docs/adr/` there).
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [0001](0001-flutter-stack-and-packages.md) | Flutter stack and packages | proposed |
+| [0001](0001-flutter-stack-and-packages.md) | Flutter stack and packages | proposed, amended by 0016 |
 | [0002](0002-local-storage-and-migrations.md) | Local storage and migrations | proposed |
 | [0003](0003-sync-protocol.md) | Sync protocol: operation log, clock, merge rules | proposed, amended by 0008 and 0010 |
 | [0004](0004-encryption-and-family-keys.md) | Encryption: device keys, family key, invitation, removal, recovery | proposed, amended by 0008 |
@@ -22,3 +22,4 @@ repository (`docs/adr/` there).
 | [0013](0013-more-files-with-a-server.md) | Attachments of tasks, photos of reports and labels with a server | proposed, extends 0012 |
 | [0014](0014-qr-labels.md) | QR labels on the phone: the web's opaque code, a sheet made on the phone, a scanner of our own | proposed, amends 0001 and 0010 |
 | [0015](0015-barcode-lookup.md) | Barcode lookup: the code alone to the open databases, asked first when the phone is alone | proposed, amends 0010 |
+| [0016](0016-libsodium-binding.md) | libsodium through `sodium` 4.1.5, built from the source archive it carries | proposed, amends 0001 |
