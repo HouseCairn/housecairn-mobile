@@ -76,6 +76,11 @@ class EpochKey {
   /// `kdf(E[e], id=2, ctx="hcsnap__")`.
   Uint8List snapshotKey(Crypto crypto) =>
       crypto.kdf(key: key, id: 2, context: 'hcsnap__');
+
+  /// `kdf(E[e], id=3, ctx="hcepoch_")`: the key check `kc` that the `epoch`
+  /// record of [epoch] carries (docs/protocol.md section 2.5, lot 5b).
+  Uint8List check(Crypto crypto) =>
+      crypto.kdf(key: key, id: 3, context: 'hcepoch_');
 }
 
 /// A small value kept in the app's own files, which the system deletes with

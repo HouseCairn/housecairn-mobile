@@ -11,6 +11,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/core/sodium_crypto.dart';
+import 'package:housecairn_mobile/sync/crypto/keys.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/family/membership.dart';
@@ -72,6 +73,19 @@ void main() {
           reason: r['why'] as String?,
         );
       }
+    });
+
+    test('the key check of an epoch, and the kc of its record', () {
+      final checks = section['epoch_check']! as List<Object?>;
+      expect(checks, hasLength(2));
+      for (final c in checks) {
+        final v = m(c);
+        final key = EpochKey(v['epoch']! as int, hex(v['key']));
+        expect(toHex(key.check(crypto)), v['kc']);
+      }
+      final valid = m(section['valid']);
+      final state = MembershipLog.verify(crypto, space, records(valid['log']));
+      expect(toHex(state.epochChecks[2]!), m(checks.first)['kc']);
     });
 
     test('the recovery key signs as an admin', () {

@@ -45,6 +45,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | Epoch key `E[e]` | 32 bytes | random, per epoch `e` ≥ 1 |
 | Batch key | 32 bytes | `kdf(E[e], id=1, ctx="hcbatch_")` |
 | Snapshot key | 32 bytes | `kdf(E[e], id=2, ctx="hcsnap__")` |
+| Key check `kc` (lot 5b) | 32 bytes | `kdf(E[e], id=3, ctx="hcepoch_")`, carried by the `epoch` record of `e` |
 | Blob key | 32 bytes | random, per blob, carried in the operation |
 | Recovery seed | 32 bytes | random; signing and box keys = `kdf(seed, 1, "hcrecov_")`, `kdf(seed, 2, "hcrecov_")` used as seeds; its device id in the log = `kdf(seed, 3, "hcrecov_")`, 16 bytes |
 
@@ -177,7 +178,7 @@ record = `{"v": 1, "space", "n": index, "prev": b64(hash(previous payload, 32)),
 | `genesis` (n = 0, no `prev`) | `device`: {id, sign_pk, box_pk}, `recovery`: {id, sign_pk, box_pk} | the first device |
 | `add` | `device`: {id, sign_pk, box_pk}, `member`: row id | an admin |
 | `remove` | `device`: id, `last_seq`: the highest `seq` of that device the signer has merged | an admin, or the device itself |
-| `epoch` | `epoch`: e | an admin |
+| `epoch` | `epoch`: e, `kc`: b64 of the key check of `E[e]` (section 2.1) | an admin |
 | `recovery` | `recovery`: {id, sign_pk, box_pk} (replaces the previous one) | an admin |
 | `admin` | `device`: id, `admin`: bool | an admin |
 | `purge` | `home`: the home's UUID | an admin |
@@ -191,9 +192,25 @@ Readings of lot 5b (`lib/sync/family/membership.dart`), to be confirmed by the e
 - The signer of a record is a device of the log not removed, or the **current** recovery key; a
   `recovery` record makes the previous recovery key sign nothing more. A device id appears once
   in the log: an `add` or a `recovery` of a known id is refused.
-- `epoch` holds exactly the current epoch plus one; the genesis opens epoch 1.
-- A device that removes itself signs its own `remove` with `last_seq` = its last `seq`, and does
-  not rotate: an admin phone does at its next turn.
+- `epoch` holds exactly the current epoch plus one, as a JSON integer (`2.0` is refused, as for
+  `n` and `last_seq`); the genesis opens epoch 1.
+- **Rotation order.** The admin makes `E[e+1]`, posts its envelopes for every device not removed
+  and the recovery key, then appends the `epoch` record with its `kc`. A rotation that stops
+  between the two leaves the log at epoch `e`, where every phone still has its key; its
+  envelopes name a key no record names. From epoch 2 on, a phone takes from an envelope only the
+  key whose `kc` is the one of the epoch's record, so that the envelopes of a stopped rotation,
+  or of two admins rotating at once, are ignored. Epoch 1 has no `kc`: the genesis and its
+  envelopes are posted in one request (`POST /v1/spaces`).
+- **Repair.** An admin phone that reads the log (at its opening and at each round of sync) and
+  holds no key of the current epoch, or sees a device removed during the current epoch, rotates.
+  A `remove` whose rotation failed is thus followed by one at the admin's next round, and a
+  device that removes itself signs its own `remove` with `last_seq` = its last `seq` and does
+  not rotate: an admin phone does at its next round.
+- A phone that holds no key of the current epoch seals nothing: its operations wait, and its
+  pull stops before the first batch of the current epoch or a later one whose key it lacks,
+  until an envelope gives it.
+- A record is applied by the phone that signed it only once the relay took it: a record the
+  relay refused leaves the phone's state as the log is.
 - An envelope is trusted when its signer is the recovery key, an admin not removed, or an admin
   removed later than the start of the envelope's epoch (its envelopes of that epoch and before
   stay valid; those of a later epoch are ignored).
@@ -218,9 +235,17 @@ QR code text: `hcinvite:1:` followed by `b64` of the JSON
   `hash(32, key = secret, inviter_sign_pk || joiner_sign_pk || joiner_box_pk)`, as an unsigned
   integer modulo 1 000 000, six digits with leading zeros. The 4 bytes are read big-endian, as
   every integer of section 1 (lot 5b).
-- The QR text is refused unless the relay address is `https://` (lot 5b). The joining phone
-  checks that the inviter's key named in the QR code is a device of the log it verifies.
-- After confirmation the inviter posts an `add` record and an envelope for the new device.
+- The QR text is refused unless the relay address is `https://` (lot 5b).
+- After confirmation the inviter posts an `add` record and an envelope for the new device. When
+  those envelopes do not reach the relay, admitting the same request again (same device id and
+  keys) seals them again without a second `add` (lot 5b).
+- **Anchor (lot 5b).** The QR code is the only thing the joining phone trusts. It verifies the
+  log from `n = 0` and accepts the space only if the `add` record of its own device is signed
+  by the key `p` of the QR code, and the device of the log with that key is the signer of that
+  record, an admin at it. Since a record holds the hash of the one before it, the inviter's
+  signature vouches for the whole log up to its `add`; a relay cannot make one without the
+  inviter's secret key. A key `p` that merely appears in the log proves nothing: any admin, or a
+  relay that makes up a log under the space id of the QR code, can add a device carrying it.
 
 ### 2.8 Settings of the space
 

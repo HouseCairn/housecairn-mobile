@@ -2,6 +2,7 @@
 
 import 'dart:typed_data';
 
+import '../crypto/batch.dart';
 import '../crypto/wire.dart';
 import '../operation.dart' show Op;
 import '../transport.dart';
@@ -48,9 +49,18 @@ class SealedRelayTransport implements SyncTransport {
     ];
     await phone.refreshLog();
     await phone.refreshKeys();
+    waitingForKey = !phone.holdsCurrentKey;
+    // Without the key of the current epoch nothing can be sealed: the
+    // operations wait in op_log, and the round goes on with the pull.
+    if (waitingForKey) return const PushResult(held: true);
     await _send(ops, schema);
     return const PushResult();
   }
+
+  /// Whether the last push or pull stopped for lack of an epoch key that an
+  /// admin phone has not sealed for this one yet (docs/protocol.md section
+  /// 2.5): nothing was lost, it goes on once the envelope is there.
+  bool waitingForKey = false;
 
   /// One batch, or halves of it until each fits in 256 KiB (section 2.3).
   Future<void> _send(List<Object?> ops, int schema) async {
@@ -74,7 +84,13 @@ class SealedRelayTransport implements SyncTransport {
     final page = await phone.relay.batches(phone.space, after: after ?? 0);
     final operations = <SyncOperation>[];
     var position = after ?? 0;
+    waitingForKey = false;
     for (final (pos, bytes) in page) {
+      if (_lacksKeyFor(bytes)) {
+        // The cursor stays before it: the batch is read once the key came.
+        waitingForKey = true;
+        break;
+      }
       position = pos;
       try {
         final batch = phone.openBatch(bytes);
@@ -92,6 +108,30 @@ class SealedRelayTransport implements SyncTransport {
       }
     }
     return PullResult(operations: operations, position: position);
+  }
+
+  /// A batch signed by a device the log accepts, of the current epoch or a
+  /// later one, whose key this phone does not hold yet. A batch of an
+  /// earlier epoch without a key, or not signed by its device, is refused as
+  /// any other: waiting would not open it.
+  bool _lacksKeyFor(Uint8List bytes) {
+    final BatchHeader header;
+    try {
+      header = Batch.peek(bytes);
+    } on FormatRejected {
+      return false;
+    }
+    if (header.epoch < phone.state.epoch ||
+        phone.epochKeys.containsKey(header.epoch) ||
+        !phone.state.acceptsBatch(header.device, header.seq) ||
+        bytes.length < 64) {
+      return false;
+    }
+    return phone.crypto.verify(
+      publicKey: phone.state.device(header.device)!.signPublicKey,
+      message: Uint8List.sublistView(bytes, 0, bytes.length - 64),
+      signature: Uint8List.sublistView(bytes, bytes.length - 64),
+    );
   }
 
   @override

@@ -23,6 +23,16 @@ class _Space {
   final batches = <(int, Uint8List)>[];
 }
 
+/// The relay went down during [call]; nothing of the call was done.
+class RelayDown implements Exception {
+  const RelayDown(this.call);
+
+  final String call;
+
+  @override
+  String toString() => 'RelayDown($call)';
+}
+
 class MemoryRelay implements SpaceRelay {
   MemoryRelay(this.crypto);
 
@@ -33,6 +43,18 @@ class MemoryRelay implements SpaceRelay {
 
   _Space _space(Uint8List space) =>
       _spaces[b64(space)] ?? (throw const RelayRefused('not_found'));
+
+  /// Calls that fail once, before doing anything, as a relay that goes
+  /// down part way (a `5xx`, a lost connection): `putEnvelopes`, or
+  /// `appendRecord:<type>` for a record of that type.
+  final failNext = <String>{};
+
+  /// Envelopes this relay does not give yet, as a relay slow to serve them.
+  bool Function(KeyEnvelope envelope)? withhold;
+
+  void _maybeFail(String call) {
+    if (failNext.remove(call)) throw RelayDown(call);
+  }
 
   /// Stores [batch] without the relay's checks: what a compromised relay
   /// could serve to the phones.
@@ -70,6 +92,7 @@ class MemoryRelay implements SpaceRelay {
 
   @override
   Future<void> appendRecord(Uint8List space, MembershipRecord record) async {
+    _maybeFail('appendRecord:${record.type}');
     final s = _space(space);
     if (record.n != s.records.length) throw const RelayRefused('conflict');
     try {
@@ -85,6 +108,7 @@ class MemoryRelay implements SpaceRelay {
     Uint8List space,
     List<KeyEnvelope> envelopes,
   ) async {
+    _maybeFail('putEnvelopes');
     _space(space).envelopes.addAll(envelopes);
   }
 
@@ -96,7 +120,7 @@ class MemoryRelay implements SpaceRelay {
     if (d == null || d.removed) throw const RelayRefused('unauthorized');
     return [
       for (final e in s.envelopes)
-        if (sameBytes(e.device, device)) e,
+        if (sameBytes(e.device, device) && !(withhold?.call(e) ?? false)) e,
     ];
   }
 

@@ -120,8 +120,27 @@ class FamilyDevice {
     required Uint8List id,
     required DeviceKeys keys,
     required DateTime Function() now,
+  }) async => _openFrom(
+    crypto,
+    relay,
+    await relay.log(space),
+    space: space,
+    id: id,
+    keys: keys,
+    now: now,
+  );
+
+  /// [open] over the [records] already read.
+  static Future<FamilyDevice> _openFrom(
+    Crypto crypto,
+    SpaceRelay relay,
+    List<MembershipRecord> records, {
+    required Uint8List space,
+    required Uint8List id,
+    required DeviceKeys keys,
+    required DateTime Function() now,
   }) async {
-    final state = MembershipLog.verify(crypto, space, await relay.log(space));
+    final state = MembershipLog.verify(crypto, space, records);
     final me = state.device(id);
     if (me == null ||
         me.removed ||
@@ -139,6 +158,7 @@ class FamilyDevice {
       now: now,
     );
     await phone.refreshKeys();
+    await phone._heal(keys: false);
     return phone;
   }
 
@@ -177,16 +197,43 @@ class FamilyDevice {
 
   /// Reads the records after those this phone has and applies them, each
   /// verified. A record that is not valid stops the reading: the state
-  /// stays at the last valid one.
+  /// stays at the last valid one. An admin phone then repairs a rotation
+  /// stopped part way ([_heal]).
   Future<void> refreshLog() async {
     final records = await relay.log(space, from: state.length);
     for (final r in records) {
       MembershipLog.apply(crypto, state, r);
     }
+    await _heal();
+  }
+
+  /// Whether this phone holds the key of the current epoch, without which
+  /// it can seal nothing.
+  bool get holdsCurrentKey => epochKeys.containsKey(state.epoch);
+
+  /// Repairs what a rotation stopped part way left (docs/protocol.md
+  /// section 2.5): an admin phone that holds no key of the current epoch,
+  /// or that sees a device removed during it, rotates. When another admin
+  /// rotates at the same time, the relay refuses one of the two records
+  /// (`conflict`); the next reading of the log finds nothing to repair.
+  Future<void> _heal({bool keys = true}) async {
+    if (!isAdmin) return;
+    if (keys) await refreshKeys();
+    final removedNow = state.devices.values.any(
+      (d) => d.removed && d.removedAtEpoch == state.epoch,
+    );
+    if (holdsCurrentKey && !removedNow) return;
+    try {
+      await rotate();
+    } on RelayRefused catch (e) {
+      if (e.code != 'conflict') rethrow;
+    }
   }
 
   /// Opens the envelopes of this phone: each signed by a device that is an
-  /// admin in the log, for this device, of an epoch the log has reached.
+  /// admin in the log, for this device, of an epoch the log has reached,
+  /// and from epoch 2 on holding the key the epoch's record names by its
+  /// `kc` (an envelope of a rotation stopped before its record is ignored).
   Future<void> refreshKeys() async {
     for (final e in await relay.envelopes(space, id)) {
       if (epochKeys.containsKey(e.epoch) || e.epoch > state.epoch) continue;
@@ -195,8 +242,9 @@ class FamilyDevice {
           sameBytes(e.by, state.recovery.id) ||
           (signer != null && signer.signsEnvelopeOf(e.epoch));
       if (signer == null || !trusted) continue;
+      final EpochKey key;
       try {
-        epochKeys[e.epoch] = e.open(
+        key = e.open(
           crypto,
           space: space,
           device: id,
@@ -206,13 +254,16 @@ class FamilyDevice {
       } on FormatRejected {
         continue;
       }
+      final check = state.epochChecks[e.epoch];
+      if (check != null && !sameBytes(key.check(crypto), check)) continue;
+      epochKeys[e.epoch] = key;
     }
   }
 
-  Future<MembershipRecord> _append(
-    String type,
-    Map<String, Object?> extra,
-  ) async {
+  /// The record [type] signed by this phone as the next one of the log,
+  /// checked here first, as the relay and every phone will check it, on a
+  /// copy of the state: [_commit] applies it once the relay took it.
+  MembershipRecord _record(String type, Map<String, Object?> extra) {
     final record = MembershipRecord.sign(
       crypto,
       space: space,
@@ -224,9 +275,23 @@ class FamilyDevice {
       extra: extra,
       signSecretKey: keys.sign.secretKey,
     );
-    // Checked here first, as the relay and every phone will check it.
-    MembershipLog.apply(crypto, state, record);
+    MembershipLog.apply(crypto, state.copy(), record);
+    return record;
+  }
+
+  /// Sends [record] to the relay, then applies it: a record the relay did
+  /// not take leaves the state of this phone as the log is.
+  Future<void> _commit(MembershipRecord record) async {
     await relay.appendRecord(space, record);
+    MembershipLog.apply(crypto, state, record);
+  }
+
+  Future<MembershipRecord> _append(
+    String type,
+    Map<String, Object?> extra,
+  ) async {
+    final record = _record(type, extra);
+    await _commit(record);
     return record;
   }
 
@@ -269,27 +334,48 @@ class FamilyDevice {
   /// Adds the phone of [request], once the person confirmed the six-digit
   /// code: an `add` record, then the key of every epoch this phone holds,
   /// sealed for it (section 2.6: one envelope per device and per epoch).
+  /// Called again for a phone the log already holds with the same keys
+  /// (the envelopes did not reach the relay), it only seals the keys again.
   Future<void> admit(JoinRequest request, {String? member}) async {
-    await _append(MembershipRecord.add, {
-      'device': MembershipLog.deviceJson(
-        request.device,
-        request.signPublicKey,
-        request.boxPublicKey,
-      ),
-      'member': ?member,
-    });
-    final device = state.device(request.device)!;
+    final known = state.device(request.device);
+    if (known == null) {
+      await _append(MembershipRecord.add, {
+        'device': MembershipLog.deviceJson(
+          request.device,
+          request.signPublicKey,
+          request.boxPublicKey,
+        ),
+        'member': ?member,
+      });
+    } else if (known.removed ||
+        !sameBytes(known.signPublicKey, request.signPublicKey) ||
+        !sameBytes(known.boxPublicKey, request.boxPublicKey)) {
+      throw const FormatRejected('device already in the log');
+    }
+    await reseal(request.device);
+  }
+
+  /// Seals for the device [device] of the log, not removed, the key of
+  /// every epoch this phone holds: the end of [admit], and its repair when
+  /// those envelopes did not reach the relay. An admin only.
+  Future<void> reseal(Uint8List device) async {
+    final d = state.device(device);
+    if (d == null || d.removed) {
+      throw const FormatRejected('device not in the log');
+    }
+    if (!isAdmin) throw const FormatRejected('signer is not an admin');
     final keys = [
       for (final e in epochKeys.keys.toList()..sort()) epochKeys[e]!,
     ];
-    await relay.putEnvelopes(space, _sealFor([device], keys));
+    await relay.putEnvelopes(space, _sealFor([d], keys));
   }
 
   /// Removes the device [device] (a lost phone, a person who leaves), then
   /// rotates: its batches above the highest `seq` of it this phone merged
   /// are refused by every phone, and the new epoch key is sealed for every
   /// other device and the recovery key only. What it already holds cannot
-  /// be taken back.
+  /// be taken back. When the rotation fails, an admin phone rotates at its
+  /// next reading of the log ([refreshLog]).
   Future<void> remove(Uint8List device) async {
     await _append(MembershipRecord.remove, {
       'device': b64(device),
@@ -300,13 +386,20 @@ class FamilyDevice {
   }
 
   /// A new epoch, its key sealed for every device not removed and the
-  /// recovery key.
+  /// recovery key. The envelopes go first, then the `epoch` record that
+  /// names the key by its `kc`: once the record is in the log, every phone
+  /// finds its key. A rotation stopped between the two leaves envelopes no
+  /// record names, which phones ignore, and the log at the epoch before.
   Future<void> rotate() async {
     final next = state.epoch + 1;
-    await _append(MembershipRecord.epoch, {'epoch': next});
     final key = EpochKey.random(crypto, next);
-    epochKeys[next] = key;
+    final record = _record(MembershipRecord.epoch, {
+      'epoch': next,
+      'kc': b64(key.check(crypto)),
+    });
     await relay.putEnvelopes(space, _sealFor(state.recipients, [key]));
+    await _commit(record);
+    epochKeys[next] = key;
   }
 
   /// A new recovery code: the old one signs nothing any more, and the epoch
@@ -425,24 +518,47 @@ class JoiningPhone {
     return invitation.shortCode(crypto, request);
   }
 
-  /// The space, once the admin phone added this one. The log must have been
-  /// signed from its genesis by the inviter's key named in the QR code or by
-  /// keys that key's records let in: the first device of the log is
-  /// checked against it only when it is the inviter, so this checks that
-  /// the inviter is a device of the log.
+  /// The space, once the admin phone added this one (docs/protocol.md
+  /// section 2.7). The QR code is the only thing this phone trusts: the
+  /// `add` record of this phone must be signed by the inviter's key it
+  /// names, and that device must be an admin of the log verified from its
+  /// genesis at that record. The record holds the hash of the one before
+  /// it, so the inviter's signature vouches for the whole log up to it; a
+  /// relay cannot make one without the inviter's secret key. A key that
+  /// only appears in the log, added by someone else, proves nothing.
   Future<FamilyDevice> join({required DateTime Function() now}) async {
-    final phone = await FamilyDevice.open(
+    final records = await relay.log(invitation.space);
+    // Verified from the genesis: each signer an admin at its record.
+    final state = MembershipLog.verify(crypto, invitation.space, records);
+    final mine = b64(id);
+    final added = records.where(
+      (r) =>
+          r.type == MembershipRecord.add &&
+          (r.fields['device']! as Map<String, Object?>)['id'] == mine,
+    );
+    if (added.length != 1) {
+      throw const FormatRejected('this phone is not in the log');
+    }
+    final record = added.single;
+    final inviter = invitation.inviterSignPublicKey;
+    final signer = state.device(record.by);
+    if (signer == null ||
+        !sameBytes(signer.signPublicKey, inviter) ||
+        !crypto.verify(
+          publicKey: inviter,
+          message: record.payload,
+          signature: record.signature,
+        )) {
+      throw const FormatRejected('this phone was not added by the inviter');
+    }
+    return FamilyDevice._openFrom(
       crypto,
       relay,
+      records,
       space: invitation.space,
       id: id,
       keys: keys,
       now: now,
     );
-    final inviterIn = phone.state.devices.values.any(
-      (d) => sameBytes(d.signPublicKey, invitation.inviterSignPublicKey),
-    );
-    if (!inviterIn) throw const FormatRejected('inviter is not in the log');
-    return phone;
   }
 }

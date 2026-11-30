@@ -768,6 +768,12 @@ two homes (rows), their vectors, and the export compliance analysis
 transport, members and assignment, the export and import (as a copy included), and the screens
 in English and French.
 
+**Left to lot 5b2 by the review of 5b1.** `admit` takes the six-digit code the person typed
+and refuses a request whose code is not that one, so that the confirmation does not rest on
+the screen alone. `recover` makes the restored phone an admin and removes the lost device,
+which rotates the epoch, in one flow. The expiry of the QR code (15 minutes, section 3.4)
+is tested with the relay of lot 6: the in-memory relay does not implement it.
+
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
 

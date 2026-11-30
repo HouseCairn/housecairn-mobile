@@ -32,7 +32,9 @@ the sections it does not have yet, so that the others keep their bytes:
 
 The sections `record` (2.5), `invitation` (2.7) and `recovery_code` (lot 5b) were added the
 same way. Their bytes are fixed: Ed25519 signatures and the aead of a given nonce are
-deterministic.
+deterministic. The section `record` was made again once the `epoch` record gained its key
+check `kc`, with `--add-only --replace record`, which writes that section again in its place
+and keeps the bytes of every other.
 """
 
 import argparse
@@ -253,6 +255,8 @@ def main() -> None:
     parser.add_argument("output")
     parser.add_argument("--add-only", action="store_true",
                         help="keep the sections of the existing file, write only the missing ones")
+    parser.add_argument("--replace", action="append", default=[], metavar="SECTION",
+                        help="with --add-only, also write SECTION again, in its place")
     args = parser.parse_args()
 
     space = label("space id", 16)
@@ -492,11 +496,17 @@ def main() -> None:
     log.append(record(1, payload_of(log[0]), "add", admin,
                       {"device": device_json(member), "member": "0b7f2e3c-1d4a-4c8e-9f10-2a3b4c5d6e7f"}))
     log.append(record(2, payload_of(log[1]), "remove", admin, {"device": b64(member.id), "last_seq": 3}))
-    log.append(record(3, payload_of(log[2]), "epoch", admin, {"epoch": 2}))
+    # An `epoch` record names its key by `kc` = kdf(E[e], 3, "hcepoch_").
+    epoch_key_3 = label("epoch 3 key")
+    kc_2 = b64(kdf(epoch_key_2, 3, "hcepoch_"))
+    kc_3 = b64(kdf(epoch_key_3, 3, "hcepoch_"))
+    log.append(record(3, payload_of(log[2]), "epoch", admin, {"epoch": 2, "kc": kc_2}))
     log.append(record(4, payload_of(log[3]), "purge", admin, {"home": home}))
     # Signed by the member, who is not an admin, placed right after record 1.
     purge_by_member = record(2, payload_of(log[1]), "purge", member, {"home": home})
-    epoch_by_recovery = record(4, payload_of(log[3]), "epoch", recovery, {"epoch": 3})
+    epoch_by_recovery = record(4, payload_of(log[3]), "epoch", recovery, {"epoch": 3, "kc": kc_3})
+    epoch_decimal = record(3, payload_of(log[2]), "epoch", admin, {"epoch": 2.0, "kc": kc_2})
+    epoch_without_kc = record(3, payload_of(log[2]), "epoch", admin, {"epoch": 2})
     flipped = bytearray(payload_of(log[1]))
     flipped[30] ^= 1
     vectors["record"] = {
@@ -510,6 +520,12 @@ def main() -> None:
             {"why": "changed byte of a payload", "log": [log[0], {"payload": b64(bytes(flipped)), "sig": log[1]["sig"]}]},
             {"why": "record placed after one it does not follow (prev)", "log": [log[0], log[2]]},
             {"why": "record of another space", "log": [log[0]], "space": other_space.hex()},
+            {"why": "epoch written as a decimal (2.0)", "log": log[:3] + [epoch_decimal]},
+            {"why": "epoch record without kc", "log": log[:3] + [epoch_without_kc]},
+        ],
+        "epoch_check": [
+            {"epoch": e, "key": k.hex(), "kc": kdf(k, 3, "hcepoch_").hex()}
+            for e, k in ((2, epoch_key_2), (3, epoch_key_3))
         ],
         "valid_more": [
             {"why": "the recovery key is an admin", "log": log[:4] + [epoch_by_recovery]},
@@ -559,7 +575,9 @@ def main() -> None:
     if args.add_only:
         with open(args.output, encoding="utf-8") as existing:
             kept = json.load(existing)
-        vectors = {**kept, **{k: v for k, v in vectors.items() if k not in kept}}
+        made = vectors
+        vectors = {k: made[k] if k in args.replace else v for k, v in kept.items()}
+        vectors.update({k: v for k, v in made.items() if k not in kept})
 
     with open(args.output, "w", encoding="utf-8") as out:
         json.dump(vectors, out, indent=1, ensure_ascii=False)

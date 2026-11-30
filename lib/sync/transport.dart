@@ -38,7 +38,9 @@ class PushResult {
 
   /// Nothing was sent: the other side will answer the pull with a restart
   /// (410), and the operations wait in `op_log` for the rule that follows it
-  /// (docs/protocol.md section 2.10), which may drop some.
+  /// (docs/protocol.md section 2.10), which may drop some. The relay way
+  /// also holds a push while the phone has no key of the current epoch
+  /// yet (section 2.5): the operations wait in `op_log` as they are.
   final bool held;
 }
 

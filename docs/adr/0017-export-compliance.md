@@ -59,9 +59,15 @@ for data confidentiality, not limited to authentication, and it is not the opera
 
 ## Recommendation
 
-1. Keep `false` while no build that ships to testers contains lot 5 code from `main`: it is the
-   case until this lot is merged. **Before the merge**, the maintainer chooses (2) or holds
-   TestFlight uploads.
+1. The gap already exists. Lot 5a ([#69](https://github.com/HouseCairn/housecairn-mobile/pull/69))
+   put libsodium and the encrypted formats on `main` on 2026-11-30, and `Info.plist` still says
+   `false`. Read in the Actions runs of `main` on 2026-11-30: the repository variable
+   `TESTFLIGHT_UPLOAD` is `true`, and the workflow "iOS TestFlight" ran on the merge commit of
+   #69 (`90768ce`); its job "TestFlight upload" was not skipped and ended in success ("Upload
+   succeeded", build 274 of version 0.6.0, bundle `app.housecairn.mobile`, libsodium compiled
+   in). So a build that contains the app's own encryption and declares none is in App Store
+   Connect. The maintainer chooses (2), or sets `TESTFLIGHT_UPLOAD` to something other than
+   `true` until then; every merge to `main` uploads another such build.
 2. Set `ITSAppUsesNonExemptEncryption` to `true`, file the ANSSI declaration of supply for the
    app (one declaration per product; it describes the primitives of the table above), upload
    its receipt in App Store Connect, then set `ITSEncryptionExportComplianceCode` to the key
@@ -71,8 +77,8 @@ for data confidentiality, not limited to authentication, and it is not the opera
 
 ## Consequences
 
-- Without (2), a TestFlight build of `main` after this lot declares no encryption while it
-  contains some.
+- Without (2), each TestFlight build of `main` declares no encryption while it contains some,
+  as build 274 already does.
 - The declaration describes the cryptography; a change of primitive (not of parameters) means
   a new declaration.
 - `Info.plist` is not changed by this record.

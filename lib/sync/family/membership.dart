@@ -125,6 +125,17 @@ class MemberDevice {
 
   bool get removed => lastSeq != null;
 
+  MemberDevice _copy() =>
+      MemberDevice(
+          id: id,
+          signPublicKey: signPublicKey,
+          boxPublicKey: boxPublicKey,
+          member: member,
+          admin: admin,
+        )
+        ..lastSeq = lastSeq
+        ..removedAtEpoch = removedAtEpoch;
+
   /// Whether an envelope of [epoch] signed by this device is to be trusted:
   /// an admin now, or an admin removed after that epoch began.
   bool signsEnvelopeOf(int epoch) =>
@@ -147,6 +158,11 @@ class MembershipState {
 
   int epoch = 1;
 
+  /// The key check `kc` of each epoch from 2 on, as its `epoch` record
+  /// gives it: the only key of that epoch a phone takes from an envelope
+  /// (docs/protocol.md section 2.5).
+  final epochChecks = <int, Uint8List>{};
+
   /// The homes purged by a `purge` record, in the order of the log.
   final purgedHomes = <String>[];
 
@@ -154,6 +170,22 @@ class MembershipState {
   int length = 0;
   Uint8List? lastHash;
   MembershipRecord? last;
+
+  /// A copy, which applying a record to leaves this state unchanged.
+  MembershipState copy() {
+    final copy = MembershipState._(space)
+      ..recovery = recovery._copy()
+      ..epoch = epoch
+      ..length = length
+      ..lastHash = lastHash
+      ..last = last;
+    copy.devices.addAll({
+      for (final MapEntry(:key, :value) in devices.entries) key: value._copy(),
+    });
+    copy.epochChecks.addAll(epochChecks);
+    copy.purgedHomes.addAll(purgedHomes);
+    return copy;
+  }
 
   /// The devices that receive the key of a new epoch: every device not
   /// removed, and the recovery key.
@@ -274,10 +306,14 @@ abstract final class MembershipLog {
           target.removedAtEpoch = state.epoch;
         case MembershipRecord.epoch:
           if (!admin) throw const FormatRejected('signer is not an admin');
-          if (f['epoch'] != state.epoch + 1) {
+          // An integer, as `n` and `last_seq`: 2.0 is refused.
+          final epoch = f['epoch'];
+          if (epoch is! int || epoch != state.epoch + 1) {
             throw const FormatRejected('record epoch');
           }
-          state.epoch += 1;
+          final check = unb64(f['kc'], length: 32, what: 'kc');
+          state.epoch = epoch;
+          state.epochChecks[epoch] = check;
         case MembershipRecord.recovery:
           if (!admin) throw const FormatRejected('signer is not an admin');
           final recovery = _device(f['recovery']);

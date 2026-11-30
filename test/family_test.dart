@@ -8,79 +8,18 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:housecairn_mobile/core/sodium_crypto.dart';
-import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/sync/crypto/batch.dart';
-import 'package:housecairn_mobile/sync/crypto/keys.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/family_space.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/family/membership.dart';
 import 'package:housecairn_mobile/sync/family/recovery.dart';
-import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
 
+import 'support/family_fixture.dart';
 import 'support/fixture.dart';
 import 'support/memory_relay.dart';
 import 'support/sync_fixture.dart';
-
-final crypto = SodiumCrypto();
-
-DateTime now() => testNow;
-
-DeviceKeys newKeys() =>
-    DeviceKeys(sign: crypto.signKeyPair(), box: crypto.boxKeyPair());
-
-Matcher rejected(String reason) =>
-    throwsA(isA<FormatRejected>().having((e) => e.reason, 'reason', reason));
-
-/// A phone of the family: its database and engine, and its view of the
-/// space, with the device id of its database.
-class Member {
-  Member(this.phone, this.keys);
-
-  final Phone phone;
-  final DeviceKeys keys;
-  late FamilyDevice family;
-  late SealedRelayTransport transport;
-
-  Uint8List get id => unb64(phone.repo.deviceB64, length: 16);
-
-  static Future<Member> open(int seed) async =>
-      Member(await Phone.open(seed), newKeys());
-
-  void attach(FamilyDevice device) {
-    family = device;
-    transport = SealedRelayTransport(device);
-    phone.on(transport);
-  }
-
-  Future<void> sync() async => phone.sync();
-}
-
-/// The admin [a] invites [joiner], who claims; both see the same code; the
-/// admin admits it.
-Future<void> invite(MemoryRelay relay, Member a, Member joiner) async {
-  final invitation = Invitation.parse(
-    (await a.family.invite('https://relay.example.com')).toText(),
-  );
-  final joining = JoiningPhone(
-    crypto,
-    relay,
-    invitation,
-    id: joiner.id,
-    keys: joiner.keys,
-    name: 'Sam',
-  );
-  final shownOnJoiner = await joining.claim();
-  final (request, shownOnAdmin) = (await a.family.request(invitation))!;
-  expect(shownOnAdmin, shownOnJoiner);
-  expect(shownOnAdmin, matches(RegExp(r'^\d{6}$')));
-  await a.family.admit(request, member: newMemberId);
-  joiner.attach(await joining.join(now: now));
-}
-
-const newMemberId = '0b7f2e3c-1d4a-4c8e-9f10-2a3b4c5d6e7f';
 
 void main() {
   group('membership log (2.5)', () {
@@ -152,12 +91,19 @@ void main() {
       ]);
     });
 
-    test('a device may remove itself', () async {
+    test('a device may remove itself; an admin phone rotates at its next '
+        'reading of the log', () async {
       await other.family.remove(other.id);
+      // Left by itself, it rotates nothing.
+      expect(other.family.state.epoch, 1);
       await admin.family.refreshLog();
       expect(admin.family.state.device(other.id)!.removed, isTrue);
-      // Left by itself, it rotates nothing: an admin phone does.
-      expect(admin.family.state.epoch, 1);
+      expect(admin.family.state.epoch, 2);
+      expect(admin.family.epochKeys.keys, containsAll([1, 2]));
+      await expectLater(
+        other.family.refreshKeys(),
+        throwsA(isA<RelayRefused>()),
+      );
     });
 
     test('a changed byte of a record, a wrong prev or n is refused', () async {
