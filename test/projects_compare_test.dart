@@ -7,7 +7,7 @@
 // in the order of the list, in the currency of their home.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/ui/project_screens.dart';
@@ -19,6 +19,7 @@ import 'support/goldens.dart';
 import 'support/lot2b.dart';
 import 'support/lot3b.dart';
 import 'support/screens_2b.dart';
+import 'support/platform_override.dart';
 
 /// Lot 3b with a second project in the tab In progress of the main home
 /// (planned, with a duration and a season), and two projects in the CHF home.

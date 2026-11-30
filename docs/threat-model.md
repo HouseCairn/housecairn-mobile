@@ -73,6 +73,15 @@ relay that shows different logs to different phones (a fork) is not in v1.
   another phone of the family removes it; the relay refuses it at once; the epoch rotates. What
   it already holds stays readable offline, forever. With no other phone, the recovery code on a
   new phone does the removal.
+- **The keys of sync at rest** (lot 5, `lib/sync/crypto/keys.dart`): the device keys and the
+  epoch keys are in the secure store (`Store`), in one item each, never in the database, an
+  export or a log. They survive an update of the app. On Android they go with the app's data at
+  an uninstall. The iOS Keychain keeps the items of an app that was removed, so the app keeps an
+  install mark, 16 random bytes, in its own files (deleted with the app) and with the keys: keys
+  found without the mark of this install are an earlier install's, and are deleted before new
+  ones are made. In memory, a key read for a format is a Dart list the app cannot wipe; the
+  buffers given to libsodium are wiped after each call
+  ([ADR 0016](adr/0016-libsodium-binding.md)).
 - Without sync, a lost phone is lost data unless an export exists.
 
 ### Removed member

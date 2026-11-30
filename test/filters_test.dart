@@ -4,7 +4,7 @@
 // D13): All, Done (the history) and Stock, with the one component they share.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/design/filters.dart';
 import 'package:housecairn_mobile/domain/day.dart';
@@ -20,6 +20,7 @@ import 'support/lot2b.dart';
 import 'support/lot3a.dart';
 import 'support/lot3c.dart';
 import 'support/screens_2b.dart';
+import 'support/platform_override.dart';
 
 Finder _tab(String key, String label) =>
     find.descendant(of: find.byKey(Key(key)), matching: find.text(label));

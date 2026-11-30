@@ -8,7 +8,7 @@
 // contractor that is no longer in the home shows None.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/database.dart' show uuidBytes;
 import 'package:housecairn_mobile/design/adaptive.dart';
 import 'package:housecairn_mobile/ui/item_screens.dart';
@@ -23,6 +23,7 @@ import 'support/arb.dart';
 import 'support/goldens.dart';
 import 'support/lot2b.dart';
 import 'support/whole_choice.dart';
+import 'support/platform_override.dart';
 
 void main() {
   setUpAll(() async {

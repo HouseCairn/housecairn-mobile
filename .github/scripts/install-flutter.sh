@@ -3,29 +3,47 @@
 # third-party action (the actions allowed in the organisation are GitHub's own
 # and a few named ones).
 #
-# Usage: .github/scripts/install-flutter.sh <archive directory>
+# Usage: .github/scripts/install-flutter.sh <archive directory> [diagnostic]
 #
 # The archive is downloaded into <archive directory> unless it is already
 # there (restored by actions/cache), then checked against the SHA-256 written
 # below, on every run, cached or not: a cache entry is never trusted as is.
 # The SDK is extracted into $RUNNER_TEMP/flutter and its bin directory added
-# to $GITHUB_PATH. The version and the checksums come from the official
-# release lists, read on 2026-11-14:
+# to $GITHUB_PATH. The versions and the checksums come from the official
+# release lists, read on 2026-11-30:
 #   https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json
 #   https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json
-# (entry "3.50.0", channel stable, Dart 3.14.0). To update: change VERSION and
-# the two checksums together, from those files, in one pull request; the
+#
+# The app's version is 3.47.9 (channel stable, Dart 3.13.7), the last stable
+# release before 3.50: the `sodium` package does not build for iOS with Dart
+# 3.14 yet (docs/adr/0016-libsodium-binding.md). With the second argument
+# `diagnostic`, the script installs 3.50.0 (Dart 3.14.0) instead, for the
+# diagnostic job of ci.yml only. To update: change a version and its two
+# checksums together, from those files, in one pull request; the app's
 # version is also the `flutter:` constraint of pubspec.yaml.
 set -euo pipefail
 
-VERSION=3.50.0
 BASE=https://storage.googleapis.com/flutter_infra_release/releases
+case "${2:-app}" in
+  app)
+    VERSION=3.47.9
+    LINUX_SHA256=25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
+    MACOS_ARM64_SHA256=6545b85938745dc5070e9faf2adf70233c1811009d87fe6d27bfcda5a04b7698
+    ;;
+  diagnostic)
+    VERSION=3.50.0
+    LINUX_SHA256=6ea2d806fd57269ae783e6788e2a81fc26eaad782f1e0d0ff38623bb765ff9f5
+    MACOS_ARM64_SHA256=ed2d08a3e3c023e84cbe9316d21bd88fda6ee9552f90c1eb4da41a07c170fb35
+    ;;
+  *) echo "usage: install-flutter.sh <archive directory> [diagnostic]" >&2; exit 2 ;;
+esac
 LINUX_ARCHIVE=stable/linux/flutter_linux_${VERSION}-stable.tar.xz
-LINUX_SHA256=6ea2d806fd57269ae783e6788e2a81fc26eaad782f1e0d0ff38623bb765ff9f5
 MACOS_ARM64_ARCHIVE=stable/macos/flutter_macos_arm64_${VERSION}-stable.zip
-MACOS_ARM64_SHA256=ed2d08a3e3c023e84cbe9316d21bd88fda6ee9552f90c1eb4da41a07c170fb35
 
-[ "$#" -eq 1 ] || { echo "usage: install-flutter.sh <archive directory>" >&2; exit 2; }
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  echo "usage: install-flutter.sh <archive directory> [diagnostic]" >&2
+  exit 2
+fi
 dir=$1
 mkdir -p "$dir"
 

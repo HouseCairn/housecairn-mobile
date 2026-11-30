@@ -2,7 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/design/brand.dart';
 import 'package:housecairn_mobile/design/icons.dart';
 import 'package:housecairn_mobile/design/tokens.dart';
@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/app.dart';
 import 'support/fixture.dart';
+import 'support/platform_override.dart';
 
 /// The brand and the help button in the bar of the five section roots, as the
 /// web shows them on a phone (`shell/brand.html`, `shell/help_link.html`,

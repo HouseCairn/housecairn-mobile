@@ -755,6 +755,12 @@ removal and rotation; recovery code; members and assignment; encrypted export an
 **Device**: QR invitation between an Android phone and an iPhone; keys survive an app update and
 are gone after uninstall; the export file is shared to and imported from the Files app.
 
+**Split in two pull requests.** Lot 5a: libsodium ([ADR 0016](adr/0016-libsodium-binding.md)),
+the device keys in the secure store, the epoch keys and their envelope, the batch, snapshot,
+blob and backup formats, their vectors and tampering tests, wired to nothing. Lot 5b: the
+membership log, the invitation, removal and rotation, the recovery code, members and assignment,
+the export and import, and the export compliance answer.
+
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
 

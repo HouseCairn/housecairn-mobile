@@ -14,7 +14,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/database.dart' show uuidBytes;
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/domain/guide.dart';
@@ -30,6 +30,7 @@ import 'support/goldens.dart';
 import 'support/lot2b.dart';
 import 'support/lot3a.dart';
 import 'whole_words_bar_tabs_test.dart' show expectWholeWords;
+import 'support/platform_override.dart';
 
 /// Makes [homeId] a home of a server where the account only reads.
 Future<void> _readOnly(Repository r, String homeId) =>

@@ -13,7 +13,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/domain/guide.dart';
@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/app.dart';
 import 'support/goldens.dart';
+import 'support/platform_override.dart';
 
 final guide = parseGuide(File('design/guide.json').readAsStringSync());
 

@@ -9,7 +9,7 @@
 // and review every changed image in the pull request.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:material_ui/material_ui.dart';
 
 import 'projects_compare_test.dart' show Compared, reveal, tapKey;
@@ -17,6 +17,7 @@ import 'support/app.dart';
 import 'support/goldens.dart';
 import 'support/lot3b.dart' show openSection;
 import 'support/screens_2b.dart' show labels;
+import 'support/platform_override.dart';
 
 void main() {
   setUpAll(() async {

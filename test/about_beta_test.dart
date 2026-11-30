@@ -10,7 +10,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/design/icons.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/version.dart';
@@ -19,6 +19,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'support/app.dart';
 import 'support/goldens.dart';
+import 'support/platform_override.dart';
 
 const _label = {
   'en': (

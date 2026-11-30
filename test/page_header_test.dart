@@ -2,13 +2,14 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/ui/report_screens.dart';
 import 'package:housecairn_mobile/ui/task_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/app.dart';
+import 'support/platform_override.dart';
 
 /// The header of a screen and More (design/patterns.md of the web, "Header"
 /// and "More"; lots D4 and D6).

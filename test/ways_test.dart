@@ -641,6 +641,9 @@ void main() {
         'lib/core/photo_source.dart',
         'lib/data/repository.dart',
         'lib/main.dart',
+        // The install mark of the keys of sync, a file of the app that goes
+        // with it (lot 5a, lib/sync/crypto/keys.dart); no connection.
+        'lib/sync/crypto/install_mark_io.dart',
         // The third way (lot 4b): requests to the address typed, nothing
         // else (test/server_transport_test.dart).
         'lib/sync/server_http_io.dart',
