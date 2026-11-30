@@ -17,7 +17,8 @@ Facts were read on 2026-11-14 from the pub.dev API (`/api/packages/<name>`, `/sc
 
 ## Decision
 
-**Flutter stable** (3.50 at the time of writing, <https://docs.flutter.dev/release/archive>),
+**Flutter stable** (3.50 at the time of writing, <https://docs.flutter.dev/release/archive>;
+held at 3.47.9 from lot 5a until a fixed `sodium` release, see [ADR 0016](0016-libsodium-binding.md)),
 Dart 3, Material 3 widgets with the Housecairn design tokens. No web or desktop build in v1.
 
 | Need | Package | Version, date | Publisher | License | Platforms | Page |
@@ -26,7 +27,8 @@ Dart 3, Material 3 widgets with the Housecairn design tokens. No web or desktop 
 | Typed SQLite, migrations | drift | 2.35.4, 2026-11-08 | simonbinder.eu (verified), Flutter Favorite | MIT | Android, iOS, others | <https://pub.dev/packages/drift> |
 | Opening the database in Flutter | drift_flutter | 0.3.1, 2026-07-11 | simonbinder.eu | MIT | Android, iOS, others | <https://pub.dev/packages/drift_flutter> |
 | SQLite itself, bundled by build hooks | sqlite3 | 3.9.1, 2026-11-08 | simonbinder.eu | MIT | Android, iOS, others | <https://pub.dev/packages/sqlite3> |
-| Cryptography (libsodium 1.0.22, built by hooks; pinned by [ADR 0016](0016-libsodium-binding.md)) | sodium | 4.1.2+1, 2026-10-27 (4.1.5 from lot 5) | skycoder42.de (verified) | BSD-3-Clause, ISC | Android, iOS, others | <https://pub.dev/packages/sodium> |
+| Cryptography (libsodium 1.0.22, built by hooks; pinned by [ADR 0016](0016-libsodium-binding.md)) | sodium | 4.1.2+1, 2026-10-27 | skycoder42.de (verified) | BSD-3-Clause, ISC | Android, iOS, others | <https://pub.dev/packages/sodium> |
+| Unicode NFC of the backup passphrase ([protocol.md](../protocol.md) section 5, lot 5a) | unorm_dart | 0.3.3, 2026-10-04 (Unicode 18) | unverified publisher | MIT | all (pure Dart, no dependency) | <https://pub.dev/packages/unorm_dart> |
 | Keys at rest (Keychain, Android Keystore) | flutter_secure_storage | 11.2.0, 2026-09-16 | steenbakker.dev | BSD-3-Clause | Android, iOS, others | <https://pub.dev/packages/flutter_secure_storage> |
 | Local notifications | flutter_local_notifications | 23.0.2, 2026-11-13 | dexterx.dev, Flutter Favorite | BSD-3-Clause | Android, iOS, others | <https://pub.dev/packages/flutter_local_notifications> |
 | Time zone database | timezone | 0.11.2, 2026-10-12 | labs.dart.dev | BSD-2-Clause | all | <https://pub.dev/packages/timezone> |

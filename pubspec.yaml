@@ -4,8 +4,8 @@ publish_to: 'none'
 version: 0.6.0+1
 
 environment:
-  sdk: ^3.14.0
-  flutter: 3.50.0
+  sdk: ^3.13.0
+  flutter: 3.47.9
 
 # Every package here is listed in docs/adr/0001-flutter-stack-and-packages.md.
 # Lot 1 takes only what it uses; the others come with their lots. Every
@@ -47,7 +47,11 @@ dependencies:
   # libsodium for the formats of docs/protocol.md (lot 5,
   # docs/adr/0016-libsodium-binding.md): built from the source archive the
   # package carries, whose digest test/sodium_source_test.dart checks.
-  sodium: 4.1.5
+  # 4.1.2+1, the last release for Dart 3.13 (Flutter 3.47): see ADR 0016 for
+  # why the app stays on Flutter 3.47.9 until a fixed release.
+  sodium: 4.1.2+1
+  # Unicode NFC of the backup passphrase (docs/protocol.md section 5).
+  unorm_dart: 0.3.3
 
 dev_dependencies:
   flutter_test:

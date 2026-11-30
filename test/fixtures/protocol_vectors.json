@@ -368,5 +368,43 @@
     "passphrase": "correct horse battery staple, ete"
    }
   ]
+ },
+ "backup_passphrase": {
+  "about": "Section 5: non-ASCII spaces to U+0020, NFC, UTF-8 (RFC 8265 OpaqueString); every case gives the same key",
+  "salt": "cf45b7aad8b83e64ac09d69a008b2d27",
+  "opslimit": 2,
+  "memlimit": 67108864,
+  "valid": [
+   {
+    "name": "composed accents (NFC)",
+    "text_utf8": "48c3a96cc3a86e652c20c3a0206c27c3a974c3a9",
+    "prepared": "48c3a96cc3a86e652c20c3a0206c27c3a974c3a9",
+    "key": "62abd4b1b49420ca07d73f82632974924b2a6f7224f630db825ca1bf961d8b82"
+   },
+   {
+    "name": "decomposed accents (NFD)",
+    "text_utf8": "4865cc816c65cc806e652c2061cc80206c2765cc817465cc81",
+    "prepared": "48c3a96cc3a86e652c20c3a0206c27c3a974c3a9",
+    "key": "62abd4b1b49420ca07d73f82632974924b2a6f7224f630db825ca1bf961d8b82"
+   },
+   {
+    "name": "no-break space and NFD",
+    "text_utf8": "4865cc816c65cc806e652cc2a061cc80206c2765cc817465cc81",
+    "prepared": "48c3a96cc3a86e652c20c3a0206c27c3a974c3a9",
+    "key": "62abd4b1b49420ca07d73f82632974924b2a6f7224f630db825ca1bf961d8b82"
+   },
+   {
+    "name": "ideographic and narrow no-break spaces",
+    "text_utf8": "48c3a96cc3a86e652ce38080c3a0e280af6c27c3a974c3a9",
+    "prepared": "48c3a96cc3a86e652c20c3a0206c27c3a974c3a9",
+    "key": "62abd4b1b49420ca07d73f82632974924b2a6f7224f630db825ca1bf961d8b82"
+   }
+  ],
+  "reject": [
+   {
+    "why": "empty passphrase",
+    "text_utf8": ""
+   }
+  ]
  }
 }

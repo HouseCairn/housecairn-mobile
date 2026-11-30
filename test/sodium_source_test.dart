@@ -17,11 +17,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/core/sodium_crypto.dart';
 
 /// The version of `sodium` in pubspec.yaml and pubspec.lock.
-const sodiumVersion = '4.1.5';
+const sodiumVersion = '4.1.2+1';
 
 /// SHA-256 of `3rdparty/libsodium-1.0.22-stable.tar.gz` of that version.
 const archiveSha256 =
-    'b9d1e8406c2128bcd32e4452ed98043af658186ce78827d64e8ccb38dc549c59';
+    '5d829f95ea7be72eedf373b197f01df765171da80619b1291692d3f854e10e46';
 
 /// The minisign key of libsodium's releases
 /// (https://libsodium.gitbook.io/doc/installation, "Integrity checking").

@@ -137,13 +137,22 @@ The merged state of the space, so that a new phone need not replay every batch.
 
 `header` = `{"v": 1, "space", "epoch", "device", "covers": pos, "vv": {device_b64: seq}, "sv"}`:
 `covers` is the last relay position merged; `vv` the last `seq` merged per device. Stream key =
-snapshot key; additional data of the first chunk = the bytes before it (magic to stream header
-included), of the others empty. `signature` = `sign(device signing key, everything above)`, by
-the header's `device`, as for a batch. Plaintext is JSON lines,
+snapshot key. Plaintext is JSON lines,
 one per row: `{"t", "h", "id", "f": {field: [value, hlc, device_b64]}}`, tombstones included,
 then the space settings. Rows of a purged home are not written; the purged homes are those of
-the membership log; it is not padded. Chunks of 64 KiB of plaintext, the last one holding the
+the membership log. Chunks of 64 KiB of plaintext, the last one holding the
 rest (empty only when the plaintext is) and tagged `FINAL`, every other one tagged as a message.
+
+Two readings of this section, written explicitly in lot 5a and accepted by the maintainer,
+**to be confirmed by the external cryptographic review**:
+
+- **Signature.** The snapshot is signed by the device named in its header's `device`:
+  `signature = sign(that device's signing key, every byte before the signature)` (magic,
+  header length, header, stream header and all chunks). A receiver verifies it against that
+  device's key in the membership log, as for a batch.
+- **Additional data and padding.** Only the first chunk carries additional data: the bytes
+  before it (magic to stream header included). Every other chunk has empty additional data.
+  The plaintext is not padded.
 
 ### 2.5 Membership log
 
@@ -518,4 +527,12 @@ and size of each entry), `data/<app>.json` (rows with `h`, every field and its c
 tombstones included; `family.member` and `family.settings` without `h`) and
 `files/<blob id>` (plaintext of each file). Chunks of 64 KiB of plaintext, as in section 2.4, the
 last one tagged `FINAL`; no chunk has additional data (the salt and the limits are bound to the
-key that opens them). The passphrase is the UTF-8 bytes of the text typed, unchanged.
+key that opens them).
+
+The passphrase is prepared before `pwhash` as the `OpaqueString` profile of RFC 8265
+(section 4.2) does for a password: every non-ASCII space (Unicode general category `Zs`) is
+mapped to U+0020, then the text is normalized to Unicode NFC; `passphrase` is the UTF-8 bytes
+of the result. The same passphrase typed with composed or decomposed accents (NFC or NFD, as
+keyboards and systems differ) therefore opens the same file. An empty passphrase is refused.
+The `FreeformClass` check of RFC 8264 (which refuses, for example, control characters) is not
+applied: such characters are kept as typed.

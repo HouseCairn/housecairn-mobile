@@ -1,4 +1,4 @@
-# 0016. libsodium through `sodium` 4.1.5, built from the source archive it carries
+# 0016. libsodium through `sodium` 4.1.2+1, built from the source archive it carries
 
 - Status: proposed, amends 0001
 - Date: 2026-11-29
@@ -18,8 +18,8 @@ the package archive, and the GitHub API of its repository.
 
 ## Decision
 
-**`sodium` 4.1.5** (published 2026-11-20, publisher `skycoder42.de`, verified; BSD-3-Clause, with
-libsodium under ISC; 160 of 160 pub points; Android, iOS and the desktop platforms;
+**`sodium` 4.1.2+1** (published 2026-10-27, publisher `skycoder42.de`, verified; BSD-3-Clause,
+with libsodium under ISC; 160 of 160 pub points; Android, iOS and the desktop platforms;
 <https://pub.dev/packages/sodium>, source <https://github.com/Skycoder42/libsodium_dart_bindings>,
 last push 2026-11-25, not archived). It binds **libsodium 1.0.22**.
 
@@ -28,11 +28,21 @@ last push 2026-11-25, not archived). It binds **libsodium 1.0.22**.
   for Android, Xcode for iOS, and the host compiler for `flutter test`. The app gets the same
   library on every platform, built from the same source, and nothing is downloaded at build
   time.
-- **4.1.5 and not 4.1.5+1** (2026-11-24): 4.1.5+1 only replaces the libsodium archive by a later
-  `stable` snapshot, and it is younger than the seven days of the dependency rule
-  ([ADR 0001](0001-flutter-stack-and-packages.md), "Consequences"). Dependabot proposes it once it
-  is old enough; its update must change the pinned digest below, so it is reviewed as a change of
-  native code.
+- **4.1.2+1, and Flutter 3.47.9 for the whole app, until a fixed release.** 4.1.5 was tried
+  first: with it, `flutter build ios` failed on the CI runner (macOS 15) with Flutter 3.50.0, while
+  the Android build passed. The cause is the upstream issue
+  <https://github.com/Skycoder42/libsodium_dart_bindings/issues/245> ("Cannot build on MAC with
+  Flutter 3.50.0", open): Dart 3.14 starts processes with `posix_spawn` on macOS, which resolves a
+  relative executable against the parent's working directory, and the hook starts libsodium's
+  `./configure` by that relative path (`lib/src/hooks/sodium_builder/automake_builder.dart`, the
+  same line in 4.1.2+1 and 4.1.5). Every `sodium` release from 4.1.4 on requires Dart 3.14, so
+  the app goes back to Flutter 3.47.9 (Dart 3.13.7, the last stable release before 3.50) and to
+  4.1.2+1, the last `sodium` release for Dart 3.13; the job "iOS build, Flutter 3.50
+  (diagnostic)" of `.github/workflows/ci.yml` builds the same code with Flutter 3.50.0 and keeps
+  the hook's log, which shows the failure. No copy or fork of libsodium or of the package is
+  made. **Condition to go back up**: a release of `sodium` on pub.dev that starts `configure` by
+  an absolute path (the fix proposed in the issue), then Flutter, `sodium` and this record move
+  together in one pull request, once the diagnostic job passes.
 - **The raw bindings** (`package:sodium/sodium.ffi.dart`, `LibSodiumFFI`) are used, not the
   high-level API: `SodiumCrypto` (`lib/core/sodium_crypto.dart`) implements the app's `Crypto`
   interface with one libsodium call per method, synchronously, on buffers from `sodium_malloc`
@@ -40,20 +50,19 @@ last push 2026-11-25, not archived). It binds **libsodium 1.0.22**.
   wraps keys in its own objects; the formats read chunk by chunk and need the tag of each chunk.
 - **New packages in the lock file**: `sodium` itself, and three transitive packages it brings,
   `freezed_annotation` 3.1.0 (MIT), `html` 0.15.7 (MIT) and `csslib` 1.0.2 (BSD-3-Clause), all
-  older than seven days; `tool/check_licenses.dart` accepts all four without a new exception
-  (174 packages checked, 0 refused).
+  older than seven days; `tool/check_licenses.dart` accepts them without a new exception.
 
 **How the native code is verified.**
 
 1. `pubspec.lock` pins the SHA-256 of the package archive
-   (`3c6addc11118a27191d21b73548debb8632d63e9218c8dfc623d61585236bcc1`); `flutter pub get
+   (`ecfcfc444ba1651c9b58cb3a84c6d925ab86c6206e40ab1ce0f5d674207d15d2`); `flutter pub get
    --enforce-lockfile` in CI refuses any other archive.
 2. `test/sodium_source_test.dart` pins the SHA-256 of the libsodium archive inside it
-   (`b9d1e8406c2128bcd32e4452ed98043af658186ce78827d64e8ccb38dc549c59`) and checks its minisign
+   (`5d829f95ea7be72eedf373b197f01df765171da80619b1291692d3f854e10e46`) and checks its minisign
    signature (`.minisig` next to it) with the key libsodium publishes for its releases,
    `RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3`
    (<https://libsodium.gitbook.io/doc/installation>, "Integrity checking"). The signature was also
-   checked outside the app, with Python's `cryptography`, before this record was written. The
+   checked outside the app, with PyNaCl, before this record was written (signed 2026-10-26). The
    test checks it with the libsodium just built from that archive: it proves that the archive is
    the signed one, not that the compiler did its work right.
 3. `test/protocol_vectors_test.dart` checks the built library against vectors made by another

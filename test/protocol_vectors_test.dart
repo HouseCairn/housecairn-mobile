@@ -364,7 +364,7 @@ void main() {
       for (final c in cases) {
         final key = crypto.pwhash(
           length: 32,
-          passphrase: utf8.encode(c['passphrase']! as String),
+          passphrase: Backup.preparePassphrase(c['passphrase']! as String),
           salt: hex(c['salt']),
           opsLimit: c['opslimit']! as int,
           memLimit: c['memlimit']! as int,
@@ -402,6 +402,67 @@ void main() {
         expect(
           () => open(hex(c['bytes']), reject['passphrase']! as String),
           throwsA(isA<WrongPassphrase>()),
+        );
+      }
+    });
+  });
+
+  group('backup passphrase (5)', () {
+    final b = m(vectors['backup_passphrase']);
+    final cases = list(b['valid']);
+    String typed(Map<String, Object?> c) => utf8.decode(hex(c['text_utf8']));
+
+    test('is prepared as the vectors say, and every case gives one key', () {
+      expect(typed(cases[0]), isNot(typed(cases[1])), reason: 'NFC and NFD');
+      for (final c in cases) {
+        final prepared = Backup.preparePassphrase(typed(c));
+        expect(toHex(prepared), c['prepared'], reason: c['name']! as String);
+        final key = crypto.pwhash(
+          length: 32,
+          passphrase: prepared,
+          salt: hex(b['salt']),
+          opsLimit: b['opslimit']! as int,
+          memLimit: b['memlimit']! as int,
+        );
+        expect(toHex(key), c['key'], reason: c['name']! as String);
+      }
+    });
+
+    test(
+      'a backup made with NFD opens with NFC, one made with NFC with NFD',
+      () {
+        final limits = (ops: b['opslimit']! as int, mem: b['memlimit']! as int);
+        final plaintext = Uint8List.fromList(utf8.encode('PK backup'));
+        for (final (made, opened) in [
+          (typed(cases[1]), typed(cases[0])),
+          (typed(cases[0]), typed(cases[2])),
+        ]) {
+          final data = Backup.encode(
+            crypto,
+            passphrase: made,
+            plaintext: plaintext,
+            opsLimit: limits.ops,
+            memLimit: limits.mem,
+          );
+          expect(
+            Backup.open(
+              crypto,
+              data,
+              passphrase: opened,
+              maxOps: limits.ops,
+              maxMem: limits.mem,
+            ),
+            plaintext,
+          );
+        }
+      },
+    );
+
+    test('an empty passphrase is refused', () {
+      for (final reject in list(b['reject'])) {
+        expect(
+          () => Backup.preparePassphrase(typed(reject)),
+          throwsArgumentError,
         );
       }
     });

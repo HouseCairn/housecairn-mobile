@@ -22,6 +22,13 @@ checks. The committed file was made once:
 
     uv run --no-project --with pynacl==1.6.2 python tool/protocol_vectors.py \\
         test/fixtures/protocol_vectors.json
+
+The section `backup_passphrase` (the preparation of the passphrase, section 5) was
+added afterwards with `--add-only`, which reads the committed file and writes only
+the sections it does not have yet, so that the others keep their bytes:
+
+    uv run --no-project --with pynacl==1.6.2 python tool/protocol_vectors.py \\
+        --add-only test/fixtures/protocol_vectors.json
 """
 
 import argparse
@@ -30,6 +37,7 @@ import hashlib
 import json
 import struct
 import sys
+import unicodedata
 
 import nacl
 import nacl.bindings as sb
@@ -173,8 +181,23 @@ def blob(space, blob_id, key, data) -> bytes:
     return b"HCF1" + headers[0] + chunks
 
 
+# Unicode general category Zs, U+0020 excepted.
+NON_ASCII_SPACES = "\u00a0\u1680" + "".join(chr(c) for c in range(0x2000, 0x200B)) + "\u202f\u205f\u3000"
+
+
+def prepare_passphrase(text: str) -> bytes:
+    """Section 5, after RFC 8265 OpaqueString: non-ASCII spaces to U+0020, then NFC,
+    then UTF-8. Empty is refused."""
+    assert all(unicodedata.category(c) == "Zs" for c in NON_ASCII_SPACES)
+    mapped = "".join(" " if c in NON_ASCII_SPACES else c for c in text)
+    out = unicodedata.normalize("NFC", mapped)
+    if not out:
+        raise ValueError("empty passphrase")
+    return out.encode("utf-8")
+
+
 def backup(passphrase: str, salt: bytes, ops: int, mem: int, plaintext: bytes) -> tuple[bytes, bytes]:
-    key = nacl.pwhash.argon2id.kdf(32, passphrase.encode("utf-8"), salt, opslimit=ops, memlimit=mem)
+    key = nacl.pwhash.argon2id.kdf(32, prepare_passphrase(passphrase), salt, opslimit=ops, memlimit=mem)
     headers: list = []
     chunks = stream_chunks(key, plaintext, b"", headers)
     head = b"HCBK" + bytes([1]) + salt + struct.pack(">QQ", ops, mem)
@@ -208,6 +231,8 @@ def cut(length: int, why: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("output")
+    parser.add_argument("--add-only", action="store_true",
+                        help="keep the sections of the existing file, write only the missing ones")
     args = parser.parse_args()
 
     space = label("space id", 16)
@@ -395,6 +420,38 @@ def main() -> None:
             {"why": "wrong passphrase", "case": 1, "passphrase": "correct horse battery staple, ete"},
         ],
     }
+
+    # Section 5: the preparation of the passphrase. The typed text is given as
+    # UTF-8 hex too, since an editor may normalize the JSON string itself.
+    ops_i, mem_i = nacl.pwhash.argon2id.OPSLIMIT_INTERACTIVE, nacl.pwhash.argon2id.MEMLIMIT_INTERACTIVE
+    salt = label("backup passphrase salt", 16)
+    composed = unicodedata.normalize("NFC", "Hélène, à l'été")
+    typed = [
+        ("composed accents (NFC)", composed),
+        ("decomposed accents (NFD)", unicodedata.normalize("NFD", composed)),
+        ("no-break space and NFD", unicodedata.normalize("NFD", "Hélène,\u00a0à l'été")),
+        ("ideographic and narrow no-break spaces", "Hélène,\u3000à\u202fl'été"),
+    ]
+    assert typed[0][1] != typed[1][1]
+    cases = []
+    for name, text in typed:
+        prepared = prepare_passphrase(text)
+        key = nacl.pwhash.argon2id.kdf(32, prepared, salt, opslimit=ops_i, memlimit=mem_i)
+        cases.append({"name": name, "text_utf8": text.encode("utf-8").hex(), "prepared": prepared.hex(),
+                      "key": key.hex()})
+    assert len({c["key"] for c in cases}) == 1, "every case must give the same key"
+    vectors["backup_passphrase"] = {
+        "about": "Section 5: non-ASCII spaces to U+0020, NFC, UTF-8 (RFC 8265 OpaqueString); "
+                 "every case gives the same key",
+        "salt": salt.hex(), "opslimit": ops_i, "memlimit": mem_i,
+        "valid": cases,
+        "reject": [{"why": "empty passphrase", "text_utf8": ""}],
+    }
+
+    if args.add_only:
+        with open(args.output, encoding="utf-8") as existing:
+            kept = json.load(existing)
+        vectors = {**kept, **{k: v for k, v in vectors.items() if k not in kept}}
 
     with open(args.output, "w", encoding="utf-8") as out:
         json.dump(vectors, out, indent=1, ensure_ascii=False)

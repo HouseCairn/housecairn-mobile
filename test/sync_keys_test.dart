@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/core/sodium_crypto.dart';
+import 'package:housecairn_mobile/sync/crypto/install_mark_io.dart';
 import 'package:housecairn_mobile/sync/crypto/keys.dart';
 
 import 'support/server_fake.dart' show MemoryStore;

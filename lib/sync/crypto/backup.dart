@@ -3,6 +3,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:unorm_dart/unorm_dart.dart' as unorm;
+
 import '../../core/crypto.dart';
 import 'wire.dart';
 
@@ -21,8 +23,7 @@ import 'wire.dart';
 /// The section says nothing of additional data: the chunks have none, and
 /// the header is bound to the key all the same, since the salt and the
 /// limits make it (a changed byte gives another key, and the first chunk
-/// does not open). The passphrase is taken as the UTF-8 bytes of the text
-/// typed, unchanged.
+/// does not open). The passphrase is prepared by [preparePassphrase].
 class Backup {
   Backup._();
 
@@ -32,6 +33,26 @@ class Backup {
   /// Bytes before the first chunk.
   static const headerBytes = 4 + 1 + 16 + 8 + 8 + streamHeaderBytes;
 
+  /// The bytes of [text] given to `pwhash`, as section 5 prepares them after
+  /// the `OpaqueString` profile of RFC 8265: every non-ASCII space (Unicode
+  /// category `Zs`) becomes U+0020, then the text is normalized to NFC, then
+  /// encoded in UTF-8. A passphrase typed with decomposed accents (NFD) thus
+  /// gives the same key as the composed one. The `FreeformClass` check of
+  /// RFC 8264 is not applied. Throws [ArgumentError] for an empty passphrase.
+  static Uint8List preparePassphrase(String text) {
+    final spaced = text.replaceAll(_nonAsciiSpace, ' ');
+    final normalized = unorm.nfc(spaced);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(text, 'passphrase', 'empty');
+    }
+    return Uint8List.fromList(utf8.encode(normalized));
+  }
+
+  /// Unicode general category Zs, U+0020 excepted (Unicode 18).
+  static final _nonAsciiSpace = RegExp(
+    '[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]',
+  );
+
   static Uint8List encode(
     Crypto crypto, {
     required String passphrase,
@@ -40,10 +61,11 @@ class Backup {
     required int memLimit,
     Uint8List? salt,
   }) {
+    final prepared = preparePassphrase(passphrase);
     final s = salt ?? crypto.randomBytes(16);
     final key = crypto.pwhash(
       length: 32,
-      passphrase: utf8.encode(passphrase),
+      passphrase: prepared,
       salt: s,
       opsLimit: opsLimit,
       memLimit: memLimit,
@@ -64,7 +86,7 @@ class Backup {
     }
   }
 
-  /// The plaintext of [bytes]. A wrong passphrase, or a file changed in its
+  /// The plaintext of [bytes]. A wrong or empty passphrase, or a file changed in its
   /// header or its first chunk, throws [WrongPassphrase]; a file changed or
   /// cut further on throws [FormatRejected]. Nothing is returned before the
   /// `FINAL` chunk opened. Limits above [maxOps] and [maxMem] (libsodium's
@@ -94,11 +116,17 @@ class Backup {
     if (r.remaining < streamOverhead) {
       throw const FormatRejected('backup has no chunk');
     }
+    final Uint8List prepared;
+    try {
+      prepared = preparePassphrase(passphrase);
+    } on ArgumentError {
+      throw const WrongPassphrase();
+    }
     final Uint8List key;
     try {
       key = crypto.pwhash(
         length: 32,
-        passphrase: utf8.encode(passphrase),
+        passphrase: prepared,
         salt: Uint8List.fromList(salt),
         opsLimit: ops,
         memLimit: mem,

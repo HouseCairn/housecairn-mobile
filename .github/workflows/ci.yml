@@ -326,3 +326,72 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$app/Info.plist" | grep -qx AppIcon
           xcrun assetutil --info "$app/Assets.car" | grep -E '"Name" : "AppIcon"' | sort | uniq -c
           xcrun assetutil --info "$app/Assets.car" | grep -q '"Name" : "AppIcon"'
+
+  ios-flutter-3-50:
+    # Diagnostic, not a required check: the same code built for iOS with
+    # Flutter 3.50.0 (Dart 3.14.0), which the app cannot use yet
+    # (docs/adr/0016-libsodium-binding.md, upstream issue
+    # https://github.com/Skycoder42/libsodium_dart_bindings/issues/245). The
+    # build is expected to fail; the job passes either way, says in its
+    # summary what the log shows, and keeps the verbose log 14 days. Once a
+    # fixed `sodium` release builds here, the app moves to Flutter 3.50 and
+    # this job goes away, in the same pull request.
+    name: iOS build, Flutter 3.50 (diagnostic)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache the Flutter archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/housecairn-ci/flutter-archives
+          key: flutter-archive-diagnostic-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/scripts/install-flutter.sh') }}
+      - name: Install Flutter 3.50.0 (pinned, checksum verified)
+        run: .github/scripts/install-flutter.sh "$HOME/.cache/housecairn-ci/flutter-archives" diagnostic
+      - name: Resolve the locked packages with Flutter 3.50.0
+        # pubspec.yaml pins Flutter 3.47.9: only that constraint changes here.
+        # The locked versions stay; --enforce-lockfile cannot be used, since
+        # the `sdks` section of the lock file changes with the constraint.
+        run: |
+          sed -i '' 's/^  flutter: 3\.47\.9$/  flutter: 3.50.0/' pubspec.yaml
+          grep -n '^  flutter: 3.50.0$' pubspec.yaml
+          flutter pub get
+          git diff --stat -- pubspec.lock
+      - name: Build for iOS without signing (verbose, with the debug log of the sodium hook)
+        id: build
+        continue-on-error: true
+        env:
+          NIX_HOOKS_ENABLE_DEBUG_LOGGING: "1"
+        run: |
+          xcodebuild -version
+          flutter build ios --release --no-codesign -v 2>&1 | tee "$RUNNER_TEMP/ios-flutter-3.50.log"
+      - name: What the log shows
+        if: ${{ !cancelled() }}
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          log="$RUNNER_TEMP/ios-flutter-3.50.log"
+          echo "Outcome of the build step: $BUILD_OUTCOME"
+          grep -n -E -B4 -A14 'ProcessException' "$log" | head -n 120 || echo "No ProcessException in the log."
+          {
+            echo "## iOS build with Flutter 3.50.0 (diagnostic)"
+            echo
+            echo "Outcome of the build step: $BUILD_OUTCOME"
+            echo
+            echo '```'
+            grep -n -E 'ProcessException|Command: |configure|libsodium|sodium' "$log" | grep -v -E '^[0-9]+:\s*$' | head -n 60 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the verbose log (14 days)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-flutter-3.50-build-log
+          path: ${{ runner.temp }}/ios-flutter-3.50.log
+          retention-days: 14
+          if-no-files-found: warn

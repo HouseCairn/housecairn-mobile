@@ -88,10 +88,25 @@ void main() {
             '${platform.name.toLowerCase()}_${locale}_${width.toInt()}_x${scale.toInt()}';
 
         Future<void> start(WidgetTester tester) async {
-          debugDefaultTargetPlatformOverride = platform;
-          addTearDown(() => debugDefaultTargetPlatformOverride = null);
           await onPhone(tester, textScale: scale, width: width, height: 760);
           await openGuide(tester, locale);
+        }
+
+        // The platform override is undone at the end of the body, before
+        // the framework checks its debug variables: Flutter 3.47 checks
+        // them before the callbacks of addTearDown.
+        void golden(
+          String description,
+          Future<void> Function(WidgetTester tester) body,
+        ) {
+          testWidgets(description, (tester) async {
+            debugDefaultTargetPlatformOverride = platform;
+            try {
+              await body(tester);
+            } finally {
+              debugDefaultTargetPlatformOverride = null;
+            }
+          });
         }
 
         Future<void> capture(WidgetTester tester, String file) async {
@@ -106,7 +121,7 @@ void main() {
         // title: the captures scroll down to what they are about.
         final narrow = width < 390;
 
-        testWidgets('the guide, $name', (tester) async {
+        golden('the guide, $name', (tester) async {
           await start(tester);
           if (narrow) {
             await show(
@@ -120,13 +135,13 @@ void main() {
           await capture(tester, 'guide');
         });
 
-        testWidgets('the card of the example home, $name', (tester) async {
+        golden('the card of the example home, $name', (tester) async {
           await start(tester);
           await show(tester, find.byKey(const Key('example-delete')));
           await capture(tester, 'guide_example');
         });
 
-        testWidgets('a scenario, $name', (tester) async {
+        golden('a scenario, $name', (tester) async {
           await start(tester);
           await show(
             tester,
@@ -148,7 +163,7 @@ void main() {
         // The top of a scenario at 320 px x2: its title, whole words only
         // (HcWholeWords), the capture above scrolling to its buttons.
         if (narrow) {
-          testWidgets('the title of a scenario, $name', (tester) async {
+          golden('the title of a scenario, $name', (tester) async {
             await start(tester);
             await show(
               tester,
@@ -162,7 +177,7 @@ void main() {
           });
         }
 
-        testWidgets('a step marked by hand, optional, $name', (tester) async {
+        golden('a step marked by hand, optional, $name', (tester) async {
           await start(tester);
           await show(
             tester,
@@ -179,9 +194,7 @@ void main() {
           await capture(tester, 'guide_mark');
         });
 
-        testWidgets('Delete the example home, the dialog, $name', (
-          tester,
-        ) async {
+        golden('Delete the example home, the dialog, $name', (tester) async {
           await start(tester);
           await show(tester, find.byKey(const Key('example-delete')));
           await tester.tap(find.byKey(const Key('example-delete')));
@@ -189,7 +202,7 @@ void main() {
           await capture(tester, 'guide_delete');
         });
 
-        testWidgets('the banner of the example home, $name', (tester) async {
+        golden('the banner of the example home, $name', (tester) async {
           await start(tester);
           await show(tester, find.byKey(const Key('guide-example-home')));
           await tester.tap(find.byKey(const Key('guide-example-home')));

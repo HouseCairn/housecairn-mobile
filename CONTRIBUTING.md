@@ -41,8 +41,9 @@ By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Local development
 
-Requirements: Flutter 3.50.0 stable (the version pinned in
-`.github/scripts/install-flutter.sh`), with the Android SDK for Android builds and Xcode on
+Requirements: Flutter 3.47.9 stable (the version pinned in
+`.github/scripts/install-flutter.sh`; not 3.50 for now, see
+[ADR 0016](docs/adr/0016-libsodium-binding.md)), with the Android SDK for Android builds and Xcode on
 macOS for iOS builds.
 
 ```sh

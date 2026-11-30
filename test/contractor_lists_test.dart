@@ -37,13 +37,28 @@ void main() {
       final m = arbMessages(locale);
       final name = '${platform.name.toLowerCase()}, $locale';
 
+      // The platform override is undone at the end of the body, before the
+      // framework checks its debug variables: Flutter 3.47 checks them
+      // before the callbacks of addTearDown.
+      void onPlatform(
+        String description,
+        Future<void> Function(WidgetTester tester) body,
+      ) {
+        testWidgets(description, (tester) async {
+          debugDefaultTargetPlatformOverride = platform;
+          try {
+            await body(tester);
+          } finally {
+            debugDefaultTargetPlatformOverride = null;
+          }
+        });
+      }
+
       Future<Lot2b> start(
         WidgetTester tester, {
         double width = 360,
         double scale = 1,
       }) async {
-        debugDefaultTargetPlatformOverride = platform;
-        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         await onPhone(tester, textScale: scale, width: width);
         late Lot2b data;
         await pumpApp(
@@ -72,7 +87,7 @@ void main() {
         await tester.pump(const Duration(seconds: 10));
       }
 
-      testWidgets('the task form reads Add a contractor… whole at 320 px '
+      onPlatform('the task form reads Add a contractor… whole at 320 px '
           'x2, $name', (tester) async {
         final data = await start(tester, width: 320, scale: 2);
         await openScreen(tester, TaskFormScreen(homeId: data.homes.main));
@@ -90,7 +105,7 @@ void main() {
         await end(tester);
       });
 
-      testWidgets('the item form reads Add a contractor… whole at 320 px '
+      onPlatform('the item form reads Add a contractor… whole at 320 px '
           'x2, $name', (tester) async {
         final data = await start(tester, width: 320, scale: 2);
         await openScreen(
@@ -114,7 +129,7 @@ void main() {
         await end(tester);
       });
 
-      testWidgets('a provider no longer in the home shows None, $name', (
+      onPlatform('a provider no longer in the home shows None, $name', (
         tester,
       ) async {
         late Lot2b data;
