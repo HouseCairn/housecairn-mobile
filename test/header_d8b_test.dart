@@ -2,7 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/design/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/app.dart';
 import 'support/fixture.dart';
 import 'support/goldens.dart';
+import 'support/platform_override.dart';
 
 /// Today and the header, as design/patterns.md of the web draws them (lot
 /// D8b): the open reports line of Today, the selector of the home under the

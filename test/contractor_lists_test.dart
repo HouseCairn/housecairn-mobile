@@ -8,7 +8,7 @@
 // contractor that is no longer in the home shows None.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/database.dart' show uuidBytes;
 import 'package:housecairn_mobile/design/adaptive.dart';
 import 'package:housecairn_mobile/ui/item_screens.dart';
@@ -23,6 +23,7 @@ import 'support/arb.dart';
 import 'support/goldens.dart';
 import 'support/lot2b.dart';
 import 'support/whole_choice.dart';
+import 'support/platform_override.dart';
 
 void main() {
   setUpAll(() async {
@@ -37,28 +38,13 @@ void main() {
       final m = arbMessages(locale);
       final name = '${platform.name.toLowerCase()}, $locale';
 
-      // The platform override is undone at the end of the body, before the
-      // framework checks its debug variables: Flutter 3.47 checks them
-      // before the callbacks of addTearDown.
-      void onPlatform(
-        String description,
-        Future<void> Function(WidgetTester tester) body,
-      ) {
-        testWidgets(description, (tester) async {
-          debugDefaultTargetPlatformOverride = platform;
-          try {
-            await body(tester);
-          } finally {
-            debugDefaultTargetPlatformOverride = null;
-          }
-        });
-      }
-
       Future<Lot2b> start(
         WidgetTester tester, {
         double width = 360,
         double scale = 1,
       }) async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         await onPhone(tester, textScale: scale, width: width);
         late Lot2b data;
         await pumpApp(
@@ -87,7 +73,7 @@ void main() {
         await tester.pump(const Duration(seconds: 10));
       }
 
-      onPlatform('the task form reads Add a contractor… whole at 320 px '
+      testWidgets('the task form reads Add a contractor… whole at 320 px '
           'x2, $name', (tester) async {
         final data = await start(tester, width: 320, scale: 2);
         await openScreen(tester, TaskFormScreen(homeId: data.homes.main));
@@ -105,7 +91,7 @@ void main() {
         await end(tester);
       });
 
-      onPlatform('the item form reads Add a contractor… whole at 320 px '
+      testWidgets('the item form reads Add a contractor… whole at 320 px '
           'x2, $name', (tester) async {
         final data = await start(tester, width: 320, scale: 2);
         await openScreen(
@@ -129,7 +115,7 @@ void main() {
         await end(tester);
       });
 
-      onPlatform('a provider no longer in the home shows None, $name', (
+      testWidgets('a provider no longer in the home shows None, $name', (
         tester,
       ) async {
         late Lot2b data;

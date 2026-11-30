@@ -11,7 +11,7 @@
 // and review every changed image in the pull request.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/design/adaptive.dart';
 import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/ui/item_screens.dart';
@@ -25,6 +25,7 @@ import 'support/goldens.dart';
 import 'support/lot2b.dart';
 import 'support/whole_choice.dart';
 import 'whole_words_bar_tabs_test.dart' show expectWholeWords;
+import 'support/platform_override.dart';
 
 void main() {
   setUpAll(() async {

@@ -11,7 +11,7 @@
 // and review every changed image in the pull request.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/ui/homes_screen.dart';
 import 'package:housecairn_mobile/ui/item_screens.dart';
 import 'package:housecairn_mobile/ui/project_screens.dart';
@@ -25,6 +25,7 @@ import 'support/arb.dart';
 import 'support/goldens.dart';
 import 'support/lot2b.dart';
 import 'support/lot3b.dart';
+import 'support/platform_override.dart';
 
 typedef _Open = Future<void> Function(
   WidgetTester,

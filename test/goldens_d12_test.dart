@@ -10,7 +10,7 @@
 // and review every changed image in the pull request.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/ui/templates_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +21,7 @@ import 'support/goldens.dart';
 import 'support/lot2b.dart';
 import 'support/lot3b.dart';
 import 'support/screens_2b.dart';
+import 'support/platform_override.dart';
 
 void main() {
   setUpAll(() async {

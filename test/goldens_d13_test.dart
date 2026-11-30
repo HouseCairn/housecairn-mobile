@@ -9,7 +9,7 @@
 // and review every changed image in the pull request.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/design/filters.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +19,7 @@ import 'support/goldens.dart';
 import 'support/lot3a.dart';
 import 'support/lot3c.dart';
 import 'support/screens_2b.dart';
+import 'support/platform_override.dart';
 
 Future<void> _search(WidgetTester tester, String key, String text) async {
   await tester.enterText(find.byKey(Key(key)), text);
