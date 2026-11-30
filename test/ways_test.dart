@@ -572,7 +572,8 @@ void main() {
       },
     );
 
-    test('only the server transport of lot 4b implements it in lib/', () {
+    test('only the server transport of lot 4b and the sealed transport of '
+        'lot 5b implement it in lib/', () {
       final implementers = [
         for (final file
             in Directory('lib')
@@ -583,8 +584,12 @@ void main() {
               .hasMatch(file.readAsStringSync()))
             file.path,
       ];
-      // The relay's transport comes with lots 5 and 6.
-      expect(implementers, ['lib/sync/server_transport.dart']);
+      // The sealed transport of lot 5b talks to a `SpaceRelay`, which only
+      // the tests implement until the relay's network client of lot 6.
+      expect(implementers..sort(), [
+        'lib/sync/family/sealed_transport.dart',
+        'lib/sync/server_transport.dart',
+      ]);
     });
   });
 

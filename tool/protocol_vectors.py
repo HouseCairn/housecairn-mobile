@@ -29,6 +29,10 @@ the sections it does not have yet, so that the others keep their bytes:
 
     uv run --no-project --with pynacl==1.6.2 python tool/protocol_vectors.py \\
         --add-only test/fixtures/protocol_vectors.json
+
+The sections `record` (2.5), `invitation` (2.7) and `recovery_code` (lot 5b) were added the
+same way. Their bytes are fixed: Ed25519 signatures and the aead of a given nonce are
+deterministic.
 """
 
 import argparse
@@ -112,6 +116,22 @@ class Device:
             "box_pk": bytes(self.box.public_key).hex(),
             "box_sk": bytes(self.box).hex(),
         }
+
+
+class _Seeded:
+    def __init__(self, id_: bytes, sign_seed: bytes, box_seed: bytes):
+        self.id = id_
+        self.sign = nacl.signing.SigningKey(sign_seed)
+        # crypto_box_seed_keypair: the secret key is the first 32 bytes of
+        # SHA-512 of the seed.
+        pk, sk = sb.crypto_box_seed_keypair(box_seed)
+        self.box = nacl.public.PrivateKey(sk)
+        assert bytes(self.box.public_key) == pk
+
+
+def recovery_member(seed: bytes) -> _Seeded:
+    """The recovery member of a seed: kdf(seed, 1|2|3, "hcrecov_")."""
+    return _Seeded(kdf(seed, 3, "hcrecov_", 16), kdf(seed, 1, "hcrecov_"), kdf(seed, 2, "hcrecov_"))
 
 
 def signed(device: Device, body: bytes) -> bytes:
@@ -446,6 +466,94 @@ def main() -> None:
         "salt": salt.hex(), "opslimit": ops_i, "memlimit": mem_i,
         "valid": cases,
         "reject": [{"why": "empty passphrase", "text_utf8": ""}],
+    }
+
+    # Section 2.5: a membership log (lot 5b). Records are signed as the bytes
+    # they are; Ed25519 signatures are deterministic, so every byte is fixed.
+    recovery = recovery_member(label("recovery seed"))
+
+    def record(n: int, prev: bytes | None, rtype: str, by: Device, extra: dict) -> dict:
+        fields = {"v": 1, "space": b64(space), "n": n}
+        if prev is not None:
+            fields["prev"] = b64(hashlib.blake2b(prev, digest_size=32).digest())
+        fields.update({"type": rtype, "by": b64(by.id), "c": "0193a1b2c3d40000"})
+        fields.update(extra)
+        payload = json.dumps(fields, separators=(",", ":")).encode()
+        return {"payload": b64(payload), "sig": b64(by.sign.sign(payload).signature)}
+
+    def device_json(d) -> dict:
+        return {"id": b64(d.id), "sign_pk": b64(bytes(d.sign.verify_key)), "box_pk": b64(bytes(d.box.public_key))}
+
+    def payload_of(r: dict) -> bytes:
+        return base64.urlsafe_b64decode(r["payload"] + "=" * (-len(r["payload"]) % 4))
+
+    home = "5b7e1f00-0000-4000-8000-000000000001"
+    log = [record(0, None, "genesis", admin, {"device": device_json(admin), "recovery": device_json(recovery)})]
+    log.append(record(1, payload_of(log[0]), "add", admin,
+                      {"device": device_json(member), "member": "0b7f2e3c-1d4a-4c8e-9f10-2a3b4c5d6e7f"}))
+    log.append(record(2, payload_of(log[1]), "remove", admin, {"device": b64(member.id), "last_seq": 3}))
+    log.append(record(3, payload_of(log[2]), "epoch", admin, {"epoch": 2}))
+    log.append(record(4, payload_of(log[3]), "purge", admin, {"home": home}))
+    # Signed by the member, who is not an admin, placed right after record 1.
+    purge_by_member = record(2, payload_of(log[1]), "purge", member, {"home": home})
+    epoch_by_recovery = record(4, payload_of(log[3]), "epoch", recovery, {"epoch": 3})
+    flipped = bytearray(payload_of(log[1]))
+    flipped[30] ^= 1
+    vectors["record"] = {
+        "about": "Section 2.5: a valid log of five records (genesis, add, remove, epoch, purge); each "
+                 "reject case is a log that MUST be refused at its last record",
+        "recovery": {"id": recovery.id.hex(), "sign_pk": bytes(recovery.sign.verify_key).hex(),
+                     "box_pk": bytes(recovery.box.public_key).hex()},
+        "valid": {"log": log, "state": {"epoch": 2, "removed": {b64(member.id): 3}, "purged": [home]}},
+        "reject": [
+            {"why": "purge signed by a member who is not an admin", "log": log[:2] + [purge_by_member]},
+            {"why": "changed byte of a payload", "log": [log[0], {"payload": b64(bytes(flipped)), "sig": log[1]["sig"]}]},
+            {"why": "record placed after one it does not follow (prev)", "log": [log[0], log[2]]},
+            {"why": "record of another space", "log": [log[0]], "space": other_space.hex()},
+        ],
+        "valid_more": [
+            {"why": "the recovery key is an admin", "log": log[:4] + [epoch_by_recovery]},
+        ],
+    }
+
+    # Section 2.7: an invitation. The nonce is fixed; aead is deterministic.
+    secret = label("invitation secret")
+    invite_id = label("invitation id", 16)
+    qr = {"r": "https://relay.example.com", "s": b64(space), "i": b64(invite_id), "k": b64(secret),
+          "p": b64(bytes(admin.sign.verify_key))}
+    text = "hcinvite:1:" + b64(json.dumps(qr, separators=(",", ":")).encode())
+    proof = hashlib.blake2b(b"hcclaim" + invite_id, digest_size=32, key=secret).digest()
+    request_key = kdf(secret, 1, "hcinvite")
+    request = json.dumps({"sign_pk": b64(bytes(member.sign.verify_key)), "box_pk": b64(bytes(member.box.public_key)),
+                          "device": b64(member.id), "name": "Sam"}, separators=(",", ":")).encode()
+    nonce = label("invitation nonce", 24)
+    box = sb.crypto_aead_xchacha20poly1305_ietf_encrypt(request, invite_id, nonce, request_key)
+    code_hash = hashlib.blake2b(bytes(admin.sign.verify_key) + bytes(member.sign.verify_key)
+                                + bytes(member.box.public_key), digest_size=32, key=secret).digest()
+    vectors["invitation"] = {
+        "about": "Section 2.7: the QR text, the proof, the key and box of the request, the six-digit "
+                 "code (first 4 bytes big-endian, modulo 1 000 000)",
+        "text": text, "secret": secret.hex(), "invite": invite_id.hex(), "proof": proof.hex(),
+        "request_key": request_key.hex(), "request": request.hex(), "nonce": nonce.hex(), "box": box.hex(),
+        "code": f"{struct.unpack('>I', code_hash[:4])[0] % 1000000:06d}",
+        "reject": [
+            {"why": "changed byte of the box", "flip": 0},
+            {"why": "changed byte of the tag", "flip": len(box) - 1},
+        ],
+    }
+
+    # The recovery code (ADR 0004): seed, checksum, text and the keys of it.
+    seed = label("recovery seed")
+    checksum = hashlib.blake2b(b"hcrcode1" + seed, digest_size=32).digest()[:3]
+    encoded = base64.b32encode(seed + checksum).decode()
+    vectors["recovery_code"] = {
+        "about": "The recovery code: 32-byte seed and 3 bytes of checksum in base32 (RFC 4648), 8 "
+                 "groups of 7; keys and id by kdf(seed, 1|2|3, \"hcrecov_\")",
+        "seed": seed.hex(), "text": "-".join(encoded[i:i + 7] for i in range(0, 56, 7)),
+        "id": recovery.id.hex(), "sign_pk": bytes(recovery.sign.verify_key).hex(),
+        "box_pk": bytes(recovery.box.public_key).hex(),
+        "reject": [{"why": "a wrong character", "text": "-".join(
+            (("B" if encoded[0] == "A" else "A") + encoded[1:])[i:i + 7] for i in range(0, 56, 7))}],
     }
 
     if args.add_only:

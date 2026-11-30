@@ -3,6 +3,8 @@
 - Status: draft for review (lot 0). The byte formats of sections 2.3, 2.4, 2.6, 2.9 and 5 are
   implemented in `lib/sync/crypto/` (lot 5a) and checked by the vectors of
   `test/fixtures/protocol_vectors.json` (`tool/protocol_vectors.py`); nothing sends them yet.
+  Sections 2.5 and 2.7 and the recovery code are implemented in `lib/sync/family/` (lot 5b),
+  with vectors in the same file; the readings that lot made are marked below.
 - Decisions behind it: [ADR 0003](adr/0003-sync-protocol.md) (operations, clock, merge),
   [ADR 0004](adr/0004-encryption-and-family-keys.md) (keys), [ADR 0005](adr/0005-relay-server.md)
   (relay), [ADR 0006](adr/0006-subscription.md) (entitlement).
@@ -44,7 +46,13 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | Batch key | 32 bytes | `kdf(E[e], id=1, ctx="hcbatch_")` |
 | Snapshot key | 32 bytes | `kdf(E[e], id=2, ctx="hcsnap__")` |
 | Blob key | 32 bytes | random, per blob, carried in the operation |
-| Recovery seed | 32 bytes | random; signing and box keys = `kdf(seed, 1, "hcrecov_")`, `kdf(seed, 2, "hcrecov_")` used as seeds |
+| Recovery seed | 32 bytes | random; signing and box keys = `kdf(seed, 1, "hcrecov_")`, `kdf(seed, 2, "hcrecov_")` used as seeds; its device id in the log = `kdf(seed, 3, "hcrecov_")`, 16 bytes |
+
+**Recovery code** (lot 5b reading, to be confirmed by the external review): the seed and 3
+bytes of checksum (the first 3 of `hash("hcrcode1" || seed)`), 35 bytes, in base32 of RFC 4648
+without padding, 56 characters in 8 groups of 7 joined by `-`. A reader accepts lower case,
+spaces and dashes, and refuses a wrong checksum. The device id is derived so that the code
+alone finds its space again (section 3.2, `GET /v1/recovery/{id}`).
 
 ### 2.2 Operations
 
@@ -178,6 +186,21 @@ The genesis device and the recovery key are admins. A record is valid if its sig
 admin according to the records before it, `n` follows, and `prev` matches. Phones verify the
 chain from `n = 0`; the relay does too before storing a record.
 
+Readings of lot 5b (`lib/sync/family/membership.dart`), to be confirmed by the external review:
+
+- The signer of a record is a device of the log not removed, or the **current** recovery key; a
+  `recovery` record makes the previous recovery key sign nothing more. A device id appears once
+  in the log: an `add` or a `recovery` of a known id is refused.
+- `epoch` holds exactly the current epoch plus one; the genesis opens epoch 1.
+- A device that removes itself signs its own `remove` with `last_seq` = its last `seq`, and does
+  not rotate: an admin phone does at its next turn.
+- An envelope is trusted when its signer is the recovery key, an admin not removed, or an admin
+  removed later than the start of the envelope's epoch (its envelopes of that epoch and before
+  stay valid; those of a later epoch are ignored).
+- On `add`, the admin seals for the new device the key of **every epoch it holds** (section 2.6,
+  "one per device and per epoch"), so that a phone that joins after a rotation reads the batches
+  of earlier epochs the relay still keeps. A new recovery key gets every epoch key the same way.
+
 ### 2.6 Key envelope
 
 `{"epoch": e, "device": b64, "sealed": b64(seal(E[e], device box_pk)), "by": b64, "sig": b64}`,
@@ -193,7 +216,10 @@ QR code text: `hcinvite:1:` followed by `b64` of the JSON
 - The joiner sends `proof` and `box = aead(kdf(secret, 1, "hcinvite"), nonce, ad = invite_id, {"sign_pk", "box_pk", "device", "name"})`.
 - Short code shown on both phones: the first 4 bytes of
   `hash(32, key = secret, inviter_sign_pk || joiner_sign_pk || joiner_box_pk)`, as an unsigned
-  integer modulo 1 000 000, six digits with leading zeros.
+  integer modulo 1 000 000, six digits with leading zeros. The 4 bytes are read big-endian, as
+  every integer of section 1 (lot 5b).
+- The QR text is refused unless the relay address is `https://` (lot 5b). The joining phone
+  checks that the inviter's key named in the QR code is a device of the log it verifies.
 - After confirmation the inviter posts an `add` record and an envelope for the new device.
 
 ### 2.8 Settings of the space
@@ -442,6 +468,7 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 |
 | `GET /v1/spaces/{s}/keys` | | envelopes for the calling device, every epoch |
 | `DELETE /v1/spaces/{s}` | | 204; admin only; erases everything at once |
+| `GET /v1/recovery/{id}` (no token) | | `{"space"}` of the space whose current recovery key has the device id `id`; 404 otherwise. Added by lot 5b, so that the recovery code alone finds its space; `id` is derived from the seed (section 2.1) and the answer gives nothing the log does not already show. |
 
 ### 3.3 Data
 
