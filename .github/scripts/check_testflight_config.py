@@ -49,7 +49,7 @@ def check(root: Path) -> list[str]:
     for key, value in EXPECTED_INFO.items():
         if info.get(key) != value:
             errors.append(f"Info.plist: {key} is {info.get(key)!r}, expected {value!r}")
-    # Presence only: the value is the maintainer's decision, revisited in lot 5.
+    # Presence only: the value is the maintainer's decision (true since lot 5a, ADR 0009).
     if not isinstance(info.get("ITSAppUsesNonExemptEncryption"), bool):
         errors.append("Info.plist: ITSAppUsesNonExemptEncryption must be declared (true or false)")
     return errors
