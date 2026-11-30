@@ -191,6 +191,40 @@ class SodiumCrypto implements Crypto {
   });
 
   @override
+  KeyPair signKeyPairFromSeed(Uint8List seed) {
+    _length(seed, _s.crypto_sign_seedbytes(), 'sign seed');
+    return _run((m) {
+      final pk = m.alloc(_s.crypto_sign_publickeybytes());
+      final sk = m.alloc(_s.crypto_sign_secretkeybytes());
+      _check(
+        _s.crypto_sign_seed_keypair(pk, sk, m.copy(seed)),
+        'sign seed key pair failed',
+      );
+      return KeyPair(
+        publicKey: m.read(pk, _s.crypto_sign_publickeybytes()),
+        secretKey: m.read(sk, _s.crypto_sign_secretkeybytes()),
+      );
+    });
+  }
+
+  @override
+  KeyPair boxKeyPairFromSeed(Uint8List seed) {
+    _length(seed, _s.crypto_box_seedbytes(), 'box seed');
+    return _run((m) {
+      final pk = m.alloc(_s.crypto_box_publickeybytes());
+      final sk = m.alloc(_s.crypto_box_secretkeybytes());
+      _check(
+        _s.crypto_box_seed_keypair(pk, sk, m.copy(seed)),
+        'box seed key pair failed',
+      );
+      return KeyPair(
+        publicKey: m.read(pk, _s.crypto_box_publickeybytes()),
+        secretKey: m.read(sk, _s.crypto_box_secretkeybytes()),
+      );
+    });
+  }
+
+  @override
   Uint8List sign({required Uint8List secretKey, required Uint8List message}) {
     _length(secretKey, _s.crypto_sign_secretkeybytes(), 'sign secret key');
     return _run((m) {

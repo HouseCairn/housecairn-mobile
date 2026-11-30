@@ -51,6 +51,13 @@ abstract interface class Crypto {
   /// 32 bytes and a secret key of 64 (the seed, then the public key).
   KeyPair signKeyPair();
 
+  /// The Ed25519 key pair of a 32-byte [seed] (`crypto_sign_seed_keypair`),
+  /// for the keys of the recovery code (docs/protocol.md section 2.1).
+  KeyPair signKeyPairFromSeed(Uint8List seed);
+
+  /// The X25519 key pair of a 32-byte [seed] (`crypto_box_seed_keypair`).
+  KeyPair boxKeyPairFromSeed(Uint8List seed);
+
   /// `sign`: detached Ed25519 signature of [message].
   Uint8List sign({required Uint8List secretKey, required Uint8List message});
 

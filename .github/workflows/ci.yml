@@ -367,7 +367,10 @@ jobs:
         continue-on-error: true
         env:
           NIX_HOOKS_ENABLE_DEBUG_LOGGING: "1"
+        # pipefail: the outcome of the step is that of `flutter build`, not
+        # of `tee`, which always succeeds.
         run: |
+          set -o pipefail
           xcodebuild -version
           flutter build ios --release --no-codesign -v 2>&1 | tee "$RUNNER_TEMP/ios-flutter-3.50.log"
       - name: What the log shows

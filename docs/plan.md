@@ -761,6 +761,19 @@ blob and backup formats, their vectors and tampering tests, wired to nothing. Lo
 membership log, the invitation, removal and rotation, the recovery code, members and assignment,
 the export and import, and the export compliance answer.
 
+**Lot 5b in two pull requests.** Lot 5b1: the membership log, the invitation and its six-digit
+code, removal and rotation, the recovery code, a sealed transport over an in-memory relay with
+two homes (rows), their vectors, and the export compliance analysis
+([ADR 0017](adr/0017-export-compliance.md)). Lot 5b2: the photos as blobs through that
+transport, members and assignment, the export and import (as a copy included), and the screens
+in English and French.
+
+**Left to lot 5b2 by the review of 5b1.** `admit` takes the six-digit code the person typed
+and refuses a request whose code is not that one, so that the confirmation does not rest on
+the screen alone. `recover` makes the restored phone an admin and removes the lost device,
+which rotates the epoch, in one flow. The expiry of the QR code (15 minutes, section 3.4)
+is tested with the relay of lot 6: the in-memory relay does not implement it.
+
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
 
