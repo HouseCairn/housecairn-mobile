@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'design/theme.dart';
 import 'l10n/app_localizations.dart';
+import 'sync/mode.dart' show SyncMode;
+import 'ui/family_screens.dart' show RecoveryCodeScreen;
+import 'ui/family_setup.dart' show offerWhoAreYou;
 import 'ui/shell.dart';
 import 'ui/state.dart';
 import 'ui/ways.dart';
@@ -75,20 +80,50 @@ class _FirstStartState extends State<_FirstStart> {
     state.l10n = l10n;
     if (!_started) {
       _started = true;
-      // The homes, the reminder tapped, and a sync with the server in the
-      // third way; another each time the app comes back to the front.
-      state.open(firstHomeName: l10n.firstHomeName);
+      // The homes, the reminder tapped, and a sync with the relay or the
+      // server in the second or third way; another each time the app comes
+      // back to the front.
+      unawaited(state.open(firstHomeName: l10n.firstHomeName));
+      unawaited(state.ready.then((_) => _offerWho(state)));
       _lifecycle = AppLifecycleListener(onResume: state.resumed);
     } else if (languageChanged) {
       state.reschedule();
     }
   }
 
+  /// A phone in the family with no member yet (the app was closed before
+  /// "Who are you?"): the screen is offered at the opening, after the
+  /// recovery code if that is still to be written down. The person may go
+  /// back; Settings offers it again.
+  Future<void> _offerWho(AppState state) async {
+    if (!mounted || state.recoveryCodeToShow != null) return;
+    if (!await state.needsOwnMember() || !mounted) return;
+    await offerWhoAreYou(Navigator.of(context), state);
+  }
+
+  Future<void> _codeWritten(AppState state) async {
+    try {
+      await state.confirmRecoveryCode();
+    } on Object {
+      // Shown again at the next opening.
+    }
+    await _offerWho(state);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    if (!state.loaded) return const Scaffold();
+    if (!state.loaded || !state.opened) return const Scaffold();
     if (state.firstStart) return const WaysScreen();
+    // The recovery code of a family started on an earlier run, never
+    // confirmed: shown again before anything else, until it is.
+    if (state.recoveryCodeToShow case final code?
+        when state.syncMode == SyncMode.relay) {
+      return RecoveryCodeScreen(
+        text: code,
+        onWritten: () => unawaited(_codeWritten(state)),
+      );
+    }
     return widget.child;
   }
 }

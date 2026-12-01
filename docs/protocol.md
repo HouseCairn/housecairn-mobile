@@ -390,6 +390,18 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   (`lib/sync/family/family_link.dart`, lot 6e3). The keys of the blobs are kept in the secure
   store with the other keys of sync (`StoredBlobKeys`), so that a restart still opens the
   photos the phone sent or read.
+- **The recovery code of a new space, until it is written down.** The phone keeps it in the secure
+  store (`SyncKeyStore.putRecoveryCode`, bound to the install like the keys) as soon as the space
+  exists, shows it again at each opening until the person confirms, then deletes it. The code is
+  shown once and nowhere else: closing the app before it was written down must not lose it.
+- **Leaving the family** (`AppState.leaveFamily`, from Settings or the first-way row, on this phone
+  only). The data stays. The device keys, the epoch keys, the blob keys and a code not confirmed
+  are deleted from the secure store; `relay_address`, `family_space`, the cursor, the sending state
+  and the file marks are cleared; the way is "alone". The relay is not asked anything, so a phone
+  the family removed, one restored without its keys, or one that cannot reach the relay leaves the
+  same way. The family is not told: an admin removes the phone from its phones. Operations the
+  family already took are no longer in `op_log`: a different family joined or started later gets
+  what the phone does at that point, not what it sent before.
 - **`last_seq` of a recovery after `410`.** A restored phone counts the batches of the lost
   phone on the relay to sign its `remove`. When the relay has dropped the first batches, the
   count starts from the `vv` of the latest snapshot (read only if it opens for this phone), then

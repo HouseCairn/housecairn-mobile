@@ -17,7 +17,7 @@ import '../sync/server_http.dart';
 import 'family_screens.dart';
 import 'scanner.dart';
 import 'state.dart';
-import 'ways.dart' show FilesRow;
+import 'ways.dart' show FilesRow, WaysRows;
 
 // The way into the family from Settings (lot 6e3): the address of a relay,
 // checked by `GET /v1/info`, then start a space, join one with an
@@ -31,6 +31,8 @@ String relayProblem(AppLocalizations l10n, Object error) => switch (error) {
   RelayAddressRefused() => l10n.relayNeedsHttps,
   ServerHttpException(failure: ServerHttpFailure.certificate) =>
     l10n.serverCertificate,
+  ServerHttpException(failure: ServerHttpFailure.unreachable) =>
+    l10n.familyRelayUnreachable,
   _ => l10n.relayNotARelay,
 };
 
@@ -123,14 +125,19 @@ class _RelayAddressScreenState extends State<RelayAddressScreen> {
       _error = null;
     });
     try {
+      final state = AppScope.of(context);
       final (device, code) = await _family!.start();
-      await AppScope.of(context).enterFamily(_address!, device);
+      final text = code.text(_family!.crypto);
+      // In the secure store before it is shown: closing the app before
+      // "I wrote it down" must not lose the only time it is shown.
+      await state.keepRecoveryCode(text);
+      await state.enterFamily(_address!, device);
       if (!mounted) return;
       await navigator.push(
         hcRouteOf<void>(
           RecoveryCodeScreen(
-            text: code.text(_family!.crypto),
-            onWritten: () => _entered(navigator, device, entered: true),
+            text: text,
+            onWritten: () => unawaited(_written(state, navigator, device)),
           ),
         ),
       );
@@ -139,6 +146,22 @@ class _RelayAddressScreenState extends State<RelayAddressScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// "I wrote it down": the code is deleted from the phone, then the way
+  /// goes on. A store that cannot delete it only means the code is shown
+  /// once more at the next opening.
+  Future<void> _written(
+    AppState state,
+    NavigatorState navigator,
+    FamilyDevice device,
+  ) async {
+    try {
+      await state.confirmRecoveryCode();
+    } on Object {
+      // Shown again at the next opening.
+    }
+    if (mounted) await _entered(navigator, device, entered: true);
   }
 
   Future<String?> Function()? _scanOf(AppState state, AppLocalizations l10n) {
@@ -264,6 +287,23 @@ class _RelayAddressScreenState extends State<RelayAddressScreen> {
   }
 }
 
+/// "Who are you?" over [navigator], for a phone in the family that has no
+/// member yet: at the opening of the app and from Settings. The person may
+/// go back without choosing; it is offered again at the next opening.
+Future<void> offerWhoAreYou(NavigatorState navigator, AppState state) =>
+    navigator.push(
+      hcRouteOf<void>(
+        WhoAreYouScreen(
+          repo: state.repository,
+          skippable: true,
+          onChosen: (_) {
+            unawaited(state.refresh());
+            navigator.pop();
+          },
+        ),
+      ),
+    );
+
 /// The state of the sync with the family in one line, without jargon.
 String familySyncText(
   AppLocalizations l10n,
@@ -298,6 +338,7 @@ class FamilySettingsRows extends StatefulWidget {
 class _FamilySettingsRowsState extends State<FamilySettingsRows> {
   Future<int>? _waiting;
   Future<String?>? _address;
+  Future<bool>? _needsMember;
   int? _for;
 
   @override
@@ -308,6 +349,14 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
     _for = state.revision;
     _waiting = state.unsentChanges().then((o) => o.length);
     _address = state.repository.relayAddress();
+    _needsMember = state.needsOwnMember();
+  }
+
+  /// "Who are you?", for a phone in the family with no member yet.
+  Future<void> _whoAreYou() async {
+    final state = AppScope.of(context);
+    final navigator = Navigator.of(context);
+    await offerWhoAreYou(navigator, state);
   }
 
   Future<void> _open(
@@ -395,6 +444,23 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
             (family, device) =>
                 FamilyDevicesScreen(family: family, device: device),
           ),
+        ),
+        FutureBuilder<bool>(
+          future: _needsMember,
+          builder: (context, snapshot) => snapshot.data == true
+              ? HcRow(
+                  key: const Key('family-who-row'),
+                  title: l10n.whoAreYouTitle,
+                  text: l10n.familyWhoRowText,
+                  onTap: _whoAreYou,
+                )
+              : const SizedBox.shrink(),
+        ),
+        HcRow(
+          key: const Key('family-leave-row'),
+          title: l10n.familyLeaveTitle,
+          text: l10n.familyLeaveRowText,
+          onTap: () => WaysRows.leaveFamily(context, state),
         ),
       ],
     );

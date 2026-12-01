@@ -9,6 +9,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housecairn_mobile/sync/family/invitation.dart';
+import 'package:housecairn_mobile/sync/server_http.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/sync/family/recovery.dart';
@@ -287,6 +289,463 @@ void main() {
     s.reset();
     s.pausedFor = const Duration(seconds: 30);
     expect(familySyncText(l10n, s), l10n.familySyncPaused);
+  });
+
+  // ---------- after the app was closed, leaving, states (lot 6e3, follow-up)
+
+  /// The app closed and opened again over the same phone: its database and
+  /// its secure store stay, the rest is made again.
+  Future<AppState> reopen(
+    WidgetTester tester,
+    AppState before, {
+    required MemoryStore store,
+    required InstallMark mark,
+    required MemoryRelay relay,
+  }) => pumpApp(
+    tester,
+    again: before.repository,
+    store: store,
+    installMark: mark,
+    relayClients: MemoryRelayClients(relay),
+  );
+
+  String shownCode(WidgetTester tester) => tester
+      .widget<SelectableText>(find.byKey(const Key('recovery-code')))
+      .data!;
+
+  testWidgets('the recovery code of a new family is shown again at each '
+      'opening until it is written down, then it is gone', (tester) async {
+    await onPhone(tester, height: 1400);
+    final relay = MemoryRelay(crypto);
+    final store = MemoryStore();
+    final mark = MemoryInstallMark();
+    final first = await pumpApp(
+      tester,
+      store: store,
+      installMark: mark,
+      relayClients: MemoryRelayClients(relay),
+    );
+    await openFamily(tester);
+    await typeAddress(tester, address);
+    await tester.tap(find.byKey(const Key('family-start')));
+    await tester.pumpAndSettle();
+    final code = shownCode(tester);
+    expect(store.values.keys, contains(SyncKeyStore.recoveryCodeKey));
+    // The app is closed here, before "I wrote it down": twice.
+    for (var run = 0; run < 2; run++) {
+      await reopen(tester, first, store: store, mark: mark, relay: relay);
+      expect(find.byKey(const Key('recovery-code')), findsOneWidget);
+      expect(shownCode(tester), code);
+      expect(find.byType(NavigationBar), findsNothing);
+    }
+    await tester.tap(find.byKey(const Key('recovery-code-written')));
+    await tester.pumpAndSettle();
+    expect(store.values.keys, isNot(contains(SyncKeyStore.recoveryCodeKey)));
+    expect(find.byKey(const Key('recovery-code')), findsNothing);
+    // The phone has no member yet: "Who are you?" follows the code.
+    expect(find.byType(WhoAreYouScreen), findsOneWidget);
+    await reopen(tester, first, store: store, mark: mark, relay: relay);
+    expect(find.byKey(const Key('recovery-code')), findsNothing);
+    await settle(tester);
+  });
+
+  testWidgets('a phone closed before "Who are you?" is asked at the opening, '
+      'may answer later, and finds the row in Settings', (tester) async {
+    await onPhone(tester, height: 1400);
+    final relay = MemoryRelay(crypto);
+    final store = MemoryStore();
+    final mark = MemoryInstallMark();
+    final first = await pumpApp(
+      tester,
+      store: store,
+      installMark: mark,
+      relayClients: MemoryRelayClients(relay),
+    );
+    final context = await first.familyContext(relayAddress);
+    final (device, _) = await context.start();
+    await first.enterFamily(relayAddress, device);
+    expect(await first.repository.ownMember(), isNull);
+    await settle(tester);
+    final second = await reopen(
+      tester,
+      first,
+      store: store,
+      mark: mark,
+      relay: relay,
+    );
+    expect(find.byType(WhoAreYouScreen), findsOneWidget);
+    // Not now: the app is there, and Settings offers it.
+    await back(tester);
+    expect(find.byType(WhoAreYouScreen), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await tester.tap(destination('More'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('family-who-row')),
+      100,
+    );
+    await tester.ensureVisible(find.byKey(const Key('family-who-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('family-who-row')));
+    await tester.pumpAndSettle();
+    await iAm(tester, 'Robin');
+    expect(find.byType(WhoAreYouScreen), findsNothing);
+    expect(await second.repository.ownMember(), isNotNull);
+    expect(find.byKey(const Key('family-who-row')), findsNothing);
+    // Answered: not asked again at the next opening.
+    await reopen(tester, first, store: store, mark: mark, relay: relay);
+    expect(find.byType(WhoAreYouScreen), findsNothing);
+    await settle(tester);
+  });
+
+  /// A phone in the family: started through the services of the screens, a
+  /// member chosen, a blob key and a recovery code kept in the secure store.
+  Future<(AppState, MemoryStore)> familyPhone(WidgetTester tester) async {
+    await onPhone(tester, height: 1400);
+    final relay = MemoryRelay(crypto);
+    final store = MemoryStore();
+    final mark = MemoryInstallMark();
+    final state = await pumpApp(
+      tester,
+      store: store,
+      installMark: mark,
+      relayClients: MemoryRelayClients(relay),
+    );
+    final context = await state.familyContext(relayAddress);
+    final (device, _) = await context.start();
+    await state.enterFamily(relayAddress, device);
+    await state.repository.setOwnMember(
+      await state.repository.addMember('Robin'),
+    );
+    final keys = SyncKeyStore(crypto, store, mark);
+    await StoredBlobKeys(keys)
+        .keep('f1', (key: Uint8List.fromList(List.filled(32, 7)), size: 9));
+    await keys.putRecoveryCode('not-confirmed');
+    await settle(tester);
+    return (state, store);
+  }
+
+  Future<void> tapLeaveRow(WidgetTester tester) async {
+    await tester.tap(destination('More'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('family-leave-row')),
+      100,
+    );
+    await tester.ensureVisible(find.byKey(const Key('family-leave-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('family-leave-row')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('leave the family: asked first, then alone again with the data '
+      'kept and the keys of the family forgotten', (tester) async {
+    final (state, store) = await familyPhone(tester);
+    final homes = state.homes.map((h) => h.id).toList();
+    expect(store.values.keys.where((k) => k.startsWith('sync_')), isNotEmpty);
+    await tapLeaveRow(tester);
+    expect(find.byKey(const Key('family-leave')), findsOneWidget);
+    expect(find.text(l10n.familyLeaveText), findsOneWidget);
+    await tester.tap(find.byKey(const Key('way-cancel')));
+    await tester.pumpAndSettle();
+    // Cancelled: nothing changed.
+    expect(state.syncMode, SyncMode.relay);
+    expect(await state.repository.relayAddress(), address);
+    await tester.tap(find.byKey(const Key('family-leave-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('way-confirm')));
+    await tester.pumpAndSettle();
+    expect(state.syncMode, SyncMode.alone);
+    expect(await state.repository.storedSyncMode(), SyncMode.alone);
+    expect(await state.repository.relayAddress(), isNull);
+    expect(await state.repository.familySpace(), isNull);
+    expect(await state.repository.familySending.read(), isNull);
+    expect(await state.repository.syncCursor(), isNull);
+    expect(await state.familyLink(), isNull);
+    // The device keys, the epoch keys, the blob keys and the code.
+    expect(store.values.keys.where((k) => k.startsWith('sync_')), isEmpty);
+    // The data stays on the phone.
+    expect(state.homes.map((h) => h.id).toList(), homes);
+    expect(find.byKey(const Key('family-leave-row')), findsNothing);
+    expect(find.byKey(const Key('family-sync')), findsNothing);
+    await settle(tester);
+  });
+
+  testWidgets('the row of the first way leads out of the family too, and '
+      'the server stays closed from it', (tester) async {
+    final (state, _) = await familyPhone(tester);
+    await tester.tap(destination('More'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('way-row-server')),
+      100,
+    );
+    await tester.ensureVisible(find.byKey(const Key('way-row-server')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('way-row-server')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.familyLeaveOtherWayFirst), findsOneWidget);
+    await tester.tap(find.byKey(const Key('way-message-ok')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('way-row-alone')));
+    await tester.tap(find.byKey(const Key('way-row-alone')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('family-leave')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('way-confirm')));
+    await tester.pumpAndSettle();
+    expect(state.syncMode, SyncMode.alone);
+    await settle(tester);
+  });
+
+  test('a phone the family no longer knows (restored without its keys) '
+      'leaves all the same, with nothing to ask the relay', () async {
+    final relay = MemoryRelay(crypto);
+    final repository = await openRepository(seed: 7);
+    addTearDown(repository.db.close);
+    await repository.createHome(name: 'Cottage');
+    final first = AppState(
+      repository,
+      store: MemoryStore(),
+      relayClients: MemoryRelayClients(relay),
+      syncDelay: const Duration(days: 1),
+    );
+    addTearDown(first.dispose);
+    final (device, _) = await (await first.familyContext(relayAddress)).start();
+    await first.enterFamily(relayAddress, device);
+    await first.syncWithFamily();
+    // The database comes back on another phone, the keys do not.
+    final restored = AppState(
+      repository,
+      store: MemoryStore(),
+      installMark: MemoryInstallMark(),
+      relayClients: MemoryRelayClients(relay),
+      syncDelay: const Duration(days: 1),
+    );
+    addTearDown(restored.dispose);
+    await restored.refresh();
+    expect(restored.syncMode, SyncMode.relay);
+    await restored.syncWithFamily();
+    expect(restored.familySync.removed, isTrue);
+    expect(familySyncText(l10n, restored.familySync), l10n.familySyncRemoved);
+    // The relay does not answer either: leaving does not depend on it.
+    relay.down = const ServerHttpException(ServerHttpFailure.unreachable);
+    await restored.leaveFamily();
+    expect(restored.syncMode, SyncMode.alone);
+    expect(await repository.relayAddress(), isNull);
+    expect(await repository.familySpace(), isNull);
+    expect(restored.familySync.removed, isFalse);
+    expect((await repository.homes()).map((h) => h.name), ['Cottage']);
+  });
+
+  test('each round says its own state: a full space, then a relay that '
+      'does not answer, shows "unreachable"', () async {
+    final relay = MemoryRelay(crypto);
+    final (a, _, _) = await admin(relay);
+    relay.full = true;
+    final home = a.homes.first.id;
+    final room = await a.repository.createRoom(home, name: 'Hall');
+    await a.repository.addPhoto(
+      home,
+      processPhoto(jpegWithGps(width: 40, orientation: 1)),
+      roomId: room,
+    );
+    await a.syncWithFamily();
+    expect(a.familySync.quotaFull, isTrue);
+    relay.down = const ServerHttpException(ServerHttpFailure.unreachable);
+    await a.syncWithFamily();
+    expect(a.familySync.unreachable, isTrue);
+    expect(a.familySync.quotaFull, isFalse);
+    expect(
+      familySyncText(l10n, a.familySync),
+      l10n.familySyncUnreachable,
+      reason: 'the full space of the round before is not said any more',
+    );
+    // And the other way: the relay answers, the space is still full.
+    relay.down = null;
+    await a.syncWithFamily();
+    expect(a.familySync.unreachable, isFalse);
+    expect(a.familySync.quotaFull, isTrue);
+    relay.full = false;
+    await a.retryFiles();
+    for (final flag in [
+      a.familySync.unreachable,
+      a.familySync.quotaFull,
+      a.familySync.removed,
+      a.familySync.failed,
+    ]) {
+      expect(flag, isFalse);
+    }
+    expect(a.familySync.pausedFor, isNull);
+  });
+
+  test('the text of a paused sync says when it resumes', () {
+    final s = FamilySyncStatus()..pausedFor = const Duration(seconds: 30);
+    final text = familySyncText(l10n, s);
+    expect(text, l10n.familySyncPaused);
+    expect(text, isNot(contains('by itself')));
+    expect(text, contains(l10n.syncNow));
+  });
+
+  test('two calls at the same time make one link and one sync', () async {
+    final relay = MemoryRelay(crypto);
+    final repository = await openRepository(seed: 7);
+    addTearDown(repository.db.close);
+    await repository.createHome(name: 'Cottage');
+    final store = MemoryStore();
+    final mark = MemoryInstallMark();
+    AppState open() => AppState(
+      repository,
+      store: store,
+      installMark: mark,
+      relayClients: MemoryRelayClients(relay),
+      syncDelay: const Duration(days: 1),
+    );
+    final first = open();
+    addTearDown(first.dispose);
+    final (device, _) = await (await first.familyContext(relayAddress)).start();
+    await first.enterFamily(relayAddress, device);
+    await first.syncWithFamily();
+    // The app starts again: nothing is kept in memory, the link is read.
+    final second = open();
+    addTearDown(second.dispose);
+    await second.refresh();
+    final links = await Future.wait([second.familyLink(), second.familyLink()]);
+    expect(links.first, isNotNull);
+    expect(identical(links.first, links.last), isTrue);
+    final syncs = await Future.wait([links.first!.sync(), links.first!.sync()]);
+    expect(identical(syncs.first, syncs.last), isTrue);
+    final devices = await Future.wait([
+      links.first!.device(),
+      links.first!.device(),
+    ]);
+    expect(identical(devices.first, devices.last), isTrue);
+  });
+
+  testWidgets('a relay that does not answer is said as such while starting, '
+      'joining and recovering', (tester) async {
+    await onPhone(tester, height: 1400);
+    final relay = MemoryRelay(crypto);
+    final (_, aDevice, code) = await admin(relay);
+    final invitation = await aDevice.invite(address);
+    final state = await pumpApp(
+      tester,
+      store: MemoryStore(),
+      relayClients: MemoryRelayClients(relay),
+    );
+    await openFamily(tester);
+    await typeAddress(tester, address);
+    expect(find.byKey(const Key('family-start')), findsOneWidget);
+    relay.down = const ServerHttpException(ServerHttpFailure.unreachable);
+    await tester.tap(find.byKey(const Key('family-start')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.familyRelayUnreachable), findsOneWidget);
+    await tester.tap(find.byKey(const Key('family-join')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('family-join-text')),
+      invitation.toText(),
+    );
+    await tester.tap(find.byKey(const Key('family-join-claim')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.familyRelayUnreachable), findsOneWidget);
+    await back(tester);
+    await tester.tap(find.byKey(const Key('family-recover')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('recover-code')),
+      code.text(crypto),
+    );
+    await tester.tap(find.byKey(const Key('recover-continue')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.familyRelayUnreachable), findsOneWidget);
+    expect(state.syncMode, SyncMode.alone);
+    expect(await state.repository.relayAddress(), isNull);
+  });
+
+  testWidgets('an address that does not answer is said as such, not as '
+      '"not a relay"', (tester) async {
+    await onPhone(tester);
+    final relay = MemoryRelay(crypto);
+    final clients = MemoryRelayClients(relay)
+      ..unreachable.add('https://down.example.com');
+    await pumpApp(tester, store: MemoryStore(), relayClients: clients);
+    await openFamily(tester);
+    await typeAddress(tester, 'https://down.example.com');
+    expect(find.text(l10n.familyRelayUnreachable), findsOneWidget);
+    expect(find.text(l10n.relayNotARelay), findsNothing);
+  });
+
+  group('an invitation that cannot be used', () {
+    Future<void> claimOnScreen(
+      WidgetTester tester,
+      Invitation invitation,
+    ) async {
+      await openFamily(tester);
+      await typeAddress(tester, address);
+      await tester.tap(find.byKey(const Key('family-join')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('family-join-text')),
+        invitation.toText(),
+      );
+      await tester.tap(find.byKey(const Key('family-join-claim')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('expired: said, no code shown, nothing stored', (tester) async {
+      await onPhone(tester, height: 1400);
+      final relay = MemoryRelay(crypto);
+      final (_, aDevice, _) = await admin(relay);
+      final invitation = await aDevice.invite(address);
+      relay.expireInvites();
+      final state = await pumpApp(
+        tester,
+        store: MemoryStore(),
+        relayClients: MemoryRelayClients(relay),
+      );
+      await claimOnScreen(tester, invitation);
+      expect(find.text(l10n.familyNotFound), findsOneWidget);
+      expect(find.byKey(const Key('family-join-code')), findsNothing);
+      expect(state.syncMode, SyncMode.alone);
+      expect(await state.repository.relayAddress(), isNull);
+    });
+
+    testWidgets('already used by another phone: said, no code shown, '
+        'nothing stored', (tester) async {
+      await onPhone(tester, height: 1400);
+      final relay = MemoryRelay(crypto);
+      final (_, aDevice, _) = await admin(relay);
+      final invitation = await aDevice.invite(address);
+      // Another phone took it first.
+      final other = await openRepository(seed: 9);
+      addTearDown(other.db.close);
+      final b = AppState(
+        other,
+        store: MemoryStore(),
+        relayClients: MemoryRelayClients(relay),
+        syncDelay: const Duration(days: 1),
+      );
+      addTearDown(b.dispose);
+      final c = await b.familyContext(relayAddress);
+      await JoiningPhone(
+        c.crypto,
+        c.relay,
+        invitation,
+        id: c.deviceId,
+        keys: c.keys,
+        name: 'Other',
+      ).claim();
+      final state = await pumpApp(
+        tester,
+        store: MemoryStore(),
+        relayClients: MemoryRelayClients(relay),
+      );
+      await claimOnScreen(tester, invitation);
+      expect(find.text(l10n.familyNotFound), findsOneWidget);
+      expect(find.byKey(const Key('family-join-code')), findsNothing);
+      expect(state.syncMode, SyncMode.alone);
+      expect(await state.repository.relayAddress(), isNull);
+    });
   });
 
   group('blob keys', () {

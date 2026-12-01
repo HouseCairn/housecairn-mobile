@@ -1211,9 +1211,16 @@
   "familySyncRemoved": "Ce téléphone ne fait plus partie de la famille. Vos maisons y restent telles quelles.",
   "familySyncQuotaFull": "L’espace familial est plein. Les nouvelles modifications et photos restent sur ce téléphone en attendant de la place.",
   "familySyncUnreachable": "Le relais est injoignable pour l’instant. Vos modifications restent sur ce téléphone et partiront à la prochaine synchronisation.",
-  "familySyncPaused": "Le relais a demandé de patienter un peu. La synchronisation reprendra d’elle-même.",
+  "familySyncPaused": "Le relais a demandé de patienter un peu. La synchronisation reprendra à la prochaine ouverture de l’application, ou en touchant « Synchroniser maintenant ».",
   "familyRelayCannotRead": "Tout est chiffré sur les téléphones de la famille : le relais ne peut pas le lire.",
   "familyInviteRowText": "Ajouter le téléphone d’une personne de votre foyer.",
   "familyLeaveOtherWayFirst": "Un téléphone s’utilise d’une seule façon à la fois. Revenez d’abord à « Seul sur ce téléphone ».",
-  "familySyncWaiting": "{count, plural, =1{1 modification attend d’être envoyée.} other{{count} modifications attendent d’être envoyées.}}"
+  "familySyncWaiting": "{count, plural, =1{1 modification attend d’être envoyée.} other{{count} modifications attendent d’être envoyées.}}",
+  "familyRelayUnreachable": "Le relais est injoignable. Vérifiez la connexion et réessayez.",
+  "familyLeaveTitle": "Quitter la famille",
+  "familyLeaveRowText": "Revenir à « Seul sur ce téléphone ». Vos données restent ici.",
+  "familyLeaveText": "Ce téléphone garde tout ce qu’il contient, et n’envoie ni ne reçoit plus rien de la famille.",
+  "familyLeaveKeys": "Les clés de la famille sont supprimées de ce téléphone. Pour revenir, rejoignez à nouveau avec une invitation ou le code de récupération.",
+  "familyLeaveConfirm": "Quitter la famille",
+  "familyWhoRowText": "Choisissez quel membre de la famille vous êtes sur ce téléphone."
 }

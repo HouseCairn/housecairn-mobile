@@ -18,6 +18,7 @@ import '../sync/family/invitation.dart';
 import '../sync/family/membership.dart';
 import '../sync/family/recovery.dart';
 import '../sync/family/space_relay.dart';
+import '../sync/server_http.dart';
 
 // The screens of the family (lot 5b2d, docs/plan.md lot 5): invite a phone
 // with the QR code and the six-digit code, join, the phones of the family
@@ -90,10 +91,16 @@ class WhoAreYouScreen extends StatefulWidget {
     super.key,
     required this.repo,
     required this.onChosen,
+    this.skippable = false,
   });
 
   final Repository repo;
   final void Function(String memberId) onChosen;
+
+  /// The person may go back without choosing: when the screen is offered
+  /// at the opening or from Settings, not at the end of a start, a join or
+  /// a recovery.
+  final bool skippable;
 
   @override
   State<WhoAreYouScreen> createState() => _WhoAreYouScreenState();
@@ -165,11 +172,11 @@ class _WhoAreYouScreenState extends State<WhoAreYouScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PopScope(
-      canPop: false,
+      canPop: widget.skippable,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.whoAreYouTitle),
-          automaticallyImplyLeading: false,
+          automaticallyImplyLeading: widget.skippable,
         ),
         body: SafeArea(
           child: ListView(
@@ -217,6 +224,8 @@ class _WhoAreYouScreenState extends State<WhoAreYouScreen> {
 /// The words of why a family step failed, without any value of it.
 String familyProblem(AppLocalizations l10n, Object error) => switch (error) {
   WrongCode() => l10n.familyWrongCode,
+  ServerHttpException(failure: ServerHttpFailure.unreachable) =>
+    l10n.familyRelayUnreachable,
   RelayRefused(code: 'not_found') => l10n.familyNotFound,
   RelayRefused() => l10n.familyRelayRefused,
   FormatRejected() => l10n.familyDamaged,

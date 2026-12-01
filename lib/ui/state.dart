@@ -239,14 +239,81 @@ class AppState extends ChangeNotifier {
   );
 
   /// The family of this phone as stored; `null` outside the second way.
+  /// Calls made while it is read share that one read: two links would be
+  /// two syncs.
   Future<FamilyLink?> familyLink() async {
     if (_family case final link?) return link;
+    return _linking ??= _readLink().whenComplete(() => _linking = null);
+  }
+
+  Future<FamilyLink?>? _linking;
+
+  Future<FamilyLink?> _readLink() async {
     if (await repository.storedSyncMode() != SyncMode.relay) return null;
     final address = ServerAddress.stored(await repository.relayAddress());
     final space = await repository.familySpace();
     if (address == null || space == null) return null;
     final context = await familyContext(address);
-    return _family = _linkOf(context, address, unb64(space, length: 16));
+    return _family ??= _linkOf(context, address, unb64(space, length: 16));
+  }
+
+  /// Whether the opening has read what the screens start from (the way,
+  /// the recovery code not confirmed): until then the app shows nothing.
+  bool opened = false;
+
+  final _ready = Completer<void>();
+
+  /// Completes once [opened], before the syncs of the opening, which may
+  /// wait for a relay that does not answer.
+  Future<void> get ready => _ready.future;
+
+  /// The recovery code of a space started on an earlier run of the app
+  /// that was closed before the person wrote it down; the opening shows it
+  /// again until [confirmRecoveryCode].
+  String? recoveryCodeToShow;
+
+  /// Keeps the recovery code just made in the secure store, until the
+  /// person confirms they wrote it down.
+  Future<void> keepRecoveryCode(String text) => _keyStore.putRecoveryCode(text);
+
+  /// The person wrote the recovery code down: it is deleted, for good.
+  Future<void> confirmRecoveryCode() async {
+    try {
+      await _keyStore.clearRecoveryCode();
+    } finally {
+      // A store that cannot delete it only shows the code once more at
+      // the next opening.
+      recoveryCodeToShow = null;
+      notifyListeners();
+    }
+  }
+
+  /// Whether this phone is in a family and has no member of it yet (the
+  /// person closed the app before "Who are you?").
+  Future<bool> needsOwnMember() async =>
+      syncMode == SyncMode.relay && await repository.ownMember() == null;
+
+  /// Leaves the family, on this phone only: the data stays here, the keys
+  /// of the family (device, epochs, blobs, a recovery code not confirmed)
+  /// are forgotten, the relay and the space are no longer kept, and the
+  /// phone is back to "Alone on this phone". The family is not told: a
+  /// phone that cannot reach the relay, or that the family removed, leaves
+  /// all the same; an admin removes it from the phones of the family.
+  Future<void> leaveFamily() async {
+    _syncSoon?.cancel();
+    // A round or a read of the link in flight ends first.
+    await _linking?.then<void>((_) {}, onError: (_) {});
+    await _familySyncing;
+    await _keyStore.forget();
+    await repository.forgetFamilySending();
+    await repository.setSyncCursor(null);
+    await repository.forgetFileSync();
+    await repository.setFamily();
+    await repository.setSyncMode(SyncMode.alone);
+    _family = null;
+    recoveryCodeToShow = null;
+    familySync.reset();
+    await refresh();
   }
 
   /// The view of the family space of this phone, read from the relay at
@@ -290,7 +357,14 @@ class AppState extends ChangeNotifier {
 
   Future<FamilySyncResult?> _familyRound() async {
     final status = familySync;
-    status.running = true;
+    // Each round says its own state: nothing of the last one stays.
+    status
+      ..running = true
+      ..unreachable = false
+      ..quotaFull = false
+      ..removed = false
+      ..failed = false
+      ..pausedFor = null;
     notifyListeners();
     try {
       final link = await familyLink();
@@ -794,6 +868,17 @@ class AppState extends ChangeNotifier {
   /// the second or the third way.
   Future<void> open({String? firstHomeName}) async {
     await refresh(firstHomeName: firstHomeName);
+    if (syncMode == SyncMode.relay && store != null) {
+      // A recovery code the person never confirmed is shown again.
+      try {
+        recoveryCodeToShow = await _keyStore.pendingRecoveryCode();
+      } on Object {
+        recoveryCodeToShow = null;
+      }
+    }
+    opened = true;
+    notifyListeners();
+    if (!_ready.isCompleted) _ready.complete();
     await openLaunchReminder();
     if (syncMode == SyncMode.server) await syncWithServer();
     if (syncMode == SyncMode.relay) await syncWithFamily();

@@ -38,7 +38,9 @@ class HttpRelayClients implements RelayClients {
   @override
   SpaceRelay of(ServerAddress address, Uint8List device, DeviceKeys keys) =>
       _clients.putIfAbsent(
-        '${address.display} ${b64(device)}',
+        // The keys are part of the identity: a phone that left the family
+        // and came back has new ones, and must not get the old client.
+        '${address.display} ${b64(device)} ${b64(keys.sign.publicKey)}',
         () => RelayTransport(
           crypto,
           http(address),
@@ -100,6 +102,8 @@ class FamilyLink {
 
   FamilyDevice? _device;
   FamilySync? _sync;
+  Future<FamilyDevice>? _opening;
+  Future<FamilySync>? _making;
 
   /// The client of this phone on the relay.
   SpaceRelay get relay => clients.of(address, deviceId, keys);
@@ -108,24 +112,51 @@ class FamilyLink {
   /// the first sync does not read it again.
   void attach(FamilyDevice device) => _device = device;
 
-  /// The view of the space, read from the relay at the first call.
-  Future<FamilyDevice> device() async => _device ??= await FamilyDevice.open(
-    crypto,
-    relay,
-    space: space,
-    id: deviceId,
-    keys: keys,
-    now: now,
-  );
+  /// The view of the space, read from the relay at the first call. Calls
+  /// made while it is read share that one read; one that failed is made
+  /// again by the next call.
+  Future<FamilyDevice> device() async {
+    if (_device case final made?) return made;
+    return _opening ??= _open();
+  }
 
-  /// The sync of the space, made at the first call.
+  Future<FamilyDevice> _open() async {
+    try {
+      return _device = await FamilyDevice.open(
+        crypto,
+        relay,
+        space: space,
+        id: deviceId,
+        keys: keys,
+        now: now,
+      );
+    } finally {
+      _opening = null;
+    }
+  }
+
+  /// The sync of the space, made at the first call. Two calls made at the
+  /// same time get the same [FamilySync]: two of them would each seal the
+  /// batches of this phone.
   Future<FamilySync> sync() async {
     if (_sync case final made?) return made;
-    final transport = SealedRelayTransport(
-      await device(),
-      blobKeys: StoredBlobKeys(keyStore),
-      sending: repository.familySending,
-    );
-    return _sync = FamilySync(repository, transport, thumbnailer: thumbnailer);
+    return _making ??= _makeSync();
+  }
+
+  Future<FamilySync> _makeSync() async {
+    try {
+      final transport = SealedRelayTransport(
+        await device(),
+        blobKeys: StoredBlobKeys(keyStore),
+        sending: repository.familySending,
+      );
+      return _sync = FamilySync(
+        repository,
+        transport,
+        thumbnailer: thumbnailer,
+      );
+    } finally {
+      _making = null;
+    }
   }
 }

@@ -403,6 +403,10 @@ class WaysRows extends StatelessWidget {
       );
       return;
     }
+    if (state.syncMode == SyncMode.relay && to == SyncMode.alone) {
+      await leaveFamily(context, state);
+      return;
+    }
     if (state.syncMode == SyncMode.server && to == SyncMode.alone) {
       final l10n = AppLocalizations.of(context);
       await leaveServer(
@@ -476,6 +480,36 @@ class WaysRows extends StatelessWidget {
       ),
     );
     return ok ?? false;
+  }
+
+  /// Family → alone, from the row of the first way or from Settings: a
+  /// confirmation that says what stays and what goes, then the phone is
+  /// alone again, with its data. Works whether the relay answers or not,
+  /// and for a phone the family removed.
+  static Future<void> leaveFamily(BuildContext context, AppState state) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final waiting = (await state.unsentChanges()).length;
+    if (!context.mounted) return;
+    final go = await _confirm(
+      context,
+      key: const Key('family-leave'),
+      title: l10n.familyLeaveTitle,
+      lines: [
+        l10n.familyLeaveText,
+        if (waiting > 0) l10n.familySyncWaiting(waiting),
+        l10n.familyLeaveKeys,
+      ],
+      action: l10n.familyLeaveConfirm,
+    );
+    if (!go) return;
+    try {
+      await state.leaveFamily();
+    } on Object {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.familyFailed)));
+    }
   }
 
   /// Server → alone, from the row of the first way or from Disconnect in

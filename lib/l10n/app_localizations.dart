@@ -6371,7 +6371,7 @@ abstract class AppLocalizations {
   /// State of the sync when the relay asked to wait (429).
   ///
   /// In en, this message translates to:
-  /// **'The relay asked to wait a little. The sync resumes by itself.'**
+  /// **'The relay asked to wait a little. The sync resumes at the next opening of the app, or when you tap “Sync now”.'**
   String get familySyncPaused;
 
   /// What the relay sees, under its address in Settings.
@@ -6397,6 +6397,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 change waits to be sent.} other{{count} changes wait to be sent.}}'**
   String familySyncWaiting(int count);
+
+  /// Error of a step of the family (start, join, recover) when the relay did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay cannot be reached. Check the connection and try again.'**
+  String get familyRelayUnreachable;
+
+  /// Row and dialog title that takes this phone out of the family, back to Alone on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the family'**
+  String get familyLeaveTitle;
+
+  /// Text of the row that leaves the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to “Alone on this phone”. Your data stays here.'**
+  String get familyLeaveRowText;
+
+  /// First line of the confirmation to leave the family.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone keeps everything it holds, and no longer sends or receives anything from the family.'**
+  String get familyLeaveText;
+
+  /// Second line of the confirmation to leave the family.
+  ///
+  /// In en, this message translates to:
+  /// **'The keys of the family are deleted from this phone. To come back, join again with an invitation or the recovery code.'**
+  String get familyLeaveKeys;
+
+  /// Button that confirms leaving the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the family'**
+  String get familyLeaveConfirm;
+
+  /// Text of the Settings row that offers Who are you, while this phone has no member.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which member of the family you are on this phone.'**
+  String get familyWhoRowText;
 }
 
 class _AppLocalizationsDelegate

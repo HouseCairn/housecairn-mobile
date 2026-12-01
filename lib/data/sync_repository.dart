@@ -1337,6 +1337,11 @@ extension SyncRepository on Repository {
   /// batch and the batches sealed for the operations still in `op_log`, in
   /// `local_settings` (this phone only, never synced, never in an export).
   SendingStore get familySending => _RepositorySending(this);
+
+  /// Forgets what the relay way kept of this phone's batches, on leaving
+  /// the family: they belong to the space that was left.
+  Future<void> forgetFamilySending() =>
+      _setSetting(_RepositorySending._key, null);
 }
 
 class _RepositorySending implements SendingStore {

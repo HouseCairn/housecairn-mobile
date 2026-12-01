@@ -202,10 +202,44 @@ class SyncKeyStore {
     );
   }
 
+  static const recoveryCodeKey = 'sync_recovery_pending';
+
+  /// Keeps the recovery code of a space this phone just started, in the
+  /// secure store, until the person confirms they wrote it down (lot 6e3):
+  /// closing the app before that must not lose the only time it is shown.
+  /// Bound to this install as the keys are.
+  Future<void> putRecoveryCode(String text) async {
+    final install = await _install();
+    await store.write(
+      recoveryCodeKey,
+      concat([
+        [1],
+        install,
+        utf8.encode(text),
+      ]),
+    );
+  }
+
+  /// The recovery code not confirmed yet, or `null` when there is none.
+  Future<String?> pendingRecoveryCode() async {
+    final bytes = await store.read(recoveryCodeKey);
+    if (bytes == null || bytes.length < 18 || bytes[0] != 1) return null;
+    if (!sameBytes(bytes.sublist(1, 17), await _install())) return null;
+    try {
+      return utf8.decode(bytes.sublist(17));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// The person wrote the code down: it is deleted.
+  Future<void> clearRecoveryCode() => store.delete(recoveryCodeKey);
+
   Future<void> _forgetKeys() async {
     await store.delete(deviceKeysKey);
     await store.delete(epochKeysKey);
     await store.delete(blobKeysKey);
+    await store.delete(recoveryCodeKey);
   }
 
   Future<Uint8List> _install() async {

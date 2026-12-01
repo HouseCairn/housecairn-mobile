@@ -3878,7 +3878,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familySyncPaused =>
-      'The relay asked to wait a little. The sync resumes by itself.';
+      'The relay asked to wait a little. The sync resumes at the next opening of the app, or when you tap “Sync now”.';
 
   @override
   String get familyRelayCannotRead =>
@@ -3901,4 +3901,30 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get familyRelayUnreachable =>
+      'The relay cannot be reached. Check the connection and try again.';
+
+  @override
+  String get familyLeaveTitle => 'Leave the family';
+
+  @override
+  String get familyLeaveRowText =>
+      'Go back to “Alone on this phone”. Your data stays here.';
+
+  @override
+  String get familyLeaveText =>
+      'This phone keeps everything it holds, and no longer sends or receives anything from the family.';
+
+  @override
+  String get familyLeaveKeys =>
+      'The keys of the family are deleted from this phone. To come back, join again with an invitation or the recovery code.';
+
+  @override
+  String get familyLeaveConfirm => 'Leave the family';
+
+  @override
+  String get familyWhoRowText =>
+      'Choose which member of the family you are on this phone.';
 }

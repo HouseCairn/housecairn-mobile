@@ -73,8 +73,21 @@ class MemoryRelay implements SpaceRelay {
   final _invites =
       <String, (Uint8List proof, ({Uint8List nonce, Uint8List box})?)>{};
 
-  _Space _space(Uint8List space) =>
-      _spaces[b64(space)] ?? (throw const RelayRefused('not_found'));
+  /// What every call that reads or writes a space throws while it is set,
+  /// as a relay that does not answer.
+  Object? down;
+
+  /// Forgets the invitations, as a relay that kept them 15 minutes.
+  void expireInvites() => _invites.clear();
+
+  void _gate() {
+    if (down case final error?) throw error;
+  }
+
+  _Space _space(Uint8List space) {
+    _gate();
+    return _spaces[b64(space)] ?? (throw const RelayRefused('not_found'));
+  }
 
   /// Calls that fail once, before doing anything, as a relay that goes
   /// down part way (a `5xx`, a lost connection): `putEnvelopes`, or
@@ -128,6 +141,7 @@ class MemoryRelay implements SpaceRelay {
     MembershipRecord genesis,
     List<KeyEnvelope> envelopes,
   ) async {
+    _gate();
     if (_spaces.containsKey(b64(space))) throw const RelayRefused('conflict');
     final MembershipState state;
     try {
@@ -377,6 +391,7 @@ class MemoryRelay implements SpaceRelay {
     Uint8List nonce,
     Uint8List box,
   ) async {
+    _gate();
     final entry = _invites[b64(invite)];
     if (entry == null || entry.$2 != null || !sameBytes(entry.$1, proof)) {
       throw const RelayRefused('not_found');
@@ -402,6 +417,7 @@ class MemoryRelay implements SpaceRelay {
 
   @override
   Future<Uint8List?> spaceOfRecovery(Uint8List recovery) async {
+    _gate();
     for (final s in _spaces.values) {
       if (sameBytes(s.state.recovery.id, recovery)) return s.state.space;
     }
