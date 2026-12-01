@@ -332,11 +332,15 @@ void main() {
       expect(await run.exitCode, 0, reason: out);
     }
 
-    FamilySync serviceOf(Member m, {int snapshotEvery = 500}) => FamilySync(
+    FamilySync serviceOf(
+      Member m, {
+      int snapshotEvery = 500,
+      DateTime Function()? now,
+    }) => FamilySync(
       m.phone.repo,
       m.transport,
       snapshotEvery: snapshotEvery,
-      now: m.phone.clock.now,
+      now: now ?? m.phone.clock.now,
     );
 
     test('two phones: a change and a photo one side, seen on the other; '
@@ -403,7 +407,10 @@ void main() {
       final space = a.family.space;
       final homes = await TwoHomes.create(a.phone.repo);
       final ids = await photosIn(a, homes);
-      final service = serviceOf(a);
+      // The relay dates its blobs by its own clock, the real one, and
+      // age_blobs.py moves them 8 days back from it: the sweep compares
+      // with the same clock, not the fixed one of the test phone.
+      final service = serviceOf(a, now: () => DateTime.now().toUtc());
       expect((await service.syncNow()).report!.filesSent, 2);
 
       // An upload whose batch never came: an orphan of 500 KiB.
