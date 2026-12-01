@@ -427,11 +427,13 @@ void main() {
     });
   });
 
-  test('outside the family flow, only the backup uses the formats (lot 5a, '
-      '5b2c)', () {
-    // The engine, the screens and the transports do not change: the code of
-    // lot 5a is reached from its tests, and from the export and import of
-    // lot 5b2c (`lib/data/backup_repository.dart`, a part of repository.dart).
+  test('outside the family flow, only the backup and the family screens use '
+      'the formats (lot 5a, 5b2c, 5b2d)', () {
+    // The engine, the other screens and the transports do not change: the
+    // code of lot 5a is reached from its tests, from the export and import of
+    // lot 5b2c (`lib/data/backup_repository.dart`, a part of repository.dart)
+    // and from the family screens of lot 5b2d, which take the device keys
+    // and the errors of the formats.
     final users = [
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File &&
@@ -439,6 +441,7 @@ void main() {
             !file.path.startsWith('lib/sync/crypto/') &&
             !file.path.endsWith('lib/core/sodium_crypto.dart') &&
             !file.path.endsWith('lib/data/repository.dart') &&
+            !file.path.endsWith('lib/ui/family_screens.dart') &&
             RegExp(
               r'^import .*(sync/crypto/|sodium_crypto\.dart|package:sodium/)',
               multiLine: true,

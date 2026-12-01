@@ -3619,4 +3619,126 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get itemStockNoneTicked => 'Cochez au moins un article.';
+
+  @override
+  String get familyInviteTitle => 'Inviter un téléphone';
+
+  @override
+  String get familyInviteHelp =>
+      'Sur l\'autre téléphone, ouvrez Housecairn, choisissez Rejoindre une famille et scannez ce code. Il est valable 15 minutes.';
+
+  @override
+  String get familyInviteQrLabel => 'QR code de l\'invitation';
+
+  @override
+  String get familyInviteCheck => 'L\'autre téléphone l\'a scanné';
+
+  @override
+  String get familyInviteNoPhoneYet =>
+      'Aucun téléphone ne l\'a encore scanné. Réessayez dans un instant.';
+
+  @override
+  String get familyInviteTypeCode =>
+      'Saisissez le code à six chiffres affiché par l\'autre téléphone. S\'il n\'affiche aucun code, ou un autre, n\'ajoutez rien.';
+
+  @override
+  String get familyCodeLabel => 'Code à six chiffres';
+
+  @override
+  String get familyInviteAdmit => 'Ajouter ce téléphone';
+
+  @override
+  String get familyInviteAdded =>
+      'Le téléphone est ajouté. Il reçoit les logements de la famille à sa prochaine synchronisation.';
+
+  @override
+  String get familyJoinTitle => 'Rejoindre une famille';
+
+  @override
+  String get familyJoinHelp =>
+      'Sur un téléphone de la famille, choisissez Inviter un téléphone, puis scannez le code affiché.';
+
+  @override
+  String get familyJoinScan => 'Scanner le code';
+
+  @override
+  String get familyJoinPasteLabel => 'Ou collez l\'invitation';
+
+  @override
+  String get familyJoinContinue => 'Continuer';
+
+  @override
+  String get familyJoinShowCode =>
+      'Saisissez ce code sur le téléphone qui vous a invité.';
+
+  @override
+  String get familyJoinDone => 'Je l\'ai saisi, ouvrir la famille';
+
+  @override
+  String get familyDevicesTitle => 'Téléphones de la famille';
+
+  @override
+  String get familyThisPhone => 'Ce téléphone';
+
+  @override
+  String familyPhoneNumber(int number) {
+    return 'Téléphone $number';
+  }
+
+  @override
+  String get familyAdmin => 'Admin';
+
+  @override
+  String get familyRemove => 'Retirer ce téléphone';
+
+  @override
+  String get familyRemoveConfirm =>
+      'Ce téléphone ne lira plus rien de nouveau de la famille. Ce qu\'il contient déjà y reste. Le retirer ?';
+
+  @override
+  String get familyCancel => 'Annuler';
+
+  @override
+  String get familyWrongCode =>
+      'Ce n\'est pas le code affiché par l\'autre téléphone. Rien n\'a été ajouté.';
+
+  @override
+  String get familyNotFound => 'Aucune famille ne correspond à ce code.';
+
+  @override
+  String get familyRelayRefused => 'Le relais a refusé. Réessayez plus tard.';
+
+  @override
+  String get familyDamaged =>
+      'Ce n\'est pas une invitation valide, ou ce téléphone n\'est pas encore ajouté.';
+
+  @override
+  String get familyFailed => 'Cela n\'a pas fonctionné. Réessayez.';
+
+  @override
+  String get recoveryCodeTitle => 'Code de récupération';
+
+  @override
+  String get recoveryCodeHelp =>
+      'Notez ce code et gardez-le en lieu sûr, loin de vos téléphones. Avec lui seul, un nouveau téléphone retrouve la famille. Il ne sera plus affiché.';
+
+  @override
+  String get recoveryCodeWritten => 'Je l\'ai noté';
+
+  @override
+  String get recoverTitle => 'Récupérer la famille';
+
+  @override
+  String get recoverHelp =>
+      'Saisissez le code de récupération que vous avez noté. Ce téléphone devient admin de la famille.';
+
+  @override
+  String get recoveryCodeLabel => 'Code de récupération';
+
+  @override
+  String get recoverContinue => 'Récupérer';
+
+  @override
+  String get recoveryCodeInvalid =>
+      'Ce code n\'est pas valide. Vérifiez chaque caractère.';
 }

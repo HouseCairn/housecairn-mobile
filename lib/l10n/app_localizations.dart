@@ -5863,6 +5863,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tick at least one stock item.'**
   String get itemStockNoneTicked;
+
+  /// Title of the screen that invites a new phone into the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a phone'**
+  String get familyInviteTitle;
+
+  /// Help of the invite screen, above the QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other phone, open Housecairn, choose Join a family and scan this code. It works for 15 minutes.'**
+  String get familyInviteHelp;
+
+  /// What a screen reader says of the QR code of the invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of the invitation'**
+  String get familyInviteQrLabel;
+
+  /// Button of the invite screen, once the other phone scanned the code.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone scanned it'**
+  String get familyInviteCheck;
+
+  /// Invite screen, when no phone has scanned the code yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone has scanned it yet. Try again in a moment.'**
+  String get familyInviteNoPhoneYet;
+
+  /// Invite screen, before the code is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the six-digit code the other phone shows. If it shows no code, or another one, add nothing.'**
+  String get familyInviteTypeCode;
+
+  /// Label of the field of the six-digit code.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit code'**
+  String get familyCodeLabel;
+
+  /// Button that adds the phone whose code was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this phone'**
+  String get familyInviteAdmit;
+
+  /// Invite screen, once the phone is added.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is added. It gets the homes of the family at its next sync.'**
+  String get familyInviteAdded;
+
+  /// Title of the screen of a phone that joins a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a family'**
+  String get familyJoinTitle;
+
+  /// Help of the join screen.
+  ///
+  /// In en, this message translates to:
+  /// **'On a phone of the family, choose Invite a phone, then scan the code it shows.'**
+  String get familyJoinHelp;
+
+  /// Button that opens the camera to scan the invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code'**
+  String get familyJoinScan;
+
+  /// Label of the field where the text of the invitation is pasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Or paste the invitation'**
+  String get familyJoinPasteLabel;
+
+  /// Button of the join screen after the invitation is pasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get familyJoinContinue;
+
+  /// Join screen, above the six-digit code.
+  ///
+  /// In en, this message translates to:
+  /// **'Type this code on the phone that invited you.'**
+  String get familyJoinShowCode;
+
+  /// Button of the join screen once the code is typed on the other phone.
+  ///
+  /// In en, this message translates to:
+  /// **'I typed it, open the family'**
+  String get familyJoinDone;
+
+  /// Title of the list of the phones of the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones of the family'**
+  String get familyDevicesTitle;
+
+  /// Row of the list of phones for the phone in hand.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get familyThisPhone;
+
+  /// Row of the list of phones whose member is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone {number}'**
+  String familyPhoneNumber(int number);
+
+  /// Pill of a phone that may invite and remove phones.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get familyAdmin;
+
+  /// Button and tooltip that removes a phone from the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this phone'**
+  String get familyRemove;
+
+  /// Confirmation before a phone is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone will read nothing new of the family. What it already holds stays on it. Remove it?'**
+  String get familyRemoveConfirm;
+
+  /// Cancel button of the family screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get familyCancel;
+
+  /// Error when the six-digit code typed is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not the code the other phone shows. Nothing was added.'**
+  String get familyWrongCode;
+
+  /// Error when the relay knows no family for the invitation or the recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'No family was found for this code.'**
+  String get familyNotFound;
+
+  /// Error when the relay refuses a step of the family.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay refused it. Try again later.'**
+  String get familyRelayRefused;
+
+  /// Error when an invitation or the family log cannot be read, or the phone is not added yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid invitation, or this phone is not added yet.'**
+  String get familyDamaged;
+
+  /// Error of a family step for any other reason.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Try again.'**
+  String get familyFailed;
+
+  /// Title of the screen that shows the recovery code once.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get recoveryCodeTitle;
+
+  /// Help of the screen that shows the recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'Write this code down and keep it safe, away from your phones. With it alone, a new phone gets the family back. It will not be shown again.'**
+  String get recoveryCodeHelp;
+
+  /// Button that closes the recovery code screen.
+  ///
+  /// In en, this message translates to:
+  /// **'I wrote it down'**
+  String get recoveryCodeWritten;
+
+  /// Title of the screen where the recovery code is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover the family'**
+  String get recoverTitle;
+
+  /// Help of the screen where the recovery code is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the recovery code you wrote down. This phone becomes an admin of the family.'**
+  String get recoverHelp;
+
+  /// Label of the field of the recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get recoveryCodeLabel;
+
+  /// Button that recovers the family from the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover'**
+  String get recoverContinue;
+
+  /// Error when the recovery code typed is not valid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is not valid. Check each character.'**
+  String get recoveryCodeInvalid;
 }
 
 class _AppLocalizationsDelegate

@@ -25,10 +25,26 @@ class BackupContents {
   static const maxFileBytes = 20 * 1024 * 1024;
   static const maxDataBytes = 64 * 1024 * 1024;
 
+  /// The most bytes of all the entries together, once decompressed.
+  static const maxTotalBytes = 2 * 1024 * 1024 * 1024;
+
+  static int _limitOf(String name) =>
+      name == 'manifest.json' || _dataName.hasMatch(name)
+      ? maxDataBytes
+      : _fileName.hasMatch(name)
+      ? maxFileBytes
+      : throw FormatRejected('backup entry $name');
+
   static final _dataName = RegExp(r'^data/[a-z_]{1,32}\.json$');
   static final _fileName = RegExp(r'^files/[0-9A-Za-z_-]{1,64}$');
 
   final Map<String, Object?> manifest;
+
+  /// The schema of the database the file was made from (`schema` of the
+  /// manifest). A file of a schema above the app's is refused on import
+  /// with [BackupTooNew].
+  int get schema => manifest['schema']! as int;
+
   final List<SnapshotRow> rows;
   final Map<String, Uint8List> files;
 
@@ -57,26 +73,40 @@ class BackupContents {
     if (archive.length > maxEntries) {
       throw const FormatRejected('backup has too many entries');
     }
+    // Every size is checked before any entry is decompressed: the size
+    // each entry declares, one by one and all together; then the bytes
+    // actually inflated, which stop at the size declared whatever the
+    // compressed data holds.
+    var declared = 0;
+    for (final entry in archive) {
+      if (!entry.isFile) continue;
+      final limit = _limitOf(entry.name);
+      if (entry.size < 0 || entry.size > limit) {
+        throw FormatRejected('backup entry ${entry.name} size');
+      }
+      declared += entry.size;
+      if (declared > maxTotalBytes) {
+        throw const FormatRejected('backup is too large');
+      }
+    }
     final entries = <String, Uint8List>{};
     for (final entry in archive) {
       final name = entry.name;
       if (!entry.isFile) continue;
-      final limit = name == 'manifest.json' || _dataName.hasMatch(name)
-          ? maxDataBytes
-          : _fileName.hasMatch(name)
-          ? maxFileBytes
-          : throw FormatRejected('backup entry $name');
-      if (entry.size > limit) throw FormatRejected('backup entry $name size');
       if (entries.containsKey(name)) {
         throw FormatRejected('backup entry $name twice');
       }
-      final Uint8List bytes;
+      // Inflated up to the size declared, checked above, and no further.
+      final out = _CappedOutput(entry.size);
       try {
-        bytes = entry.readBytes() ?? Uint8List(0);
+        entry.writeContent(out);
+      } on _TooLarge {
+        throw FormatRejected('backup entry $name size');
       } on Object {
         throw FormatRejected('backup entry $name unreadable');
       }
-      if (bytes.length > limit) {
+      final bytes = Uint8List.fromList(out.getBytes());
+      if (bytes.length != entry.size) {
         throw FormatRejected('backup entry $name size');
       }
       entries[name] = bytes;
@@ -87,6 +117,8 @@ class BackupContents {
     if (manifest is! Map<String, Object?> ||
         manifest['format'] != format ||
         manifest['version'] != version ||
+        manifest['schema'] is! int ||
+        (manifest['schema']! as int) < 1 ||
         manifest['homes'] is! List ||
         manifest['entries'] is! Map) {
       throw const FormatRejected('backup manifest');
@@ -179,6 +211,14 @@ class BackupContents {
         row['f'] is! Map) {
       throw FormatRejected('backup row in $name');
     }
+    // The id and the home are checked whatever the fields, a row without a
+    // field included; the device of each clock is checked with its field.
+    try {
+      uuidBytes(row['id']! as String);
+      if (row['h'] case final String h) uuidBytes(h);
+    } on Object {
+      throw FormatRejected('backup row in $name');
+    }
     final fields = <String, List<Object?>>{};
     for (final MapEntry(:key, :value) in (row['f']! as Map).entries) {
       if (key is! String ||
@@ -191,10 +231,8 @@ class BackupContents {
       }
       try {
         unb64(value[2] as String);
-        if (row['id'] case final String id) uuidBytes(id);
-        if (row['h'] case final String h) uuidBytes(h);
       } on Object {
-        throw FormatRejected('backup row in $name');
+        throw FormatRejected('backup field in $name');
       }
       fields[key] = List<Object?>.of(value);
     }
@@ -207,6 +245,63 @@ class BackupContents {
   }
 }
 
+/// Thrown by [_CappedOutput] when an entry inflates past its limit.
+class _TooLarge implements Exception {
+  const _TooLarge();
+}
+
+/// The bytes of one entry as they are inflated, refused with [_TooLarge]
+/// as soon as they pass [cap]: a ZIP whose header understates a size
+/// cannot make the phone inflate more than the limit.
+class _CappedOutput extends OutputMemoryStream {
+  _CappedOutput(this.cap) : super(size: min(cap, 1 << 16));
+
+  final int cap;
+
+  void _room(int more) {
+    if (length + more > cap) throw const _TooLarge();
+  }
+
+  @override
+  void reserve(int total) => super.reserve(min(total, cap));
+
+  @override
+  void writeByte(int value) {
+    _room(1);
+    super.writeByte(value);
+  }
+
+  @override
+  void writeBytes(List<int> bytes, {int? length}) {
+    _room(length ?? bytes.length);
+    super.writeBytes(bytes, length: length);
+  }
+
+  @override
+  void writeStream(InputStream stream) {
+    _room(stream.length);
+    super.writeStream(stream);
+  }
+
+  @override
+  void writeBackReference(int distance, int count) {
+    _room(count);
+    super.writeBackReference(distance, count);
+  }
+}
+
+/// An import refused because the file was made by a newer version of the
+/// app, from a database of a later [schema] than this one's: the app is to
+/// be updated first. Nothing was written.
+class BackupTooNew implements Exception {
+  const BackupTooNew(this.schema);
+
+  final int schema;
+
+  @override
+  String toString() => 'BackupTooNew($schema)';
+}
+
 /// A restore refused because this phone holds (or purged) [homes] of the
 /// file: nothing was written; each may be imported as a copy.
 class HomesAlreadyHere implements Exception {
@@ -217,6 +312,10 @@ class HomesAlreadyHere implements Exception {
   @override
   String toString() => 'HomesAlreadyHere(${homes.length})';
 }
+
+/// The references to a member of the family, who is no row of a home: a
+/// copy keeps them as they are.
+const _memberReferences = {'assignee_id', 'completed_by_id'};
 
 /// The encrypted export and its import (docs/protocol.md section 5, lot
 /// 5b2c): every home of this phone, its rows with their clocks, tombstones
@@ -289,6 +388,13 @@ extension BackupRepository on Repository {
     return Uint8List.fromList(ZipEncoder().encode(archive));
   }
 
+  /// Throws [BackupTooNew] when [contents] was made from a database of a
+  /// later schema than this one: this version could read its rows wrongly,
+  /// so neither a restore nor a copy is made.
+  void checkBackupSchema(BackupContents contents) {
+    if (contents.schema > schemaVersion) throw BackupTooNew(contents.schema);
+  }
+
   /// Restores [contents] on this phone, as it was on the phone the export
   /// came from: every row with the clocks of the file, tombstones and
   /// `family.*` rows included, applied by the field rules of sync, and the
@@ -297,6 +403,7 @@ extension BackupRepository on Repository {
   /// is imported as a copy ([importHomeAsCopy]). One transaction: a failure
   /// leaves the database as it was, and the files it wrote are removed.
   Future<void> restoreBackup(BackupContents contents) async {
+    checkBackupSchema(contents);
     // Nothing of this phone is overwritten: a home of the file that this
     // phone holds (or purged) is refused, and imported as a copy instead.
     final present = <String>[];
@@ -347,6 +454,7 @@ extension BackupRepository on Repository {
     String homeId, {
     String? name,
   }) async {
+    checkBackupSchema(contents);
     final rows = [
       for (final row in contents.rows)
         if ((row.home == homeId) &&
@@ -357,10 +465,47 @@ extension BackupRepository on Repository {
     if (!rows.any((r) => r.type == 'homes.home' && r.id == homeId)) {
       throw const Refused(Refusal.notFound);
     }
+    // A live row of the file may name a row that was deleted (a room of an
+    // article, after the room went): that id has no copy. A reference that
+    // may be empty becomes null; a row whose required reference has no copy
+    // is left out, and so are the rows that require it in turn. No id of the
+    // home of the file is written into the copy.
+    final kept = {for (final r in rows) r.id};
+    for (var changed = true; changed;) {
+      changed = false;
+      for (final r in rows) {
+        if (r.type == 'homes.home' || !kept.contains(r.id)) continue;
+        final columns = _columns(tableOfEntity[r.type]!);
+        for (final MapEntry(key: field, value: cell) in r.fields.entries) {
+          final column = columns[field];
+          final value = cell[0];
+          if (column == null ||
+              column.type != DriftSqlType.blob ||
+              column.$nullable ||
+              _keyFields.contains(field) ||
+              value is! String ||
+              kept.contains(value)) {
+            continue;
+          }
+          kept.remove(r.id);
+          changed = true;
+          break;
+        }
+      }
+    }
+    rows.retainWhere((r) => kept.contains(r.id));
     final newHome = newId();
     final ids = _copyIds(rows, homeId, newHome);
-    String? mapped(Object? value) =>
-        value is String ? ids[value] ?? value : null;
+    // A member of the family (`assignee_id`, `completed_by_id`) is not a
+    // row of the home: it keeps its id. Any other reference is mapped, or
+    // null when the row it names is not in the copy.
+    String? mapped(String field, Object? value) => value is! String
+        ? null
+        : _memberReferences.contains(field)
+        ? value
+        : kept.contains(value)
+        ? ids[value]
+        : null;
     final written = <File>[];
     try {
       await db.transaction(() async {
@@ -391,7 +536,7 @@ extension BackupRepository on Repository {
             if (value == null) {
               fields[field] = null;
             } else if (column.type == DriftSqlType.blob) {
-              fields[field] = mapped(value);
+              fields[field] = mapped(field, value);
             } else if (instantFields.contains(field)) {
               fields[field] = Hlc.parse(value as String) >> 16;
             } else if (fileHolders[table] == field && value is String) {

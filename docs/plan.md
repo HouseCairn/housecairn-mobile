@@ -802,6 +802,24 @@ a wrong passphrase or a damaged file, assignment on a task); widget tests of inv
 over the in-memory relay, removal and recovery; no code, passphrase or key in a log; and the
 family flow setting the member of this phone (`setOwnMember`) when it starts or joins a space.
 
+**Lot 5b2d in two pull requests.** Lot 5b2d: the fixes the review of 5b2c asked for in
+`lib/data/backup_repository.dart` (a copy of a home writes no id of the home of the file: a
+reference to a row deleted there becomes null, and a row whose required reference has no copy
+is left out, with the rows that require it; the id and home of a row are checked whatever its
+fields; `manifest.schema` is read, and a file of a later schema is refused on import with
+`BackupTooNew`; the sizes the entries declare are bounded one by one and together before any is
+inflated, and none inflates past its declared size), and the screens of the family in English
+and French (`lib/ui/family_screens.dart`): invite with the QR code and the six-digit code typed,
+join (scanned or pasted, then the code shown), the phones of the family and the removal of one,
+the recovery code shown once and typed on a new install; their widget tests over the in-memory
+relay, with no code in an error or a log; and the member of this phone kept from its `add`
+record when it joins or recovers (`setOwnMember`; a space started names none). Lot 5b2e: the
+screens of the export (passphrase and share) and of the import (restore or copy of one home,
+with the errors of a wrong passphrase, a damaged file, a file of a later schema and
+`HomesAlreadyHere`), the assignment on the task screen, the golden files of every screen of
+5b2d and 5b2e, and the way into these screens from the settings, which waits for the relay
+client of lot 6.
+
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
 

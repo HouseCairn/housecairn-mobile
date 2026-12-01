@@ -3590,4 +3590,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemStockNoneTicked => 'Tick at least one stock item.';
+
+  @override
+  String get familyInviteTitle => 'Invite a phone';
+
+  @override
+  String get familyInviteHelp =>
+      'On the other phone, open Housecairn, choose Join a family and scan this code. It works for 15 minutes.';
+
+  @override
+  String get familyInviteQrLabel => 'QR code of the invitation';
+
+  @override
+  String get familyInviteCheck => 'The other phone scanned it';
+
+  @override
+  String get familyInviteNoPhoneYet =>
+      'No phone has scanned it yet. Try again in a moment.';
+
+  @override
+  String get familyInviteTypeCode =>
+      'Type the six-digit code the other phone shows. If it shows no code, or another one, add nothing.';
+
+  @override
+  String get familyCodeLabel => 'Six-digit code';
+
+  @override
+  String get familyInviteAdmit => 'Add this phone';
+
+  @override
+  String get familyInviteAdded =>
+      'The phone is added. It gets the homes of the family at its next sync.';
+
+  @override
+  String get familyJoinTitle => 'Join a family';
+
+  @override
+  String get familyJoinHelp =>
+      'On a phone of the family, choose Invite a phone, then scan the code it shows.';
+
+  @override
+  String get familyJoinScan => 'Scan the code';
+
+  @override
+  String get familyJoinPasteLabel => 'Or paste the invitation';
+
+  @override
+  String get familyJoinContinue => 'Continue';
+
+  @override
+  String get familyJoinShowCode =>
+      'Type this code on the phone that invited you.';
+
+  @override
+  String get familyJoinDone => 'I typed it, open the family';
+
+  @override
+  String get familyDevicesTitle => 'Phones of the family';
+
+  @override
+  String get familyThisPhone => 'This phone';
+
+  @override
+  String familyPhoneNumber(int number) {
+    return 'Phone $number';
+  }
+
+  @override
+  String get familyAdmin => 'Admin';
+
+  @override
+  String get familyRemove => 'Remove this phone';
+
+  @override
+  String get familyRemoveConfirm =>
+      'This phone will read nothing new of the family. What it already holds stays on it. Remove it?';
+
+  @override
+  String get familyCancel => 'Cancel';
+
+  @override
+  String get familyWrongCode =>
+      'This is not the code the other phone shows. Nothing was added.';
+
+  @override
+  String get familyNotFound => 'No family was found for this code.';
+
+  @override
+  String get familyRelayRefused => 'The relay refused it. Try again later.';
+
+  @override
+  String get familyDamaged =>
+      'This is not a valid invitation, or this phone is not added yet.';
+
+  @override
+  String get familyFailed => 'That did not work. Try again.';
+
+  @override
+  String get recoveryCodeTitle => 'Recovery code';
+
+  @override
+  String get recoveryCodeHelp =>
+      'Write this code down and keep it safe, away from your phones. With it alone, a new phone gets the family back. It will not be shown again.';
+
+  @override
+  String get recoveryCodeWritten => 'I wrote it down';
+
+  @override
+  String get recoverTitle => 'Recover the family';
+
+  @override
+  String get recoverHelp =>
+      'Type the recovery code you wrote down. This phone becomes an admin of the family.';
+
+  @override
+  String get recoveryCodeLabel => 'Recovery code';
+
+  @override
+  String get recoverContinue => 'Recover';
+
+  @override
+  String get recoveryCodeInvalid =>
+      'This code is not valid. Check each character.';
 }

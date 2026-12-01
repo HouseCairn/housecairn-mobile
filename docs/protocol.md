@@ -622,13 +622,22 @@ The ZIP as lot 5b2c writes and reads it (`lib/data/backup_repository.dart`; vect
 - `files/<blob id>`: `<blob id>` is the `file` of the reference (section 2.9).
 - A reader refuses the whole file, before writing anything, when an entry is named otherwise,
   appears twice, is larger than its limit (20 MiB for a file, 64 MiB for the rest), or differs
-  from the size or SHA-256 the manifest gives, and when a row or a field is not of the form above.
+  from the size or SHA-256 the manifest gives, and when a row or a field is not of the form above
+  (the `id` and `h` of a row are checked even when it has no field). The sizes the entries
+  declare are checked, one by one and together (2 GiB at most), before any entry is inflated,
+  and no entry is inflated past the size it declares. A manifest without an integer `schema` is
+  refused.
+- A file whose `schema` is above the reader's own is read, but neither restored nor copied: the
+  app is to be updated first (lot 5b2d).
 
 Import: a **restore** writes every row with its clocks, as on the phone the export came from;
 it is refused, with nothing written, when the phone holds or purged one of the file's homes.
 An **import as a copy** adds one home of the file with new ids next to the existing ones: its
 live rows only, written as changes of the importing phone, the deterministic ids (ADR 0003)
-made again from the new ids, and a new `file` id for each file. Both run in one transaction.
+made again from the new ids, and a new `file` id for each file. A reference of a live row to a
+row the file holds as deleted (or not at all) is never copied as it is: it becomes null when it
+may be empty, otherwise the row is left out, and so are the rows that require it in turn; a
+reference to a `family.member` keeps its id. Both run in one transaction.
 
 The passphrase is prepared before `pwhash` as the `OpaqueString` profile of RFC 8265
 (section 4.2) does for a password: every non-ASCII space (Unicode general category `Zs`) is
