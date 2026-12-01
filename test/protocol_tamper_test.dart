@@ -444,6 +444,11 @@ void main() {
             !file.path.endsWith('lib/data/repository.dart') &&
             !file.path.endsWith('lib/ui/family_screens.dart') &&
             !file.path.endsWith('lib/ui/backup_screens.dart') &&
+            // Lot 6e3: the state of the app holds the device keys of the
+            // family and the crypto of the relay way, and the start of the
+            // app gives it the install mark.
+            !file.path.endsWith('lib/ui/state.dart') &&
+            !file.path.endsWith('lib/main.dart') &&
             RegExp(
               r'^import .*(sync/crypto/|sodium_crypto\.dart|package:sodium/)',
               multiLine: true,

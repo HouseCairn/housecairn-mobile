@@ -105,8 +105,9 @@ class MemoryInstallMark implements InstallMark {
 }
 
 /// The keys of sync in the secure store ([Store]): the device keys and the
-/// epoch keys of each space. Nothing in the app opens it yet (lot 5a): sync
-/// through a relay turns it on in a later lot.
+/// epoch keys of each space, and the keys of the blobs. The app opens it
+/// for the family way (lot 6e3): the device keys of the relay, the blob keys
+/// of the sealed transport.
 ///
 /// The keys survive an update of the app, since the Keychain and the
 /// Keystore keep their items and the app keeps its files. They are gone
@@ -157,9 +158,88 @@ class SyncKeyStore {
   /// Deletes every key of sync of this phone.
   Future<void> forget() => _forgetKeys();
 
+  static const blobKeysKey = 'sync_blob_keys';
+
+  /// The keys and sizes of the blobs of the relay way, by the `file` of
+  /// their reference, as text pairs (`b64` key, size) (lot 6e3): kept in
+  /// the secure store with the other keys, bound to this install as they
+  /// are, and gone with them.
+  Future<Map<String, (String, int)>> blobSecrets() async {
+    final install = await _install();
+    final bytes = await store.read(blobKeysKey);
+    if (bytes == null || bytes.length < 17 || bytes[0] != 1) return {};
+    if (!sameBytes(bytes.sublist(1, 17), install)) return {};
+    try {
+      final decoded = jsonDecode(utf8.decode(bytes.sublist(17)));
+      return {
+        for (final MapEntry(:key, :value)
+            in (decoded as Map<String, Object?>).entries)
+          key: switch (value) {
+            [final String k, final int size] => (k, size),
+            _ => throw const FormatException(),
+          },
+      };
+    } on Object {
+      return {};
+    }
+  }
+
+  /// Writes every blob secret of [all] at once.
+  Future<void> putBlobSecrets(Map<String, (String, int)> all) async {
+    final install = await _install();
+    await store.write(
+      blobKeysKey,
+      concat([
+        [1],
+        install,
+        utf8.encode(
+          jsonEncode({
+            for (final MapEntry(:key, :value) in all.entries)
+              key: [value.$1, value.$2],
+          }),
+        ),
+      ]),
+    );
+  }
+
+  static const recoveryCodeKey = 'sync_recovery_pending';
+
+  /// Keeps the recovery code of a space this phone just started, in the
+  /// secure store, until the person confirms they wrote it down (lot 6e3):
+  /// closing the app before that must not lose the only time it is shown.
+  /// Bound to this install as the keys are.
+  Future<void> putRecoveryCode(String text) async {
+    final install = await _install();
+    await store.write(
+      recoveryCodeKey,
+      concat([
+        [1],
+        install,
+        utf8.encode(text),
+      ]),
+    );
+  }
+
+  /// The recovery code not confirmed yet, or `null` when there is none.
+  Future<String?> pendingRecoveryCode() async {
+    final bytes = await store.read(recoveryCodeKey);
+    if (bytes == null || bytes.length < 18 || bytes[0] != 1) return null;
+    if (!sameBytes(bytes.sublist(1, 17), await _install())) return null;
+    try {
+      return utf8.decode(bytes.sublist(17));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// The person wrote the code down: it is deleted.
+  Future<void> clearRecoveryCode() => store.delete(recoveryCodeKey);
+
   Future<void> _forgetKeys() async {
     await store.delete(deviceKeysKey);
     await store.delete(epochKeysKey);
+    await store.delete(blobKeysKey);
+    await store.delete(recoveryCodeKey);
   }
 
   Future<Uint8List> _install() async {

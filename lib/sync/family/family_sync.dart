@@ -56,9 +56,11 @@ class FamilySyncResult {
 /// twice changes nothing (the field rules of docs/adr/0003 keep the write
 /// with the greater clock).
 ///
-/// Called by no screen and no background task yet: the screens of the
-/// family, the background sync and the push that wakes it come with the
-/// next lot. One call at a time: a call made while one runs gets its result.
+/// Called by the app in the foreground only (lot 6e3,
+/// `AppState.syncWithFamily`): at the opening, on resume, after a change
+/// made on the phone and from "Sync now". The background sync and the push
+/// that wakes it come with lot 6e4. One call at a time: a call made while
+/// one runs gets its result.
 class FamilySync {
   FamilySync(
     this.repository,

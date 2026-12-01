@@ -1,0 +1,468 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import 'dart:async';
+
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../design/theme.dart';
+import '../design/tokens.dart';
+import '../design/widgets.dart';
+import '../domain/scanned_code.dart';
+import '../l10n/app_localizations.dart';
+import '../sync/family/family_space.dart';
+import '../sync/family/relay_transport.dart' show RelayAddressRefused;
+import '../sync/server_address.dart';
+import '../sync/server_http.dart';
+import 'family_screens.dart';
+import 'scanner.dart';
+import 'state.dart';
+import 'ways.dart' show FilesRow, WaysRows;
+
+// The way into the family from Settings (lot 6e3): the address of a relay,
+// checked by `GET /v1/info`, then start a space, join one with an
+// invitation, or recover one with the recovery code; "Who are you?" ends
+// each of them when this phone has no member yet. In the second way,
+// Settings shows the sync with the family, "Sync now", the invitation of
+// a phone and the phones of the family.
+
+/// The words of why an address is not taken as a relay.
+String relayProblem(AppLocalizations l10n, Object error) => switch (error) {
+  RelayAddressRefused() => l10n.relayNeedsHttps,
+  ServerHttpException(failure: ServerHttpFailure.certificate) =>
+    l10n.serverCertificate,
+  ServerHttpException(failure: ServerHttpFailure.unreachable) =>
+    l10n.familyRelayUnreachable,
+  _ => l10n.relayNotARelay,
+};
+
+/// The address of the relay, then the three ways into a family.
+class RelayAddressScreen extends StatefulWidget {
+  const RelayAddressScreen({super.key});
+
+  @override
+  State<RelayAddressScreen> createState() => _RelayAddressScreenState();
+}
+
+class _RelayAddressScreenState extends State<RelayAddressScreen> {
+  final _text = TextEditingController();
+  String? _error;
+  bool _busy = false;
+  ServerAddress? _address;
+  FamilyContext? _family;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final l10n = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final (address, _) = ServerAddress.parse(_text.text);
+    if (address == null) {
+      setState(() => _error = l10n.serverAddressInvalid);
+      return;
+    }
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await state.checkRelay(address);
+      final family = await state.familyContext(address);
+      if (mounted) {
+        setState(() {
+          _address = address;
+          _family = family;
+        });
+      }
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = relayProblem(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// The end of a way in: this phone is in the space, "Who are you?" when
+  /// it has no member, then back to Settings.
+  Future<void> _entered(
+    NavigatorState navigator,
+    FamilyDevice device, {
+    bool entered = false,
+  }) async {
+    final state = AppScope.of(context);
+    final route = ModalRoute.of(context);
+    if (!entered) await state.enterFamily(_address!, device);
+    void back() {
+      navigator.popUntil((r) => r == route);
+      if (navigator.canPop()) navigator.pop();
+    }
+
+    if (await _family!.needsOwnMember()) {
+      await navigator.push(
+        hcRouteOf<void>(
+          WhoAreYouScreen(
+            repo: state.repository,
+            onChosen: (_) {
+              unawaited(state.refresh());
+              back();
+            },
+          ),
+        ),
+      );
+    } else {
+      back();
+    }
+  }
+
+  Future<void> _start() async {
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final state = AppScope.of(context);
+      final (device, code) = await _family!.start();
+      final text = code.text(_family!.crypto);
+      // In the secure store before it is shown: closing the app before
+      // "I wrote it down" must not lose the only time it is shown.
+      await state.keepRecoveryCode(text);
+      await state.enterFamily(_address!, device);
+      if (!mounted) return;
+      await navigator.push(
+        hcRouteOf<void>(
+          RecoveryCodeScreen(
+            text: text,
+            onWritten: () => unawaited(_written(state, navigator, device)),
+          ),
+        ),
+      );
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = familyProblem(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// "I wrote it down": the code is deleted from the phone, then the way
+  /// goes on. A store that cannot delete it only means the code is shown
+  /// once more at the next opening.
+  Future<void> _written(
+    AppState state,
+    NavigatorState navigator,
+    FamilyDevice device,
+  ) async {
+    try {
+      await state.confirmRecoveryCode();
+    } on Object {
+      // Shown again at the next opening.
+    }
+    if (mounted) await _entered(navigator, device, entered: true);
+  }
+
+  Future<String?> Function()? _scanOf(AppState state, AppLocalizations l10n) {
+    final cameraOf = state.codeCamera;
+    if (cameraOf == null) return null;
+    return () async {
+      final scanned = await Navigator.of(context).push(
+        hcRouteOf<ScannedCode>(
+          CodeScannerScreen(
+            camera: cameraOf(),
+            formats: const {CodeFormat.qr},
+            title: l10n.familyJoinScan,
+            hint: l10n.familyJoinHelp,
+          ),
+        ),
+      );
+      return scanned?.text;
+    };
+  }
+
+  void _join() {
+    final state = AppScope.of(context);
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    navigator.push(
+      hcRouteOf<void>(
+        FamilyJoinScreen(
+          family: _family!,
+          name: l10n.serverDeviceName,
+          scan: _scanOf(state, l10n),
+          onJoined: (device) => _entered(navigator, device),
+        ),
+      ),
+    );
+  }
+
+  void _recover() {
+    final navigator = Navigator.of(context);
+    navigator.push(
+      hcRouteOf<void>(
+        RecoverFamilyScreen(
+          family: _family!,
+          onRecovered: (device) => _entered(navigator, device),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final checked = _family != null;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.wayFamilyTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(HcSpace.s4),
+          children: [
+            Text(l10n.relayAddressHelp, style: HcText.body),
+            const SizedBox(height: HcSpace.s4),
+            HcField(
+              label: l10n.relayAddressLabel,
+              child: TextField(
+                key: const Key('relay-address'),
+                controller: _text,
+                readOnly: checked,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.go,
+                decoration: InputDecoration(
+                  hintText: 'https://relay.example.com',
+                  errorText: checked ? null : _error,
+                  errorMaxLines: 4,
+                ),
+                onSubmitted: (_) => _check(),
+              ),
+            ),
+            const SizedBox(height: HcSpace.s4),
+            if (!checked)
+              FilledButton(
+                key: const Key('relay-check'),
+                onPressed: _busy ? null : _check,
+                child: Text(_busy ? l10n.relayChecking : l10n.relayContinue),
+              )
+            else ...[
+              HcCardList(
+                children: [
+                  HcRow(
+                    key: const Key('family-start'),
+                    title: l10n.familyStartTitle,
+                    text: l10n.familyStartText,
+                    onTap: _busy ? null : _start,
+                  ),
+                  HcRow(
+                    key: const Key('family-join'),
+                    title: l10n.familyJoinTitle,
+                    text: l10n.familyJoinRowText,
+                    onTap: _busy ? null : _join,
+                  ),
+                  HcRow(
+                    key: const Key('family-recover'),
+                    title: l10n.recoverTitle,
+                    text: l10n.familyRecoverRowText,
+                    onTap: _busy ? null : _recover,
+                  ),
+                ],
+              ),
+              if (_error case final error?)
+                Padding(
+                  padding: const EdgeInsets.only(top: HcSpace.s3),
+                  child: Text(
+                    error,
+                    key: const Key('family-error'),
+                    style: HcText.body.copyWith(color: HcColors.danger),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Who are you?" over [navigator], for a phone in the family that has no
+/// member yet: at the opening of the app and from Settings. The person may
+/// go back without choosing; it is offered again at the next opening.
+Future<void> offerWhoAreYou(NavigatorState navigator, AppState state) =>
+    navigator.push(
+      hcRouteOf<void>(
+        WhoAreYouScreen(
+          repo: state.repository,
+          skippable: true,
+          onChosen: (_) {
+            unawaited(state.refresh());
+            navigator.pop();
+          },
+        ),
+      ),
+    );
+
+/// The state of the sync with the family in one line, without jargon.
+String familySyncText(
+  AppLocalizations l10n,
+  FamilySyncStatus status, {
+  int waiting = 0,
+}) {
+  if (status.running) return l10n.syncRunning;
+  if (status.removed) return l10n.familySyncRemoved;
+  if (status.quotaFull) return l10n.familySyncQuotaFull;
+  if (status.unreachable) return l10n.familySyncUnreachable;
+  if (status.pausedFor != null) return l10n.familySyncPaused;
+  if (status.failed) return l10n.syncFailed;
+  final last = status.lastSync;
+  final when = last == null
+      ? l10n.syncNever
+      : l10n.syncLast(
+          DateFormat.yMMMd(l10n.localeName).add_Hm().format(last.toLocal()),
+        );
+  return waiting == 0 ? when : '$when ${l10n.familySyncWaiting(waiting)}';
+}
+
+/// Settings in the second way: the relay, the sync with "Sync now", the
+/// photos not synced, the invitation of a phone (an admin) and the phones
+/// of the family.
+class FamilySettingsRows extends StatefulWidget {
+  const FamilySettingsRows({super.key});
+
+  @override
+  State<FamilySettingsRows> createState() => _FamilySettingsRowsState();
+}
+
+class _FamilySettingsRowsState extends State<FamilySettingsRows> {
+  Future<int>? _waiting;
+  Future<String?>? _address;
+  Future<bool>? _needsMember;
+  int? _for;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = AppScope.of(context);
+    if (_for == state.revision) return;
+    _for = state.revision;
+    _waiting = state.unsentChanges().then((o) => o.length);
+    _address = state.repository.relayAddress();
+    _needsMember = state.needsOwnMember();
+  }
+
+  /// "Who are you?", for a phone in the family with no member yet.
+  Future<void> _whoAreYou() async {
+    final state = AppScope.of(context);
+    final navigator = Navigator.of(context);
+    await offerWhoAreYou(navigator, state);
+  }
+
+  Future<void> _open(
+    Widget Function(FamilyContext family, FamilyDevice device) page,
+  ) async {
+    final state = AppScope.of(context);
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final link = await state.familyLink();
+      if (link == null) return;
+      final device = await link.device();
+      final family = await state.familyContext(link.address);
+      await navigator.push(hcRouteOf<void>(page(family, device)));
+      unawaited(state.syncWithFamily());
+    } on Object catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              e is ServerHttpException
+                  ? l10n.familySyncUnreachable
+                  : familyProblem(l10n, e),
+            ),
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final status = state.familySync;
+    return HcCardList(
+      children: [
+        FutureBuilder<String?>(
+          future: _address,
+          builder: (context, snapshot) => HcRow(
+            key: const Key('family-relay-address'),
+            title: l10n.relayAddressLabel,
+            text: snapshot.data ?? '',
+            moreText: l10n.familyRelayCannotRead,
+          ),
+        ),
+        FutureBuilder<int>(
+          future: _waiting,
+          builder: (context, snapshot) => HcRow(
+            key: const Key('family-sync'),
+            title: l10n.familySyncTitle,
+            text: familySyncText(l10n, status, waiting: snapshot.data ?? 0),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: HcSpace.s4,
+            end: HcSpace.s4,
+            bottom: HcSpace.s3,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              key: const Key('family-sync-now'),
+              onPressed: status.running ? null : state.syncWithFamily,
+              child: Text(l10n.syncNow),
+            ),
+          ),
+        ),
+        const FilesRow(),
+        HcRow(
+          key: const Key('family-invite-row'),
+          title: l10n.familyInviteTitle,
+          text: l10n.familyInviteRowText,
+          onTap: () => _open(
+            (family, device) =>
+                FamilyInviteScreen(family: family, device: device),
+          ),
+        ),
+        HcRow(
+          key: const Key('family-devices-row'),
+          title: l10n.familyDevicesTitle,
+          onTap: () => _open(
+            (family, device) =>
+                FamilyDevicesScreen(family: family, device: device),
+          ),
+        ),
+        FutureBuilder<bool>(
+          future: _needsMember,
+          builder: (context, snapshot) => snapshot.data == true
+              ? HcRow(
+                  key: const Key('family-who-row'),
+                  title: l10n.whoAreYouTitle,
+                  text: l10n.familyWhoRowText,
+                  onTap: _whoAreYou,
+                )
+              : const SizedBox.shrink(),
+        ),
+        HcRow(
+          key: const Key('family-leave-row'),
+          title: l10n.familyLeaveTitle,
+          text: l10n.familyLeaveRowText,
+          onTap: () => WaysRows.leaveFamily(context, state),
+        ),
+      ],
+    );
+  }
+}

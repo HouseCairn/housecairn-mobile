@@ -37,8 +37,9 @@ export 'space_relay.dart' show RelayBlob, RelayHead;
 /// in its requests. Errors carry the code of section 3.6 and, when the relay
 /// gives them, `limit` and `retry_after`; never the body or a token.
 ///
-/// Not called by any screen yet: the screens of the family and the
-/// background sync come with the next lot.
+/// Made by the app through `HttpRelayClients` (`family_link.dart`, lot
+/// 6e3): one per relay and identity, for the screens of the family and the
+/// foreground sync. The background sync comes with lot 6e4.
 class RelayTransport implements SpaceRelay {
   RelayTransport(
     this.crypto,

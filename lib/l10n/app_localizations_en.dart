@@ -3825,4 +3825,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskAssignedNobody => 'Nobody';
+
+  @override
+  String get relayAddressHelp =>
+      'Type the address of a Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.';
+
+  @override
+  String get relayAddressLabel => 'Address of the relay';
+
+  @override
+  String get relayContinue => 'Continue';
+
+  @override
+  String get relayChecking => 'Checking the address…';
+
+  @override
+  String get relayNotARelay =>
+      'This address does not answer as a Housecairn relay. Check it and try again.';
+
+  @override
+  String get relayNeedsHttps => 'The address of a relay starts with https://.';
+
+  @override
+  String get familyStartTitle => 'Start a family space';
+
+  @override
+  String get familyStartText =>
+      'This phone becomes the first of the family. You write down a recovery code.';
+
+  @override
+  String get familyJoinRowText =>
+      'Scan the invitation another phone of the family shows.';
+
+  @override
+  String get familyRecoverRowText =>
+      'On a new phone, with the recovery code you wrote down.';
+
+  @override
+  String get familySyncTitle => 'Sync with the family';
+
+  @override
+  String get familySyncRemoved =>
+      'This phone is no longer in the family. Your homes stay on it as they were.';
+
+  @override
+  String get familySyncQuotaFull =>
+      'The family space is full. New changes and photos stay on this phone until there is room.';
+
+  @override
+  String get familySyncUnreachable =>
+      'The relay cannot be reached for now. Your changes stay on this phone and go with the next sync.';
+
+  @override
+  String get familySyncPaused =>
+      'The relay asked to wait a little. The sync resumes at the next opening of the app, or when you tap “Sync now”.';
+
+  @override
+  String get familyRelayCannotRead =>
+      'Everything is encrypted on the phones of the family: the relay cannot read it.';
+
+  @override
+  String get familyInviteRowText => 'Add the phone of someone in your home.';
+
+  @override
+  String get familyLeaveOtherWayFirst =>
+      'A phone is used in one way at a time. Go back to “Alone on this phone” first.';
+
+  @override
+  String familySyncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes wait to be sent.',
+      one: '1 change waits to be sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyRelayUnreachable =>
+      'The relay cannot be reached. Check the connection and try again.';
+
+  @override
+  String get familyLeaveTitle => 'Leave the family';
+
+  @override
+  String get familyLeaveRowText =>
+      'Go back to “Alone on this phone”. Your data stays here.';
+
+  @override
+  String get familyLeaveText =>
+      'This phone keeps everything it holds, and no longer sends or receives anything from the family.';
+
+  @override
+  String get familyLeaveKeys =>
+      'The keys of the family are deleted from this phone. To come back, join again with an invitation or the recovery code.';
+
+  @override
+  String get familyLeaveConfirm => 'Leave the family';
+
+  @override
+  String get familyWhoRowText =>
+      'Choose which member of the family you are on this phone.';
 }

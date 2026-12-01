@@ -28,15 +28,23 @@ import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart';
 import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
+import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http_io.dart';
 import 'package:housecairn_mobile/sync/transport.dart';
+import 'package:housecairn_mobile/core/store.dart';
+import 'package:housecairn_mobile/sync/crypto/keys.dart';
+import 'package:housecairn_mobile/sync/family/blob_keys.dart';
+import 'package:housecairn_mobile/sync/family/family_link.dart';
+import 'package:housecairn_mobile/sync/files.dart' show thumbnailHere;
+import 'package:housecairn_mobile/ui/state.dart';
 
 import 'package:housecairn_mobile/domain/photos.dart';
 
 import '../test/support/fakes.dart';
 import '../test/support/family_fixture.dart';
 import '../test/support/fixture.dart';
+import '../test/support/server_fake.dart' show MemoryStore;
 import '../test/support/sync_fixture.dart';
 
 final _url = Platform.environment['HC_RELAY_URL'];
@@ -578,4 +586,161 @@ void main() {
     await relayA.setPushToken(a.family.space, platform: 'fcm', token: 'x' * 40);
     await relayA.clearPushToken(a.family.space);
   }, skip: _skip);
+
+  // Lot 6e3: two apps through the services the screens call (the address
+  // checked, a space started, the invitation, the join, the foreground
+  // sync of AppState), each with one client per identity; then a restart
+  // of the invited app keeps the keys of the blobs it read.
+  test(
+    'two apps: start, invite, join, a change and a photo each way, restart',
+    () async {
+      AppState appOf(Repository repo, Store store, InstallMark mark) =>
+          AppState(
+            repo,
+            store: store,
+            installMark: mark,
+            relayClients: HttpRelayClients(crypto, IoServerHttp.new),
+            thumbnailer: thumbnailHere,
+            syncDelay: const Duration(days: 1),
+          );
+      Future<String> photoIn(Repository repo, String home, int width) async =>
+          repo.addPhoto(
+            home,
+            processPhoto(jpegWithGps(width: width, orientation: 1)),
+            roomId: await repo.createRoom(home, name: 'Room $width'),
+          );
+      Future<List<int>> bytesOf(Repository repo, String id) async {
+        final file = repo.photoFile((await repo.photo(id))!);
+        return file.existsSync() ? file.readAsBytesSync() : const [];
+      }
+
+      final repoA = await openRepository(seed: 671);
+      final repoB = await openRepository(seed: 672);
+      addTearDown(repoA.db.close);
+      addTearDown(repoB.db.close);
+      final a = appOf(repoA, MemoryStore(), MemoryInstallMark());
+      await a.checkRelay(_address);
+      final ca = await a.familyContext(_address);
+      final (deviceA, _) = await ca.start();
+      await a.enterFamily(_address, deviceA);
+      final homes = await TwoHomes.create(repoA);
+      final fromA = await photoIn(repoA, homes.main, 40);
+      await a.syncWithFamily();
+      expect(a.familySync.failed || a.familySync.unreachable, isFalse);
+      expect(await a.unsentChanges(), isEmpty);
+
+      final storeB = MemoryStore();
+      final markB = MemoryInstallMark();
+      final b = appOf(repoB, storeB, markB);
+      final cb = await b.familyContext(_address);
+      final invitation = Invitation.parse(
+        (await deviceA.invite('https://relay.example.com')).toText(),
+      );
+      final joining = JoiningPhone(
+        crypto,
+        cb.relay,
+        invitation,
+        id: cb.deviceId,
+        keys: cb.keys,
+        name: 'Sam',
+      );
+      final shown = await joining.claim();
+      final claim = (await deviceA.request(invitation))!;
+      await deviceA.admit(claim, typed: shown);
+      await b.enterFamily(_address, await joining.join(now: cb.now));
+      await b.syncWithFamily();
+      expect(b.familySync.failed || b.familySync.unreachable, isFalse);
+      expect(b.homes.map((h) => h.name), containsAll(['Main home']));
+      expect(await bytesOf(repoB, fromA), await bytesOf(repoA, fromA));
+      expect(await bytesOf(repoB, fromA), isNotEmpty);
+
+      // And back: a change and a photo of the invited app.
+      final fromB = await photoIn(repoB, homes.main, 72);
+      await b.syncWithFamily();
+      await a.syncWithFamily();
+      expect(await bytesOf(repoA, fromB), await bytesOf(repoB, fromB));
+      expect(await bytesOf(repoA, fromB), isNotEmpty);
+      expect(
+        (await repoA.rooms(homes.main)).map((r) => r.name),
+        contains('Room 72'),
+      );
+
+      // The invited app restarts: a new state over the same database and
+      // secure store; the keys of every blob it knows are still there.
+      b.dispose();
+      final again = appOf(repoB, storeB, markB);
+      addTearDown(again.dispose);
+      await again.syncWithFamily();
+      expect(again.familySync.failed || again.familySync.unreachable, isFalse);
+      final keys = StoredBlobKeys(SyncKeyStore(crypto, storeB, markB));
+      for (final file in await repoB.referencedFiles()) {
+        expect(await keys.of(file), isNotNull, reason: file);
+      }
+      a.dispose();
+    },
+    skip: _skip,
+  );
+
+  // A phone that left the family joins it again by a new invitation: the
+  // real relay holds the old device id in the log of the space, so the phone
+  // comes back under a new one (docs/protocol.md section 2.9).
+  test(
+    'a phone leaves the family and joins it again by a new invitation',
+    () async {
+      AppState appOf(Repository repo) => AppState(
+        repo,
+        store: MemoryStore(),
+        installMark: MemoryInstallMark(),
+        relayClients: HttpRelayClients(crypto, IoServerHttp.new),
+        thumbnailer: thumbnailHere,
+        syncDelay: const Duration(days: 1),
+      );
+      final repoA = await openRepository(seed: 681);
+      final repoB = await openRepository(seed: 682);
+      addTearDown(repoA.db.close);
+      addTearDown(repoB.db.close);
+      final a = appOf(repoA);
+      addTearDown(a.dispose);
+      final ca = await a.familyContext(_address);
+      final (deviceA, _) = await ca.start();
+      await a.enterFamily(_address, deviceA);
+      await repoA.createHome(name: 'Cottage');
+      await a.syncWithFamily();
+
+      final b = appOf(repoB);
+      addTearDown(b.dispose);
+      Future<void> join() async {
+        final cb = await b.familyContext(_address);
+        final invitation = Invitation.parse(
+          (await deviceA.invite('https://relay.example.com')).toText(),
+        );
+        final joining = JoiningPhone(
+          crypto,
+          cb.relay,
+          invitation,
+          id: cb.deviceId,
+          keys: cb.keys,
+          name: 'Sam',
+        );
+        final shown = await joining.claim();
+        final claim = (await deviceA.request(invitation))!;
+        await deviceA.admit(claim, typed: shown);
+        await b.enterFamily(_address, await joining.join(now: cb.now));
+        await b.syncWithFamily();
+        expect(b.familySync.failed || b.familySync.unreachable, isFalse);
+        expect(b.familySync.removed, isFalse);
+      }
+
+      await join();
+      final first = repoB.deviceB64;
+      expect(b.homes.map((h) => h.name), contains('Cottage'));
+      await b.leaveFamily();
+      expect(b.syncMode, SyncMode.alone);
+      expect(repoB.deviceB64, isNot(first));
+      await join();
+      expect(b.syncMode, SyncMode.relay);
+      expect(b.homes.map((h) => h.name), contains('Cottage'));
+    },
+    skip: _skip,
+  );
 }

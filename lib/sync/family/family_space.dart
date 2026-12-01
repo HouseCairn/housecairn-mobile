@@ -20,8 +20,8 @@ String hlcOf(DateTime time) =>
 /// One phone's view of the family space (docs/adr/0004 and
 /// docs/protocol.md sections 2.3 to 2.7): its device keys, the verified
 /// membership log, the epoch keys it holds, and the batches it seals and
-/// opens. Wired to nothing in the app yet: the relay client and the screens
-/// that start it come with lot 6.
+/// opens. Started, joined or recovered from Settings, and kept by
+/// `FamilyLink` between two starts (lot 6e3).
 class FamilyDevice {
   FamilyDevice._(
     this.crypto,

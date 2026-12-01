@@ -14,6 +14,7 @@ import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/domain/templates.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
+import 'package:housecairn_mobile/ui/family_setup.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/ui/server_screens.dart';
 import 'package:housecairn_mobile/ui/ways.dart';
@@ -263,7 +264,8 @@ void main() {
             expect(pill('alone', w.inUse), findsOneWidget);
             expect(pill('relay', w.inUse), findsNothing);
             expect(pill('server', w.inUse), findsNothing);
-            expect(pill('relay', w.later), findsOneWidget);
+            // Family sync is reached from Settings since lot 6e3.
+            expect(pill('relay', w.later), findsNothing);
             expect(pill('server', w.later), findsNothing);
           },
         );
@@ -299,8 +301,8 @@ void main() {
         expect(await state.repository.storedSyncMode(), SyncMode.alone);
       });
 
-      testWidgets('More shows the way in use, family sync coming later, and '
-          'a phone with homes is told that moving them to a server comes '
+      testWidgets('More shows the way in use, family sync opens the address of '
+          'a relay, and a phone with homes is told that moving them to a server comes '
           'with lot 4c, nothing changed', (tester) async {
         await onPhone(tester);
         final state = await pumpApp(tester, locale: locale);
@@ -314,13 +316,17 @@ void main() {
           matching: find.text(text),
         );
         expect(pill('alone', w.inUse), findsOneWidget);
-        expect(pill('relay', w.later), findsOneWidget);
+        expect(pill('relay', w.later), findsNothing);
         expect(pill('server', w.later), findsNothing);
         final before = await dumpOf(state.repository);
-        // Family sync opens nothing.
+        // Family sync asks for the address of a relay (lot 6e3); back
+        // changes nothing.
         await tester.ensureVisible(find.byKey(const Key('way-row-relay')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('way-row-relay')));
+        await tester.pumpAndSettle();
+        expect(find.byType(RelayAddressScreen), findsOneWidget);
+        Navigator.of(tester.element(find.byType(RelayAddressScreen))).pop();
         await tester.pumpAndSettle();
         expect(find.byType(Dialog), findsNothing);
         // The server, with homes on the phone: a message, nothing else.
@@ -422,14 +428,22 @@ void main() {
           await repository.setSyncMode(mode);
           expect(
             await repository.storedSyncMode(),
-            // The third way needs its server's address (lot 4b).
-            wayAvailable(mode) && mode != SyncMode.server ? mode : isNull,
+            // The third way needs its server's address (lot 4b), the second
+            // its relay and space (lot 6e3).
+            mode == SyncMode.alone ? mode : isNull,
           );
         }
         await repository.setServerAddress('https://housecairn.example.com');
         await repository.setSyncMode(SyncMode.server);
         expect(await repository.storedSyncMode(), SyncMode.server);
-        expect(SyncMode.values.where(wayAvailable), [
+        await repository.setFamily(
+          relayAddress: 'https://relay.example.com',
+          space: 'AAAAAAAAAAAAAAAAAAAAAA',
+        );
+        await repository.setSyncMode(SyncMode.relay);
+        expect(await repository.storedSyncMode(), SyncMode.relay);
+        expect(SyncMode.values.where(wayAvailable), SyncMode.values);
+        expect(SyncMode.values.where(wayAtFirstStart), [
           SyncMode.alone,
           SyncMode.server,
         ]);

@@ -174,7 +174,9 @@ and less than a page of batches. The relay keeps two snapshots and drops the bat
 threshold would spend the quota on snapshots, each the whole state. File references are written
 in a snapshot as in a batch (section 2.2, with their key). A phone reads the latest snapshot
 when it pulls from the start (a new phone, or a restart after `410`), then the batches after its
-`covers`. No screen and no background task call this service yet (lot 6e3).
+`covers`. Since lot 6e3 the app calls this service in the foreground only (`AppState.syncWithFamily`:
+at the opening, on resume, a moment after a change made on the phone, and from "Sync now" in
+Settings); no background task calls it yet (lot 6e4).
 
 ### 2.5 Membership log
 
@@ -339,8 +341,8 @@ review:
   row is applied and the photo stays missing on that phone.
 
 Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`,
-`family_space.dart`), to be confirmed by the external review. No screen and no background task
-call this code yet (lot 6e3):
+`family_space.dart`), to be confirmed by the external review. Since lot 6e3 the app runs this code in the foreground
+(`AppState.syncWithFamily`); no background task runs it yet (lot 6e4):
 
 - **The blobs of a purged home, on the other phones.** The purging phone
   (`FamilySync.purgeHome`) deletes at once the blob of every row of that home it holds, live or
@@ -384,7 +386,41 @@ call this code yet (lot 6e3):
   relay took them until `op_log` no longer begins with their operations. After a restart the
   phone sends the same bytes again under the same numbers (section 3.3: `200` with the same
   `pos`), and its next batch takes the next `seq`, never one the relay already holds. The store
-  is a parameter of `SealedRelayTransport`; the screens of lot 6e3 are to pass it.
+  is a parameter of `SealedRelayTransport`; the app passes `Repository.familySending`
+  (`lib/sync/family/family_link.dart`, lot 6e3). The keys of the blobs are kept in the secure
+  store with the other keys of sync (`StoredBlobKeys`), so that a restart still opens the
+  photos the phone sent or read.
+- **The recovery code of a new space, until it is written down.** The phone keeps it in the secure
+  store (`SyncKeyStore.putRecoveryCode`, bound to the install like the keys) as soon as the space
+  exists, shows it again at each opening until the person confirms, then deletes it. The code is
+  shown once and nowhere else: closing the app before it was written down must not lose it.
+- **Leaving the family** (`AppState.leaveFamily`, from Settings or the first-way row, on this phone
+  only). The data stays. The device keys, the epoch keys, the blob keys and a code not confirmed
+  are deleted from the secure store; `relay_address`, `family_space`, the cursor, the sending state
+  and the file marks are cleared; the way is "alone". The relay is not asked anything, so a phone
+  the family removed, one restored without its keys, or one that cannot reach the relay leaves the
+  same way. The family is not told: an admin removes the phone from its phones. The switch comes
+  first: from the moment the phone starts to leave, no round starts and the link is not read again
+  (`AppState.syncWithFamily` answers `null`), then the round in flight ends, then the keys and
+  marks are forgotten, so that nothing of an old round reaches the relay or the cursor after.
+- **A new device id after leaving.** The phone takes a new device id when it leaves
+  (`Repository.takeNewDevice`, the same change as after a restore, section 2.10), and keeps it in
+  the secure store with the check of a restore. The old id stays in the membership log of the
+  family left (an `add`, and a `remove` when an admin took the phone out), and a log holds an id
+  once (section 2.5): with the old id the phone could neither join that family again by an
+  invitation (`device already in the log`) nor recover it (`this phone is not in the log`). With
+  a new id and new device keys it does both, as a new phone would, and an admin who wants the phone
+  back after removing it invites it again.
+- **What a family joined after leaving receives.** The operations the old family took are no
+  longer in `op_log` (it is pruned once the relay holds them). What still waits there, because the
+  old family never took it, stays and is re-signed under the new device id (the `device` of each
+  operation), so the next family, the same one or another, gets it at the next round. Nothing
+  else is sent again. The local data is not deleted or changed: rows and files stay as they are,
+  including what the old family gave, and the rows keep the clocks and device ids of their
+  writers. Joined or recovered, a family is read from its start (the cursor was cleared) and its
+  rows are merged into the local ones field by field, by clock (section 1). A snapshot this phone
+  makes later (section 2.4) is made of the whole local state, so rows that came from the old
+  family can reach the new one that way.
 - **`last_seq` of a recovery after `410`.** A restored phone counts the batches of the lost
   phone on the relay to sign its `remove`. When the relay has dropped the first batches, the
   count starts from the `vv` of the latest snapshot (read only if it opens for this phone), then
@@ -519,7 +555,8 @@ that lost; the rest waits in `op_log`.
 backup carries: it takes a new device id, the waiting changes go under it, and the push whose
 answer never came is forgotten, since its bytes name the old id; the server answers a device id
 of another connection still in use with `wrong_device`. The access to the server is not in the
-backup either: the phone signs in again before it sends anything.
+backup either: the phone signs in again before it sends anything. **A phone that leaves the
+family** (section 2.9) takes a new device id by the same change.
 
 **Starting again after 410.** The phone keeps, per row and outside the row's fields (in its sync
 tables, never synced), a mark **seen by the server**. It sets the mark when the row arrives in

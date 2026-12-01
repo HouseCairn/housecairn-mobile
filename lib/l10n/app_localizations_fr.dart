@@ -3855,4 +3855,107 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taskAssignedNobody => 'Personne';
+
+  @override
+  String get relayAddressHelp =>
+      'Saisissez l’adresse d’un relais Housecairn. Tout est chiffré sur vos téléphones avant de les quitter : le relais ne peut pas lire vos maisons.';
+
+  @override
+  String get relayAddressLabel => 'Adresse du relais';
+
+  @override
+  String get relayContinue => 'Continuer';
+
+  @override
+  String get relayChecking => 'Vérification de l’adresse…';
+
+  @override
+  String get relayNotARelay =>
+      'Cette adresse ne répond pas comme un relais Housecairn. Vérifiez-la et réessayez.';
+
+  @override
+  String get relayNeedsHttps => 'L’adresse d’un relais commence par https://.';
+
+  @override
+  String get familyStartTitle => 'Créer un espace familial';
+
+  @override
+  String get familyStartText =>
+      'Ce téléphone devient le premier de la famille. Vous notez un code de récupération.';
+
+  @override
+  String get familyJoinRowText =>
+      'Scannez l’invitation qu’affiche un autre téléphone de la famille.';
+
+  @override
+  String get familyRecoverRowText =>
+      'Sur un nouveau téléphone, avec le code de récupération que vous avez noté.';
+
+  @override
+  String get familySyncTitle => 'Synchronisation avec la famille';
+
+  @override
+  String get familySyncRemoved =>
+      'Ce téléphone ne fait plus partie de la famille. Vos maisons y restent telles quelles.';
+
+  @override
+  String get familySyncQuotaFull =>
+      'L’espace familial est plein. Les nouvelles modifications et photos restent sur ce téléphone en attendant de la place.';
+
+  @override
+  String get familySyncUnreachable =>
+      'Le relais est injoignable pour l’instant. Vos modifications restent sur ce téléphone et partiront à la prochaine synchronisation.';
+
+  @override
+  String get familySyncPaused =>
+      'Le relais a demandé de patienter un peu. La synchronisation reprendra à la prochaine ouverture de l’application, ou en touchant « Synchroniser maintenant ».';
+
+  @override
+  String get familyRelayCannotRead =>
+      'Tout est chiffré sur les téléphones de la famille : le relais ne peut pas le lire.';
+
+  @override
+  String get familyInviteRowText =>
+      'Ajouter le téléphone d’une personne de votre foyer.';
+
+  @override
+  String get familyLeaveOtherWayFirst =>
+      'Un téléphone s’utilise d’une seule façon à la fois. Revenez d’abord à « Seul sur ce téléphone ».';
+
+  @override
+  String familySyncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications attendent d’être envoyées.',
+      one: '1 modification attend d’être envoyée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyRelayUnreachable =>
+      'Le relais est injoignable. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get familyLeaveTitle => 'Quitter la famille';
+
+  @override
+  String get familyLeaveRowText =>
+      'Revenir à « Seul sur ce téléphone ». Vos données restent ici.';
+
+  @override
+  String get familyLeaveText =>
+      'Ce téléphone garde tout ce qu’il contient, et n’envoie ni ne reçoit plus rien de la famille.';
+
+  @override
+  String get familyLeaveKeys =>
+      'Les clés de la famille sont supprimées de ce téléphone. Pour revenir, rejoignez à nouveau avec une invitation ou le code de récupération.';
+
+  @override
+  String get familyLeaveConfirm => 'Quitter la famille';
+
+  @override
+  String get familyWhoRowText =>
+      'Choisissez quel membre de la famille vous êtes sur ce téléphone.';
 }

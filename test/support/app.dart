@@ -16,6 +16,9 @@ import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/domain/guide.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/domain/templates.dart';
+import 'package:housecairn_mobile/core/store.dart';
+import 'package:housecairn_mobile/sync/crypto/keys.dart';
+import 'package:housecairn_mobile/sync/family/family_link.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/ui/sections.dart';
 import 'package:housecairn_mobile/ui/state.dart';
@@ -56,11 +59,19 @@ Future<AppState> pumpApp(
   FileOpener? openFile,
   OpenFactsHttp Function()? openFactsHttp,
   bool firstStart = false,
+  Store? store,
+  RelayClients? relayClients,
+  InstallMark? installMark,
+  Repository? again,
 }) async {
-  final repository = await openRepository();
-  addTearDown(repository.db.close);
+  // [again]: the app opened a second time over the same phone (its
+  // database), as after the app was closed; the way stays as it was.
+  final repository = again ?? await openRepository();
+  if (again == null) addTearDown(repository.db.close);
   if (seed != null) await seed(repository);
-  if (!firstStart) await repository.setSyncMode(SyncMode.alone);
+  if (!firstStart && again == null) {
+    await repository.setSyncMode(SyncMode.alone);
+  }
   final state = AppState(
     repository,
     photoSource: photoSource,
@@ -79,7 +90,13 @@ Future<AppState> pumpApp(
     openUrl: openUrl ?? (_) async => true,
     openFile:
         openFile ?? (_, {required name, required type, origin}) async => true,
+    store: store,
+    relayClients: relayClients,
+    installMark: installMark,
   );
+  // The app closed and opened again is a new tree: nothing of the first
+  // run (its opening, its screens) is kept.
+  if (again != null) await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(HousecairnApp(state: state, locale: Locale(locale)));
   await tester.pumpAndSettle();
   return state;
