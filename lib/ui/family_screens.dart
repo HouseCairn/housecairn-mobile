@@ -1,0 +1,669 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/crypto.dart';
+import '../data/repository.dart';
+import '../design/qr_code.dart';
+import '../design/theme.dart';
+import '../design/tokens.dart';
+import '../design/widgets.dart';
+import '../l10n/app_localizations.dart';
+import '../sync/crypto/keys.dart';
+import '../sync/crypto/wire.dart';
+import '../sync/family/family_space.dart';
+import '../sync/family/invitation.dart';
+import '../sync/family/membership.dart';
+import '../sync/family/recovery.dart';
+import '../sync/family/space_relay.dart';
+
+// The screens of the family (lot 5b2d, docs/plan.md lot 5): invite a phone
+// with the QR code and the six-digit code, join, the phones of the family
+// and the removal of one, the recovery code shown once and typed again.
+// They work on the classes of `lib/sync/family` through a [SpaceRelay];
+// the relay client and the way into them from the settings come with lot 6.
+// No code, passphrase or key is ever logged or put in a message: an error
+// says what went wrong, never with what value.
+
+/// What a family screen needs of this phone: its keys and device id, the
+/// relay and its address, and the repository the member of this phone is
+/// kept in.
+class FamilyContext {
+  const FamilyContext({
+    required this.crypto,
+    required this.relay,
+    required this.relayAddress,
+    required this.repo,
+    required this.deviceId,
+    required this.keys,
+    required this.now,
+  });
+
+  final Crypto crypto;
+  final SpaceRelay relay;
+  final String relayAddress;
+  final Repository repo;
+  final Uint8List deviceId;
+  final DeviceKeys keys;
+  final DateTime Function() now;
+
+  /// Starts a space with this phone as its admin. Returns the phone and the
+  /// recovery code to show once ([RecoveryCodeScreen]). The genesis names
+  /// no member: this phone's member stays unset until one is chosen.
+  Future<(FamilyDevice, RecoveryCode)> start() async {
+    final (device, code) = await FamilyDevice.create(
+      crypto,
+      relay,
+      id: deviceId,
+      keys: keys,
+      now: now,
+    );
+    await repo.setOwnMember(null);
+    return (device, code);
+  }
+
+  /// Sets the member of this phone to the one its device has in the log
+  /// (the `member` of its `add` record), so that what it marks done names
+  /// it (`completed_by_id`).
+  Future<void> keepOwnMember(FamilyDevice device) =>
+      repo.setOwnMember(device.state.device(device.id)?.member);
+}
+
+/// The words of why a family step failed, without any value of it.
+String familyProblem(AppLocalizations l10n, Object error) => switch (error) {
+  WrongCode() => l10n.familyWrongCode,
+  RelayRefused(code: 'not_found') => l10n.familyNotFound,
+  RelayRefused() => l10n.familyRelayRefused,
+  FormatRejected() => l10n.familyDamaged,
+  _ => l10n.familyFailed,
+};
+
+Widget _errorLine(String? text) => text == null
+    ? const SizedBox.shrink()
+    : Padding(
+        padding: const EdgeInsets.only(top: HcSpace.s3),
+        child: Text(
+          text,
+          key: const Key('family-error'),
+          style: HcText.body.copyWith(color: HcColors.danger),
+        ),
+      );
+
+/// The six-digit code, large, as both phones show it.
+class _BigCode extends StatelessWidget {
+  const _BigCode(this.code, {super.key});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    '${code.substring(0, 3)} ${code.substring(3)}',
+    textAlign: TextAlign.center,
+    style: HcText.pageTitle,
+  );
+}
+
+/// On a phone of the family, an admin: the QR code of a new invitation;
+/// once the other phone scanned it, the person types here the six-digit
+/// code that phone shows, and this phone adds it ([FamilyDevice.admit]).
+class FamilyInviteScreen extends StatefulWidget {
+  const FamilyInviteScreen({
+    super.key,
+    required this.family,
+    required this.device,
+    this.member,
+  });
+
+  final FamilyContext family;
+  final FamilyDevice device;
+
+  /// The `family.member` the new phone is for, named in its `add` record:
+  /// that phone takes it as its own member when it joins.
+  final String? member;
+
+  @override
+  State<FamilyInviteScreen> createState() => _FamilyInviteScreenState();
+}
+
+class _FamilyInviteScreenState extends State<FamilyInviteScreen> {
+  final _code = TextEditingController();
+  Invitation? _invitation;
+  JoinClaim? _claim;
+  bool _busy = true;
+  bool _added = false;
+  bool _waiting = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() step) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await step();
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = familyProblem(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _start() async {
+    // After the first frame: the words of an error need the localizations.
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
+    await _run(() async {
+      final invitation = await widget.device.invite(widget.family.relayAddress);
+      if (mounted) setState(() => _invitation = invitation);
+    });
+  }
+
+  Future<void> _check() => _run(() async {
+    final claim = await widget.device.request(_invitation!);
+    if (mounted) {
+      setState(() {
+        _claim = claim;
+        _waiting = claim == null;
+      });
+    }
+  });
+
+  Future<void> _admit() => _run(() async {
+    await widget.device.admit(
+      _claim!,
+      typed: _code.text,
+      member: widget.member,
+    );
+    if (mounted) setState(() => _added = true);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final invitation = _invitation;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.familyInviteTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(HcSpace.s4),
+          children: [
+            if (_added)
+              Text(
+                l10n.familyInviteAdded,
+                key: const Key('family-invite-added'),
+                style: HcText.body,
+              )
+            else if (_claim == null) ...[
+              Text(l10n.familyInviteHelp, style: HcText.body),
+              const SizedBox(height: HcSpace.s4),
+              if (invitation != null)
+                Center(
+                  child: HcQrCode(
+                    key: const Key('family-invite-qr'),
+                    text: invitation.toText(),
+                    semanticLabel: l10n.familyInviteQrLabel,
+                  ),
+                ),
+              if (_waiting) ...[
+                const SizedBox(height: HcSpace.s3),
+                Text(
+                  l10n.familyInviteNoPhoneYet,
+                  key: const Key('family-invite-waiting'),
+                  style: HcText.body,
+                ),
+              ],
+              const SizedBox(height: HcSpace.s4),
+              FilledButton(
+                key: const Key('family-invite-check'),
+                onPressed: _busy || invitation == null ? null : _check,
+                child: Text(l10n.familyInviteCheck),
+              ),
+            ] else ...[
+              Text(l10n.familyInviteTypeCode, style: HcText.body),
+              const SizedBox(height: HcSpace.s4),
+              HcField(
+                label: l10n.familyCodeLabel,
+                child: TextField(
+                  key: const Key('family-invite-code'),
+                  controller: _code,
+                  keyboardType: TextInputType.number,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  maxLength: 6,
+                  onSubmitted: (_) => _admit(),
+                ),
+              ),
+              const SizedBox(height: HcSpace.s3),
+              FilledButton(
+                key: const Key('family-invite-admit'),
+                onPressed: _busy ? null : _admit,
+                child: Text(l10n.familyInviteAdmit),
+              ),
+            ],
+            _errorLine(_error),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// On the new phone: the text of the invitation, scanned or pasted, then
+/// the six-digit code to type on the other phone, then the space once that
+/// phone added this one. [onJoined] gets the space; the member of this
+/// phone is set first ([FamilyContext.keepOwnMember]).
+class FamilyJoinScreen extends StatefulWidget {
+  const FamilyJoinScreen({
+    super.key,
+    required this.family,
+    required this.name,
+    required this.onJoined,
+    this.scan,
+  });
+
+  final FamilyContext family;
+
+  /// The name of this phone, sent sealed to the inviting phone.
+  final String name;
+  final void Function(FamilyDevice device) onJoined;
+
+  /// Opens the camera and returns the text of the QR code, or `null`
+  /// when the person cancelled; without it, the text is pasted.
+  final Future<String?> Function()? scan;
+
+  @override
+  State<FamilyJoinScreen> createState() => _FamilyJoinScreenState();
+}
+
+class _FamilyJoinScreenState extends State<FamilyJoinScreen> {
+  final _text = TextEditingController();
+  JoiningPhone? _joining;
+  String? _code;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() step) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await step();
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = familyProblem(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _scan() async {
+    final text = await widget.scan!();
+    if (text == null || !mounted) return;
+    _text.text = text;
+    await _claim();
+  }
+
+  Future<void> _claim() => _run(() async {
+    final f = widget.family;
+    final joining = JoiningPhone(
+      f.crypto,
+      f.relay,
+      Invitation.parse(_text.text.trim()),
+      id: f.deviceId,
+      keys: f.keys,
+      name: widget.name,
+    );
+    final code = await joining.claim();
+    if (mounted) {
+      setState(() {
+        _joining = joining;
+        _code = code;
+      });
+    }
+  });
+
+  Future<void> _join() => _run(() async {
+    final device = await _joining!.join(now: widget.family.now);
+    await widget.family.keepOwnMember(device);
+    widget.onJoined(device);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final code = _code;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.familyJoinTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(HcSpace.s4),
+          children: [
+            if (code == null) ...[
+              Text(l10n.familyJoinHelp, style: HcText.body),
+              const SizedBox(height: HcSpace.s4),
+              if (widget.scan != null) ...[
+                FilledButton(
+                  key: const Key('family-join-scan'),
+                  onPressed: _busy ? null : _scan,
+                  child: Text(l10n.familyJoinScan),
+                ),
+                const SizedBox(height: HcSpace.s4),
+              ],
+              HcField(
+                label: l10n.familyJoinPasteLabel,
+                child: TextField(
+                  key: const Key('family-join-text'),
+                  controller: _text,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  maxLines: 3,
+                ),
+              ),
+              const SizedBox(height: HcSpace.s3),
+              OutlinedButton(
+                key: const Key('family-join-claim'),
+                onPressed: _busy ? null : _claim,
+                child: Text(l10n.familyJoinContinue),
+              ),
+            ] else ...[
+              Text(l10n.familyJoinShowCode, style: HcText.body),
+              const SizedBox(height: HcSpace.s4),
+              _BigCode(code, key: const Key('family-join-code')),
+              const SizedBox(height: HcSpace.s4),
+              FilledButton(
+                key: const Key('family-join-done'),
+                onPressed: _busy ? null : _join,
+                child: Text(l10n.familyJoinDone),
+              ),
+            ],
+            _errorLine(_error),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The phones of the family, as the verified log lists them, with the
+/// member each one is for. An admin removes a phone (lost, or of someone
+/// who leaves), after a confirmation: the key changes, and that phone reads
+/// nothing new.
+class FamilyDevicesScreen extends StatefulWidget {
+  const FamilyDevicesScreen({
+    super.key,
+    required this.family,
+    required this.device,
+  });
+
+  final FamilyContext family;
+  final FamilyDevice device;
+
+  @override
+  State<FamilyDevicesScreen> createState() => _FamilyDevicesScreenState();
+}
+
+class _FamilyDevicesScreenState extends State<FamilyDevicesScreen> {
+  Map<String, String> _names = const {};
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final members = await widget.family.repo.members();
+    if (!mounted) return;
+    setState(() => _names = {for (final m in members) m.id: m.name});
+  }
+
+  Future<void> _remove(MemberDevice d) async {
+    final l10n = AppLocalizations.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.familyRemoveConfirm),
+        actions: [
+          TextButton(
+            key: const Key('family-remove-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.familyCancel),
+          ),
+          TextButton(
+            key: const Key('family-remove-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.familyRemove),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.device.remove(d.id);
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = familyProblem(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final device = widget.device;
+    final phones = [
+      for (final d in device.state.devices.values)
+        if (!d.removed) d,
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.familyDevicesTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(HcSpace.s4),
+          children: [
+            HcCardList(
+              children: [
+                for (final (i, d) in phones.indexed)
+                  HcRow(
+                    key: Key('family-device-$i'),
+                    title: sameBytes(d.id, device.id)
+                        ? l10n.familyThisPhone
+                        : _names[d.member] ?? l10n.familyPhoneNumber(i + 1),
+                    pills: [if (d.admin) HcPill(l10n.familyAdmin)],
+                    trailing: device.isAdmin && !sameBytes(d.id, device.id)
+                        ? IconButton(
+                            key: Key('family-remove-$i'),
+                            tooltip: l10n.familyRemove,
+                            onPressed: _busy ? null : () => _remove(d),
+                            icon: const Icon(Icons.phonelink_erase),
+                          )
+                        : null,
+                  ),
+              ],
+            ),
+            _errorLine(_error),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The recovery code, shown once when the space starts or a new code is
+/// made: the person writes it down. Nothing keeps it on this phone.
+class RecoveryCodeScreen extends StatelessWidget {
+  const RecoveryCodeScreen({
+    super.key,
+    required this.text,
+    required this.onWritten,
+  });
+
+  /// The 56 characters of the code, in groups.
+  final String text;
+  final VoidCallback onWritten;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.recoveryCodeTitle),
+          automaticallyImplyLeading: false,
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(HcSpace.s4),
+            children: [
+              Text(l10n.recoveryCodeHelp, style: HcText.body),
+              const SizedBox(height: HcSpace.s4),
+              HcCard(
+                child: Padding(
+                  padding: const EdgeInsets.all(HcSpace.s4),
+                  child: SelectableText(
+                    text,
+                    key: const Key('recovery-code'),
+                    style: HcText.cardTitle,
+                  ),
+                ),
+              ),
+              const SizedBox(height: HcSpace.s4),
+              FilledButton(
+                key: const Key('recovery-code-written'),
+                onPressed: onWritten,
+                child: Text(l10n.recoveryCodeWritten),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A new install takes the family back from the recovery code alone
+/// ([FamilyDevice.recover]): this phone becomes an admin, and the phones
+/// in [lost] (none unless known) are removed. [onRecovered] gets the space.
+class RecoverFamilyScreen extends StatefulWidget {
+  const RecoverFamilyScreen({
+    super.key,
+    required this.family,
+    required this.onRecovered,
+  });
+
+  final FamilyContext family;
+  final void Function(FamilyDevice device) onRecovered;
+
+  @override
+  State<RecoverFamilyScreen> createState() => _RecoverFamilyScreenState();
+}
+
+class _RecoverFamilyScreenState extends State<RecoverFamilyScreen> {
+  final _text = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _recover() async {
+    final l10n = AppLocalizations.of(context);
+    final f = widget.family;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final code = RecoveryCode.parse(f.crypto, _text.text);
+      final device = await FamilyDevice.recover(
+        f.crypto,
+        f.relay,
+        code,
+        id: f.deviceId,
+        keys: f.keys,
+        now: f.now,
+      );
+      await f.keepOwnMember(device);
+      widget.onRecovered(device);
+    } on FormatRejected catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = e.reason.startsWith('recovery code')
+              ? l10n.recoveryCodeInvalid
+              : familyProblem(l10n, e),
+        );
+      }
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = familyProblem(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.recoverTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(HcSpace.s4),
+          children: [
+            Text(l10n.recoverHelp, style: HcText.body),
+            const SizedBox(height: HcSpace.s4),
+            HcField(
+              label: l10n.recoveryCodeLabel,
+              child: TextField(
+                key: const Key('recover-code'),
+                controller: _text,
+                autocorrect: false,
+                enableSuggestions: false,
+                textCapitalization: TextCapitalization.characters,
+                maxLines: 3,
+              ),
+            ),
+            const SizedBox(height: HcSpace.s3),
+            FilledButton(
+              key: const Key('recover-continue'),
+              onPressed: _busy ? null : _recover,
+              child: Text(l10n.recoverContinue),
+            ),
+            _errorLine(_error),
+          ],
+        ),
+      ),
+    );
+  }
+}

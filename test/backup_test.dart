@@ -357,6 +357,232 @@ void main() {
     expect(open(file, nfd).homes.length, 2);
   });
 
+  test('a copy writes no id of the home of the file: a live row whose '
+      'parent was deleted loses that reference, or is left out', () async {
+    // The cellar goes: its article keeps a live `article_rooms` row that
+    // names it, and the boiler of the cellar an `article_items` row.
+    final cellar = (await source.rooms(homes.main))
+        .firstWhere((r) => r.name == 'Main cellar');
+    await source.deleteRoom(cellar.id);
+    final file = await exported();
+    final target = await openRepository(seed: 7);
+    addTearDown(target.db.close);
+    final copy = await target.importHomeAsCopy(open(file), homes.main);
+
+    final sourceIds = <String>{};
+    for (final table in ['homes', ...homeTables]) {
+      for (final row
+          in await source.db.customSelect('SELECT id FROM $table').get()) {
+        sourceIds.add(Uuid.unparse(row.data['id']! as Uint8List));
+      }
+    }
+    for (final table in homeTables) {
+      final rows = await target.db
+          .customSelect(
+            'SELECT * FROM $table WHERE home_id = ?',
+            variables: [Variable(uuidBytes(copy))],
+          )
+          .get();
+      for (final row in rows) {
+        for (final MapEntry(:key, :value) in row.data.entries) {
+          if (value is! Uint8List || value.length != 16) continue;
+          if (key == 'assignee_id' || key == 'completed_by_id') continue;
+          expect(
+            sourceIds.contains(Uuid.unparse(value)),
+            isFalse,
+            reason: '$table.$key names a row of the home of the file',
+          );
+        }
+      }
+    }
+    // The article is copied, without the cellar.
+    expect(
+      await count(target, 'SELECT COUNT(*) FROM articles WHERE home_id = ?', [
+        uuidBytes(copy),
+      ]),
+      1,
+    );
+  });
+
+  group('the reader of the plaintext', () {
+    /// The plaintext of [source] with [change] applied to its entries and
+    /// to its manifest, the manifest's sizes and digests made again.
+    Future<Uint8List> rebuilt({
+      void Function(Map<String, Uint8List> entries)? entries,
+      void Function(Map<String, Object?> manifest)? manifest,
+    }) async {
+      final zip = ZipDecoder().decodeBytes(
+        await source.exportPlaintext(appVersion: '0.6.0'),
+      );
+      final all = <String, Uint8List>{
+        for (final e in zip)
+          if (e.name != 'manifest.json') e.name: e.readBytes()!,
+      };
+      entries?.call(all);
+      final m = jsonDecode(
+        utf8.decode(zip.findFile('manifest.json')!.readBytes()!),
+      ) as Map<String, Object?>;
+      m['entries'] = {
+        for (final MapEntry(key: name, value: bytes) in all.entries)
+          name: {'size': bytes.length, 'sha256': sha256Hex(bytes)},
+      };
+      manifest?.call(m);
+      final out = Archive()
+        ..addFile(
+          ArchiveFile.bytes(
+            'manifest.json',
+            Uint8List.fromList(utf8.encode(jsonEncode(m))),
+          ),
+        );
+      for (final MapEntry(key: name, value: bytes) in all.entries) {
+        out.addFile(ArchiveFile.bytes(name, bytes));
+      }
+      return Uint8List.fromList(ZipEncoder().encode(out));
+    }
+
+    Uint8List withRow(Uint8List data, Map<String, Object?> row) =>
+        Uint8List.fromList(
+          utf8.encode(
+            jsonEncode([...jsonDecode(utf8.decode(data)) as List, row]),
+          ),
+        );
+
+    test('a row without a field whose id is not a UUID is refused', () async {
+      final zip = await rebuilt(
+        entries: (e) => e['data/rooms.json'] = withRow(e['data/rooms.json']!, {
+          't': 'rooms.room',
+          'id': 'not-a-uuid',
+          'h': homes.main,
+          'f': <String, Object?>{},
+        }),
+      );
+      expect(() => BackupContents.read(zip), throwsA(isA<FormatRejected>()));
+    });
+
+    test('a row without a field whose home is not a UUID is refused as '
+        'FormatRejected, not a raw FormatException', () async {
+      final zip = await rebuilt(
+        entries: (e) => e['data/rooms.json'] = withRow(e['data/rooms.json']!, {
+          't': 'rooms.room',
+          'id': '00000000-0000-4000-8000-000000000001',
+          'h': 'not-a-uuid',
+          'f': <String, Object?>{},
+        }),
+      );
+      expect(() => BackupContents.read(zip), throwsA(isA<FormatRejected>()));
+    });
+
+    test('a manifest without a schema is refused', () async {
+      final zip = await rebuilt(manifest: (m) => m.remove('schema'));
+      expect(() => BackupContents.read(zip), throwsA(isA<FormatRejected>()));
+    });
+
+    test('an export of a later schema is read, and refused on import: '
+        'restore and copy, nothing written', () async {
+      final target = await openRepository(seed: 8);
+      addTearDown(target.db.close);
+      final contents = BackupContents.read(
+        await rebuilt(manifest: (m) => m['schema'] = target.schemaVersion + 1),
+      );
+      expect(contents.schema, target.schemaVersion + 1);
+      await expectLater(
+        target.restoreBackup(contents),
+        throwsA(isA<BackupTooNew>()),
+      );
+      await expectLater(
+        target.importHomeAsCopy(contents, homes.main),
+        throwsA(isA<BackupTooNew>()),
+      );
+      expect(await count(target, 'SELECT COUNT(*) FROM homes'), 0);
+    });
+
+    /// [zip] with the uncompressed size of every entry named [name] (in
+    /// its local header and its central directory record) set to [size].
+    Uint8List declaring(
+      Uint8List zip,
+      bool Function(String name) which,
+      int size,
+    ) {
+      final out = Uint8List.fromList(zip);
+      final view = ByteData.sublistView(out);
+      for (var i = 0; i + 46 <= out.length; i++) {
+        final sig = view.getUint32(i, Endian.little);
+        if (sig == 0x04034b50) {
+          final n = view.getUint16(i + 26, Endian.little);
+          final name = utf8.decode(out.sublist(i + 30, i + 30 + n));
+          if (which(name)) view.setUint32(i + 22, size, Endian.little);
+        } else if (sig == 0x02014b50) {
+          final n = view.getUint16(i + 28, Endian.little);
+          final name = utf8.decode(out.sublist(i + 46, i + 46 + n));
+          if (which(name)) view.setUint32(i + 24, size, Endian.little);
+        }
+      }
+      return out;
+    }
+
+    test('an entry that inflates past the size its header declares stops at '
+        'that size, refused', () async {
+      final zip = await rebuilt(
+        entries: (e) => e['files/zeros'] = Uint8List(256 * 1024),
+      );
+      expect(
+        () => BackupContents.read(
+          declaring(zip, (n) => n == 'files/zeros', 1024),
+        ),
+        // Stopped at the declared size by package archive (4.7 decodes no
+        // further than the header says) or by the reader's own cap.
+        throwsA(
+          isA<FormatRejected>().having(
+            (e) => e.reason,
+            'reason',
+            anyOf(contains('size'), contains('unreadable')),
+          ),
+        ),
+      );
+    });
+
+    test('entries whose declared sizes add up past the total are refused '
+        'before any is inflated', () async {
+      final zip = await rebuilt(
+        entries: (e) {
+          for (var i = 0; i < 110; i++) {
+            e['files/f$i'] = Uint8List(1);
+          }
+        },
+      );
+      expect(
+        () => BackupContents.read(
+          declaring(
+            zip,
+            (n) => n.startsWith('files/f'),
+            BackupContents.maxFileBytes,
+          ),
+        ),
+        throwsA(
+          isA<FormatRejected>().having(
+            (e) => e.reason,
+            'reason',
+            'backup is too large',
+          ),
+        ),
+      );
+    });
+
+    test('an entry above its own limit is refused from its header', () async {
+      final zip = await rebuilt(entries: (e) => e['files/big'] = Uint8List(1));
+      expect(
+        () => BackupContents.read(
+          declaring(
+            zip,
+            (n) => n == 'files/big',
+            BackupContents.maxFileBytes + 1,
+          ),
+        ),
+        throwsA(isA<FormatRejected>()),
+      );
+    });
+  });
+
   group('refused, the database as it was', () {
     late Repository target;
     late String before;
