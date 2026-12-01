@@ -108,7 +108,6 @@ class RelayClient implements SpaceRelay {
     if (token is! String || token.isEmpty || lifetime is! int) {
       throw const RelayRefused('bad_answer');
     }
-    _lastSpace = space;
     _tokens[b64(space)] = (
       token: token,
       renewAt: _now().add(Duration(seconds: lifetime) - renewBefore),
@@ -127,6 +126,7 @@ class RelayClient implements SpaceRelay {
     MembershipRecord genesis,
     List<KeyEnvelope> envelopes,
   ) async {
+    _lastSpace = space;
     await _call(
       'POST',
       '/v1/spaces',
@@ -330,7 +330,7 @@ class RelayClient implements SpaceRelay {
 
   /// The space whose token the invitation routes carry (the relay takes the
   /// space from the token): the space set here, or else the last space this
-  /// client got a token for.
+  /// client called.
   Uint8List? inviteSpace;
   Uint8List? _lastSpace;
 
@@ -423,14 +423,17 @@ class RelayClient implements SpaceRelay {
     Map<String, String>? query,
     Object? json,
     Uint8List? bytes,
-  }) => _call(
-    method,
-    '/v1/spaces/${b64(space)}$route',
-    tokenOf: space,
-    query: query,
-    json: json,
-    bytes: bytes,
-  );
+  }) {
+    _lastSpace = space;
+    return _call(
+      method,
+      '/v1/spaces/${b64(space)}$route',
+      tokenOf: space,
+      query: query,
+      json: json,
+      bytes: bytes,
+    );
+  }
 
   /// Sends one request; with [tokenOf], with the token of that space. The
   /// answer of a `2xx`; anything else throws a [RelayRefused].
