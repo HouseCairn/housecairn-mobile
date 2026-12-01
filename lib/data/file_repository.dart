@@ -112,6 +112,14 @@ extension FileSyncRepository on Repository {
     '${_jpegHolders.contains(holder) ? '$id.jpg' : id}',
   );
 
+  /// Whether the files of [homeId] sync: a home of the server, or, on the
+  /// relay way, every home of the family space (lot 5b2). The stored way is
+  /// read as it is: the relay is not offered in the app before lot 6, and
+  /// only the tests write it.
+  Future<bool> _filesSynced(String homeId) async =>
+      await serverRole(homeId) != null ||
+      SyncMode.parse(await _setting('sync_mode')) == SyncMode.relay;
+
   /// The thumbnail file of a photo.
   File thumbnailOfRow(String homeId, String id) =>
       File('${homeDirectory(homeId).path}/$id.thumb.jpg');
@@ -189,7 +197,7 @@ extension FileSyncRepository on Repository {
         // Only a home of the server sends its files; never the example home
         // of the guide, whatever the state of the transport says.
         if (await isExampleHome(homeId)) continue;
-        if (await serverRole(homeId) == null) continue;
+        if (!await _filesSynced(homeId)) continue;
         final text = row.data['ref'] as String;
         var ref = FileReference.parse(text, rowId: rowId);
         if (ref == null) continue;
@@ -466,7 +474,7 @@ extension FileSyncRepository on Repository {
       for (final row in rows) {
         final rowId = Uuid.unparse(row.data['id'] as Uint8List);
         final home = Uuid.unparse(row.data['home_id'] as Uint8List);
-        if (await serverRole(home) == null) continue;
+        if (!await _filesSynced(home)) continue;
         for (final file in [
           fileOfRow(holder, home, rowId),
           thumbnailOfRow(home, rowId),

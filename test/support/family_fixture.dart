@@ -13,6 +13,7 @@ import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/family_space.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
+import 'package:housecairn_mobile/sync/mode.dart';
 
 import 'fixture.dart';
 import 'memory_relay.dart';
@@ -40,8 +41,12 @@ class Member {
 
   Uint8List get id => unb64(phone.repo.deviceB64, length: 16);
 
-  static Future<Member> open(int seed) async =>
-      Member(await Phone.open(seed), newKeys());
+  static Future<Member> open(int seed) async {
+    final phone = await Phone.open(seed);
+    // The way of the family: the files of every home sync (lot 5b2).
+    await phone.repo.setSyncMode(SyncMode.relay);
+    return Member(phone, newKeys());
+  }
 
   void attach(FamilyDevice device) {
     family = device;
@@ -55,7 +60,7 @@ class Member {
 /// The phone [joiner] scans an invitation of the admin [a] and claims it;
 /// both see the same code. Returns the joining phone and the request the
 /// admin phone read, not admitted yet.
-Future<(JoiningPhone, JoinRequest)> claim(
+Future<(JoiningPhone, JoinClaim)> claim(
   MemoryRelay relay,
   Member a,
   Member joiner,
@@ -72,17 +77,17 @@ Future<(JoiningPhone, JoinRequest)> claim(
     name: 'Sam',
   );
   final shownOnJoiner = await joining.claim();
-  final (request, shownOnAdmin) = (await a.family.request(invitation))!;
-  expect(shownOnAdmin, shownOnJoiner);
-  expect(shownOnAdmin, matches(RegExp(r'^\d{6}$')));
+  final request = (await a.family.request(invitation))!;
+  expect(request.code, shownOnJoiner);
+  expect(request.code, matches(RegExp(r'^\d{6}$')));
   return (joining, request);
 }
 
-/// The admin [a] invites [joiner], who claims; both see the same code; the
-/// admin admits it.
+/// The admin [a] invites [joiner], who claims; the person types on the
+/// admin phone the code the joining phone shows, and the admin admits it.
 Future<void> invite(MemoryRelay relay, Member a, Member joiner) async {
   final (joining, request) = await claim(relay, a, joiner);
-  await a.family.admit(request, member: newMemberId);
+  await a.family.admit(request, typed: request.code, member: newMemberId);
   joiner.attach(await joining.join(now: now));
 }
 

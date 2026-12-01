@@ -252,8 +252,17 @@ void main() {
         ),
       );
       relay.forgeClaim(invitation.invite, forged.nonce, forged.box);
-      final (_, shown) = (await admin.family.request(invitation))!;
-      expect(shown, isNot(code));
+      final forgedClaim = (await admin.family.request(invitation))!;
+      expect(forgedClaim.code, isNot(code));
+      // The person types the code the joining phone shows: the admin phone
+      // refuses to add the attacker's keys, and the log is unchanged.
+      final records = admin.family.state.length;
+      await expectLater(
+        admin.family.admit(forgedClaim, typed: code),
+        throwsA(isA<WrongCode>()),
+      );
+      expect(admin.family.state.length, records);
+      expect((await relay.log(admin.family.space)).length, records);
     });
   });
 

@@ -135,7 +135,7 @@ void main() {
         final joiner = await Member.open(75);
         final (joining, request) = await claim(relay, a, joiner);
         // B admits the request of A's invitation: the QR code names A.
-        await b.family.admit(request);
+        await b.family.admit(request, typed: request.code);
         await expectLater(
           joining.join(now: now),
           throwsA(isA<FormatRejected>()),
@@ -244,8 +244,11 @@ void main() {
         final d = await Member.open(64);
         final (joining, request) = await claim(relay, a, d);
         relay.failNext.add('putEnvelopes');
-        await expectLater(a.family.admit(request), throwsA(isA<RelayDown>()));
-        await a.family.admit(request);
+        await expectLater(
+          a.family.admit(request, typed: request.code),
+          throwsA(isA<RelayDown>()),
+        );
+        await a.family.admit(request, typed: request.code);
         d.attach(await joining.join(now: now));
         expect(d.family.epochKeys.keys, [1]);
         await d.sync();

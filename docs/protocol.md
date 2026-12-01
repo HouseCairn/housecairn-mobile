@@ -4,7 +4,8 @@
   implemented in `lib/sync/crypto/` (lot 5a) and checked by the vectors of
   `test/fixtures/protocol_vectors.json` (`tool/protocol_vectors.py`); nothing sends them yet.
   Sections 2.5 and 2.7 and the recovery code are implemented in `lib/sync/family/` (lot 5b),
-  with vectors in the same file; the readings that lot made are marked below.
+  with vectors in the same file; the readings that lot made are marked below. The blobs of
+  section 2.9 go through the sealed transport since lot 5b2, over an in-memory relay in the tests.
 - Decisions behind it: [ADR 0003](adr/0003-sync-protocol.md) (operations, clock, merge),
   [ADR 0004](adr/0004-encryption-and-family-keys.md) (keys), [ADR 0005](adr/0005-relay-server.md)
   (relay), [ADR 0006](adr/0006-subscription.md) (entitlement).
@@ -214,6 +215,14 @@ Readings of lot 5b (`lib/sync/family/membership.dart`), to be confirmed by the e
 - An envelope is trusted when its signer is the recovery key, an admin not removed, or an admin
   removed later than the start of the envelope's epoch (its envelopes of that epoch and before
   stay valid; those of a later epoch are ignored).
+- **Recovery in one flow (lot 5b2).** From the code alone, the recovery key adds the new device,
+  seals it every epoch key it holds and makes it an admin (`admin` record); the new device then
+  removes the lost one, which rotates. Having merged nothing yet, it writes as `last_seq` the
+  highest `seq` of the lost device among the batches on the relay that the lost device's key
+  signed, so that the batches it sent before stay valid; the relay cannot add one, each is checked
+  against that key. A recovery stopped after the `add` goes on: the device is not added twice.
+- **The six-digit code (lot 5b2).** The admin phone adds a device only when the code the person
+  typed is the one of the request it read; otherwise it writes nothing.
 - On `add`, the admin seals for the new device the key of **every epoch it holds** (section 2.6,
   "one per device and per epoch"), so that a phone that joins after a rotation reads the batches
   of earlier epochs the relay still keeps. A new recovery key gets every epoch key the same way.
@@ -297,6 +306,25 @@ label photo, `reports.report`, `projects.projectfile`, `tasks.attachment`).
   blobs older than 7 days that no row of any home references, live or deleted less than 30
   days ago. A purged home has no row left, so its blobs are orphans too: a phone that finds
   some (the purging phone died before deleting them) deletes them at once.
+
+Readings of lot 5b2 (`lib/sync/family/sealed_transport.dart`), to be confirmed by the external
+review:
+
+- **Blob id.** The phone names a file by the UUID of its reference (`file`, section 2.10), the
+  same in every way, and the blob id is the 16 bytes of that UUID. A random UUID version 4 has
+  122 random bits, not 128: the blob id stays unguessable and never collides, and the phone needs
+  no table between the two names.
+- **Reference in a batch.** The transport writes the reference of section 2.2 (`blob`, `key`,
+  `size`, `type`, `width`, `height`) only inside the sealed batch, and adds `sha256` when the
+  phone has it, a key other readers keep as it is (section 1), so that every phone keeps the same
+  reference text. On the phone the reference has the form of section 2.10 (`file`, no `key`), and
+  the key and size of each blob are kept apart, never synced in clear. The first key read for a
+  blob id is the one kept: a later reference cannot point the phone to another blob under the
+  same name.
+- **Key before upload.** When a batch names a file not uploaded yet (the quota), the key is made
+  then and the later upload uses it, so the reference sent never changes.
+- **A blob that does not open** (swapped, cut, changed, of another size) is refused for good: the
+  row is applied and the photo stays missing on that phone.
 
 ### 2.10 With a Housecairn server
 

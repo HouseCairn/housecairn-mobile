@@ -162,9 +162,13 @@ class FamilyDevice {
     return phone;
   }
 
-  /// A new install from the recovery [code] alone: finds the space of the
-  /// code on the relay, adds a new device for this phone, signed by the
-  /// recovery key (an admin), with every epoch key the recovery key holds.
+  /// A new install from the recovery [code] alone, in one flow (lot 5b2):
+  /// finds the space of the code on the relay, adds a new device for this
+  /// phone, signed by the recovery key (an admin), with every epoch key the
+  /// recovery key holds, and makes it an admin. Then this phone removes each
+  /// device of [lost] (the phone that was lost or replaced), which rotates
+  /// the epoch: a lost device opens no batch made after. Its batches already
+  /// on the relay stay valid up to the highest `seq` of it found there.
   static Future<FamilyDevice> recover(
     Crypto crypto,
     SpaceRelay relay,
@@ -172,6 +176,7 @@ class FamilyDevice {
     required Uint8List id,
     required DeviceKeys keys,
     required DateTime Function() now,
+    List<Uint8List> lost = const [],
   }) async {
     final recovery = code.member(crypto);
     final space = await relay.spaceOfRecovery(recovery.id);
@@ -184,15 +189,67 @@ class FamilyDevice {
       keys: recovery.keys,
       now: now,
     );
-    await asRecovery.admit(
-      JoinRequest(
-        signPublicKey: keys.sign.publicKey,
-        boxPublicKey: keys.box.publicKey,
-        device: id,
-        name: '',
-      ),
+    if (asRecovery.state.device(id) == null) {
+      await asRecovery._admit(
+        JoinRequest(
+          signPublicKey: keys.sign.publicKey,
+          boxPublicKey: keys.box.publicKey,
+          device: id,
+          name: '',
+        ),
+      );
+    } else {
+      // A recovery stopped part way: the device is there, its keys again.
+      await asRecovery.reseal(id);
+    }
+    if (!asRecovery.state.isAdmin(id)) {
+      await asRecovery.setAdmin(id, admin: true);
+    }
+    final phone = await open(
+      crypto,
+      relay,
+      space: space,
+      id: id,
+      keys: keys,
+      now: now,
     );
-    return open(crypto, relay, space: space, id: id, keys: keys, now: now);
+    for (final device in lost) {
+      final d = phone.state.device(device);
+      if (d == null || d.removed || sameBytes(device, id)) continue;
+      // This phone has merged nothing yet: the lost phone's batches that
+      // its own key signed on the relay are the ones it sent.
+      await phone.remove(device, lastSeq: await phone._lastSeqOnRelay(device));
+    }
+    return phone;
+  }
+
+  /// The highest `seq` of [device] among the batches on the relay that its
+  /// key signed: the `last_seq` of a `remove` signed by a phone that has not
+  /// merged them yet (a phone just restored), so that the batches the lost
+  /// phone sent before stay valid. The relay cannot make one up: each is
+  /// checked against the device's key.
+  Future<int> _lastSeqOnRelay(Uint8List device) async {
+    final d = state.device(device);
+    if (d == null) return 0;
+    var last = 0;
+    for (final (_, bytes) in await relay.batches(space)) {
+      final BatchHeader header;
+      try {
+        header = Batch.peek(bytes);
+      } on FormatRejected {
+        continue;
+      }
+      if (!sameBytes(header.device, device) || header.seq <= last) continue;
+      if (bytes.length < 64) continue;
+      if (crypto.verify(
+        publicKey: d.signPublicKey,
+        message: Uint8List.sublistView(bytes, 0, bytes.length - 64),
+        signature: Uint8List.sublistView(bytes, bytes.length - 64),
+      )) {
+        last = header.seq;
+      }
+    }
+    return last;
   }
 
   /// Reads the records after those this phone has and applies them, each
@@ -322,21 +379,38 @@ class FamilyDevice {
     return invitation;
   }
 
-  /// The request of the phone that scanned [invitation], with the code both
-  /// screens show, or `null` while none came.
-  Future<(JoinRequest, String)?> request(Invitation invitation) async {
+  /// The request of the phone that scanned [invitation], with the code the
+  /// joining phone shows, or `null` while none came.
+  Future<JoinClaim?> request(Invitation invitation) async {
     final claim = await relay.invite(invitation.invite);
     if (claim == null) return null;
     final request = invitation.openRequest(crypto, claim.nonce, claim.box);
-    return (request, invitation.shortCode(crypto, request));
+    return JoinClaim._(
+      request,
+      invitation,
+      invitation.shortCode(crypto, request),
+    );
   }
 
-  /// Adds the phone of [request], once the person confirmed the six-digit
-  /// code: an `add` record, then the key of every epoch this phone holds,
-  /// sealed for it (section 2.6: one envelope per device and per epoch).
-  /// Called again for a phone the log already holds with the same keys
-  /// (the envelopes did not reach the relay), it only seals the keys again.
-  Future<void> admit(JoinRequest request, {String? member}) async {
+  /// Adds the phone of [claim] once the person typed the six-digit code the
+  /// joining phone shows: [typed] must be that code, or nothing is done and
+  /// [WrongCode] is thrown, so that the confirmation does not rest on a
+  /// screen alone (lot 5b2). Then an `add` record, and the key of every
+  /// epoch this phone holds sealed for it (section 2.6: one envelope per
+  /// device and per epoch). Called again for a phone the log already holds
+  /// with the same keys (the envelopes did not reach the relay), it only
+  /// seals the keys again.
+  Future<void> admit(
+    JoinClaim claim, {
+    required String typed,
+    String? member,
+  }) async {
+    final expected = claim.invitation.shortCode(crypto, claim.request);
+    if (typed.trim() != expected) throw const WrongCode();
+    await _admit(claim.request, member: member);
+  }
+
+  Future<void> _admit(JoinRequest request, {String? member}) async {
     final known = state.device(request.device);
     if (known == null) {
       await _append(MembershipRecord.add, {
@@ -376,10 +450,11 @@ class FamilyDevice {
   /// other device and the recovery key only. What it already holds cannot
   /// be taken back. When the rotation fails, an admin phone rotates at its
   /// next reading of the log ([refreshLog]).
-  Future<void> remove(Uint8List device) async {
+  Future<void> remove(Uint8List device, {int? lastSeq}) async {
     await _append(MembershipRecord.remove, {
       'device': b64(device),
-      'last_seq': sameBytes(device, id) ? seq : merged[b64(device)] ?? 0,
+      'last_seq':
+          lastSeq ?? (sameBytes(device, id) ? seq : merged[b64(device)] ?? 0),
     });
     // A phone that leaves by itself cannot rotate: an admin phone does.
     if (!sameBytes(device, id)) await rotate();
@@ -477,6 +552,24 @@ class FamilyDevice {
     if ((merged[key] ?? 0) < header.seq) merged[key] = header.seq;
     return batch;
   }
+}
+
+/// The request of a phone that scanned an invitation, as the admin phone
+/// read it, with the six-digit code its own screen shows ([code]); the
+/// person types the code the joining phone shows, and [FamilyDevice.admit]
+/// compares the two.
+class JoinClaim {
+  JoinClaim._(this.request, this.invitation, this.code);
+
+  final JoinRequest request;
+  final Invitation invitation;
+  final String code;
+}
+
+/// The six-digit code typed is not the one of the request: nothing was
+/// added.
+class WrongCode extends FormatRejected {
+  const WrongCode() : super('six-digit code');
 }
 
 /// A phone that scanned an invitation: it sends its keys sealed under the
