@@ -200,6 +200,16 @@ still in `op_log`) is estimated with the prices and the plan of now, as the web 
 and the screen says so; the next sync gives the server's values. Without a server nothing keeps
 them, and the figures are those of now.
 
+## Schema 14 (members and assignment)
+
+Schema 14 (lot 5b2b) adds two nullable references to a `family.member` row:
+`tasks.assignee_id` and `occurrences.completed_by_id`. Every row already there is assigned to
+nobody. The guided step from schema 13 adds the columns and moves a value another phone sent
+before this build, kept in `extra`, to its column when it is a UUID; its clock was in
+`field_clock` already (`test/drift/housecairn/migration_test.dart`). The `family.member` rows
+stay whole in `extra`, as since schema 6: they are family-wide, have no home, and are read by
+`lib/data/member_repository.dart`. A member that is not there, or deleted, reads as nobody.
+
 ## Consequences
 
 - Every write goes through one repository layer that updates the row, `field_clock` and

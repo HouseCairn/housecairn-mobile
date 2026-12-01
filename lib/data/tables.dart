@@ -181,6 +181,11 @@ class Tasks extends Table with ModelColumns, HomeOwned {
   /// labour (`tasks/models.py` `material_budget`, `labour_budget`).
   TextColumn get materialBudget => text().nullable()();
   TextColumn get labourBudget => text().nullable()();
+
+  /// The member of the family the task is assigned to (`assignee_id`, a
+  /// `family.member` row; schema 14), null for nobody. A member that is
+  /// not there, or deleted, reads as nobody.
+  BlobColumn get assigneeId => blob().map(const UuidConverter()).nullable()();
 }
 
 /// `tasks.occurrence` (`tasks/models.py:324-346`). Dates are `YYYY-MM-DD`.
@@ -208,6 +213,11 @@ class Occurrences extends Table with ModelColumns, HomeOwned {
   /// sent by this phone ([serverOnlyFields]).
   TextColumn get plannedLabour => text().nullable()();
   TextColumn get plannedMaterial => text().nullable()();
+
+  /// The member of the family who marked it done (`completed_by_id`, a
+  /// `family.member` row; schema 14), null when not known.
+  BlobColumn get completedById =>
+      blob().map(const UuidConverter()).nullable()();
 }
 
 /// `stock.article` (`stock/models.py:68-122`): something kept in stock. Its

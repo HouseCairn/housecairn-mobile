@@ -4510,6 +4510,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<String?, Uint8List> assigneeId =
+      GeneratedColumn<Uint8List>(
+        'assignee_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: false,
+      ).withConverter<String?>($TasksTable.$converterassigneeIdn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
@@ -4534,6 +4543,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     seriesStart,
     materialBudget,
     labourBudget,
+    assigneeId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4796,6 +4806,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.string,
         data['${effectivePrefix}labour_budget'],
       ),
+      assigneeId: $TasksTable.$converterassigneeIdn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}assignee_id'],
+        ),
+      ),
     );
   }
 
@@ -4819,6 +4835,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
       const UuidConverter();
   static TypeConverter<String?, Uint8List?> $convertercontractorIdn =
       NullAwareTypeConverter.wrap($convertercontractorId);
+  static TypeConverter<String, Uint8List> $converterassigneeId =
+      const UuidConverter();
+  static TypeConverter<String?, Uint8List?> $converterassigneeIdn =
+      NullAwareTypeConverter.wrap($converterassigneeId);
 }
 
 class TaskRow extends DataClass implements Insertable<TaskRow> {
@@ -4850,6 +4870,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   /// labour (`tasks/models.py` `material_budget`, `labour_budget`).
   final String? materialBudget;
   final String? labourBudget;
+
+  /// The member of the family the task is assigned to (`assignee_id`, a
+  /// `family.member` row; schema 14), null for nobody. A member that is
+  /// not there, or deleted, reads as nobody.
+  final String? assigneeId;
   const TaskRow({
     required this.id,
     required this.createdAt,
@@ -4874,6 +4899,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     this.seriesStart,
     this.materialBudget,
     this.labourBudget,
+    this.assigneeId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4933,6 +4959,11 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     if (!nullToAbsent || labourBudget != null) {
       map['labour_budget'] = Variable<String>(labourBudget);
     }
+    if (!nullToAbsent || assigneeId != null) {
+      map['assignee_id'] = Variable<Uint8List>(
+        $TasksTable.$converterassigneeIdn.toSql(assigneeId),
+      );
+    }
     return map;
   }
 
@@ -4981,6 +5012,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       labourBudget: labourBudget == null && nullToAbsent
           ? const Value.absent()
           : Value(labourBudget),
+      assigneeId: assigneeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assigneeId),
     );
   }
 
@@ -5013,6 +5047,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       seriesStart: serializer.fromJson<String?>(json['seriesStart']),
       materialBudget: serializer.fromJson<String?>(json['materialBudget']),
       labourBudget: serializer.fromJson<String?>(json['labourBudget']),
+      assigneeId: serializer.fromJson<String?>(json['assigneeId']),
     );
   }
   @override
@@ -5042,6 +5077,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'seriesStart': serializer.toJson<String?>(seriesStart),
       'materialBudget': serializer.toJson<String?>(materialBudget),
       'labourBudget': serializer.toJson<String?>(labourBudget),
+      'assigneeId': serializer.toJson<String?>(assigneeId),
     };
   }
 
@@ -5069,6 +5105,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     Value<String?> seriesStart = const Value.absent(),
     Value<String?> materialBudget = const Value.absent(),
     Value<String?> labourBudget = const Value.absent(),
+    Value<String?> assigneeId = const Value.absent(),
   }) => TaskRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -5101,6 +5138,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
         ? materialBudget.value
         : this.materialBudget,
     labourBudget: labourBudget.present ? labourBudget.value : this.labourBudget,
+    assigneeId: assigneeId.present ? assigneeId.value : this.assigneeId,
   );
   TaskRow copyWithCompanion(TasksCompanion data) {
     return TaskRow(
@@ -5149,6 +5187,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       labourBudget: data.labourBudget.present
           ? data.labourBudget.value
           : this.labourBudget,
+      assigneeId: data.assigneeId.present
+          ? data.assigneeId.value
+          : this.assigneeId,
     );
   }
 
@@ -5177,7 +5218,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('hideDaysBefore: $hideDaysBefore, ')
           ..write('seriesStart: $seriesStart, ')
           ..write('materialBudget: $materialBudget, ')
-          ..write('labourBudget: $labourBudget')
+          ..write('labourBudget: $labourBudget, ')
+          ..write('assigneeId: $assigneeId')
           ..write(')'))
         .toString();
   }
@@ -5207,6 +5249,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     seriesStart,
     materialBudget,
     labourBudget,
+    assigneeId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5234,7 +5277,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.hideDaysBefore == this.hideDaysBefore &&
           other.seriesStart == this.seriesStart &&
           other.materialBudget == this.materialBudget &&
-          other.labourBudget == this.labourBudget);
+          other.labourBudget == this.labourBudget &&
+          other.assigneeId == this.assigneeId);
 }
 
 class TasksCompanion extends UpdateCompanion<TaskRow> {
@@ -5261,6 +5305,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<String?> seriesStart;
   final Value<String?> materialBudget;
   final Value<String?> labourBudget;
+  final Value<String?> assigneeId;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -5286,6 +5331,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.seriesStart = const Value.absent(),
     this.materialBudget = const Value.absent(),
     this.labourBudget = const Value.absent(),
+    this.assigneeId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -5312,6 +5358,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.seriesStart = const Value.absent(),
     this.materialBudget = const Value.absent(),
     this.labourBudget = const Value.absent(),
+    this.assigneeId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -5342,6 +5389,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<String>? seriesStart,
     Expression<String>? materialBudget,
     Expression<String>? labourBudget,
+    Expression<Uint8List>? assigneeId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5368,6 +5416,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (seriesStart != null) 'series_start': seriesStart,
       if (materialBudget != null) 'material_budget': materialBudget,
       if (labourBudget != null) 'labour_budget': labourBudget,
+      if (assigneeId != null) 'assignee_id': assigneeId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5396,6 +5445,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<String?>? seriesStart,
     Value<String?>? materialBudget,
     Value<String?>? labourBudget,
+    Value<String?>? assigneeId,
     Value<int>? rowid,
   }) {
     return TasksCompanion(
@@ -5422,6 +5472,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       seriesStart: seriesStart ?? this.seriesStart,
       materialBudget: materialBudget ?? this.materialBudget,
       labourBudget: labourBudget ?? this.labourBudget,
+      assigneeId: assigneeId ?? this.assigneeId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5506,6 +5557,11 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (labourBudget.present) {
       map['labour_budget'] = Variable<String>(labourBudget.value);
     }
+    if (assigneeId.present) {
+      map['assignee_id'] = Variable<Uint8List>(
+        $TasksTable.$converterassigneeIdn.toSql(assigneeId.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5538,6 +5594,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('seriesStart: $seriesStart, ')
           ..write('materialBudget: $materialBudget, ')
           ..write('labourBudget: $labourBudget, ')
+          ..write('assigneeId: $assigneeId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5729,6 +5786,15 @@ class $OccurrencesTable extends Occurrences
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<String?, Uint8List>
+  completedById = GeneratedColumn<Uint8List>(
+    'completed_by_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  ).withConverter<String?>($OccurrencesTable.$convertercompletedByIdn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
@@ -5747,6 +5813,7 @@ class $OccurrencesTable extends Occurrences
     actualCost,
     plannedLabour,
     plannedMaterial,
+    completedById,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5948,6 +6015,12 @@ class $OccurrencesTable extends Occurrences
         DriftSqlType.string,
         data['${effectivePrefix}planned_material'],
       ),
+      completedById: $OccurrencesTable.$convertercompletedByIdn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}completed_by_id'],
+        ),
+      ),
     );
   }
 
@@ -5965,6 +6038,10 @@ class $OccurrencesTable extends Occurrences
       const UuidConverter();
   static TypeConverter<String?, Uint8List?> $converterfollowsn =
       NullAwareTypeConverter.wrap($converterfollows);
+  static TypeConverter<String, Uint8List> $convertercompletedById =
+      const UuidConverter();
+  static TypeConverter<String?, Uint8List?> $convertercompletedByIdn =
+      NullAwareTypeConverter.wrap($convertercompletedById);
 }
 
 class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
@@ -5991,6 +6068,10 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
   /// sent by this phone ([serverOnlyFields]).
   final String? plannedLabour;
   final String? plannedMaterial;
+
+  /// The member of the family who marked it done (`completed_by_id`, a
+  /// `family.member` row; schema 14), null when not known.
+  final String? completedById;
   const OccurrenceRow({
     required this.id,
     required this.createdAt,
@@ -6009,6 +6090,7 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
     this.actualCost,
     this.plannedLabour,
     this.plannedMaterial,
+    this.completedById,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6060,6 +6142,11 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
     if (!nullToAbsent || plannedMaterial != null) {
       map['planned_material'] = Variable<String>(plannedMaterial);
     }
+    if (!nullToAbsent || completedById != null) {
+      map['completed_by_id'] = Variable<Uint8List>(
+        $OccurrencesTable.$convertercompletedByIdn.toSql(completedById),
+      );
+    }
     return map;
   }
 
@@ -6100,6 +6187,9 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
       plannedMaterial: plannedMaterial == null && nullToAbsent
           ? const Value.absent()
           : Value(plannedMaterial),
+      completedById: completedById == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedById),
     );
   }
 
@@ -6126,6 +6216,7 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
       actualCost: serializer.fromJson<String?>(json['actualCost']),
       plannedLabour: serializer.fromJson<String?>(json['plannedLabour']),
       plannedMaterial: serializer.fromJson<String?>(json['plannedMaterial']),
+      completedById: serializer.fromJson<String?>(json['completedById']),
     );
   }
   @override
@@ -6149,6 +6240,7 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
       'actualCost': serializer.toJson<String?>(actualCost),
       'plannedLabour': serializer.toJson<String?>(plannedLabour),
       'plannedMaterial': serializer.toJson<String?>(plannedMaterial),
+      'completedById': serializer.toJson<String?>(completedById),
     };
   }
 
@@ -6170,6 +6262,7 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
     Value<String?> actualCost = const Value.absent(),
     Value<String?> plannedLabour = const Value.absent(),
     Value<String?> plannedMaterial = const Value.absent(),
+    Value<String?> completedById = const Value.absent(),
   }) => OccurrenceRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -6194,6 +6287,9 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
     plannedMaterial: plannedMaterial.present
         ? plannedMaterial.value
         : this.plannedMaterial,
+    completedById: completedById.present
+        ? completedById.value
+        : this.completedById,
   );
   OccurrenceRow copyWithCompanion(OccurrencesCompanion data) {
     return OccurrenceRow(
@@ -6230,6 +6326,9 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
       plannedMaterial: data.plannedMaterial.present
           ? data.plannedMaterial.value
           : this.plannedMaterial,
+      completedById: data.completedById.present
+          ? data.completedById.value
+          : this.completedById,
     );
   }
 
@@ -6252,7 +6351,8 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
           ..write('follows: $follows, ')
           ..write('actualCost: $actualCost, ')
           ..write('plannedLabour: $plannedLabour, ')
-          ..write('plannedMaterial: $plannedMaterial')
+          ..write('plannedMaterial: $plannedMaterial, ')
+          ..write('completedById: $completedById')
           ..write(')'))
         .toString();
   }
@@ -6276,6 +6376,7 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
     actualCost,
     plannedLabour,
     plannedMaterial,
+    completedById,
   );
   @override
   bool operator ==(Object other) =>
@@ -6297,7 +6398,8 @@ class OccurrenceRow extends DataClass implements Insertable<OccurrenceRow> {
           other.follows == this.follows &&
           other.actualCost == this.actualCost &&
           other.plannedLabour == this.plannedLabour &&
-          other.plannedMaterial == this.plannedMaterial);
+          other.plannedMaterial == this.plannedMaterial &&
+          other.completedById == this.completedById);
 }
 
 class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
@@ -6318,6 +6420,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
   final Value<String?> actualCost;
   final Value<String?> plannedLabour;
   final Value<String?> plannedMaterial;
+  final Value<String?> completedById;
   final Value<int> rowid;
   const OccurrencesCompanion({
     this.id = const Value.absent(),
@@ -6337,6 +6440,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
     this.actualCost = const Value.absent(),
     this.plannedLabour = const Value.absent(),
     this.plannedMaterial = const Value.absent(),
+    this.completedById = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   OccurrencesCompanion.insert({
@@ -6357,6 +6461,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
     this.actualCost = const Value.absent(),
     this.plannedLabour = const Value.absent(),
     this.plannedMaterial = const Value.absent(),
+    this.completedById = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -6381,6 +6486,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
     Expression<String>? actualCost,
     Expression<String>? plannedLabour,
     Expression<String>? plannedMaterial,
+    Expression<Uint8List>? completedById,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6401,6 +6507,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
       if (actualCost != null) 'actual_cost': actualCost,
       if (plannedLabour != null) 'planned_labour': plannedLabour,
       if (plannedMaterial != null) 'planned_material': plannedMaterial,
+      if (completedById != null) 'completed_by_id': completedById,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6423,6 +6530,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
     Value<String?>? actualCost,
     Value<String?>? plannedLabour,
     Value<String?>? plannedMaterial,
+    Value<String?>? completedById,
     Value<int>? rowid,
   }) {
     return OccurrencesCompanion(
@@ -6443,6 +6551,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
       actualCost: actualCost ?? this.actualCost,
       plannedLabour: plannedLabour ?? this.plannedLabour,
       plannedMaterial: plannedMaterial ?? this.plannedMaterial,
+      completedById: completedById ?? this.completedById,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6509,6 +6618,11 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
     if (plannedMaterial.present) {
       map['planned_material'] = Variable<String>(plannedMaterial.value);
     }
+    if (completedById.present) {
+      map['completed_by_id'] = Variable<Uint8List>(
+        $OccurrencesTable.$convertercompletedByIdn.toSql(completedById.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6535,6 +6649,7 @@ class OccurrencesCompanion extends UpdateCompanion<OccurrenceRow> {
           ..write('actualCost: $actualCost, ')
           ..write('plannedLabour: $plannedLabour, ')
           ..write('plannedMaterial: $plannedMaterial, ')
+          ..write('completedById: $completedById, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -23232,6 +23347,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> seriesStart,
   Value<String?> materialBudget,
   Value<String?> labourBudget,
+  Value<String?> assigneeId,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -23258,6 +23374,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> seriesStart,
   Value<String?> materialBudget,
   Value<String?> labourBudget,
+  Value<String?> assigneeId,
   Value<int> rowid,
 });
 
@@ -23388,6 +23505,12 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
     column: $table.labourBudget,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<String?, String, Uint8List> get assigneeId =>
+      $composableBuilder(
+        column: $table.assigneeId,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$TasksTableOrderingComposer
@@ -23513,6 +23636,11 @@ class $$TasksTableOrderingComposer
     column: $table.labourBudget,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<Uint8List> get assigneeId => $composableBuilder(
+    column: $table.assigneeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TasksTableAnnotationComposer
@@ -23615,6 +23743,12 @@ class $$TasksTableAnnotationComposer
     column: $table.labourBudget,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<String?, Uint8List> get assigneeId =>
+      $composableBuilder(
+        column: $table.assigneeId,
+        builder: (column) => column,
+      );
 }
 
 class $$TasksTableTableManager
@@ -23668,6 +23802,7 @@ class $$TasksTableTableManager
                 Value<String?> seriesStart = const Value.absent(),
                 Value<String?> materialBudget = const Value.absent(),
                 Value<String?> labourBudget = const Value.absent(),
+                Value<String?> assigneeId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion(
                 id: id,
@@ -23693,6 +23828,7 @@ class $$TasksTableTableManager
                 seriesStart: seriesStart,
                 materialBudget: materialBudget,
                 labourBudget: labourBudget,
+                assigneeId: assigneeId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -23720,6 +23856,7 @@ class $$TasksTableTableManager
                 Value<String?> seriesStart = const Value.absent(),
                 Value<String?> materialBudget = const Value.absent(),
                 Value<String?> labourBudget = const Value.absent(),
+                Value<String?> assigneeId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion.insert(
                 id: id,
@@ -23745,6 +23882,7 @@ class $$TasksTableTableManager
                 seriesStart: seriesStart,
                 materialBudget: materialBudget,
                 labourBudget: labourBudget,
+                assigneeId: assigneeId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -23797,6 +23935,7 @@ typedef $$OccurrencesTableCreateCompanionBuilder =
       Value<String?> actualCost,
       Value<String?> plannedLabour,
       Value<String?> plannedMaterial,
+      Value<String?> completedById,
       Value<int> rowid,
     });
 typedef $$OccurrencesTableUpdateCompanionBuilder =
@@ -23818,6 +23957,7 @@ typedef $$OccurrencesTableUpdateCompanionBuilder =
       Value<String?> actualCost,
       Value<String?> plannedLabour,
       Value<String?> plannedMaterial,
+      Value<String?> completedById,
       Value<int> rowid,
     });
 
@@ -23918,6 +24058,12 @@ class $$OccurrencesTableFilterComposer
     column: $table.plannedMaterial,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<String?, String, Uint8List>
+  get completedById => $composableBuilder(
+    column: $table.completedById,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$OccurrencesTableOrderingComposer
@@ -24013,6 +24159,11 @@ class $$OccurrencesTableOrderingComposer
     column: $table.plannedMaterial,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<Uint8List> get completedById => $composableBuilder(
+    column: $table.completedById,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$OccurrencesTableAnnotationComposer
@@ -24090,6 +24241,12 @@ class $$OccurrencesTableAnnotationComposer
     column: $table.plannedMaterial,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<String?, Uint8List> get completedById =>
+      $composableBuilder(
+        column: $table.completedById,
+        builder: (column) => column,
+      );
 }
 
 class $$OccurrencesTableTableManager
@@ -24140,6 +24297,7 @@ class $$OccurrencesTableTableManager
                 Value<String?> actualCost = const Value.absent(),
                 Value<String?> plannedLabour = const Value.absent(),
                 Value<String?> plannedMaterial = const Value.absent(),
+                Value<String?> completedById = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OccurrencesCompanion(
                 id: id,
@@ -24159,6 +24317,7 @@ class $$OccurrencesTableTableManager
                 actualCost: actualCost,
                 plannedLabour: plannedLabour,
                 plannedMaterial: plannedMaterial,
+                completedById: completedById,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -24180,6 +24339,7 @@ class $$OccurrencesTableTableManager
                 Value<String?> actualCost = const Value.absent(),
                 Value<String?> plannedLabour = const Value.absent(),
                 Value<String?> plannedMaterial = const Value.absent(),
+                Value<String?> completedById = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OccurrencesCompanion.insert(
                 id: id,
@@ -24199,6 +24359,7 @@ class $$OccurrencesTableTableManager
                 actualCost: actualCost,
                 plannedLabour: plannedLabour,
                 plannedMaterial: plannedMaterial,
+                completedById: completedById,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
