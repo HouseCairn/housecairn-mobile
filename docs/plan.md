@@ -813,12 +813,29 @@ and French (`lib/ui/family_screens.dart`): invite with the QR code and the six-d
 join (scanned or pasted, then the code shown), the phones of the family and the removal of one,
 the recovery code shown once and typed on a new install; their widget tests over the in-memory
 relay, with no code in an error or a log; and the member of this phone kept from its `add`
-record when it joins or recovers (`setOwnMember`; a space started names none). Lot 5b2e: the
-screens of the export (passphrase and share) and of the import (restore or copy of one home,
-with the errors of a wrong passphrase, a damaged file, a file of a later schema and
-`HomesAlreadyHere`), the assignment on the task screen, the golden files of every screen of
-5b2d and 5b2e, and the way into these screens from the settings, which waits for the relay
-client of lot 6.
+record when it joins (`setOwnMember`). A space started names none, and neither does a
+recovered phone: the log holds no member for it, so a phone that recovers has no member until
+"Who are you?" of 5b2e. Lot 5b2e: the screens of the export (passphrase and share) and of the
+import (restore or copy of one home, with the errors of a wrong passphrase, a damaged file, a
+file of a later schema and `HomesAlreadyHere`), the assignment on the task screen, the golden
+files of every screen of 5b2d and 5b2e, and the way into these screens from the settings, which
+waits for the relay client of lot 6.
+
+**Lot 5b2e as done.** "Who are you?" (`WhoAreYouScreen`, decision of the maintainer): after a
+space is started, joined or recovered, a phone with no member (`FamilyContext.needsOwnMember`)
+picks one of the family or adds one by first name (`addMember`: a `family.member` row with no
+home, kept in `extra` and written in `op_log` as any change of this phone), and that member
+becomes the member of this phone (`setOwnMember`); a member already chosen is kept by a new
+`start()`, and by a join or a recovery whose log names none. The export screen (passphrase typed
+twice, the file handed to a share function) and the import screen (a file picked, its
+passphrase, then a restore or one home added as a copy, with the four errors above); the
+assignment on the task screen (hidden without members, a sheet to choose a member or nobody);
+a warning under the recovery code, which can still be copied; the golden files of join, the
+phones of the family, the recovery code shown and typed, "Who are you?", the export and the
+import, in English and French. Left out: the golden file of the invitation (its QR code holds
+fresh random keys, so it differs at every run), the share sheet and the file picker of the
+system behind the share and pick functions of the screens, the Argon2id work off the main
+isolate, and the way into the screens from the settings: all with the relay client of lot 6.
 
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).

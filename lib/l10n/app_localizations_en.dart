@@ -3712,4 +3712,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recoveryCodeInvalid =>
       'This code is not valid. Check each character.';
+
+  @override
+  String get recoveryCodeWarning =>
+      'Do not keep it in your photos or in the clipboard: a screenshot or a copy can be read by other apps or end up in a cloud backup.';
+
+  @override
+  String get whoAreYouTitle => 'Who are you?';
+
+  @override
+  String get whoAreYouHelp =>
+      'Choose your name. What you mark done on this phone shows it.';
+
+  @override
+  String get whoAreYouNewLabel => 'Or add yourself, first name';
+
+  @override
+  String get whoAreYouAdd => 'Add me';
+
+  @override
+  String get whoAreYouNameRequired => 'Type a first name.';
+
+  @override
+  String get whoAreYouNameTooLong => 'This name is too long.';
+
+  @override
+  String get backupExportTitle => 'Export';
+
+  @override
+  String get backupExportHelp =>
+      'The file holds every home of this phone, with its photos and files, encrypted with a passphrase. Without the passphrase nobody can open it, not even you.';
+
+  @override
+  String get backupPassphraseLabel => 'Passphrase';
+
+  @override
+  String get backupPassphraseAgainLabel => 'Passphrase again';
+
+  @override
+  String get backupExportGo => 'Export and share';
+
+  @override
+  String get backupWorking => 'Working, this takes a few seconds.';
+
+  @override
+  String get backupExportDone =>
+      'The file is made. Keep it somewhere other than this phone.';
+
+  @override
+  String get backupPassphraseRequired => 'Type a passphrase.';
+
+  @override
+  String get backupPassphrasesDiffer => 'The two passphrases differ.';
+
+  @override
+  String get backupExportFailed =>
+      'The export did not work. Nothing was shared.';
+
+  @override
+  String get backupImportTitle => 'Import';
+
+  @override
+  String get backupImportHelp =>
+      'Choose an export file of Housecairn, then type its passphrase.';
+
+  @override
+  String get backupImportPick => 'Choose the file';
+
+  @override
+  String get backupImportPickAnother => 'Choose another file';
+
+  @override
+  String get backupImportOpen => 'Open';
+
+  @override
+  String get backupImportChoose =>
+      'Restore every home of the file, or add one of them as a copy next to the homes of this phone.';
+
+  @override
+  String get backupImportRestore => 'Restore everything';
+
+  @override
+  String get backupImportCopy => 'Add as a copy';
+
+  @override
+  String get backupArchived => 'Archived';
+
+  @override
+  String get backupImportDone => 'The import is done.';
+
+  @override
+  String get backupWrongPassphrase => 'This passphrase does not open the file.';
+
+  @override
+  String get backupTooNew =>
+      'This file comes from a newer version of Housecairn. Update the app, then import it.';
+
+  @override
+  String get backupHomesAlreadyHere =>
+      'This phone already holds homes of this file. Nothing was written; add a home as a copy instead.';
+
+  @override
+  String get backupDamaged =>
+      'This file is damaged or is not an export of Housecairn.';
+
+  @override
+  String get backupImportFailed =>
+      'The import did not work. Nothing was written.';
+
+  @override
+  String get taskAssignedTo => 'Assigned to';
+
+  @override
+  String get taskAssignedNobody => 'Nobody';
 }

@@ -53,12 +53,68 @@ extension MemberRepository on Repository {
     return found;
   }
 
+  /// The longest name of a member, in characters.
+  static const memberNameMax = 60;
+
+  /// Adds the member [name] to the family and returns its id (lot 5b2e,
+  /// "Who are you?"): a `family.member` row, family-wide and with no home,
+  /// kept in `extra` as every `family.*` row, its field clocked and written
+  /// in `op_log` as any change of this phone, so that the other phones of
+  /// the family get it. An empty name is refused, and one longer than
+  /// [memberNameMax].
+  Future<String> addMember(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) throw const Refused(Refusal.titleRequired);
+    if (trimmed.runes.length > memberNameMax) {
+      throw const Refused(Refusal.tooLong);
+    }
+    final id = newId();
+    const type = 'family.member';
+    await db.transaction(() async {
+      _localWrites.add(null);
+      final hlc = Hlc.format(_hlc.next());
+      await _mergeExtra(type, id, null, {'name': trimmed});
+      await db.customInsert(
+        'INSERT INTO field_clock (entity, row_id, field, hlc, device) '
+        'VALUES (?, ?, ?, ?, ?) ON CONFLICT (entity, row_id, field) '
+        'DO UPDATE SET hlc = excluded.hlc, device = excluded.device',
+        variables: [
+          const Variable<String>(type),
+          Variable<Uint8List>(uuidBytes(id)),
+          const Variable<String>('name'),
+          Variable<String>(hlc),
+          Variable<Uint8List>(_device),
+        ],
+      );
+      await db.customInsert(
+        'INSERT INTO op_log (device, hlc, home_id, body) VALUES (?, ?, ?, ?)',
+        variables: [
+          Variable<Uint8List>(_device),
+          Variable<String>(hlc),
+          const Variable<Uint8List>(null),
+          Variable<String>(
+            jsonEncode({
+              Op.type: type,
+              Op.id: id,
+              Op.kind: Op.put,
+              Op.clock: hlc,
+              Op.device: b64(_device),
+              Op.schema: schemaVersion,
+              Op.fields: {'name': trimmed},
+            }),
+          ),
+        ],
+      );
+    });
+    return id;
+  }
+
   /// The key of `local_settings` of the member of this phone.
   static const _ownMemberKey = 'own_member';
 
   /// The `family.member` of this phone (the `member` of its device in the
-  /// membership log), set by the family flow when this phone joins or
-  /// starts a space. Kept on this phone, never synced.
+  /// membership log) when this phone joins a space, else the one the person
+  /// chose on "Who are you?" (lot 5b2e). Kept on this phone, never synced.
   Future<void> setOwnMember(String? memberId) =>
       _setSetting(_ownMemberKey, memberId);
 

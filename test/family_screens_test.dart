@@ -252,6 +252,10 @@ void main() {
         app(RecoveryCodeScreen(text: text, onWritten: () => written = true)),
       );
       expect(find.text(text), findsOneWidget);
+      // It can still be selected and copied, under a warning.
+      expect(find.byType(SelectableText), findsOneWidget);
+      final l10n0 = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(find.text(l10n0.recoveryCodeWarning), findsOneWidget);
       await tester.tap(find.byKey(const Key('recovery-code-written')));
       expect(written, isTrue);
 
@@ -292,6 +296,10 @@ void main() {
       expect(recovered, isNotNull);
       expect(recovered!.isAdmin, isTrue);
       expect(recovered!.space, device.space);
+      // The log names no member for a recovered phone: none is kept, and
+      // "Who are you?" asks for it next (member_choice_test.dart).
+      expect(await c.phone.repo.ownMember(), isNull);
+      expect(await contextOf(c, relay).needsOwnMember(), isTrue);
       for (final line in logs) {
         expect(line, isNot(contains(text.substring(0, 8))));
       }
