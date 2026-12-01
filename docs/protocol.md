@@ -174,7 +174,9 @@ and less than a page of batches. The relay keeps two snapshots and drops the bat
 threshold would spend the quota on snapshots, each the whole state. File references are written
 in a snapshot as in a batch (section 2.2, with their key). A phone reads the latest snapshot
 when it pulls from the start (a new phone, or a restart after `410`), then the batches after its
-`covers`. No screen and no background task call this service yet (lot 6e3).
+`covers`. Since lot 6e3 the app calls this service in the foreground only (`AppState.syncWithFamily`:
+at the opening, on resume, a moment after a change made on the phone, and from "Sync now" in
+Settings); no background task calls it yet (lot 6e4).
 
 ### 2.5 Membership log
 
@@ -339,8 +341,8 @@ review:
   row is applied and the photo stays missing on that phone.
 
 Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`,
-`family_space.dart`), to be confirmed by the external review. No screen and no background task
-call this code yet (lot 6e3):
+`family_space.dart`), to be confirmed by the external review. Since lot 6e3 the app runs this code in the foreground
+(`AppState.syncWithFamily`); no background task runs it yet (lot 6e4):
 
 - **The blobs of a purged home, on the other phones.** The purging phone
   (`FamilySync.purgeHome`) deletes at once the blob of every row of that home it holds, live or
@@ -384,7 +386,10 @@ call this code yet (lot 6e3):
   relay took them until `op_log` no longer begins with their operations. After a restart the
   phone sends the same bytes again under the same numbers (section 3.3: `200` with the same
   `pos`), and its next batch takes the next `seq`, never one the relay already holds. The store
-  is a parameter of `SealedRelayTransport`; the screens of lot 6e3 are to pass it.
+  is a parameter of `SealedRelayTransport`; the app passes `Repository.familySending`
+  (`lib/sync/family/family_link.dart`, lot 6e3). The keys of the blobs are kept in the secure
+  store with the other keys of sync (`StoredBlobKeys`), so that a restart still opens the
+  photos the phone sent or read.
 - **`last_seq` of a recovery after `410`.** A restored phone counts the batches of the lost
   phone on the relay to sign its `remove`. When the relay has dropped the first batches, the
   count starts from the `vv` of the latest snapshot (read only if it opens for this phone), then

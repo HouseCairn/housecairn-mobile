@@ -204,7 +204,7 @@ class _RelayAddressScreenState extends State<RelayAddressScreen> {
               child: TextField(
                 key: const Key('relay-address'),
                 controller: _text,
-                enabled: !checked,
+                readOnly: checked,
                 keyboardType: TextInputType.url,
                 autocorrect: false,
                 enableSuggestions: false,

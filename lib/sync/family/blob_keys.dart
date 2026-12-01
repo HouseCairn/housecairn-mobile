@@ -13,10 +13,9 @@ typedef BlobSecret = ({Uint8List key, int size});
 /// The key and size of each blob this phone made or read in a batch, by the
 /// `file` of its reference. The reference the phone keeps in its column has
 /// the form of section 2.10 (`file`, no `key`), the same in every way, so
-/// the key lives here. The in-memory store serves the tests and the
-/// transport until the relay client of lot 6 gives it a table of the
-/// database; a key is never synced in clear and never leaves the phone
-/// outside a sealed batch.
+/// the key lives here: in the secure store in the app ([StoredBlobKeys],
+/// lot 6e3), in memory in the tests ([MemoryBlobKeys]). A key is never
+/// synced in clear and never leaves the phone outside a sealed batch.
 abstract interface class BlobKeys {
   Future<BlobSecret?> of(String file);
 

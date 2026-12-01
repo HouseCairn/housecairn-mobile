@@ -105,8 +105,9 @@ class MemoryInstallMark implements InstallMark {
 }
 
 /// The keys of sync in the secure store ([Store]): the device keys and the
-/// epoch keys of each space. Nothing in the app opens it yet (lot 5a): sync
-/// through a relay turns it on in a later lot.
+/// epoch keys of each space, and the keys of the blobs. The app opens it
+/// for the family way (lot 6e3): the device keys of the relay, the blob keys
+/// of the sealed transport.
 ///
 /// The keys survive an update of the app, since the Keychain and the
 /// Keystore keep their items and the app keeps its files. They are gone

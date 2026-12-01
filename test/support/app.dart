@@ -16,6 +16,9 @@ import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/domain/guide.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/domain/templates.dart';
+import 'package:housecairn_mobile/core/store.dart';
+import 'package:housecairn_mobile/sync/crypto/keys.dart';
+import 'package:housecairn_mobile/sync/family/family_link.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/ui/sections.dart';
 import 'package:housecairn_mobile/ui/state.dart';
@@ -56,6 +59,9 @@ Future<AppState> pumpApp(
   FileOpener? openFile,
   OpenFactsHttp Function()? openFactsHttp,
   bool firstStart = false,
+  Store? store,
+  RelayClients? relayClients,
+  InstallMark? installMark,
 }) async {
   final repository = await openRepository();
   addTearDown(repository.db.close);
@@ -79,6 +85,9 @@ Future<AppState> pumpApp(
     openUrl: openUrl ?? (_) async => true,
     openFile:
         openFile ?? (_, {required name, required type, origin}) async => true,
+    store: store,
+    relayClients: relayClients,
+    installMark: installMark,
   );
   await tester.pumpWidget(HousecairnApp(state: state, locale: Locale(locale)));
   await tester.pumpAndSettle();

@@ -23,7 +23,7 @@ import '../sync/family/space_relay.dart';
 // with the QR code and the six-digit code, join, the phones of the family
 // and the removal of one, the recovery code shown once and typed again.
 // They work on the classes of `lib/sync/family` through a [SpaceRelay];
-// the relay client and the way into them from the settings come with lot 6.
+// Settings leads to them since lot 6e3 (`family_setup.dart`).
 // No code, passphrase or key is ever logged or put in a message: an error
 // says what went wrong, never with what value.
 
@@ -58,8 +58,8 @@ class FamilyContext {
   /// Starts a space with this phone as its admin. Returns the phone and the
   /// recovery code to show once ([RecoveryCodeScreen]). The genesis names
   /// no member: a member this phone already chose is kept, and without one
-  /// the person chooses it in [WhoAreYouScreen] ([needsOwnMember]). Nothing
-  /// in `lib` chains the two yet: that comes with the relay client of lot 6.
+  /// the person chooses it in [WhoAreYouScreen] ([needsOwnMember]), which
+  /// `RelayAddressScreen` shows after the recovery code (lot 6e3).
   Future<(FamilyDevice, RecoveryCode)> start() =>
       FamilyDevice.create(crypto, relay, id: deviceId, keys: keys, now: now);
 
@@ -73,10 +73,9 @@ class FamilyContext {
     if (member != null) await repo.setOwnMember(member);
   }
 
-  /// Whether this phone has no member yet, one of the family's. The screen
-  /// ([WhoAreYouScreen]) and this predicate exist; chaining them after
-  /// start, join and recovery comes with the relay client of lot 6, and
-  /// until then `completed_by_id` stays null in real use.
+  /// Whether this phone has no member yet, one of the family's: then
+  /// `RelayAddressScreen` shows [WhoAreYouScreen] at the end of a start, a
+  /// join or a recovery (lot 6e3).
   Future<bool> needsOwnMember() async => await repo.ownMember() == null;
 }
 
@@ -84,8 +83,8 @@ class FamilyContext {
 /// family, or adds one by first name, and that member becomes the member
 /// of this phone ([Repository.setOwnMember]): what this phone marks done
 /// names it. For a phone that has none ([FamilyContext.needsOwnMember]),
-/// after a space is started, joined or recovered; nothing in `lib` shows it
-/// yet (lot 6). [onChosen] gets its id.
+/// after a space is started, joined or recovered (`RelayAddressScreen`, lot
+/// 6e3). [onChosen] gets its id.
 class WhoAreYouScreen extends StatefulWidget {
   const WhoAreYouScreen({
     super.key,

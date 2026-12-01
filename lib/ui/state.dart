@@ -276,9 +276,14 @@ class AppState extends ChangeNotifier {
         result = await _familyRound();
       } while (_familyAgain);
     } finally {
-      done.complete(result);
       _familySyncing = null;
-      await refresh();
+      try {
+        await refresh();
+      } finally {
+        // After the screens read the new state: a caller that waited for
+        // the round sees its rows.
+        done.complete(result);
+      }
     }
     return result;
   }
@@ -296,7 +301,11 @@ class AppState extends ChangeNotifier {
         ..failed = false
         ..removed = false
         ..pausedFor = result.pausedFor
-        ..quotaFull = result.snapshotRefused == 'too_large';
+        // A photo the relay refused for the quota stays on this phone,
+        // marked not synced, until there is room.
+        ..quotaFull =
+            result.snapshotRefused == 'too_large' ||
+            (await repository.fileQueue()).codes.contains('quota_exceeded');
       if (result.pausedFor == null) status.lastSync = repository.clock.now();
       return result;
     } on RelayQuotaExceeded {
