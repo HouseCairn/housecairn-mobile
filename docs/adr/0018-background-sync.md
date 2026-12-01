@@ -85,3 +85,8 @@ an app opened rarely it can be once a day or less, and with "Background App Refr
   `syncInBackground` on the same database as the app, in the same isolate, with the in-memory
   relay.
 - A failing task never stops the foreground sync, which stays as in lot 6e3.
+- `workmanager_apple` (every release since 0.9.6) uses `BGContinuedProcessingTask`, of the iOS 26
+  SDK: Xcode 16 does not compile it. The required check "iOS build (unsigned)" moves from
+  `macos-15` (Xcode 16.4) to `macos-26` with Xcode 26.6, the Xcode the TestFlight builds already
+  use (`ios-testflight.yml`). The diagnostic Flutter 3.50 build stays on `macos-15`; it is not a
+  required check and its outcome is reported, not enforced.

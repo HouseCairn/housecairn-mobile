@@ -350,9 +350,18 @@ jobs:
     name: iOS build (unsigned)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
-    runs-on: macos-15
+    # The Xcode of the TestFlight builds (ios-testflight.yml): `workmanager`
+    # (docs/adr/0018-background-sync.md) uses the iOS 26 SDK, which Xcode 16
+    # of macos-15 does not have.
+    runs-on: macos-26
     timeout-minutes: 45
+    env:
+      XCODE_APP: /Applications/Xcode_26.6.app
     steps:
+      - name: Select Xcode 26.6
+        run: |
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
