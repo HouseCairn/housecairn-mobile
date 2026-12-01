@@ -158,6 +158,33 @@ void main() {
       expect(token.headers['authorization'], isNull);
     });
 
+    test('the head carries the relay\'s clock: the Date header, or nothing '
+        'when absent or not a date', () async {
+      ServerReply dated(String? date) => json(
+        200,
+        {
+          'pos': 3,
+          'log': 1,
+          'epoch': 1,
+          'snapshot_covers': 0,
+          'oldest_pos': 0,
+          'usage': {'bytes': 10, 'limit': 100},
+        },
+        headers: {'date': ?date},
+      );
+      relay.replies.addAll([
+        (_, _) => dated('Tue, 01 Dec 2026 10:20:30 GMT'),
+        (_, _) => dated(null),
+        (_, _) => dated('not a date'),
+      ]);
+      expect(
+        (await client.head(space)).time,
+        DateTime.utc(2026, 12, 1, 10, 20, 30),
+      );
+      expect((await client.head(space)).time, isNull);
+      expect((await client.head(space)).time, isNull);
+    });
+
     test('a new token a minute before the old one expires', () async {
       relay.replies.addAll([head, head, head]);
       await client.head(space);

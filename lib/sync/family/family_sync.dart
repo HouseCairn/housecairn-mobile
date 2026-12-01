@@ -7,6 +7,7 @@ import '../files.dart' show Thumbnailer;
 import 'family_space.dart';
 import 'relay_transport.dart' show RelayRateLimited;
 import 'sealed_transport.dart';
+import 'space_relay.dart' show RelayRefused;
 
 /// What one call of [FamilySync.syncNow] did.
 class FamilySyncResult {
@@ -15,6 +16,7 @@ class FamilySyncResult {
     this.snapshotSent = false,
     this.orphansDeleted = 0,
     this.pausedFor,
+    this.snapshotRefused,
   });
 
   /// The round of the engine; `null` when none ran (a pause asked by the
@@ -30,6 +32,13 @@ class FamilySyncResult {
   /// The relay asked to wait (`429`): no request goes to it before this
   /// is over, and the round did not run, or stopped where it was.
   final Duration? pausedFor;
+
+  /// The code of the refusal (`too_large` for a `413`, `unavailable`...) the
+  /// relay gave to the snapshot of this round; `null` when it was not
+  /// refused, or not sent. The round is not an error: the rows and the files
+  /// went, and the snapshot is tried again later (see
+  /// [FamilySync.snapshotRetryAfter]).
+  final String? snapshotRefused;
 }
 
 /// The sync of the relay way for one family space (docs/plan.md, lot 6):
@@ -81,9 +90,24 @@ class FamilySync {
 
   FamilyDevice get phone => transport.phone;
 
+  /// After a snapshot the relay refused (the quota, most often: `413`), the
+  /// next try waits this long, or until [snapshotEvery] more batches came
+  /// than at the refusal, whichever is first. A snapshot is built and
+  /// sealed from the whole state, and the upload is the largest request of
+  /// the sync: asking again at every round (a pull to refresh, a push that
+  /// wakes the app) would send it again for the same answer. Six hours
+  /// leaves the daily sweep of the orphans (which frees room) and the person's
+  /// own deletions time to act, and a snapshot only shortens the start of a
+  /// new phone: it is not urgent, the batches are all still there.
+  static const snapshotRetryAfter = Duration(hours: 6);
+
   Future<FamilySyncResult>? _running;
   DateTime? _pausedUntil;
   DateTime? _sweptAt;
+
+  /// When the relay refused a snapshot: the time and the cursor of that
+  /// refusal. Kept in memory: an app that restarts tries again once.
+  ({DateTime at, int cursor})? _snapshotRefusedAt;
 
   /// Runs one round now (the app in the foreground, the person pulling to
   /// refresh). Throws what stops the round other than a pause of the relay
@@ -100,17 +124,33 @@ class FamilySync {
     }
     try {
       final report = await _engine.sync();
-      final snapshotSent = await sendSnapshotIfDue();
+      // The orphans first: what they free may be what the snapshot needs.
       var orphans = 0;
       final swept = _sweptAt;
       if (swept == null || _now().difference(swept) >= sweepEvery) {
         orphans = await sweepOrphans();
         _sweptAt = _now();
       }
+      var snapshotSent = false;
+      String? refused;
+      try {
+        snapshotSent = await sendSnapshotIfDue();
+      } on RelayRateLimited {
+        rethrow;
+      } on RelayRefused catch (e) {
+        // The relay will not take the snapshot (the quota, a busy relay):
+        // the rows and files of this round went all the same.
+        refused = e.code;
+        _snapshotRefusedAt = (
+          at: _now(),
+          cursor: await repository.syncCursor() ?? 0,
+        );
+      }
       return FamilySyncResult(
         report: report,
         snapshotSent: snapshotSent,
         orphansDeleted: orphans,
+        snapshotRefused: refused,
       );
     } on RelayRateLimited catch (e) {
       final wait = Duration(seconds: e.retryAfter);
@@ -131,11 +171,18 @@ class FamilySync {
     final cursor = await repository.syncCursor() ?? 0;
     final head = await phone.relay.head(phone.space);
     if (cursor - head.snapshotCovers < snapshotEvery) return false;
+    final refused = _snapshotRefusedAt;
+    if (refused != null &&
+        _now().difference(refused.at) < snapshotRetryAfter &&
+        cursor - refused.cursor < snapshotEvery) {
+      return false;
+    }
     final bytes = await transport.encodeSnapshot(
       await repository.snapshot(),
       covers: cursor,
     );
     await phone.relay.putSnapshot(phone.space, bytes);
+    _snapshotRefusedAt = null;
     return true;
   }
 
@@ -153,8 +200,24 @@ class FamilySync {
         if (SealedRelayTransport.blobIdOf(file) case final id?) b64(id),
     };
     var deleted = 0;
-    final now = _now();
-    for (final blob in await phone.relay.blobs(phone.space)) {
+    final blobs = await phone.relay.blobs(phone.space);
+    // `created` is the relay's clock: the age is measured on it. Without it
+    // (no `Date` header) the phone's clock is trusted only if it is not
+    // ahead of the newest `created` seen: a phone with its clock ahead
+    // would take young blobs for old ones, and a blob whose batch is still
+    // on its way would go. A phone that cannot tell deletes nothing.
+    final DateTime now;
+    final relayTime = head.time;
+    if (relayTime != null) {
+      now = relayTime;
+    } else {
+      now = _now();
+      if (blobs.isNotEmpty &&
+          now.isAfter(blobs.map((b) => b.created).reduce(_later))) {
+        return 0;
+      }
+    }
+    for (final blob in blobs) {
       if (referenced.contains(b64(blob.id))) continue;
       if (now.difference(blob.created) < orphanAge) continue;
       await phone.relay.deleteBlob(phone.space, blob.id);
@@ -162,6 +225,8 @@ class FamilySync {
     }
     return deleted;
   }
+
+  static DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 
   /// Purges the home [home] for the whole family (an admin only), then
   /// deletes at once every blob of its rows: the purging phone does it

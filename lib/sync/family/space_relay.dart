@@ -105,6 +105,7 @@ class RelayHead {
     required this.oldestPos,
     required this.usedBytes,
     required this.limitBytes,
+    this.time,
   });
 
   final int pos;
@@ -115,7 +116,13 @@ class RelayHead {
   final int usedBytes;
   final int limitBytes;
 
-  factory RelayHead.fromJson(Map<String, Object?> json) {
+  /// The clock of the relay when it answered (the `Date` header of the
+  /// answer), or `null` when the relay did not send one: the time to age
+  /// the blobs on the clock that stamped their `created` (docs/protocol.md
+  /// section 2.9, "Orphans").
+  final DateTime? time;
+
+  factory RelayHead.fromJson(Map<String, Object?> json, {DateTime? time}) {
     int field(Object? v) =>
         v is int ? v : throw const RelayRefused('bad_answer');
     final usage = json['usage'];
@@ -128,6 +135,7 @@ class RelayHead {
       oldestPos: field(json['oldest_pos']),
       usedBytes: field(usage['bytes']),
       limitBytes: field(usage['limit']),
+      time: time,
     );
   }
 }

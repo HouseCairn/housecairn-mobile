@@ -248,8 +248,17 @@ class MemoryRelay implements SpaceRelay {
       oldestPos: s.oldestPos,
       usedBytes: s.usedBytes,
       limitBytes: limitBytes,
+      time: sendsDate ? now() : null,
     );
   }
+
+  /// Whether the answer of `head` carries the relay's clock (the `Date`
+  /// header of a real relay).
+  bool sendsDate = true;
+
+  /// Refusals `putBlob` gives next, one per call, before it takes a blob
+  /// (a `429`, a `503`).
+  final putBlobErrors = <RelayRefused>[];
 
   @override
   Future<void> putSnapshot(Uint8List space, Uint8List snapshot) async {
@@ -266,6 +275,10 @@ class MemoryRelay implements SpaceRelay {
     }
     if (header.covers > s.pos) throw const RelayRefused('bad_request');
     if (s.snapshots.any((k) => sameBytes(k.$2, snapshot))) return;
+    if (s.usedBytes + snapshot.length > limitBytes) {
+      calls.add('putSnapshot:refused');
+      throw const RelayQuotaExceeded();
+    }
     calls.add('putSnapshot');
     // The latest first among equal covers; two kept.
     final at = s.snapshots.indexWhere((k) => k.$1 <= header.covers);
@@ -309,6 +322,7 @@ class MemoryRelay implements SpaceRelay {
   @override
   Future<void> putBlob(Uint8List space, Uint8List id, Uint8List blob) async {
     final s = _space(space);
+    if (putBlobErrors.isNotEmpty) throw putBlobErrors.removeAt(0);
     // The relay checks the magic and the size, never the content.
     if (blob.length < 4 || String.fromCharCodes(blob.sublist(0, 4)) != 'HCF1') {
       throw const RelayRefused('bad_request');

@@ -153,8 +153,59 @@ class RelayTransport implements SpaceRelay {
   }
 
   @override
-  Future<RelayHead> head(Uint8List space) async =>
-      RelayHead.fromJson(_json(await _space('GET', space, '/head')));
+  Future<RelayHead> head(Uint8List space) async {
+    final reply = await _space('GET', space, '/head');
+    return RelayHead.fromJson(_json(reply), time: _dateOf(reply));
+  }
+
+  /// The `Date` header of [reply] (`Tue, 01 Dec 2026 10:20:30 GMT`, the
+  /// fixed format of RFC 9110), or `null` when it is absent or not in that
+  /// format.
+  static DateTime? _dateOf(ServerReply reply) {
+    final match = _httpDate.firstMatch(reply.headers['date'] ?? '');
+    if (match == null) return null;
+    final month = _months.indexOf(match[2]!);
+    final day = int.parse(match[1]!);
+    final hour = int.parse(match[4]!);
+    final minute = int.parse(match[5]!);
+    final second = int.parse(match[6]!);
+    if (month < 0 ||
+        day < 1 ||
+        day > 31 ||
+        hour > 23 ||
+        minute > 59 ||
+        second > 60) {
+      return null;
+    }
+    return DateTime.utc(
+      int.parse(match[3]!),
+      month + 1,
+      day,
+      hour,
+      minute,
+      second,
+    );
+  }
+
+  static final _httpDate = RegExp(
+    r'^[A-Z][a-z]{2}, (\d{2}) ([A-Z][a-z]{2}) (\d{4}) '
+    r'(\d{2}):(\d{2}):(\d{2}) GMT$',
+  );
+
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   @override
   Future<List<MembershipRecord>> log(Uint8List space, {int from = 0}) async {

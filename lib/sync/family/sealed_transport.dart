@@ -458,6 +458,11 @@ class SealedRelayTransport implements SyncTransport {
     try {
       await phone.relay.putBlob(phone.space, blobId, blob);
     } on RelayRefused catch (e) {
+      // Busy (`429`) or out of service (`503`): not a refusal of the file.
+      // It goes up as it is, and the photo stays `waiting` for the next
+      // round (`FileSyncer.upload`); a `failed` photo is not tried again
+      // without a gesture of the person.
+      if (e is RelayRateLimited || e.code == 'unavailable') rethrow;
       throw switch (e.code) {
         'too_large' => const FileRefused('quota_exceeded'),
         'conflict' => const FileRefused('file_conflict'),

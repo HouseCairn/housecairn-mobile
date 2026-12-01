@@ -531,8 +531,66 @@ extension FileSyncRepository on Repository {
         if (ref != null) files.add(ref.file);
       }
     }
+    // The operations kept in `pending` (a type this version does not know
+    // yet, as the attachments of tasks before schema 9) are rows that wait
+    // to be applied: the blob of their file is as much referenced as any
+    // other, and no sweep may take it before the row is there.
+    final parked = await db
+        .customSelect('SELECT home_id, body FROM pending')
+        .get();
+    for (final row in parked) {
+      final homeBytes = row.data['home_id'] as Uint8List?;
+      final homeId = homeBytes == null ? null : Uuid.unparse(homeBytes);
+      if (home != null && homeId != home) continue;
+      try {
+        _filesIn(jsonDecode(row.data['body'] as String), files);
+      } on FormatException {
+        // A body that is not JSON holds no reference.
+      }
+    }
     return files;
   }
+
+  /// Adds to [files] each file [value] names: a reference of a batch
+  /// (`{"blob": "b64 id", ...}`), of the form of section 2.10 (`{"file":
+  /// "uuid", ...}`, also as JSON text), anywhere in the value.
+  static void _filesIn(Object? value, Set<String> files) {
+    switch (value) {
+      case Map():
+        final blob = value['blob'];
+        if (blob is String) {
+          try {
+            final id = unb64(blob);
+            if (id.length == 16) files.add(Uuid.unparse(id));
+          } on Object {
+            // Not a blob id.
+          }
+        }
+        final file = value['file'];
+        if (file is String && _uuidText.hasMatch(file)) {
+          files.add(file.toLowerCase());
+        }
+        for (final v in value.values) {
+          _filesIn(v, files);
+        }
+      case List():
+        for (final v in value) {
+          _filesIn(v, files);
+        }
+      case String() when value.startsWith('{'):
+        try {
+          _filesIn(jsonDecode(value), files);
+        } on FormatException {
+          // Text that only starts like JSON.
+        }
+      default:
+    }
+  }
+
+  static final _uuidText = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
+    r'[0-9a-fA-F]{12}$',
+  );
 
   /// Leaving the server: the list of files goes with the other marks of it.
   Future<void> forgetFileSync() => db.customStatement('DELETE FROM file_sync');

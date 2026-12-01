@@ -8,6 +8,7 @@
 // and its blobs, and recovery with one relay client per identity
 // (docs/plan.md, lot 6; docs/protocol.md sections 2.4, 2.9 and 3.3).
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,7 @@ import 'package:housecairn_mobile/sync/family/family_sync.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart';
 import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
+import 'package:uuid/uuid.dart';
 
 import 'support/family_fixture.dart';
 import 'support/fakes.dart';
@@ -279,6 +281,77 @@ void main() {
       expect(await bytesOf(c, photo), await bytesOf(a, photo));
     });
 
+    test('the orphans are swept before the snapshot: what they free is what '
+        'the snapshot needs', () async {
+      var relayNow = testNow;
+      final relay = MemoryRelay(crypto, now: () => relayNow);
+      final a = await founder(relay, 761);
+      await TwoHomes.create(a.phone.repo);
+      await serviceOf(a, snapshotEvery: 1000).syncNow();
+      const orphan = '11111111-2222-4333-8444-555555555581';
+      await a.transport.putFile(
+        'h',
+        orphan,
+        Uint8List(20000),
+        sha256: '',
+        type: '',
+      );
+      relayNow = testNow.add(const Duration(days: 8));
+      // Room for nothing more than the orphan holds.
+      final space = a.family.space;
+      relay.limitBytes = (await relay.head(space)).usedBytes;
+
+      final result = await serviceOf(a, snapshotEvery: 1).syncNow();
+      expect(result.orphansDeleted, 1);
+      expect(result.snapshotSent, isTrue);
+      expect(result.snapshotRefused, isNull);
+    });
+
+    test('a snapshot the relay refuses does not stop the round: the result '
+        'says it, and it is not sent again before the delay or the next '
+        'threshold', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 763);
+      final homes = await TwoHomes.create(a.phone.repo);
+      await serviceOf(a, snapshotEvery: 1000).syncNow();
+      final space = a.family.space;
+      relay.limitBytes = (await relay.head(space)).usedBytes;
+      final service = serviceOf(a, snapshotEvery: 1);
+      int refusals() =>
+          relay.calls.where((c) => c == 'putSnapshot:refused').length;
+
+      final first = await service.syncNow();
+      expect(first.report, isNotNull);
+      expect(first.snapshotSent, isFalse);
+      expect(first.snapshotRefused, 'too_large');
+      expect(refusals(), 1);
+
+      // The next rounds do not rebuild and send it again.
+      final second = await service.syncNow();
+      expect(second.snapshotRefused, isNull);
+      expect(second.snapshotSent, isFalse);
+      expect(refusals(), 1);
+
+      // After the delay, once more.
+      a.phone.clock.advance(
+        FamilySync.snapshotRetryAfter + const Duration(minutes: 1),
+      );
+      expect((await service.syncNow()).snapshotRefused, 'too_large');
+      expect(refusals(), 2);
+
+      // One more batch since the refusal, the threshold of this service:
+      // no waiting for the delay.
+      relay.limitBytes = 2 * 1024 * 1024 * 1024;
+      await a.phone.repo.createRoom(homes.main, name: 'Attic');
+      await service.syncNow();
+      final again = await service.syncNow();
+      expect(
+        relay.calls.where((c) => c == 'putSnapshot'),
+        hasLength(1),
+        reason: 'snapshotSent: ${again.snapshotSent}',
+      );
+    });
+
     test('410 from the start with no snapshot: SnapshotUnavailable', () async {
       final relay = MemoryRelay(crypto, now: () => testNow);
       final a = await founder(relay, 717);
@@ -317,6 +390,32 @@ void main() {
       },
     );
 
+    test('a 429 then a 503 on the upload of a photo: it stays waiting and '
+        'goes up at a later round, never failed', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 771);
+      final homes = await TwoHomes.create(a.phone.repo);
+      await photoIn(a, homes.main);
+      relay.putBlobErrors.addAll([
+        const RelayRateLimited(retryAfter: 5),
+        const RelayRefused('unavailable'),
+      ]);
+      final service = serviceOf(a);
+
+      expect((await service.syncNow()).report!.filesSent, 0);
+      expect(await a.phone.repo.fileProblems(), isEmpty);
+      expect(relay.allBlobs(a.family.space), isEmpty);
+
+      a.phone.clock.advance(const Duration(minutes: 1));
+      expect((await service.syncNow()).report!.filesSent, 0);
+      expect(await a.phone.repo.fileProblems(), isEmpty);
+
+      a.phone.clock.advance(const Duration(minutes: 5));
+      expect((await service.syncNow()).report!.filesSent, 1);
+      expect(relay.allBlobs(a.family.space), hasLength(1));
+      expect(await a.phone.repo.fileProblems(), isEmpty);
+    });
+
     test('an orphan older than 7 days is deleted; a referenced blob and a '
         'young orphan are kept', () async {
       var relayNow = testNow;
@@ -344,7 +443,8 @@ void main() {
         sha256: '',
         type: '',
       );
-      a.phone.clock.advance(const Duration(days: 8));
+      // The age is the relay's: its clock is what moved.
+      relayNow = testNow.add(const Duration(days: 8));
       final space = a.family.space;
       expect(await service.sweepOrphans(), 1);
       final left = relay.allBlobs(space).keys.toSet();
@@ -354,6 +454,113 @@ void main() {
         left,
         isNot(contains(b64(SealedRelayTransport.blobIdOf(orphan)!))),
       );
+    });
+
+    test('a blob a row waiting in pending refers to is kept, however old; '
+        'one no row refers to goes', () async {
+      var relayNow = testNow;
+      final relay = MemoryRelay(crypto, now: () => relayNow);
+      final a = await founder(relay, 751);
+      final homes = await TwoHomes.create(a.phone.repo);
+      final service = serviceOf(a);
+      await service.syncNow();
+      const parkedByBlob = '11111111-2222-4333-8444-555555555551';
+      const parkedByText = '11111111-2222-4333-8444-555555555552';
+      const nobody = '11111111-2222-4333-8444-555555555553';
+      for (final id in [parkedByBlob, parkedByText, nobody]) {
+        await a.transport.putFile(
+          homes.main,
+          id,
+          Uint8List(10),
+          sha256: '',
+          type: '',
+        );
+      }
+      // Two operations of a type this version does not know, kept in
+      // `pending`: one with the reference of a batch, one with the text of
+      // section 2.10.
+      var n = 0;
+      for (final fields in [
+        {
+          'file': {
+            'blob': b64(SealedRelayTransport.blobIdOf(parkedByBlob)!),
+            'key': b64(Uint8List(32)),
+            'size': 10,
+          },
+        },
+        {'file': '{"file": "$parkedByText", "size": 10}'},
+      ]) {
+        await a.phone.repo.db.customStatement(
+          'INSERT INTO pending (key, entity, home_id, body) '
+          'VALUES (?, ?, ?, ?)',
+          [
+            'k${n++}',
+            'tasks.attachment',
+            Uint8List.fromList(Uuid.parse(homes.main)),
+            jsonEncode({'t': 'tasks.attachment', 'f': fields}),
+          ],
+        );
+      }
+      expect(
+        await a.phone.repo.referencedFiles(),
+        containsAll([parkedByBlob, parkedByText]),
+      );
+      relayNow = testNow.add(const Duration(days: 8));
+      expect(await service.sweepOrphans(), 1);
+      expect(relay.allBlobs(a.family.space).keys.toSet(), {
+        b64(SealedRelayTransport.blobIdOf(parkedByBlob)!),
+        b64(SealedRelayTransport.blobIdOf(parkedByText)!),
+      });
+    });
+
+    test('the age of a blob is the relay\'s: a phone clock ahead deletes '
+        'nothing young, a phone clock behind keeps nothing old', () async {
+      var relayNow = testNow;
+      final relay = MemoryRelay(crypto, now: () => relayNow);
+      final a = await founder(relay, 753);
+      await TwoHomes.create(a.phone.repo);
+      final service = serviceOf(a);
+      await service.syncNow();
+      const orphan = '11111111-2222-4333-8444-555555555561';
+      await a.transport.putFile(
+        'h',
+        orphan,
+        Uint8List(10),
+        sha256: '',
+        type: '',
+      );
+      // The phone's clock runs 8 days ahead of the relay's.
+      a.phone.clock.advance(const Duration(days: 8));
+      relayNow = testNow.add(const Duration(hours: 1));
+      expect(await service.sweepOrphans(), 0);
+      expect(relay.allBlobs(a.family.space), isNotEmpty);
+      // The relay's clock is what says it is old, the phone's behind.
+      relayNow = testNow.add(const Duration(days: 8));
+      a.phone.clock.advance(-const Duration(days: 8));
+      expect(await service.sweepOrphans(), 1);
+    });
+
+    test('a relay that gives no clock: a phone whose clock is ahead of '
+        'the newest blob deletes nothing', () async {
+      var relayNow = testNow;
+      final relay = MemoryRelay(crypto, now: () => relayNow)..sendsDate = false;
+      final a = await founder(relay, 755);
+      await TwoHomes.create(a.phone.repo);
+      final service = serviceOf(a);
+      await service.syncNow();
+      const orphan = '11111111-2222-4333-8444-555555555571';
+      await a.transport.putFile(
+        'h',
+        orphan,
+        Uint8List(10),
+        sha256: '',
+        type: '',
+      );
+      // Young on the relay's clock, old on the phone's, which is ahead.
+      relayNow = testNow.add(const Duration(hours: 1));
+      a.phone.clock.advance(const Duration(days: 8));
+      expect(await service.sweepOrphans(), 0);
+      expect(relay.allBlobs(a.family.space), isNotEmpty);
     });
 
     test('a purge deletes the blobs of the home at once and usage goes '

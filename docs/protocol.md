@@ -353,6 +353,31 @@ call this code yet (lot 6e3):
   latest snapshot) deletes it once the relay's `created` is more than 7 days old, and it counts
   in `usage` until then. The "at once" of the Orphans rule above is therefore done by the
   purging phone only, for the blobs it knows.
+- **The age of an orphan is the relay's.** `created` of `GET …/blobs` is stamped by the relay's
+  clock, so the sweep measures the age on that clock too: the `Date` header of the answer of
+  `GET …/head` read at the start of the sweep, never the phone's own clock (a phone whose clock
+  runs ahead would take a blob whose batch is still on its way for an old one). A relay that
+  sends no `Date` leaves the phone with its own clock only: it then deletes nothing as soon as
+  that clock is ahead of the newest `created` listed, which it is in any normal case, and so
+  the sweep does nothing against such a relay. A blob is also kept when a row waiting in
+  `pending` (an operation of a type this version does not know yet, applied after an update)
+  refers to it, as for a row applied.
+- **The blob sent more than 7 days before its row (a limit of this lot).** The Order rule above
+  (upload again first when the batch leaves more than 7 days after the upload) is not done by
+  this code: the sender does not upload a file twice. The sender's own sweep never takes the
+  blob (its row is on its phone), but a blob whose row leaves the sender more than 7 days after
+  the upload (the sender offline for a week) can be deleted by the sweep of another phone whose
+  state covers the latest snapshot, before the row reaches it. The row then arrives and the file
+  is missing on the other phones (\"photo on another phone\") until it is sent again, which
+  nothing does by itself. Sending the file again when the relay no longer holds it, or a longer
+  age for an orphan, would close it; neither is done yet, and the window is the 7 days between
+  an upload and its batch.
+- **A snapshot the relay refuses.** A `413` (or any refusal but `429`) on `PUT …/snapshot` does
+  not stop the round: the sweep of the orphans runs before the snapshot, the round returns the
+  refusal (`FamilySyncResult.snapshotRefused`), and the same service does not build and send a
+  snapshot again for 6 hours or until as many batches as its threshold came after the refused
+  one, whichever is first. The snapshot is the largest request of the sync and only shortens the
+  start of a new phone.
 - **A restart of the app.** The `seq` of the phone's last batch and the batches sealed for the
   operations still in `op_log` are written to `local_settings` (`Repository.familySending`,
   never synced, never in an export) before any of them leaves the phone, and kept after the
