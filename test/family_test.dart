@@ -232,7 +232,10 @@ void main() {
       // One claim only.
       await expectLater(joining.claim(), throwsA(isA<RelayRefused>()));
       // A request the relay changed does not open.
-      final claim = (await relay.invite(invitation.invite))!;
+      final claim = (await relay.invite(
+        admin.family.space,
+        invitation.invite,
+      ))!;
       final box = Uint8List.fromList(claim.box)..[0] ^= 1;
       relay.forgeClaim(invitation.invite, claim.nonce, box);
       await expectLater(

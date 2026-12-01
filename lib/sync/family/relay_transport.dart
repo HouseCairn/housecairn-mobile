@@ -47,8 +47,9 @@ class RelayTransport implements SpaceRelay {
     DateTime Function()? now,
     bool allowLoopbackHttp = kDebugMode,
   }) : _now = now ?? DateTime.now {
+    // The flag counts only in a debug build, whatever the caller passes.
     if (!address.secure &&
-        !(allowLoopbackHttp && isLoopbackLiteral(address.host))) {
+        !(allowLoopbackHttp && kDebugMode && isLoopbackLiteral(address.host))) {
       throw const RelayAddressRefused();
     }
     if (device.length != 16) throw ArgumentError('device');
@@ -66,9 +67,14 @@ class RelayTransport implements SpaceRelay {
   /// The token of each space, by `b64` id. In memory only.
   final _tokens = <String, ({String token, DateTime renewAt})>{};
 
-  /// Until when the relay asked to wait (`429`, `retry_after`): no request
-  /// is sent before.
-  DateTime? _pausedUntil;
+  /// Until when the relay asked to wait (`429`, `retry_after`), by family of
+  /// routes: no request of that family is sent before. A wait asked on the
+  /// invitations does not stop the sync.
+  final _pausedUntil = <_Family, DateTime>{};
+
+  /// The longest pause taken for the data routes: a relay asking for more
+  /// does not stop the sync for longer.
+  static const maxDataPause = Duration(hours: 1);
 
   /// A token is renewed this long before it expires.
   static const renewBefore = Duration(minutes: 1);
@@ -93,7 +99,12 @@ class RelayTransport implements SpaceRelay {
     final challenge = _json(
       await _call('POST', '/v1/auth/challenge', json: ids),
     );
-    final nonce = unb64(challenge['nonce'], length: 32, what: 'nonce');
+    final Uint8List nonce;
+    try {
+      nonce = unb64(challenge['nonce'], length: 32, what: 'nonce');
+    } on FormatRejected {
+      throw const RelayRefused('bad_answer');
+    }
     final signature = crypto.sign(
       secretKey: _signSecretKey,
       message: concat([ascii('hcauth1'), space, device, nonce]),
@@ -128,7 +139,6 @@ class RelayTransport implements SpaceRelay {
     MembershipRecord genesis,
     List<KeyEnvelope> envelopes,
   ) async {
-    _lastSpace = space;
     await _call(
       'POST',
       '/v1/spaces',
@@ -313,6 +323,7 @@ class RelayTransport implements SpaceRelay {
   Future<List<RelayBlob>> blobs(Uint8List space) async {
     final all = <RelayBlob>[];
     String? after;
+    Uint8List? cursor;
     while (true) {
       final answer = _json(
         await _space('GET', space, '/blobs', query: {'after': ?after}),
@@ -321,25 +332,38 @@ class RelayTransport implements SpaceRelay {
       if (list is! List) throw const RelayRefused('bad_answer');
       for (final item in list) {
         final blob = RelayBlob.fromJson(item);
+        // The relay lists in id order: an id not after the cursor is a
+        // relay repeating itself, which would loop for ever.
+        if (cursor != null && _compare(blob.id, cursor) <= 0) {
+          throw const RelayRefused('bad_answer');
+        }
         all.add(blob);
+        cursor = blob.id;
         after = b64(blob.id);
       }
       if (answer['more'] != true || list.isEmpty) return all;
     }
   }
 
+  /// Byte order of two ids, as the relay sorts them.
+  static int _compare(Uint8List a, Uint8List b) {
+    for (var i = 0; i < a.length && i < b.length; i++) {
+      if (a[i] != b[i]) return a[i] - b[i];
+    }
+    return a.length - b.length;
+  }
+
   // --- Invitations (3.4) ----------------------------------------------------
 
-  /// The space whose token the invitation routes carry (the relay takes the
-  /// space from the token): the space set here, or else the last space this
-  /// client called.
-  Uint8List? inviteSpace;
-  Uint8List? _lastSpace;
+  // The invitation routes carry the token of [space] (the relay takes the
+  // space from the token), so each call names it.
 
   @override
-  Future<void> createInvite(Uint8List invite, Uint8List proof) async {
-    final space = inviteSpace ?? _lastSpace;
-    if (space == null) throw StateError('no space for the invitation');
+  Future<void> createInvite(
+    Uint8List space,
+    Uint8List invite,
+    Uint8List proof,
+  ) async {
     await _call(
       'POST',
       '/v1/invites',
@@ -363,9 +387,10 @@ class RelayTransport implements SpaceRelay {
   }
 
   @override
-  Future<({Uint8List nonce, Uint8List box})?> invite(Uint8List invite) async {
-    final space = inviteSpace ?? _lastSpace;
-    if (space == null) throw StateError('no space for the invitation');
+  Future<({Uint8List nonce, Uint8List box})?> invite(
+    Uint8List space,
+    Uint8List invite,
+  ) async {
     final answer = _json(
       await _call('GET', '/v1/invites/${b64(invite)}', tokenOf: space),
     );
@@ -381,9 +406,7 @@ class RelayTransport implements SpaceRelay {
   }
 
   /// `DELETE /v1/invites/{i}`; `404` counts as done.
-  Future<void> deleteInvite(Uint8List invite) async {
-    final space = inviteSpace ?? _lastSpace;
-    if (space == null) throw StateError('no space for the invitation');
+  Future<void> deleteInvite(Uint8List space, Uint8List invite) async {
     try {
       await _call('DELETE', '/v1/invites/${b64(invite)}', tokenOf: space);
     } on RelayRefused catch (e) {
@@ -426,7 +449,6 @@ class RelayTransport implements SpaceRelay {
     Object? json,
     Uint8List? bytes,
   }) {
-    _lastSpace = space;
     return _call(
       method,
       '/v1/spaces/${b64(space)}$route',
@@ -448,13 +470,14 @@ class RelayTransport implements SpaceRelay {
     Uint8List? bytes,
     bool again = false,
   }) async {
-    final paused = _pausedUntil;
+    final family = _familyOf(route);
+    final paused = _pausedUntil[family];
     if (paused != null) {
       final left = paused.difference(_now());
       if (left > Duration.zero) {
         throw RelayRateLimited(retryAfter: (left.inMilliseconds + 999) ~/ 1000);
       }
-      _pausedUntil = null;
+      _pausedUntil.remove(family);
     }
     final headers = <String, String>{'accept': 'application/json'};
     Uint8List? body;
@@ -489,10 +512,10 @@ class RelayTransport implements SpaceRelay {
         again: true,
       );
     }
-    throw _refusal(reply);
+    throw _refusal(reply, family);
   }
 
-  RelayRefused _refusal(ServerReply reply) {
+  RelayRefused _refusal(ServerReply reply, _Family family) {
     Map<String, Object?> body = const {};
     try {
       final decoded = jsonDecode(utf8.decode(reply.body));
@@ -509,7 +532,10 @@ class RelayTransport implements SpaceRelay {
             ? body['retry_after']! as int
             : int.tryParse(reply.headers['retry-after'] ?? '') ?? 60;
         if (wait < 1) wait = 1;
-        _pausedUntil = _now().add(Duration(seconds: wait));
+        if (family == _Family.data && wait > maxDataPause.inSeconds) {
+          wait = maxDataPause.inSeconds;
+        }
+        _pausedUntil[family] = _now().add(Duration(seconds: wait));
         return RelayRateLimited(retryAfter: wait, limit: limit);
       case 410:
         return const RelaySnapshotNeeded();
@@ -519,6 +545,12 @@ class RelayTransport implements SpaceRelay {
     final code = body['error'];
     if (code is String && _codes.contains(code)) return RelayRefused(code);
     return RelayRefused(_byStatus[reply.status] ?? 'server_error');
+  }
+
+  static _Family _familyOf(String route) {
+    if (route.startsWith('/v1/invites')) return _Family.invites;
+    if (route.startsWith('/v1/spaces')) return _Family.data;
+    return _Family.anonymous;
   }
 
   static const _codes = {
@@ -551,6 +583,10 @@ class RelayTransport implements SpaceRelay {
     throw const RelayRefused('bad_answer');
   }
 }
+
+/// The families of routes a `429` pauses apart: the invitations, the routes
+/// without a token (`info`, the token, recovery), the data of a space.
+enum _Family { invites, anonymous, data }
 
 /// Whether [host] is a loopback IP literal (`127.0.0.0/8`, `::1`).
 bool isLoopbackLiteral(String host) {
@@ -644,13 +680,21 @@ class RelayInfo {
   factory RelayInfo.fromJson(Map<String, Object?> json) {
     final push = json['push'];
     final limits = json['limits'];
+    final protocols = json['protocols'];
+    final features = json['features'];
+    if ((protocols != null && protocols is! List) ||
+        (features != null && features is! List) ||
+        (push != null && push is! Map) ||
+        (limits != null && limits is! Map)) {
+      throw const RelayRefused('bad_answer');
+    }
     return RelayInfo(
       protocols: [
-        for (final p in (json['protocols'] as List?) ?? const [])
+        for (final p in (protocols as List?) ?? const [])
           if (p is int) p,
       ],
       features: [
-        for (final f in (json['features'] as List?) ?? const [])
+        for (final f in (features as List?) ?? const [])
           if (f is String) f,
       ],
       entitlementRequired: json['entitlement_required'] == true,

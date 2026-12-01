@@ -23,7 +23,11 @@ import 'support/family_fixture.dart';
 class ScriptedRelay implements ServerHttp {
   final replies = <ServerReply Function(String method, Uri url)>[];
   final sent = <({String method, Uri url, Map<String, String> headers})>[];
+  final bodies = <String>[];
   int tokens = 0;
+
+  /// The nonce the challenge route gives (a wrong one, for a test).
+  Object? challengeNonce;
 
   /// Answers the challenge and the token routes on its own, then the
   /// scripted replies for the others.
@@ -35,8 +39,12 @@ class ScriptedRelay implements ServerHttp {
     Uint8List? body,
   }) async {
     sent.add((method: method, url: url, headers: headers));
+    bodies.add(body == null ? '' : utf8.decode(body, allowMalformed: true));
     if (url.path == '/v1/auth/challenge') {
-      return json(200, {'nonce': b64(Uint8List(32)), 'expires': 0});
+      return json(200, {
+        'nonce': challengeNonce ?? b64(Uint8List(32)),
+        'expires': 0,
+      });
     }
     if (url.path == '/v1/auth/token') {
       tokens += 1;
@@ -354,5 +362,222 @@ void main() {
       expect(info.limits['space_bytes'], 1024);
       expect(relay.sent.single.headers['authorization'], isNull);
     });
+  });
+
+  group('answers that are not the relay of the protocol', () {
+    test('a malformed nonce in the challenge is bad_answer', () async {
+      for (final nonce in ['not base64 !', b64(Uint8List(8)), 7, '']) {
+        relay.challengeNonce = nonce;
+        await expectLater(
+          client.head(space),
+          throwsA(
+            isA<RelayRefused>().having((e) => e.code, 'code', 'bad_answer'),
+          ),
+        );
+      }
+    });
+
+    test(
+      'info with protocols, features, push or limits of another type',
+      () async {
+        for (final field in ['protocols', 'features', 'push', 'limits']) {
+          relay.replies.add((_, _) => json(200, {field: 'nope'}));
+          await expectLater(
+            client.info(),
+            throwsA(
+              isA<RelayRefused>().having((e) => e.code, 'code', 'bad_answer'),
+            ),
+            reason: field,
+          );
+        }
+      },
+    );
+
+    test('blobs: a page that does not move the cursor is refused', () async {
+      Map<String, Object?> blob(int n) => {
+        'id': b64(Uint8List.fromList(List.filled(16, n))),
+        'size': 1,
+        'created': 1,
+      };
+      // The same page again, with more: true, would loop for ever.
+      relay.replies.addAll([
+        (_, _) => json(200, {
+          'blobs': [blob(1)],
+          'more': true,
+        }),
+        (_, _) => json(200, {
+          'blobs': [blob(1)],
+          'more': true,
+        }),
+        (_, _) => json(200, {
+          'blobs': [blob(1)],
+          'more': true,
+        }),
+      ]);
+      await expectLater(
+        client.blobs(space),
+        throwsA(isA<RelayRefused>().having((e) => e.code, 'c', 'bad_answer')),
+      );
+      expect(relay.replies.length, lessThan(3));
+      // An id before the one already read, in the same page.
+      relay.replies.clear();
+      relay.replies.add(
+        (_, _) => json(200, {
+          'blobs': [blob(2), blob(1)],
+          'more': false,
+        }),
+      );
+      await expectLater(
+        client.blobs(space),
+        throwsA(isA<RelayRefused>().having((e) => e.code, 'c', 'bad_answer')),
+      );
+      // Ids in order, over two pages.
+      relay.replies.clear();
+      relay.replies.addAll([
+        (_, _) => json(200, {
+          'blobs': [blob(1), blob(2)],
+          'more': true,
+        }),
+        (_, _) => json(200, {
+          'blobs': [blob(3)],
+          'more': false,
+        }),
+      ]);
+      expect((await client.blobs(space)).length, 3);
+    });
+  });
+
+  group('429 by family of routes', () {
+    test('a wait on the invitations does not stop the sync', () async {
+      final invite = Uint8List(16);
+      relay.replies.addAll([
+        (_, _) => error(429, 'rate_limited', retryAfter: 86400),
+        head,
+      ]);
+      await expectLater(
+        client.createInvite(space, invite, Uint8List(32)),
+        throwsA(
+          isA<RelayRateLimited>().having((e) => e.retryAfter, 'w', 86400),
+        ),
+      );
+      expect((await client.head(space)).pos, 3);
+      // The invitations themselves stay paused.
+      final count = relay.sent.length;
+      await expectLater(
+        client.invite(space, invite),
+        throwsA(isA<RelayRateLimited>()),
+      );
+      expect(relay.sent, hasLength(count));
+    });
+
+    test('a wait on the data does not stop the invitations', () async {
+      relay.replies.addAll([
+        (_, _) => error(429, 'rate_limited', retryAfter: 30),
+        (_, _) => json(200, {'state': 'waiting'}),
+      ]);
+      await expectLater(client.head(space), throwsA(isA<RelayRateLimited>()));
+      expect(await client.invite(space, Uint8List(16)), isNull);
+    });
+
+    test('a wait on the data is taken for one hour at most', () async {
+      relay.replies.add(
+        (_, _) => error(429, 'rate_limited', retryAfter: 86400),
+      );
+      await expectLater(
+        client.head(space),
+        throwsA(isA<RelayRateLimited>().having((e) => e.retryAfter, 'w', 3600)),
+      );
+      clock = clock.add(const Duration(hours: 1, seconds: 1));
+      relay.replies.add(head);
+      expect((await client.head(space)).pos, 3);
+    });
+  });
+
+  group('the space of the invitation routes is named', () {
+    test('each call signs for the space it is given', () async {
+      final other = Uint8List.fromList(List.filled(16, 9));
+      relay.replies.addAll([
+        head, // space: token-1
+        (_, _) => json(200, <String, Object?>{}), // createInvite other: token-2
+        (_, _) => json(200, {'state': 'waiting'}), // invite space: token-1
+        (_, _) => json(200, <String, Object?>{}), // deleteInvite other
+      ]);
+      await client.head(space);
+      await client.createInvite(other, Uint8List(16), Uint8List(32));
+      await client.invite(space, Uint8List(16));
+      await client.deleteInvite(other, Uint8List(16));
+      expect(relay.authorizations, [
+        'Bearer token-1',
+        'Bearer token-2',
+        'Bearer token-1',
+        'Bearer token-2',
+      ]);
+    });
+  });
+
+  group('routes not covered above', () {
+    test('deleteSpace deletes the space and forgets its token', () async {
+      relay.replies.addAll([(_, _) => json(200, <String, Object?>{}), head]);
+      await client.deleteSpace(space);
+      final call = relay.sent.last;
+      expect(call.method, 'DELETE');
+      expect(call.url.path, '/v1/spaces/${b64(space)}');
+      await client.head(space);
+      expect(relay.tokens, 2);
+    });
+
+    test('deleteInvite: DELETE of the invitation, 404 is done', () async {
+      final invite = Uint8List.fromList(List.filled(16, 5));
+      relay.replies.addAll([
+        (_, _) => json(200, <String, Object?>{}),
+        (_, _) => error(404, 'not_found'),
+        (_, _) => error(403, 'forbidden'),
+      ]);
+      await client.deleteInvite(space, invite);
+      expect(relay.sent.last.method, 'DELETE');
+      expect(relay.sent.last.url.path, '/v1/invites/${b64(invite)}');
+      await client.deleteInvite(space, invite);
+      await expectLater(
+        client.deleteInvite(space, invite),
+        throwsA(isA<RelayRefused>().having((e) => e.code, 'c', 'forbidden')),
+      );
+    });
+
+    test('putEnvelopes posts the envelopes to /keys', () async {
+      relay.replies.add((_, _) => json(200, <String, Object?>{}));
+      await client.putEnvelopes(space, []);
+      expect(relay.sent.last.method, 'POST');
+      expect(relay.sent.last.url.path, '/v1/spaces/${b64(space)}/keys');
+      expect(jsonDecode(relay.bodies.last), {'envelopes': <Object?>[]});
+    });
+
+    test(
+      'setPushToken for apns, with the sandbox flag; another is refused',
+      () async {
+        relay.replies.addAll([
+          (_, _) => json(200, <String, Object?>{}),
+          (_, _) => json(200, <String, Object?>{}),
+        ]);
+        await client.setPushToken(
+          space,
+          platform: 'apns',
+          token: 'a' * 64,
+          sandbox: true,
+        );
+        expect(relay.sent.last.method, 'PUT');
+        expect(relay.sent.last.url.path, '/v1/spaces/${b64(space)}/push');
+        expect(jsonDecode(relay.bodies.last), {
+          'platform': 'apns',
+          'token': 'a' * 64,
+          'sandbox': true,
+        });
+        await client.setPushToken(space, platform: 'apns', token: 'b' * 64);
+        expect(jsonDecode(relay.bodies.last)['sandbox'], false);
+        expect(
+          () => client.setPushToken(space, platform: 'wns', token: 'x'),
+          throwsArgumentError,
+        );
+      },
+    );
   });
 }
