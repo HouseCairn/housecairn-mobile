@@ -5,6 +5,7 @@
 // batches, checked as a relay does (device in the log and not removed, epoch
 // current or the one before, signature); the invitations. It never decrypts.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:housecairn_mobile/core/crypto.dart';
@@ -76,6 +77,10 @@ class MemoryRelay implements SpaceRelay {
   /// What every call that reads or writes a space throws while it is set,
   /// as a relay that does not answer.
   Object? down;
+
+  /// While set, `batches` and `head` wait for it: a round that is in flight
+  /// and stays so until the test completes it.
+  Completer<void>? hold;
 
   /// Forgets the invitations, as a relay that kept them 15 minutes.
   void expireInvites() => _invites.clear();
@@ -238,6 +243,7 @@ class MemoryRelay implements SpaceRelay {
     int after = 0,
   }) async {
     calls.add('batches');
+    await hold?.future;
     final busy = busyNext;
     if (busy != null) {
       busyNext = null;
@@ -253,6 +259,7 @@ class MemoryRelay implements SpaceRelay {
 
   @override
   Future<RelayHead> head(Uint8List space) async {
+    await hold?.future;
     final s = _space(space);
     return RelayHead(
       pos: s.pos,

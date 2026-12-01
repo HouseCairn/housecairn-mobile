@@ -242,6 +242,7 @@ class AppState extends ChangeNotifier {
   /// Calls made while it is read share that one read: two links would be
   /// two syncs.
   Future<FamilyLink?> familyLink() async {
+    if (_leaving) return null;
     if (_family case final link?) return link;
     return _linking ??= _readLink().whenComplete(() => _linking = null);
   }
@@ -249,7 +250,9 @@ class AppState extends ChangeNotifier {
   Future<FamilyLink?>? _linking;
 
   Future<FamilyLink?> _readLink() async {
-    if (await repository.storedSyncMode() != SyncMode.relay) return null;
+    if (_leaving || await repository.storedSyncMode() != SyncMode.relay) {
+      return null;
+    }
     final address = ServerAddress.stored(await repository.relayAddress());
     final space = await repository.familySpace();
     if (address == null || space == null) return null;
@@ -301,20 +304,35 @@ class AppState extends ChangeNotifier {
   /// all the same; an admin removes it from the phones of the family.
   Future<void> leaveFamily() async {
     _syncSoon?.cancel();
-    // A round or a read of the link in flight ends first.
-    await _linking?.then<void>((_) {}, onError: (_) {});
-    await _familySyncing;
-    await _keyStore.forget();
-    await repository.forgetFamilySending();
-    await repository.setSyncCursor(null);
-    await repository.forgetFileSync();
-    await repository.setFamily();
-    await repository.setSyncMode(SyncMode.alone);
+    // First the switch: no new round and no new read of the link take the
+    // old one from here on. Then what is in flight ends, so that nothing of
+    // it reaches the relay or the cursor after the keys are forgotten.
+    _leaving = true;
     _family = null;
-    recoveryCodeToShow = null;
-    familySync.reset();
+    _familyAgain = false;
+    try {
+      await _linking?.then<void>((_) {}, onError: (_) {});
+      await _familySyncing;
+      _family = null;
+      await _keyStore.forget();
+      await repository.forgetFamilySending();
+      await repository.setSyncCursor(null);
+      await repository.forgetFileSync();
+      await repository.setFamily();
+      await repository.setSyncMode(SyncMode.alone);
+      // The old id is in the log of the family left: a new one, so that
+      // this phone can join or recover that family again.
+      await repository.takeNewDevice(secrets: store);
+      recoveryCodeToShow = null;
+      familySync.reset();
+    } finally {
+      _leaving = false;
+    }
     await refresh();
   }
+
+  /// Set while [leaveFamily] runs: the family is not read nor synced.
+  bool _leaving = false;
 
   /// The view of the family space of this phone, read from the relay at
   /// its first use in a start.
@@ -330,6 +348,7 @@ class AppState extends ChangeNotifier {
   /// while one runs, another follows it. What stopped it is kept in
   /// [familySync] for the screens.
   Future<FamilySyncResult?> syncWithFamily() async {
+    if (_leaving) return null;
     if (_familySyncing case final running?) {
       _familyAgain = true;
       return running;
@@ -341,7 +360,7 @@ class AppState extends ChangeNotifier {
       do {
         _familyAgain = false;
         result = await _familyRound();
-      } while (_familyAgain);
+      } while (_familyAgain && !_leaving);
     } finally {
       _familySyncing = null;
       try {

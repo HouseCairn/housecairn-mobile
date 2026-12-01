@@ -28,6 +28,7 @@ import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart';
 import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
+import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http_io.dart';
 import 'package:housecairn_mobile/sync/transport.dart';
@@ -676,6 +677,69 @@ void main() {
         expect(await keys.of(file), isNotNull, reason: file);
       }
       a.dispose();
+    },
+    skip: _skip,
+  );
+
+  // A phone that left the family joins it again by a new invitation: the
+  // real relay holds the old device id in the log of the space, so the phone
+  // comes back under a new one (docs/protocol.md section 2.9).
+  test(
+    'a phone leaves the family and joins it again by a new invitation',
+    () async {
+      AppState appOf(Repository repo) => AppState(
+        repo,
+        store: MemoryStore(),
+        installMark: MemoryInstallMark(),
+        relayClients: HttpRelayClients(crypto, IoServerHttp.new),
+        thumbnailer: thumbnailHere,
+        syncDelay: const Duration(days: 1),
+      );
+      final repoA = await openRepository(seed: 681);
+      final repoB = await openRepository(seed: 682);
+      addTearDown(repoA.db.close);
+      addTearDown(repoB.db.close);
+      final a = appOf(repoA);
+      addTearDown(a.dispose);
+      final ca = await a.familyContext(_address);
+      final (deviceA, _) = await ca.start();
+      await a.enterFamily(_address, deviceA);
+      await repoA.createHome(name: 'Cottage');
+      await a.syncWithFamily();
+
+      final b = appOf(repoB);
+      addTearDown(b.dispose);
+      Future<void> join() async {
+        final cb = await b.familyContext(_address);
+        final invitation = Invitation.parse(
+          (await deviceA.invite('https://relay.example.com')).toText(),
+        );
+        final joining = JoiningPhone(
+          crypto,
+          cb.relay,
+          invitation,
+          id: cb.deviceId,
+          keys: cb.keys,
+          name: 'Sam',
+        );
+        final shown = await joining.claim();
+        final claim = (await deviceA.request(invitation))!;
+        await deviceA.admit(claim, typed: shown);
+        await b.enterFamily(_address, await joining.join(now: cb.now));
+        await b.syncWithFamily();
+        expect(b.familySync.failed || b.familySync.unreachable, isFalse);
+        expect(b.familySync.removed, isFalse);
+      }
+
+      await join();
+      final first = repoB.deviceB64;
+      expect(b.homes.map((h) => h.name), contains('Cottage'));
+      await b.leaveFamily();
+      expect(b.syncMode, SyncMode.alone);
+      expect(repoB.deviceB64, isNot(first));
+      await join();
+      expect(b.syncMode, SyncMode.relay);
+      expect(b.homes.map((h) => h.name), contains('Cottage'));
     },
     skip: _skip,
   );

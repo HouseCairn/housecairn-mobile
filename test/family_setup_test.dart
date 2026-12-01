@@ -6,9 +6,11 @@
 // that is not a relay, a full space; and the blob keys that survive a
 // restart of the app.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/server_http.dart';
 import 'package:housecairn_mobile/data/repository.dart';
@@ -535,6 +537,166 @@ void main() {
     expect(await repository.familySpace(), isNull);
     expect(restored.familySync.removed, isFalse);
     expect((await repository.homes()).map((h) => h.name), ['Cottage']);
+  });
+
+  /// A phone with a database of its own, in no family yet.
+  Future<AppState> freshPhone(MemoryRelay relay, {int seed = 11}) async {
+    final repository = await openRepository(seed: seed);
+    addTearDown(repository.db.close);
+    await repository.createHome(name: 'Flat');
+    final state = AppState(
+      repository,
+      store: MemoryStore(),
+      relayClients: MemoryRelayClients(relay),
+      syncDelay: const Duration(days: 1),
+    );
+    addTearDown(state.dispose);
+    return state;
+  }
+
+  /// [state] joins the family of [host] by an invitation, through the
+  /// services the screens call, and enters it.
+  Future<void> joinBy(AppState state, FamilyDevice host) async {
+    final context = await state.familyContext(relayAddress);
+    final invitation = await host.invite(address);
+    final joining = JoiningPhone(
+      crypto,
+      context.relay,
+      Invitation.parse(invitation.toText()),
+      id: context.deviceId,
+      keys: context.keys,
+      name: 'Sam',
+    );
+    final shown = await joining.claim();
+    final claim = (await host.request(invitation))!;
+    await host.admit(claim, typed: shown);
+    final device = await joining.join(now: context.now);
+    await state.enterFamily(relayAddress, device);
+    await state.syncWithFamily();
+  }
+
+  test('a phone that left the family joins the same family again by a new '
+      'invitation, under a new device id', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, boss, _) = await admin(relay);
+    final phone = await freshPhone(relay);
+    await joinBy(phone, boss);
+    final before = phone.repository.deviceB64;
+    expect(phone.syncMode, SyncMode.relay);
+    await phone.leaveFamily();
+    expect(phone.syncMode, SyncMode.alone);
+    expect(phone.repository.deviceB64, isNot(before));
+    await joinBy(phone, boss);
+    expect(phone.syncMode, SyncMode.relay);
+    expect(phone.familySync.failed, isFalse);
+    expect(phone.familySync.removed, isFalse);
+    final device = (await phone.familyDevice())!;
+    expect(b64(device.id), phone.repository.deviceB64);
+  });
+
+  test('a phone the admin removed leaves, then joins the same family again '
+      'by a new invitation', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, boss, _) = await admin(relay);
+    final phone = await freshPhone(relay);
+    await joinBy(phone, boss);
+    final old = unb64(phone.repository.deviceB64, length: 16);
+    await boss.remove(old);
+    expect(boss.state.device(old)?.removed, isTrue);
+    await phone.leaveFamily();
+    await joinBy(phone, boss);
+    expect(phone.familySync.removed, isFalse);
+    expect(phone.familySync.failed, isFalse);
+    expect(phone.syncMode, SyncMode.relay);
+  });
+
+  test(
+    'a phone that left the family recovers it by the recovery code',
+    () async {
+      final relay = MemoryRelay(crypto);
+      final (_, boss, code) = await admin(relay);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, boss);
+      final before = phone.repository.deviceB64;
+      await phone.leaveFamily();
+      final context = await phone.familyContext(relayAddress);
+      expect(b64(context.deviceId), isNot(before));
+      final device = await FamilyDevice.recover(
+        crypto,
+        context.relay,
+        code,
+        id: context.deviceId,
+        keys: context.keys,
+        now: context.now,
+        relayOf: context.relayOf,
+      );
+      await phone.enterFamily(relayAddress, device);
+      await phone.syncWithFamily();
+      expect(device.isAdmin, isTrue);
+      expect(phone.familySync.removed, isFalse);
+      expect(phone.familySync.failed, isFalse);
+    },
+  );
+
+  test('the new device id of a phone that left survives a restart: it is '
+      'not taken for a restored database', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, boss, _) = await admin(relay);
+    final phone = await freshPhone(relay);
+    await joinBy(phone, boss);
+    await phone.leaveFamily();
+    final store = phone.store as MemoryStore;
+    expect(
+      store.values[Repository.deviceMarkerKey],
+      isNotNull,
+      reason: 'the new id is bound in the secure store',
+    );
+    final marker = b64(store.values[Repository.deviceMarkerKey]!);
+    expect(marker, phone.repository.deviceB64);
+  });
+
+  test('a round asked while the phone leaves is not run, and the one in '
+      'flight ends before the keys are forgotten', () async {
+    final relay = MemoryRelay(crypto);
+    final (state, _, _) = await admin(relay);
+    await state.repository.createRoom(state.homes.first.id, name: 'Hall');
+    final gate = Completer<void>();
+    relay.hold = gate;
+    final inFlight = state.syncWithFamily();
+    await Future<void>.delayed(Duration.zero);
+    final leaving = state.leaveFamily();
+    await Future<void>.delayed(Duration.zero);
+    final seen = relay.calls.length;
+    // A round asked now takes no link and asks nothing of the relay.
+    expect(await state.syncWithFamily(), isNull);
+    expect(await state.familyLink(), isNull);
+    expect(relay.calls.length, seen);
+    relay.hold = null;
+    gate.complete();
+    await inFlight;
+    await leaving;
+    expect(state.syncMode, SyncMode.alone);
+    expect(await state.repository.syncCursor(), isNull);
+    expect(await state.repository.familySending.read(), isNull);
+    expect(await state.familyLink(), isNull);
+    // Nothing was sent to the relay once the phone started to leave.
+    expect(relay.calls.sublist(seen), isNot(contains('postBatch')));
+  });
+
+  test('a round asked at the very moment the phone leaves does not take the '
+      'old link', () async {
+    final relay = MemoryRelay(crypto);
+    final (state, _, _) = await admin(relay);
+    await state.repository.createRoom(state.homes.first.id, name: 'Hall');
+    final seen = relay.calls.length;
+    final leaving = state.leaveFamily();
+    final late = state.syncWithFamily();
+    await leaving;
+    expect(await late, isNull);
+    expect(relay.calls.length, seen);
+    expect(await state.repository.syncCursor(), isNull);
+    expect(await state.repository.familySending.read(), isNull);
+    expect(state.syncMode, SyncMode.alone);
   });
 
   test('each round says its own state: a full space, then a relay that '

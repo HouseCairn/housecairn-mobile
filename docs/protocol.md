@@ -399,9 +399,28 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   are deleted from the secure store; `relay_address`, `family_space`, the cursor, the sending state
   and the file marks are cleared; the way is "alone". The relay is not asked anything, so a phone
   the family removed, one restored without its keys, or one that cannot reach the relay leaves the
-  same way. The family is not told: an admin removes the phone from its phones. Operations the
-  family already took are no longer in `op_log`: a different family joined or started later gets
-  what the phone does at that point, not what it sent before.
+  same way. The family is not told: an admin removes the phone from its phones. The switch comes
+  first: from the moment the phone starts to leave, no round starts and the link is not read again
+  (`AppState.syncWithFamily` answers `null`), then the round in flight ends, then the keys and
+  marks are forgotten, so that nothing of an old round reaches the relay or the cursor after.
+- **A new device id after leaving.** The phone takes a new device id when it leaves
+  (`Repository.takeNewDevice`, the same change as after a restore, section 2.10), and keeps it in
+  the secure store with the check of a restore. The old id stays in the membership log of the
+  family left (an `add`, and a `remove` when an admin took the phone out), and a log holds an id
+  once (section 2.5): with the old id the phone could neither join that family again by an
+  invitation (`device already in the log`) nor recover it (`this phone is not in the log`). With
+  a new id and new device keys it does both, as a new phone would, and an admin who wants the phone
+  back after removing it invites it again.
+- **What a family joined after leaving receives.** The operations the old family took are no
+  longer in `op_log` (it is pruned once the relay holds them). What still waits there, because the
+  old family never took it, stays and is re-signed under the new device id (the `device` of each
+  operation), so the next family, the same one or another, gets it at the next round. Nothing
+  else is sent again. The local data is not deleted or changed: rows and files stay as they are,
+  including what the old family gave, and the rows keep the clocks and device ids of their
+  writers. Joined or recovered, a family is read from its start (the cursor was cleared) and its
+  rows are merged into the local ones field by field, by clock (section 1). A snapshot this phone
+  makes later (section 2.4) is made of the whole local state, so rows that came from the old
+  family can reach the new one that way.
 - **`last_seq` of a recovery after `410`.** A restored phone counts the batches of the lost
   phone on the relay to sign its `remove`. When the relay has dropped the first batches, the
   count starts from the `vv` of the latest snapshot (read only if it opens for this phone), then
@@ -536,7 +555,8 @@ that lost; the rest waits in `op_log`.
 backup carries: it takes a new device id, the waiting changes go under it, and the push whose
 answer never came is forgotten, since its bytes name the old id; the server answers a device id
 of another connection still in use with `wrong_device`. The access to the server is not in the
-backup either: the phone signs in again before it sends anything.
+backup either: the phone signs in again before it sends anything. **A phone that leaves the
+family** (section 2.9) takes a new device id by the same change.
 
 **Starting again after 410.** The phone keeps, per row and outside the row's fields (in its sync
 tables, never synced), a mark **seen by the server**. It sets the mark when the row arrives in

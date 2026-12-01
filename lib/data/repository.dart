@@ -755,6 +755,20 @@ class Repository {
     }
   });
 
+  /// Leaving the family gives this phone a new device id: the old one is
+  /// in the membership log of the family left (an `add`, and a `remove`
+  /// when an admin took the phone out), and a log holds a device id once
+  /// (docs/protocol.md section 2.5), so the same id could neither join that
+  /// family again by an invitation nor recover it. What waits in `op_log`
+  /// goes under the new id, as after a restore ([_afterRestore]); [secrets]
+  /// keeps the new id for the check of a restore at the next start.
+  Future<void> takeNewDevice({Store? secrets}) async {
+    final old = _device;
+    _device = _newDevice();
+    await _afterRestore(old);
+    await secrets?.write(deviceMarkerKey, _device);
+  }
+
   Uint8List get device => _device;
 
   /// Today, in the time zone of the phone (docs/spec.md).
