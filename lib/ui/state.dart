@@ -30,6 +30,7 @@ import '../core/crypto.dart';
 import '../core/sodium_crypto.dart';
 import '../sync/crypto/keys.dart';
 import '../sync/crypto/wire.dart';
+import '../sync/background_sync.dart';
 import '../sync/engine.dart';
 import '../sync/family/family_link.dart';
 import '../sync/family/family_space.dart';
@@ -150,6 +151,7 @@ class AppState extends ChangeNotifier {
     Crypto Function()? crypto,
     this._relayClients,
     InstallMark? installMark,
+    this.background,
   }) : _cryptoOf = crypto ?? SodiumCrypto.new,
        installMark = installMark ?? MemoryInstallMark();
 
@@ -177,6 +179,67 @@ class AppState extends ChangeNotifier {
 
   /// What the screens show of the sync with the family.
   final familySync = FamilySyncStatus();
+
+  /// Asks the system to wake the app for the family sync (lot 6e4): told
+  /// at the opening, when the phone enters a family and when it leaves.
+  /// `null` in tests, and in the background task itself.
+  final BackgroundScheduler? background;
+
+  Future<void> _tellBackground(bool inFamily) async {
+    try {
+      await background?.setInFamily(inFamily);
+    } on Object {
+      // A system that refuses the task leaves the sync in the foreground.
+    }
+  }
+
+  /// One round of the family sync in the background (lot 6e4,
+  /// docs/adr/0018-background-sync.md), from the task the system starts:
+  /// only in a family, only when no round of the app runs (the lease of
+  /// the sync), stopped after [budget]. `false` asks the system to try
+  /// again later (the relay out of reach, a failure).
+  Future<bool> syncInBackground({
+    Duration budget = backgroundSyncBudget,
+  }) async {
+    if (await repository.isLeavingFamily() ||
+        await repository.syncMode() != SyncMode.relay) {
+      return true;
+    }
+    // The lease outlives the budget: a round cut by the timeout may still
+    // be writing, and the app waits for it.
+    if (!await repository.takeSyncLease(
+      backgroundHolder,
+      budget + const Duration(seconds: 10),
+    )) {
+      return true;
+    }
+    final link = await familyLink();
+    if (link == null) return true;
+    try {
+      await (await link.sync()).syncNow().timeout(budget);
+      await repository.releaseSyncLease(backgroundHolder);
+      return true;
+    } on TimeoutException {
+      // What the round did is kept; the next one goes on from there.
+      return true;
+    } on Object {
+      await repository.releaseSyncLease(backgroundHolder);
+      return false;
+    }
+  }
+
+  /// Takes the lease of the sync for the app, waiting at most
+  /// [foregroundLeaseWait] for a round of the background task to end.
+  Future<void> _takeForegroundLease() async {
+    final end = DateTime.now().add(foregroundLeaseWait);
+    while (!await repository.takeSyncLease(
+      foregroundHolder,
+      const Duration(minutes: 2),
+    )) {
+      if (DateTime.now().isAfter(end)) return;
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+  }
 
   FamilyLink? _family;
 
@@ -220,6 +283,7 @@ class AppState extends ChangeNotifier {
     _family = _linkOf(context, address, device.space)..attach(device);
     familySync.reset();
     await refresh();
+    unawaited(_tellBackground(true));
     unawaited(syncWithFamily());
   }
 
@@ -326,6 +390,7 @@ class AppState extends ChangeNotifier {
     } finally {
       _leaving = false;
     }
+    await _tellBackground(false);
     await refresh();
   }
 
@@ -368,8 +433,8 @@ class AppState extends ChangeNotifier {
 
   /// One round with the relay of the family: at the opening, when the app
   /// comes back to the front, [syncDelay] after the last change made on the
-  /// phone, and from "Sync now". Only in the foreground: nothing runs when
-  /// the app is in the background (lot 6e4). One round at a time; asked
+  /// phone, and from "Sync now". The background task runs its own rounds
+  /// ([syncInBackground]), never at the same time. One round at a time; asked
   /// while one runs, another follows it. What stopped it is kept in
   /// [familySync] for the screens.
   Future<FamilySyncResult?> syncWithFamily() async {
@@ -413,7 +478,14 @@ class AppState extends ChangeNotifier {
     try {
       final link = await familyLink();
       if (link == null) return null;
-      final result = await (await link.sync()).syncNow();
+      // Never at the same time as the background task (lot 6e4).
+      await _takeForegroundLease();
+      final FamilySyncResult result;
+      try {
+        result = await (await link.sync()).syncNow();
+      } finally {
+        await repository.releaseSyncLease(foregroundHolder);
+      }
       status
         ..unreachable = false
         ..failed = false
@@ -924,6 +996,9 @@ class AppState extends ChangeNotifier {
     opened = true;
     notifyListeners();
     if (!_ready.isCompleted) _ready.complete();
+    // Scheduled again at each opening (a task the system dropped, an app
+    // updated); cancelled outside a family.
+    unawaited(_tellBackground(syncMode == SyncMode.relay));
     await openLaunchReminder();
     if (syncMode == SyncMode.server) await syncWithServer();
     if (syncMode == SyncMode.relay) await syncWithFamily();

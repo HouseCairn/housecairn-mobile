@@ -24,3 +24,4 @@ repository (`docs/adr/` there).
 | [0015](0015-barcode-lookup.md) | Barcode lookup: the code alone to the open databases, asked first when the phone is alone | proposed, amends 0010 |
 | [0016](0016-libsodium-binding.md) | libsodium through `sodium` 4.1.2+1, built from the source archive it carries | proposed, amends 0001 |
 | [0017](0017-export-compliance.md) | Export compliance of the app's own cryptography | proposed, answers 0009 |
+| [0018](0018-background-sync.md) | Sync with the family in the background, through `workmanager` | proposed, amends 0001 |

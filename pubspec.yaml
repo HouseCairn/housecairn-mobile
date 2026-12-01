@@ -55,6 +55,9 @@ dependencies:
   # The ZIP inside the backup file (docs/protocol.md section 5, lot 5b2c),
   # already in the app through `image`.
   archive: 4.7.1
+  # The family sync in the background (docs/adr/0018-background-sync.md):
+  # WorkManager on Android, BGTaskScheduler on iOS.
+  workmanager: 0.10.10
 
 dev_dependencies:
   flutter_test:

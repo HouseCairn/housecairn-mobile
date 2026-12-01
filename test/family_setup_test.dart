@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housecairn_mobile/sync/background_sync.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/server_http.dart';
@@ -60,6 +61,15 @@ Future<(AppState, FamilyDevice, RecoveryCode)> admin(
   await state.enterFamily(relayAddress, device);
   await state.syncWithFamily();
   return (state, device, code);
+}
+
+/// What the app asked of the background task: `true` scheduled, `false`
+/// cancelled.
+class RecordingScheduler implements BackgroundScheduler {
+  final calls = <bool>[];
+
+  @override
+  Future<void> setInFamily(bool inFamily) async => calls.add(inFamily);
 }
 
 /// Settings, then the row of family sync.
@@ -810,6 +820,122 @@ void main() {
     await joinBy(phone, bossB);
     expect(await phone.repository.ownMember(), isNull);
     expect(await phone.needsOwnMember(), isTrue);
+  });
+
+  group('the sync in the background', () {
+    /// The app of the same phone as [phone], as the background task opens
+    /// it: the same database and secure store, another state.
+    AppState task(AppState phone, MemoryRelay relay) {
+      final state = AppState(
+        phone.repository,
+        store: phone.store,
+        installMark: phone.installMark,
+        relayClients: MemoryRelayClients(relay),
+        syncDelay: const Duration(days: 1),
+      );
+      addTearDown(state.dispose);
+      return state;
+    }
+
+    test('a change of another phone arrives with no screen, and the task '
+        'does nothing outside a family', () async {
+      final relay = MemoryRelay(crypto);
+      final (boss, bossDevice, _) = await admin(relay);
+      final phone = await freshPhone(relay);
+      final seen = relay.calls.length;
+      expect(await task(phone, relay).syncInBackground(), isTrue);
+      expect(relay.calls.length, seen, reason: 'alone: nothing asked');
+      await joinBy(phone, bossDevice);
+      final cottage = boss.homes.first.id;
+      await boss.repository.createRoom(cottage, name: 'Larder');
+      await boss.syncWithFamily();
+      expect(await task(phone, relay).syncInBackground(), isTrue);
+      expect(
+        (await phone.repository.rooms(cottage)).map((r) => r.name),
+        contains('Larder'),
+      );
+    });
+
+    test('the task does not run while the app syncs, and the app takes '
+        'the lease back after it', () async {
+      final relay = MemoryRelay(crypto);
+      final (_, bossDevice, _) = await admin(relay);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, bossDevice);
+      final repository = phone.repository;
+      expect(
+        await repository.takeSyncLease('app', const Duration(minutes: 2)),
+        isTrue,
+      );
+      final seen = relay.calls.length;
+      expect(await task(phone, relay).syncInBackground(), isTrue);
+      expect(relay.calls.length, seen, reason: 'nothing asked of the relay');
+      await repository.releaseSyncLease('app');
+      // The task holds it: the app does not take it until it is over.
+      expect(
+        await repository.takeSyncLease('background', const Duration(hours: 1)),
+        isTrue,
+      );
+      expect(
+        await repository.takeSyncLease('app', const Duration(minutes: 2)),
+        isFalse,
+      );
+      await repository.releaseSyncLease('background');
+      expect(
+        await repository.takeSyncLease('app', const Duration(minutes: 2)),
+        isTrue,
+      );
+    });
+
+    test('a lease that is over is taken by the other', () async {
+      final repository = await openRepository(seed: 3);
+      addTearDown(repository.db.close);
+      expect(
+        await repository.takeSyncLease('background', Duration.zero),
+        isTrue,
+      );
+      expect(
+        await repository.takeSyncLease('app', const Duration(minutes: 1)),
+        isTrue,
+      );
+    });
+
+    test('a round longer than the budget is cut at the budget', () async {
+      final relay = MemoryRelay(crypto);
+      final (_, bossDevice, _) = await admin(relay);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, bossDevice);
+      final gate = Completer<void>();
+      relay.hold = gate;
+      final done = await task(
+        phone,
+        relay,
+      ).syncInBackground(budget: const Duration(milliseconds: 50));
+      expect(done, isTrue);
+      relay.hold = null;
+      gate.complete();
+    });
+
+    test('the system is asked to wake the app in a family only', () async {
+      final relay = MemoryRelay(crypto);
+      final (_, bossDevice, _) = await admin(relay);
+      final repository = await openRepository(seed: 11);
+      addTearDown(repository.db.close);
+      await repository.createHome(name: 'Flat');
+      final scheduler = RecordingScheduler();
+      final phone = AppState(
+        repository,
+        store: MemoryStore(),
+        relayClients: MemoryRelayClients(relay),
+        syncDelay: const Duration(days: 1),
+        background: scheduler,
+      );
+      addTearDown(phone.dispose);
+      await phone.open();
+      await joinBy(phone, bossDevice);
+      await phone.leaveFamily();
+      expect(scheduler.calls, [false, true, false]);
+    });
   });
 
   test('a round asked at the very moment the phone leaves does not take the '

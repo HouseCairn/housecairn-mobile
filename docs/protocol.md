@@ -174,9 +174,10 @@ and less than a page of batches. The relay keeps two snapshots and drops the bat
 threshold would spend the quota on snapshots, each the whole state. File references are written
 in a snapshot as in a batch (section 2.2, with their key). A phone reads the latest snapshot
 when it pulls from the start (a new phone, or a restart after `410`), then the batches after its
-`covers`. Since lot 6e3 the app calls this service in the foreground only (`AppState.syncWithFamily`:
+`covers`. Since lot 6e3 the app calls this service in the foreground (`AppState.syncWithFamily`:
 at the opening, on resume, a moment after a change made on the phone, and from "Sync now" in
-Settings); no background task calls it yet (lot 6e4).
+Settings), and since lot 6e4 a background task the system starts calls it too
+(`AppState.syncInBackground`, [ADR 0018](adr/0018-background-sync.md)), never at the same time.
 
 ### 2.5 Membership log
 
@@ -342,7 +343,7 @@ review:
 
 Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`,
 `family_space.dart`), to be confirmed by the external review. Since lot 6e3 the app runs this code in the foreground
-(`AppState.syncWithFamily`); no background task runs it yet (lot 6e4):
+(`AppState.syncWithFamily`), and since lot 6e4 in a background task too (ADR 0018):
 
 - **The blobs of a purged home, on the other phones.** The purging phone
   (`FamilySync.purgeHome`) deletes at once the blob of every row of that home it holds, live or

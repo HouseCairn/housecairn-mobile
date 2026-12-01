@@ -1416,6 +1416,35 @@ extension SyncRepository on Repository {
     await setSyncMode(SyncMode.alone);
   });
 
+  // ---------- one sync at a time across isolates (lot 6e4) ----------
+
+  static const _leaseKey = 'family_sync_lease';
+
+  /// Takes the lease of the family sync for [holder] for [length], unless
+  /// another holder has one that is not over: the app in the foreground and
+  /// the background task run in two isolates, with two connections to the
+  /// database, and only one of them syncs at a time. One statement, so two
+  /// connections cannot both take it. `false` when another holds it.
+  Future<bool> takeSyncLease(String holder, Duration length) async {
+    final now = clock.now().millisecondsSinceEpoch;
+    await db.customStatement(
+      'INSERT INTO local_settings (key, value) VALUES (?, ?) '
+      'ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE '
+      "CAST(substr(value, 1, instr(value, '|') - 1) AS INTEGER) <= ? "
+      "OR substr(value, instr(value, '|') + 1) = ?",
+      [_leaseKey, '${now + length.inMilliseconds}|$holder', now, holder],
+    );
+    final text = await _setting(_leaseKey);
+    return text != null && text.substring(text.indexOf('|') + 1) == holder;
+  }
+
+  /// Gives the lease back, when [holder] has it.
+  Future<void> releaseSyncLease(String holder) => db.customStatement(
+    'DELETE FROM local_settings WHERE key = ? AND '
+    "substr(value, instr(value, '|') + 1) = ?",
+    [_leaseKey, holder],
+  );
+
   /// The operations of [homes] were applied: those homes are of the family
   /// this phone is in again.
   Future<void> _rejoinedHomes(Set<String> homes) async {

@@ -659,7 +659,9 @@ void main() {
         'lib/core/open_facts_http_io.dart',
         'lib/core/photo_source.dart',
         'lib/data/repository.dart',
-        'lib/main.dart',
+        // The database and the directory of the files, opened by the app
+        // and by the background sync (lot 6e4; it was in lib/main.dart).
+        'lib/phone.dart',
         // The install mark of the keys of sync, a file of the app that goes
         // with it (lot 5a, lib/sync/crypto/keys.dart); no connection.
         'lib/sync/crypto/install_mark_io.dart',

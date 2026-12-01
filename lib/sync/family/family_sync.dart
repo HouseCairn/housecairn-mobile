@@ -56,11 +56,12 @@ class FamilySyncResult {
 /// twice changes nothing (the field rules of docs/adr/0003 keep the write
 /// with the greater clock).
 ///
-/// Called by the app in the foreground only (lot 6e3,
-/// `AppState.syncWithFamily`): at the opening, on resume, after a change
-/// made on the phone and from "Sync now". The background sync and the push
-/// that wakes it come with lot 6e4. One call at a time: a call made while
-/// one runs gets its result.
+/// Called by the app in the foreground (lot 6e3, `AppState.syncWithFamily`):
+/// at the opening, on resume, after a change made on the phone and from
+/// "Sync now"; and by the background task the system starts now and then
+/// (lot 6e4, `AppState.syncInBackground`), in another isolate, never at the
+/// same time (`Repository.takeSyncLease`). One call at a time: a call made
+/// while one runs gets its result.
 class FamilySync {
   FamilySync(
     this.repository,
