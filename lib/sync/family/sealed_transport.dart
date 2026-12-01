@@ -15,6 +15,7 @@ import '../transport.dart';
 import 'blob_keys.dart';
 import 'family_space.dart';
 import 'relay_transport.dart' show RelayRateLimited, RelaySnapshotNeeded;
+import 'sending_store.dart';
 import 'space_relay.dart';
 
 /// The relay no longer holds the batches from the start of the space
@@ -36,10 +37,20 @@ class SnapshotUnavailable implements Exception {
 /// goes to the other phones only inside the file reference of a sealed
 /// batch, and the blob is checked against that reference when it is read.
 class SealedRelayTransport implements SyncTransport {
-  SealedRelayTransport(this.phone, {this.sv = 1, BlobKeys? blobKeys})
-    : blobKeys = blobKeys ?? MemoryBlobKeys();
+  SealedRelayTransport(
+    this.phone, {
+    this.sv = 1,
+    BlobKeys? blobKeys,
+    SendingStore? sending,
+  }) : blobKeys = blobKeys ?? MemoryBlobKeys(),
+       sending = sending ?? MemorySendingStore();
 
   final FamilyDevice phone;
+
+  /// The `seq` of this phone and the batches it sealed but may not have
+  /// had taken, kept across a restart of the app (`Repository.familySending`
+  /// in the app; in memory by default).
+  final SendingStore sending;
 
   /// The key and size of each blob this phone made or read.
   final BlobKeys blobKeys;
@@ -85,19 +96,56 @@ class SealedRelayTransport implements SyncTransport {
   /// 2.5): nothing was lost, it goes on once the envelope is there.
   bool waitingForKey = false;
 
-  /// The batches sealed for operations that are still in `op_log` because
-  /// the relay's answer never came (a cut connection, a `5xx`, a `429`),
-  /// with the operations they hold, in the form sent. The next push sends
-  /// these same bytes again first: the relay answers a batch it already has
-  /// (same device, `seq` and bytes) with the position it gave it, so no
-  /// operation is stored twice and none is lost (section 3.3). Kept in
-  /// memory: a phone that restarts seals them again under new numbers, and
-  /// the field rules make a second copy of an operation change nothing.
+  /// The batches last sealed, with the operations they hold in the form
+  /// sent, as [sending] keeps them. The next push sends these same bytes
+  /// again first when the operations it gets begin with theirs: they are
+  /// still in `op_log`, because the relay's answer never came (a cut
+  /// connection, a `5xx`, a `429`) or the app stopped before `op_log` was
+  /// cleared. The relay answers a batch it already has (same device, `seq`
+  /// and bytes) with the position it gave it, so no operation is stored
+  /// twice and none is lost (section 3.3), across a restart of the app too.
   ({List<String> ops, List<Uint8List> batches})? _unsent;
 
+  bool _restored = false;
+
+  /// Reads [sending] once: the `seq` of this phone's last batch, so that the
+  /// next one never takes a number the relay already holds, and the batches
+  /// sealed before a restart. A state of another space or device is not
+  /// this phone's.
+  Future<void> _restore() async {
+    if (_restored) return;
+    final kept = await sending.read();
+    _restored = true;
+    if (kept == null ||
+        !sameBytes(kept.space, phone.space) ||
+        !sameBytes(kept.device, phone.id)) {
+      return;
+    }
+    if (kept.seq > phone.seq) phone.seq = kept.seq;
+    if (kept.batches.isNotEmpty) {
+      _unsent = (ops: kept.ops, batches: kept.batches);
+    }
+  }
+
+  Future<void> _keep(List<String> ops, List<Uint8List> batches) async {
+    _unsent = batches.isEmpty ? null : (ops: ops, batches: batches);
+    await sending.write((
+      space: phone.space,
+      device: phone.id,
+      seq: phone.seq,
+      ops: ops,
+      batches: batches,
+    ));
+  }
+
   /// Sends [ops]: first the batches of [_unsent] when [ops] begins with
-  /// their operations, then the rest, sealed now.
+  /// their operations, then the rest, sealed now. What is sealed is written
+  /// to [sending] before any of it leaves the phone, and stays there after
+  /// the relay took it, until `op_log` no longer begins with its operations:
+  /// a restart between the relay's answer and the clearing of `op_log`
+  /// sends the same bytes again.
   Future<void> _sendAll(List<Map<String, Object?>> ops, int schema) async {
+    await _restore();
     final encoded = [for (final op in ops) jsonEncode(op)];
     final batches = <Uint8List>[];
     var rest = ops;
@@ -106,19 +154,23 @@ class SealedRelayTransport implements SyncTransport {
       batches.addAll(unsent.batches);
       rest = ops.sublist(unsent.ops.length);
     }
-    if (rest.isNotEmpty) batches.addAll(_seal(rest, schema));
-    _unsent = (ops: encoded, batches: batches);
+    if (rest.isNotEmpty) {
+      batches.addAll(_seal(rest, schema));
+      await _keep(encoded, batches);
+    }
     for (final bytes in batches) {
       try {
         await phone.relay.postBatch(phone.space, bytes);
       } on RelayRefused catch (e) {
         // Refused for good (another epoch now, a conflict): sealed again
-        // next round. Busy or out of reach: the same bytes again.
-        if (e is! RelayRateLimited && e.code != 'unavailable') _unsent = null;
+        // next round, under the next numbers. Busy or out of reach: the
+        // same bytes again.
+        if (e is! RelayRateLimited && e.code != 'unavailable') {
+          await _keep(const [], const []);
+        }
         rethrow;
       }
     }
-    _unsent = null;
   }
 
   static bool _startsWith(List<String> all, List<String> head) {
@@ -294,6 +346,9 @@ class SealedRelayTransport implements SyncTransport {
   }) async {
     final key = phone.epochKeys[phone.state.epoch];
     if (key == null) throw StateError('no key for the current epoch');
+    // The `seq` of this phone in `vv` is the one of its last batch, also
+    // after a restart.
+    await _restore();
     final lines = <String>[];
     for (final row in state.rows) {
       final field = ServerTransport.fileFields[row.type];

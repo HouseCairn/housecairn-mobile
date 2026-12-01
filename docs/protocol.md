@@ -338,6 +338,38 @@ review:
 - **A blob that does not open** (swapped, cut, changed, of another size) is refused for good: the
   row is applied and the photo stays missing on that phone.
 
+Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`,
+`family_space.dart`), to be confirmed by the external review. No screen and no background task
+call this code yet (lot 6e3):
+
+- **The blobs of a purged home, on the other phones.** The purging phone
+  (`FamilySync.purgeHome`) deletes at once the blob of every row of that home it holds, live or
+  deleted, so `usage` goes down by their size. The other phones apply the `purge` record by
+  erasing the home and its files on the phone; they send no `DELETE`. A blob names no home (the
+  space is family-wide), so a blob of the purged home that the purging phone held no row for (a
+  photo whose batch it had not pulled yet, an upload whose batch never came) cannot be told from
+  a new upload whose batch has not arrived. Every phone treats it as any orphan: its sweep
+  (`FamilySync.sweepOrphans`, at most once a day per service, only when its cursor covers the
+  latest snapshot) deletes it once the relay's `created` is more than 7 days old, and it counts
+  in `usage` until then. The "at once" of the Orphans rule above is therefore done by the
+  purging phone only, for the blobs it knows.
+- **A restart of the app.** The `seq` of the phone's last batch and the batches sealed for the
+  operations still in `op_log` are written to `local_settings` (`Repository.familySending`,
+  never synced, never in an export) before any of them leaves the phone, and kept after the
+  relay took them until `op_log` no longer begins with their operations. After a restart the
+  phone sends the same bytes again under the same numbers (section 3.3: `200` with the same
+  `pos`), and its next batch takes the next `seq`, never one the relay already holds. The store
+  is a parameter of `SealedRelayTransport`; the screens of lot 6e3 are to pass it.
+- **`last_seq` of a recovery after `410`.** A restored phone counts the batches of the lost
+  phone on the relay to sign its `remove`. When the relay has dropped the first batches, the
+  count starts from the `vv` of the latest snapshot (read only if it opens for this phone), then
+  every page after its `covers`.
+- **A snapshot signed by a removed device is refused** by every phone, as a batch of a device
+  not in the log would be. After a recovery removes the lost phone, a snapshot that phone signed
+  no longer serves: a phone that pulls from the start gets `SnapshotUnavailable` until another
+  phone sends one. Whether such a snapshot stays valid, as the batches of a removed device stay
+  valid up to its `last_seq`, is left to the external review.
+
 ### 2.10 With a Housecairn server
 
 The server mode ([ADR 0010](adr/0010-three-ways-to-use-the-app.md)) sends the operations of

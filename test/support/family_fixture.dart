@@ -48,9 +48,11 @@ class Member {
     return Member(phone, newKeys());
   }
 
+  /// Attaches [device] with a transport that keeps its sending in the
+  /// database of the phone (`Repository.familySending`).
   void attach(FamilyDevice device) {
     family = device;
-    transport = SealedRelayTransport(device);
+    transport = SealedRelayTransport(device, sending: phone.repo.familySending);
     phone.on(transport);
   }
 

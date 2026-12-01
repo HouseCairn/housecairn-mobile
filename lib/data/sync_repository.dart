@@ -1332,4 +1332,25 @@ extension SyncRepository on Repository {
 
   Future<void> setSyncCursor(SyncPosition? position) =>
       _setSetting('sync_cursor', position?.toString());
+
+  /// The [SendingStore] of the relay way: the `seq` of this phone's last
+  /// batch and the batches sealed for the operations still in `op_log`, in
+  /// `local_settings` (this phone only, never synced, never in an export).
+  SendingStore get familySending => _RepositorySending(this);
+}
+
+class _RepositorySending implements SendingStore {
+  _RepositorySending(this.repository);
+
+  final Repository repository;
+
+  static const _key = 'family_sending';
+
+  @override
+  Future<SendingState?> read() async =>
+      SendingText.decode(await repository._setting(_key));
+
+  @override
+  Future<void> write(SendingState state) =>
+      repository._setSetting(_key, SendingText.encode(state));
 }

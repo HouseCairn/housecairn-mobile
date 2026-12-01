@@ -15,6 +15,7 @@ import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/domain/file_reference.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/sync/crypto/keys.dart';
+import 'package:housecairn_mobile/sync/crypto/snapshot.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/family_space.dart';
 import 'package:housecairn_mobile/sync/family/family_sync.dart';
@@ -124,6 +125,59 @@ void main() {
       final b = await Member.open(706);
       await invite(relay, a, b);
       await serviceOf(b).syncNow();
+      expect(await dumpOf(b.phone.repo), await dumpOf(a.phone.repo));
+    });
+
+    test('the app restarts after an answer lost: the same seq and bytes go '
+        'again from the database, the relay holds one batch', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 741);
+      final homes = await TwoHomes.create(a.phone.repo);
+      relay.loseAnswer.add('postBatch');
+      await expectLater(serviceOf(a).syncNow(), throwsA(isA<RelayDown>()));
+      final space = a.family.space;
+      expect(relay.allBatches(space), hasLength(1));
+      final seq = a.family.seq;
+
+      // A restart: a new device, transport and service on the same database;
+      // nothing of the first ones is left in memory.
+      final reopened = await FamilyDevice.open(
+        crypto,
+        relay,
+        space: space,
+        id: a.id,
+        keys: a.keys,
+        now: now,
+      );
+      expect(reopened.seq, 0);
+      a.attach(reopened);
+      await serviceOf(a).syncNow();
+      expect(relay.calls, contains('postBatch:again'));
+      expect(relay.allBatches(space), hasLength(1));
+      expect(reopened.seq, seq);
+      expect(await a.phone.repo.outgoing(), isEmpty);
+
+      // The next change takes the next number, after one more restart.
+      a.attach(
+        await FamilyDevice.open(
+          crypto,
+          relay,
+          space: space,
+          id: a.id,
+          keys: a.keys,
+          now: now,
+        ),
+      );
+      await a.phone.repo.createRoom(homes.main, name: 'Attic');
+      await serviceOf(a).syncNow();
+      expect(relay.allBatches(space), hasLength(2));
+      expect(a.family.seq, seq + 1);
+      expect(a.transport.refused, isEmpty);
+
+      final b = await Member.open(742);
+      await invite(relay, a, b);
+      await serviceOf(b).syncNow();
+      expect(b.transport.refused, isEmpty);
       expect(await dumpOf(b.phone.repo), await dumpOf(a.phone.repo));
     });
 
@@ -354,6 +408,61 @@ void main() {
     expect(b64(asked.single), b64(code.member(crypto).id));
     expect(phone.isAdmin, isTrue);
     expect(phone.state.device(a.id)!.removed, isTrue);
+  });
+
+  test('recovery after the relay dropped the batches a snapshot covers: the '
+      'lost phone\'s batches stay valid, from the snapshot\'s vv and the '
+      'batches after it', () async {
+    final relay = MemoryRelay(crypto, now: () => testNow);
+    final a = await Member.open(735);
+    final (device, code) = await FamilyDevice.create(
+      crypto,
+      relay,
+      id: a.id,
+      keys: a.keys,
+      now: now,
+    );
+    a.attach(device);
+    final homes = await TwoHomes.create(a.phone.repo);
+    await serviceOf(a).syncNow();
+    // The snapshot is made by another phone of the family, which stays.
+    final b = await Member.open(737);
+    await invite(relay, a, b);
+    final serviceB = serviceOf(b, snapshotEvery: 1);
+    await serviceB.syncNow();
+    await serviceB.syncNow();
+    final space = a.family.space;
+    final covers = (await relay.head(space)).snapshotCovers;
+    expect(covers, greaterThan(0));
+    final snapshot = Snapshot.peek((await relay.snapshot(space))!);
+    expect(b64(snapshot.device), b64(b.id));
+    expect(snapshot.vv[b64(a.id)], greaterThan(0));
+    relay.dropBatches(space, covers);
+    await expectLater(
+      relay.batches(space),
+      throwsA(isA<RelaySnapshotNeeded>()),
+    );
+    // One batch of the lost phone after the snapshot: in a batch only.
+    await a.phone.repo.createRoom(homes.main, name: 'Attic');
+    await serviceOf(a).syncNow();
+
+    final fresh = await Member.open(736);
+    final phone = await FamilyDevice.recover(
+      crypto,
+      relay,
+      code,
+      id: fresh.id,
+      keys: fresh.keys,
+      now: now,
+      lost: [a.id],
+    );
+    expect(phone.state.device(a.id)!.removed, isTrue);
+    expect(phone.state.acceptsBatch(a.id, a.family.seq), isTrue);
+    expect(phone.state.acceptsBatch(a.id, a.family.seq + 1), isFalse);
+    fresh.attach(phone);
+    await serviceOf(fresh).syncNow();
+    expect(fresh.transport.refused, isEmpty);
+    expect(await dumpOf(fresh.phone.repo), await dumpOf(a.phone.repo));
   });
 
   test('a blob listed with a created time no date holds is a bad answer', () {

@@ -512,6 +512,65 @@ void main() {
       expect(await dumpOf(fresh.phone.repo), await dumpOf(a.phone.repo));
       expect(await fresh.phone.repo.isPurged(homes.main), isFalse);
     }, skip: _skip);
+
+    test('recovery once the relay dropped the batches its snapshots cover: '
+        'the lost phone\'s batches stay valid', () async {
+      final a = await Member.open(677);
+      final relayA = clientOf(a);
+      final (device, code) = await FamilyDevice.create(
+        crypto,
+        relayA,
+        id: a.id,
+        keys: a.keys,
+        now: now,
+      );
+      a.attach(device);
+      final homes = await TwoHomes.create(a.phone.repo);
+      await serviceOf(a).syncNow();
+      // Two snapshots, made by another phone of the family, which stays.
+      final b = await Member.open(678);
+      await inviteOver(a, b);
+      final serviceB = serviceOf(b, snapshotEvery: 1);
+      for (final name in ['Attic', 'Cellar']) {
+        await a.phone.repo.createRoom(homes.main, name: name);
+        await serviceOf(a).syncNow();
+        await serviceB.syncNow();
+        await serviceB.syncNow();
+      }
+      final space = a.family.space;
+      await inRelay('age_and_prune.py');
+      expect((await relayA.head(space)).oldestPos, greaterThan(0));
+      await expectLater(
+        relayA.batches(space),
+        throwsA(isA<RelaySnapshotNeeded>()),
+      );
+      await a.phone.repo.createRoom(homes.second, name: 'Porch');
+      await serviceOf(a).syncNow();
+
+      final fresh = await Member.open(679);
+      final phone = await FamilyDevice.recover(
+        crypto,
+        clientOf(fresh),
+        code,
+        id: fresh.id,
+        keys: fresh.keys,
+        now: now,
+        lost: [a.id],
+        relayOf: (id, keys) => RelayTransport(
+          crypto,
+          IoServerHttp(_address),
+          _address,
+          device: id,
+          signSecretKey: keys.sign.secretKey,
+        ),
+      );
+      expect(phone.state.device(a.id)!.removed, isTrue);
+      expect(phone.state.acceptsBatch(a.id, a.family.seq), isTrue);
+      fresh.attach(phone);
+      await serviceOf(fresh).syncNow();
+      expect(fresh.transport.refused, isEmpty);
+      expect(await dumpOf(fresh.phone.repo), await dumpOf(a.phone.repo));
+    }, skip: _skip);
   });
 
   test('push token: set and cleared', () async {
