@@ -1189,7 +1189,10 @@ extension SyncRepository on Repository {
       rows: [for (final k in rows.keys.toList()..sort()) rows[k]!],
       pending: [
         for (final p in pending)
-          (jsonDecode(p.data['body'] as String) as Map).cast<String, Object?>(),
+          if ((jsonDecode(p.data['body'] as String) as Map)
+                  .cast<String, Object?>()
+              case final op when !left.contains(op[Op.home]))
+            op,
       ],
     );
   }
