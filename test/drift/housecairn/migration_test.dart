@@ -2,7 +2,7 @@
 
 // Migration tests of drift's guided migrations
 // (docs/adr/0002-local-storage-and-migrations.md): from every schema version
-// in drift_schemas/housecairn/ to the current one (schema 13). Each step runs
+// in drift_schemas/housecairn/ to the current one (schema 14). Each step runs
 // in turn: 1 to 2 (lot 2a), 2 to 3 (stock), 3 to 4 (lot 3b: projects, budget,
 // reports), 4 to 5 (the manufacturer's warranty, six columns of `items`) and
 // 5 to 6 (the tables of sync of lot 4, new and empty) and 6 to 7
@@ -15,8 +15,10 @@
 // default; a schema 11 file with data is migrated in test/barcodes_test.dart);
 // 12 to 13 (the real cost the server keeps, web ADR 0092: three nullable
 // columns; a schema 12 file with data is migrated in test/real_cost_test.dart);
-// 13 to 13 checks that the schema of AppDatabase is the one of
-// drift_schema_v13.json.
+// 13 to 14 (members and assignment, lot 5b2b: two nullable columns, values
+// kept in `extra` moved to them; tested on a file with data below);
+// 14 to 14 checks that the schema of AppDatabase is the one of
+// drift_schema_v14.json.
 // The steps from
 // schemas 2, 3, 4, 5, 7, 8 and 9 also run on a file with data: every row is there
 // after them, every column it had unchanged, the new columns empty or at
@@ -34,6 +36,7 @@ import 'package:uuid/uuid.dart';
 import 'generated/schema.dart';
 
 void main() {
+  membersMigration();
   late SchemaVerifier verifier;
 
   setUpAll(() {
@@ -51,7 +54,7 @@ void main() {
   }
 
   for (final from in [2, 3]) {
-    test('migrates a schema $from file with data to schema 13, keeping every '
+    test('migrates a schema $from file with data to schema 14, keeping every '
         'row', () async {
       final schema = await verifier.schemaAt(from);
       final raw = schema.rawDatabase;
@@ -112,7 +115,7 @@ void main() {
       expect(dumped, contains('Second gutters'));
 
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 13);
+      await verifier.migrateAndValidate(db, 14);
       expect(dump(), dumped);
       for (final (table, column) in [
         ('rooms', 'paint_article_id'),
@@ -151,7 +154,7 @@ void main() {
     });
   }
 
-  test('migrates a schema 4 file with items to schema 13: the end of a '
+  test('migrates a schema 4 file with items to schema 14: the end of a '
       'warranty typed before stays, the new columns are empty', () async {
     final schema = await verifier.schemaAt(4);
     final raw = schema.rawDatabase;
@@ -219,7 +222,7 @@ void main() {
     expect(dumped, contains('2027-03-01'));
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect(dump(), dumped);
     final rows = raw.select(
       'SELECT purchased_on, warranty_duration, warranty_duration_unit, '
@@ -234,7 +237,7 @@ void main() {
     await db.close();
   });
 
-  test('migrates a schema 5 file with data to schema 13: every row and clock '
+  test('migrates a schema 5 file with data to schema 14: every row and clock '
       'stays, the tables of sync are new and empty', () async {
     final schema = await verifier.schemaAt(5);
     final raw = schema.rawDatabase;
@@ -340,7 +343,7 @@ void main() {
     expect(dumped, contains('0193a1b2c3d40002'));
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect(dump(), dumped);
     for (final table in [
       'op_log',
@@ -382,7 +385,7 @@ void main() {
     await db.close();
   });
 
-  test('migrates a schema 7 file with a photo to schema 13: the row and its '
+  test('migrates a schema 7 file with a photo to schema 14: the row and its '
       'mark stay, the list of files is new and empty', () async {
     final schema = await verifier.schemaAt(7);
     final raw = schema.rawDatabase;
@@ -402,7 +405,7 @@ void main() {
       [id(2), id(1)],
     );
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect(
       raw.select('SELECT image FROM photos').single['image'],
       '{"size":3,"type":"image/jpeg"}',
@@ -434,7 +437,7 @@ void main() {
       ['k', 'tasks.attachment', id(1), '{"t":"tasks.attachment"}'],
     );
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect(
       raw.select('SELECT title FROM tasks').single['title'],
       'Main gutters',
@@ -451,7 +454,7 @@ void main() {
     await db.close();
   });
 
-  test('migrates a schema 9 file with two homes to schema 13: every home '
+  test('migrates a schema 9 file with two homes to schema 14: every home '
       'stays as it was and reads as a real one, the table of ticks is new '
       'and empty', () async {
     final schema = await verifier.schemaAt(9);
@@ -490,7 +493,7 @@ void main() {
     expect(dumped, contains('Second home'));
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 13);
+    await verifier.migrateAndValidate(db, 14);
     expect(dump(), dumped);
     expect(
       raw
@@ -499,6 +502,163 @@ void main() {
       [0, 0],
     );
     expect(raw.select('SELECT COUNT(*) AS n FROM step_ticks').first['n'], 0);
+    expect(await db.integrityCheck(), 'ok');
+    await db.close();
+  });
+}
+
+void membersMigration() {
+  test('migrates a schema 13 file (main before lot 5b2b) with data to schema '
+      '14: every row and clock stays, an assignee kept in extra moves to its '
+      'column, the members stay in extra', () async {
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(13);
+    final raw = schema.rawDatabase;
+    Uint8List id(int n) => Uint8List.fromList(List.filled(16, n));
+    const member = '8f0c1d2e-3a4b-4c5d-9e6f-708192a3b4c5';
+    final memberBytes = Uint8List.fromList(Uuid.parse(member));
+    raw.execute(
+      'INSERT INTO homes (id, created_at, updated_at, name, currency, '
+      'hemisphere) VALUES (?, 1, 1, ?, ?, ?), (?, 1, 1, ?, ?, ?)',
+      [
+        id(1),
+        'Main home',
+        'EUR',
+        'north',
+        id(2),
+        'Second home',
+        'CHF',
+        'south',
+      ],
+    );
+    raw.execute(
+      'INSERT INTO tasks (id, created_at, updated_at, home_id, title) '
+      'VALUES (?, 2, 2, ?, ?), (?, 2, 2, ?, ?)',
+      [id(3), id(1), 'Main gutters', id(4), id(2), 'Second gutters'],
+    );
+    raw.execute(
+      'INSERT INTO occurrences (id, created_at, updated_at, home_id, '
+      'task_id, due_on) VALUES (?, 3, 3, ?, ?, ?)',
+      [id(5), id(1), id(3), '2026-11-14'],
+    );
+    raw.execute(
+      'INSERT INTO field_clock (entity, row_id, field, hlc, device) VALUES '
+      "('tasks.task', ?, 'assignee_id', '0193a1b2c3d40001', ?), "
+      "('family.member', ?, 'name', '0193a1b2c3d40001', ?)",
+      [id(3), id(9), id(8), id(9)],
+    );
+    raw.execute(
+      'INSERT INTO extra (entity, row_id, home_id, json) VALUES '
+      "('tasks.task', ?, ?, ?), ('tasks.occurrence', ?, ?, ?), "
+      "('family.member', ?, NULL, ?)",
+      [
+        id(3),
+        id(1),
+        '{"assignee_id":"$member","future":1}',
+        id(5),
+        id(1),
+        '{"completed_by_id":"$member"}',
+        id(8),
+        '{"name":"Sam","colour":"sage"}',
+      ],
+    );
+    const taskColumns = 'id, created_at, updated_at, home_id, title';
+    String dump() => [
+      for (final row in raw.select('SELECT * FROM homes ORDER BY id'))
+        'homes $row',
+      for (final row in raw.select(
+        'SELECT $taskColumns FROM tasks ORDER BY id',
+      ))
+        'tasks $row',
+      for (final row in raw.select(
+        'SELECT id, task_id, due_on FROM occurrences ORDER BY id',
+      ))
+        'occurrences $row',
+      for (final row in raw.select(
+        'SELECT * FROM field_clock ORDER BY entity, row_id',
+      ))
+        'field_clock $row',
+    ].join('\n');
+    final dumped = dump();
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 14);
+    expect(dump(), dumped);
+    expect(
+      raw
+          .select('SELECT assignee_id FROM tasks ORDER BY id')
+          .map((r) => r['assignee_id']),
+      [memberBytes, null],
+    );
+    expect(
+      raw
+          .select('SELECT completed_by_id FROM occurrences')
+          .single['completed_by_id'],
+      memberBytes,
+    );
+    expect(
+      raw
+          .select("SELECT json FROM extra WHERE entity = 'tasks.task'")
+          .single['json'],
+      '{"future":1}',
+    );
+    expect(
+      raw
+          .select(
+            "SELECT COUNT(*) AS n FROM extra WHERE entity = 'tasks.occurrence'",
+          )
+          .first['n'],
+      0,
+    );
+    expect(
+      raw
+          .select("SELECT json FROM extra WHERE entity = 'family.member'")
+          .single['json'],
+      '{"name":"Sam","colour":"sage"}',
+    );
+    expect(await db.integrityCheck(), 'ok');
+    await db.close();
+  });
+
+  test('migrates a schema 13 file with an extra row that has no row of its '
+      'own: the assignee stays in extra, nothing is lost', () async {
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(13);
+    final raw = schema.rawDatabase;
+    Uint8List id(int n) => Uint8List.fromList(List.filled(16, n));
+    const member = '8f0c1d2e-3a4b-4c5d-9e6f-708192a3b4c5';
+    raw.execute(
+      'INSERT INTO homes (id, created_at, updated_at, name, currency, '
+      'hemisphere) VALUES (?, 1, 1, ?, ?, ?)',
+      [id(1), 'Main home', 'EUR', 'north'],
+    );
+    raw.execute(
+      'INSERT INTO extra (entity, row_id, home_id, json) VALUES '
+      "('tasks.task', ?, ?, ?), ('tasks.occurrence', ?, ?, ?)",
+      [
+        id(3),
+        id(1),
+        '{"assignee_id":"$member"}',
+        id(5),
+        id(1),
+        '{"completed_by_id":"$member"}',
+      ],
+    );
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 14);
+    expect(
+      raw
+          .select("SELECT json FROM extra WHERE entity = 'tasks.task'")
+          .single['json'],
+      '{"assignee_id":"$member"}',
+    );
+    expect(
+      raw
+          .select("SELECT json FROM extra WHERE entity = 'tasks.occurrence'")
+          .single['json'],
+      '{"completed_by_id":"$member"}',
+    );
     expect(await db.integrityCheck(), 'ok');
     await db.close();
   });

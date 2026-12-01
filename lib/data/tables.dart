@@ -154,7 +154,8 @@ class Contractors extends Table with ModelColumns, HomeOwned {
 
 /// `tasks.task` (`tasks/models.py:161-229`). Only the title is required. The
 /// labour and material budgets (schema 4) are decimal strings, null for none;
-/// the assignee comes with the members of the family (lot 5).
+/// [assigneeId] is the `family.member` it is assigned to (schema 14), null for
+/// nobody.
 @DataClassName('TaskRow')
 @TableIndex(name: 'task_home_created', columns: {#homeId, #createdAt})
 class Tasks extends Table with ModelColumns, HomeOwned {
@@ -181,11 +182,17 @@ class Tasks extends Table with ModelColumns, HomeOwned {
   /// labour (`tasks/models.py` `material_budget`, `labour_budget`).
   TextColumn get materialBudget => text().nullable()();
   TextColumn get labourBudget => text().nullable()();
+
+  /// The member of the family the task is assigned to (`assignee_id`, a
+  /// `family.member` row; schema 14), null for nobody. A member that is
+  /// not there, or deleted, reads as nobody.
+  BlobColumn get assigneeId => blob().map(const UuidConverter()).nullable()();
 }
 
 /// `tasks.occurrence` (`tasks/models.py:324-346`). Dates are `YYYY-MM-DD`.
 /// [actualCost] is what a done occurrence really cost (schema 4);
-/// `completed_by` comes with the members (lot 5).
+/// [completedById] is the `family.member` who did it (schema 14), null for
+/// nobody.
 @DataClassName('OccurrenceRow')
 @TableIndex(name: 'occ_home_status_due', columns: {#homeId, #status, #dueOn})
 @TableIndex(name: 'occ_task_status', columns: {#taskId, #status})
@@ -208,6 +215,11 @@ class Occurrences extends Table with ModelColumns, HomeOwned {
   /// sent by this phone ([serverOnlyFields]).
   TextColumn get plannedLabour => text().nullable()();
   TextColumn get plannedMaterial => text().nullable()();
+
+  /// The member of the family who marked it done (`completed_by_id`, a
+  /// `family.member` row; schema 14), null when not known.
+  BlobColumn get completedById =>
+      blob().map(const UuidConverter()).nullable()();
 }
 
 /// `stock.article` (`stock/models.py:68-122`): something kept in stock. Its

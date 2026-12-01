@@ -781,6 +781,12 @@ assignment (`family.member`, a schema change with its migration), the encrypted 
 import (as a copy included), and the screens in English and French. The blob format of lot 5a is
 unchanged: 5b2a adds no byte format, so no vector.
 
+**Lot 5b2b in two pull requests.** Lot 5b2b: members and assignment, schema 14
+(`tasks.assignee_id`, `occurrences.completed_by_id`), its migration tested on a schema 13 file
+with data, the `family.member` rows kept in `extra` as since schema 6. Lot 5b2c: the encrypted
+export and the import (as a copy included), and the screens in English and French (invite, join,
+members, remove a device, recovery code, export and import, assignment on a task).
+
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
 

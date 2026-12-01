@@ -39,6 +39,7 @@ part 'budget_repository.dart';
 part 'file_repository.dart';
 part 'guide_repository.dart';
 part 'label_repository.dart';
+part 'member_repository.dart';
 part 'server_repository.dart';
 part 'stock_repository.dart';
 part 'sync_repository.dart';

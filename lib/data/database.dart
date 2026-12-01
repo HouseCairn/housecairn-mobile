@@ -35,7 +35,9 @@ part 'database.g.dart';
 /// rooms, items and stock articles, kept on the phone. Schema 12 adds the
 /// barcodes. Schema 13 (web ADR 0092) adds the fields of the real cost the
 /// server keeps, read only: `material_draws.unit_price`,
-/// `occurrences.planned_labour` and `occurrences.planned_material`.
+/// `occurrences.planned_labour` and `occurrences.planned_material`. Schema
+/// 14 (lot 5b2b) adds the members of the family to tasks and occurrences:
+/// `tasks.assignee_id` and `occurrences.completed_by_id`.
 /// Migrations are drift's
 /// guided migrations: `dart run drift_dev make-migrations` keeps one schema
 /// file per version in `drift_schemas/` and generates the step-by-step code
@@ -89,7 +91,7 @@ class AppDatabase extends _$AppDatabase implements Db {
       AppDatabase(driftDatabase(name: 'housecairn'));
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -288,6 +290,19 @@ class AppDatabase extends _$AppDatabase implements Db {
             );
             await moveCostFieldsOutOfExtra(this);
           },
+          from13To14: (m, schema) async {
+            // Members and assignment (lot 5b2b): two nullable columns, so
+            // that every row already there is assigned to nobody. A value
+            // another phone sent before this build waits in `extra` and
+            // moves to its column (below). The `family.member` rows stay in
+            // `extra`, where they have lived since schema 6.
+            await m.addColumn(schema.tasks, schema.tasks.assigneeId);
+            await m.addColumn(
+              schema.occurrences,
+              schema.occurrences.completedById,
+            );
+            await moveMemberFieldsOutOfExtra(this);
+          },
         ),
       );
     },
@@ -361,6 +376,84 @@ Future<void> moveBarcodeFieldsOutOfExtra(GeneratedDatabase db) async {
         Variable<Uint8List>(rowId),
       ],
     );
+    final left = {...kept}..removeWhere((k, _) => moved.containsKey(k));
+    if (left.isEmpty) {
+      await db.customStatement(
+        'DELETE FROM extra WHERE entity = ? AND row_id = ?',
+        [entity, rowId],
+      );
+    } else {
+      await db.customStatement(
+        'UPDATE extra SET json = ? WHERE entity = ? AND row_id = ?',
+        [jsonEncode(left), entity, rowId],
+      );
+    }
+  }
+}
+
+/// The fields of members and assignment (lot 5b2b), by entity type and
+/// table: before schema 14 the phone kept them in `extra`.
+const memberFields = {
+  'tasks.task': ('tasks', ['assignee_id']),
+  'tasks.occurrence': ('occurrences', ['completed_by_id']),
+};
+
+final _uuidText = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
+/// Moves the fields of members kept in `extra` to their columns (schema
+/// 14), as [moveCostFieldsOutOfExtra] does: their clocks are in
+/// `field_clock` already, nothing is logged. A value that is neither a
+/// UUID in its canonical text form (8-4-4-4-12 hexadecimal digits, any
+/// version, the nil UUID included: the pattern checks neither version nor
+/// variant) nor `null` stays in `extra`. The key leaves `extra` only when
+/// the UPDATE reached a row: an `extra` row with no row of its own in
+/// `tasks` or `occurrences` keeps its value.
+Future<void> moveMemberFieldsOutOfExtra(GeneratedDatabase db) async {
+  final rows = await db
+      .customSelect(
+        'SELECT entity, row_id, json FROM extra WHERE entity IN '
+        "('tasks.task', 'tasks.occurrence')",
+      )
+      .get();
+  for (final r in rows) {
+    final entity = r.data['entity'] as String;
+    final (table, fields) = memberFields[entity]!;
+    final Map<String, Object?> kept;
+    try {
+      final json = jsonDecode(r.data['json'] as String);
+      if (json is! Map) continue;
+      kept = json.cast<String, Object?>();
+    } on FormatException {
+      continue;
+    }
+    final moved = <String, Uint8List?>{};
+    for (final field in fields) {
+      if (!kept.containsKey(field)) continue;
+      final value = kept[field];
+      if (value == null) {
+        moved[field] = null;
+      } else if (value is String && _uuidText.hasMatch(value.toLowerCase())) {
+        try {
+          moved[field] = uuidBytes(value.toLowerCase());
+        } on FormatException {
+          // Not a UUID `uuidBytes` can read: it stays in `extra`.
+        }
+      }
+    }
+    if (moved.isEmpty) continue;
+    final rowId = r.data['row_id'] as Uint8List;
+    final touched = await db.customUpdate(
+      'UPDATE $table SET ${[for (final f in moved.keys) '$f = ?'].join(', ')} '
+      'WHERE id = ?',
+      variables: [
+        for (final v in moved.values) Variable<Uint8List>(v),
+        Variable<Uint8List>(rowId),
+      ],
+    );
+    // No such row (an orphan `extra` row): nothing moved, nothing is lost.
+    if (touched == 0) continue;
     final left = {...kept}..removeWhere((k, _) => moved.containsKey(k));
     if (left.isEmpty) {
       await db.customStatement(
