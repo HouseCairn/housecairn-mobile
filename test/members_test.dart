@@ -100,4 +100,52 @@ void main() {
     ]);
     expect(await r.assigneeOf(task), isNull);
   });
+
+  test('done names the member of this phone in completed_by_id, in its '
+      'operation; a skip does not; undo empties it', () async {
+    await r.applyOperations([
+      member(sam, {'name': 'Sam'}, '0193a1b2c3d40001'),
+    ]);
+    final home = await r.createHome(name: 'Main home');
+    final task = await r.createTask(
+      home,
+      TaskInput(title: 'Filter', dueOn: testToday),
+    );
+    final first = (await r.openOccurrencesOf(task)).single.id;
+
+    // No member of this phone yet: the field is not written.
+    await r.complete(first);
+    expect((await r.occurrence(first))!.completedById, isNull);
+    final sentDone = (await r.outgoing()).where(
+      (o) => o.operation[Op.id] == first,
+    );
+    expect(
+      sentDone.every(
+        (o) => !(o.operation[Op.fields]! as Map).containsKey('completed_by_id'),
+      ),
+      isTrue,
+    );
+    await r.undo(first);
+
+    await r.setOwnMember(sam);
+    expect(await r.ownMember(), sam);
+    final before = (await r.outgoing()).length;
+    await r.complete(first);
+    expect((await r.occurrence(first))!.completedById, sam);
+    final closing = (await r.outgoing())
+        .skip(before)
+        .firstWhere((o) => o.operation[Op.id] == first);
+    expect((closing.operation[Op.fields]! as Map)['completed_by_id'], sam);
+
+    await r.undo(first);
+    expect((await r.occurrence(first))!.completedById, isNull);
+
+    await r.skip(first);
+    expect((await r.occurrence(first))!.completedById, isNull);
+  });
+
+  test('a member of this phone that is not a member reads as none', () async {
+    await r.setOwnMember('4b3a2918-0706-4504-9302-01f0e0d0c0b0');
+    expect(await r.ownMember(), isNull);
+  });
 }

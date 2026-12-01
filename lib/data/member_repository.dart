@@ -53,6 +53,24 @@ extension MemberRepository on Repository {
     return found;
   }
 
+  /// The key of `local_settings` of the member of this phone.
+  static const _ownMemberKey = 'own_member';
+
+  /// The `family.member` of this phone (the `member` of its device in the
+  /// membership log), set by the family flow when this phone joins or
+  /// starts a space. Kept on this phone, never synced.
+  Future<void> setOwnMember(String? memberId) =>
+      _setSetting(_ownMemberKey, memberId);
+
+  /// The member of this phone, or `null` without a family or when that
+  /// member is not one of [members] (not arrived yet, or deleted). A done
+  /// occurrence names it in `completed_by_id` (schema 14); a skip does not.
+  Future<String?> ownMember() async {
+    final id = await _setting(_ownMemberKey);
+    if (id == null) return null;
+    return (await members()).any((m) => m.id == id) ? id : null;
+  }
+
   /// The member [taskId] is assigned to, or `null` for nobody. A member
   /// that is not there, or deleted, reads as nobody.
   Future<FamilyMember?> assigneeOf(String taskId) async {

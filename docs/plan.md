@@ -787,6 +787,21 @@ with data, the `family.member` rows kept in `extra` as since schema 6. Lot 5b2c:
 export and the import (as a copy included), and the screens in English and French (invite, join,
 members, remove a device, recovery code, export and import, assignment on a task).
 
+**Lot 5b2c in two pull requests.** Lot 5b2c: the encrypted export and the import, without
+screens (`lib/data/backup_repository.dart`): the ZIP of section 5 of
+[protocol.md](protocol.md) with the photos and files, its reader with size limits and the check
+against the manifest, a restore on an install that holds none of the file's homes, and the
+import of one home as a copy (new ids, deterministic ids made again, new file ids); the vector
+`backup_content` made by Python's `zipfile`; `completed_by_id` written by this phone when an
+occurrence is done, from the member of this phone (`own_member`, kept on the phone); and the
+reading of `uuidBytes` corrected in ADR 0002. Lot 5b2d: the screens in English and French, with
+the design guide and golden files (invite with the QR code and the six-digit code, join,
+members, remove a device, recovery code shown and typed, export with its passphrase and share,
+import as a restore or as a copy of one home, the refusal `HomesAlreadyHere` and the errors of
+a wrong passphrase or a damaged file, assignment on a task); widget tests of invite then join
+over the in-memory relay, removal and recovery; no code, passphrase or key in a log; and the
+family flow setting the member of this phone (`setOwnMember`) when it starts or joins a space.
+
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
 

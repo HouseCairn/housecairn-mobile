@@ -427,15 +427,18 @@ void main() {
     });
   });
 
-  test('nothing in the app uses the formats yet (lot 5a)', () {
+  test('outside the family flow, only the backup uses the formats (lot 5a, '
+      '5b2c)', () {
     // The engine, the screens and the transports do not change: the code of
-    // this lot is reached from its tests only.
+    // lot 5a is reached from its tests, and from the export and import of
+    // lot 5b2c (`lib/data/backup_repository.dart`, a part of repository.dart).
     final users = [
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File &&
             file.path.endsWith('.dart') &&
             !file.path.startsWith('lib/sync/crypto/') &&
             !file.path.endsWith('lib/core/sodium_crypto.dart') &&
+            !file.path.endsWith('lib/data/repository.dart') &&
             RegExp(
               r'^import .*(sync/crypto/|sodium_crypto\.dart|package:sodium/)',
               multiLine: true,

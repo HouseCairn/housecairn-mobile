@@ -32,9 +32,11 @@ the sections it does not have yet, so that the others keep their bytes:
 
 The sections `record` (2.5), `invitation` (2.7) and `recovery_code` (lot 5b) were added the
 same way. Their bytes are fixed: Ed25519 signatures and the aead of a given nonce are
-deterministic. The section `record` was made again once the `epoch` record gained its key
-check `kc`, with `--add-only --replace record`, which writes that section again in its place
-and keeps the bytes of every other.
+deterministic. The section `backup_content` (section 5 with a ZIP made by Python's `zipfile`,
+lot 5b2c) was added the same way; its bytes change at each run, as the backup's do. The
+section `record` was made again once the `epoch` record gained its key check `kc`, with
+`--add-only --replace record`, which writes that section again in its place and keeps the
+bytes of every other.
 """
 
 import argparse
@@ -570,6 +572,68 @@ def main() -> None:
         "box_pk": bytes(recovery.box.public_key).hex(),
         "reject": [{"why": "a wrong character", "text": "-".join(
             (("B" if encoded[0] == "A" else "A") + encoded[1:])[i:i + 7] for i in range(0, 56, 7))}],
+    }
+
+    # Section 5 with content (lot 5b2c): a backup file whose plaintext is the ZIP of the
+    # export, made here with Python's zipfile, so that the app's reader and its import are
+    # checked against another writer: one home, one room, one photo of it with its file.
+    import io
+    import zipfile
+    home_id, room_id, photo_id = ("5f0e6a3c-2b1d-4e8f-9a7b-6c5d4e3f2a1b",
+                                  "7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d",
+                                  "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b")
+    writer = b64(label("backup content device", 16))
+    hlc_home, hlc_room, hlc_photo = "019a0b1c2d3e0000", "019a0b1c2d3e0001", "019a0b1c2d3e0002"
+    image = filler("backup content photo", 300)
+    blob_id = "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b9a"
+    reference = json.dumps({"file": blob_id, "sha256": hashlib.sha256(image).hexdigest(),
+                            "size": len(image), "type": "image/jpeg"}, separators=(",", ":"))
+
+    def snapshot_row(t: str, h: str, row_id: str, hlc: str, fields: dict) -> dict:
+        return {"t": t, "h": h, "id": row_id, "f": {k: [v, hlc, writer] for k, v in fields.items()}}
+
+    data = {
+        "data/homes.json": [snapshot_row("homes.home", home_id, home_id, hlc_home, {
+            "name": "Example house", "currency": "EUR", "hemisphere": "north",
+            "created_at": hlc_home})],
+        "data/rooms.json": [
+            snapshot_row("rooms.room", home_id, room_id, hlc_room, {
+                "name": "Kitchen", "kind": "kitchen", "position": 0, "created_at": hlc_room}),
+            snapshot_row("rooms.photo", home_id, photo_id, hlc_photo, {
+                "room_id": room_id, "category": "general", "caption": "Tap", "image": reference,
+                "created_at": hlc_photo}),
+        ],
+    }
+    entries = {name: json.dumps(rows, separators=(",", ":")).encode() for name, rows in data.items()}
+    entries[f"files/{blob_id}"] = image
+    manifest = {
+        "format": "housecairn-mobile-backup", "version": 1, "app_version": "0.0.0",
+        "date": "2026-12-01T00:00:00.000Z", "schema": 14,
+        "homes": [{"id": home_id, "name": "Example house", "archived": False}],
+        "entries": {name: {"size": len(b), "sha256": hashlib.sha256(b).hexdigest()}
+                    for name, b in entries.items()},
+    }
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name, b in [("manifest.json", json.dumps(manifest).encode()), *entries.items()]:
+            info = zipfile.ZipInfo(name, date_time=(2026, 12, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, b)
+    plaintext = buffer.getvalue()
+    salt = label("backup content salt", 16)
+    data_bytes, _ = backup("cairn de trois pierres, été", salt, ops_i, mem_i, plaintext)
+    vectors["backup_content"] = {
+        "about": "Section 5 with content: the ZIP of an export (manifest.json, data/<app>.json, "
+                 "files/<blob id>) made by Python's zipfile; a reader imports one home, one room "
+                 "and one photo with its file, each field with the clock and writer given",
+        "passphrase": "cairn de trois pierres, été", "opslimit": ops_i, "memlimit": mem_i,
+        "bytes": data_bytes.hex(), "plaintext_sha256": hashlib.sha256(plaintext).hexdigest(),
+        "expect": {
+            "home": {"id": home_id, "name": "Example house"},
+            "room": {"id": room_id, "name": "Kitchen", "hlc": hlc_room, "device": writer},
+            "photo": {"id": photo_id, "room": room_id, "caption": "Tap", "file": blob_id,
+                      "bytes": image.hex()},
+        },
     }
 
     if args.add_only:
