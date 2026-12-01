@@ -11,7 +11,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
-import 'package:housecairn_mobile/sync/family/relay_client.dart';
+import 'package:housecairn_mobile/sync/family/relay_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http.dart';
@@ -74,12 +74,12 @@ void main() {
   final device = Uint8List.fromList(List.filled(16, 3));
   late ScriptedRelay relay;
   late DateTime clock;
-  late RelayClient client;
+  late RelayTransport client;
 
   setUp(() {
     relay = ScriptedRelay();
     clock = DateTime.utc(2026, 12, 1, 10);
-    client = RelayClient(
+    client = RelayTransport(
       crypto,
       relay,
       address('https://relay.example.com'),
@@ -101,14 +101,15 @@ void main() {
 
   group('address', () {
     test('https only; plain HTTP only to a loopback address, when allowed', () {
-      RelayClient make(String text, {required bool loopback}) => RelayClient(
-        crypto,
-        relay,
-        address(text),
-        device: device,
-        signSecretKey: keys.sign.secretKey,
-        allowLoopbackHttp: loopback,
-      );
+      RelayTransport make(String text, {required bool loopback}) =>
+          RelayTransport(
+            crypto,
+            relay,
+            address(text),
+            device: device,
+            signSecretKey: keys.sign.secretKey,
+            allowLoopbackHttp: loopback,
+          );
       expect(make('https://relay.example.com', loopback: false), isNotNull);
       expect(make('http://127.0.0.1:8000', loopback: true), isNotNull);
       expect(make('http://[::1]:8000', loopback: true), isNotNull);

@@ -6,7 +6,8 @@ import '../crypto/envelope.dart';
 import 'membership.dart';
 
 /// The routes of a relay (docs/protocol.md section 3) that the family uses,
-/// as calls. The network client is lot 6; until then the tests give an
+/// as calls. The network client is `RelayTransport` (`relay_transport.dart`, one
+/// per device, as each device holds its own token); the tests also give an
 /// in-memory relay. Calls are made for one device of one space, as with its
 /// token. A refusal throws [RelayRefused].
 abstract interface class SpaceRelay {

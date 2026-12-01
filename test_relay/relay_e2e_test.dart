@@ -5,7 +5,7 @@
 // (e2e)", pinned by digest, on the loopback of the runner. The scenarios are
 // those the family tests play against the in-memory relay
 // (test/family_test.dart, test/family_files_test.dart), with one
-// RelayClient per phone, as each phone holds its own token.
+// RelayTransport per phone, as each phone holds its own token.
 //
 // HC_RELAY_URL is the relay's address; HC_RELAY_SHELL a command that runs
 // Django's `manage shell` of that relay, reading Python on its standard
@@ -22,7 +22,7 @@ import 'package:housecairn_mobile/sync/crypto/snapshot.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/family_space.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
-import 'package:housecairn_mobile/sync/family/relay_client.dart';
+import 'package:housecairn_mobile/sync/family/relay_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http_io.dart';
@@ -74,7 +74,7 @@ Future<Map<String, List<int>>> photoBytes(Member m, List<String> ids) async {
 }
 
 /// A client of the relay for the phone [m], with its own token.
-RelayClient clientOf(Member m) => RelayClient(
+RelayTransport clientOf(Member m) => RelayTransport(
   crypto,
   IoServerHttp(_address),
   _address,
@@ -83,7 +83,7 @@ RelayClient clientOf(Member m) => RelayClient(
 );
 
 /// A phone that creates a space on the relay.
-Future<(Member, RelayClient)> founder(int seed) async {
+Future<(Member, RelayTransport)> founder(int seed) async {
   final a = await Member.open(seed);
   final relay = clientOf(a);
   final (device, _) = await FamilyDevice.create(
@@ -99,7 +99,7 @@ Future<(Member, RelayClient)> founder(int seed) async {
 
 /// The admin [a] invites the phone [b] through the relay: QR code, claim,
 /// six-digit code typed on [a], admission, then [b] opens the space.
-Future<RelayClient> inviteOver(Member a, Member b) async {
+Future<RelayTransport> inviteOver(Member a, Member b) async {
   final relay = clientOf(b);
   // A QR code names an https:// relay; the clients of the test reach the
   // relay of the job on the loopback.

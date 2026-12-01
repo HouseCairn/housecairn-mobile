@@ -210,7 +210,9 @@ turns on sync is admin. A task's assignee and an occurrence's `completed_by` poi
 one member, the owner of the phone, and assignment is hidden. A first name is not unique: two
 phones that each add "Robin" make two distinct members of the same name, and nothing merges
 them. "Who are you?" lists the members that exist before the field for a new first name, so a
-person picks theirs instead of adding it again; a duplicate is removed by hand.
+person picks theirs instead of adding it again. A duplicate stays: no code of the app deletes or
+merges a member, and removing a phone from the family removes its device from the log, not its
+member.
 
 ## Screens of v1
 

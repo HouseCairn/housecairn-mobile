@@ -16,7 +16,9 @@ import 'space_relay.dart';
 /// The relay over HTTP (docs/protocol.md section 3), for one device: the
 /// [SpaceRelay] of the family, plus the routes no family call uses yet
 /// (`info`, `head`, the snapshot, the list of blobs, the push token,
-/// `DELETE` of an invitation).
+/// `DELETE` of an invitation). The `RelayTransport` of docs/plan.md, lot 6;
+/// the sync of the relay way, [SealedRelayTransport]
+/// (`sealed_transport.dart`), runs over it through its [FamilyDevice].
 ///
 /// Requests go through [ServerHttp], the one way of the app to the network:
 /// to the address given and nowhere else, no redirect followed, no
@@ -35,8 +37,8 @@ import 'space_relay.dart';
 ///
 /// Not called by any screen yet: the screens of the family and the
 /// background sync come with the next lot.
-class RelayClient implements SpaceRelay {
-  RelayClient(
+class RelayTransport implements SpaceRelay {
+  RelayTransport(
     this.crypto,
     this.http,
     this.address, {

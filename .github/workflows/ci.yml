@@ -223,7 +223,7 @@ jobs:
         run: docker logs housecairn 2>&1 | tail -n 200
 
   relay-e2e:
-    # The relay client (lib/sync/family/relay_client.dart, lot 6e1) against
+    # The relay client (lib/sync/family/relay_transport.dart, lot 6e1) against
     # the real relay: the image of HouseCairn/housecairn-relay published from
     # its main at 8c57a95, pinned by digest, on the loopback of the runner
     # (plain HTTP to a loopback address, taken by the client in a debug
