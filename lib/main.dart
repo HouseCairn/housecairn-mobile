@@ -14,6 +14,7 @@ import 'core/secure_store.dart';
 import 'data/database.dart';
 import 'data/repository.dart';
 import 'design/fonts.dart';
+import 'sync/crypto/install_mark_io.dart';
 import 'sync/server_connection.dart';
 import 'ui/state.dart';
 
@@ -50,6 +51,11 @@ Future<void> main() async {
     documentSource: const FilePickerSource(),
     notifier: notifier,
     store: secrets,
+    // The mark of this install, next to the database: the keys of the
+    // family in the secure store are this install's only with it (lot 6e3).
+    installMark: FileInstallMark(
+      File('${File(path).parent.path}/install_mark'),
+    ),
   );
   // Before the app's navigator: the end of a sign-in in the browser comes
   // back as a link to the app, which is not a route (lot 4b).

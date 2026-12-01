@@ -6283,6 +6283,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nobody'**
   String get taskAssignedNobody;
+
+  /// Help of the screen where the address of a relay is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the address of a Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.'**
+  String get relayAddressHelp;
+
+  /// Label of the address of a relay.
+  ///
+  /// In en, this message translates to:
+  /// **'Address of the relay'**
+  String get relayAddressLabel;
+
+  /// Button that checks the address of a relay.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get relayContinue;
+
+  /// Button while the address of a relay is checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the address…'**
+  String get relayChecking;
+
+  /// Error when the address typed is not a relay this app speaks to.
+  ///
+  /// In en, this message translates to:
+  /// **'This address does not answer as a Housecairn relay. Check it and try again.'**
+  String get relayNotARelay;
+
+  /// Error when the address of a relay is not https.
+  ///
+  /// In en, this message translates to:
+  /// **'The address of a relay starts with https://.'**
+  String get relayNeedsHttps;
+
+  /// Row that starts a family space with this phone as its first phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a family space'**
+  String get familyStartTitle;
+
+  /// Text of the row that starts a family space.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone becomes the first of the family. You write down a recovery code.'**
+  String get familyStartText;
+
+  /// Text of the row that joins a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the invitation another phone of the family shows.'**
+  String get familyJoinRowText;
+
+  /// Text of the row that recovers a family.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new phone, with the recovery code you wrote down.'**
+  String get familyRecoverRowText;
+
+  /// Title of the row of the sync with the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with the family'**
+  String get familySyncTitle;
+
+  /// State of the sync when this phone was removed from the family.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is no longer in the family. Your homes stay on it as they were.'**
+  String get familySyncRemoved;
+
+  /// State of the sync when the relay refused data for its quota.
+  ///
+  /// In en, this message translates to:
+  /// **'The family space is full. New changes and photos stay on this phone until there is room.'**
+  String get familySyncQuotaFull;
+
+  /// State of the sync when the relay did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay cannot be reached for now. Your changes stay on this phone and go with the next sync.'**
+  String get familySyncUnreachable;
+
+  /// State of the sync when the relay asked to wait (429).
+  ///
+  /// In en, this message translates to:
+  /// **'The relay asked to wait a little. The sync resumes by itself.'**
+  String get familySyncPaused;
+
+  /// What the relay sees, under its address in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is encrypted on the phones of the family: the relay cannot read it.'**
+  String get familyRelayCannotRead;
+
+  /// Text of the row that invites a phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the phone of someone in your home.'**
+  String get familyInviteRowText;
+
+  /// Message when moving between family sync and a server directly.
+  ///
+  /// In en, this message translates to:
+  /// **'A phone is used in one way at a time. Go back to “Alone on this phone” first.'**
+  String get familyLeaveOtherWayFirst;
+
+  /// Changes of this phone not sent to the relay yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waits to be sent.} other{{count} changes wait to be sent.}}'**
+  String familySyncWaiting(int count);
 }
 
 class _AppLocalizationsDelegate

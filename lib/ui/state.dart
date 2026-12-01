@@ -26,8 +26,18 @@ import '../domain/photos.dart';
 import '../domain/reminders.dart';
 import '../domain/templates.dart';
 import '../l10n/app_localizations.dart';
+import '../core/crypto.dart';
+import '../core/sodium_crypto.dart';
+import '../sync/crypto/keys.dart';
+import '../sync/crypto/wire.dart';
 import '../sync/engine.dart';
+import '../sync/family/family_link.dart';
+import '../sync/family/family_space.dart';
+import '../sync/family/family_sync.dart';
+import '../sync/family/relay_transport.dart' show RelayQuotaExceeded;
+import '../sync/family/space_relay.dart' show RelayRefused;
 import '../sync/files.dart';
+import 'family_screens.dart' show FamilyContext;
 import '../sync/mode.dart';
 import '../sync/server_address.dart';
 import '../sync/server_connection.dart';
@@ -137,9 +147,187 @@ class AppState extends ChangeNotifier {
     this.lookupPoll = const Duration(seconds: 2),
     this.signInCallbacks,
     this.syncDelay = const Duration(seconds: 2),
-  });
+    Crypto Function()? crypto,
+    this._relayClients,
+    InstallMark? installMark,
+  }) : _cryptoOf = crypto ?? SodiumCrypto.new,
+       installMark = installMark ?? MemoryInstallMark();
 
   final Repository repository;
+
+  // ---------- the second way: a family on a relay (lot 6e3) ----------
+
+  final Crypto Function() _cryptoOf;
+  Crypto? _crypto;
+
+  /// The keys of this phone (libsodium), made at the first use.
+  Crypto get crypto => _crypto ??= _cryptoOf();
+
+  RelayClients? _relayClients;
+
+  /// The clients of the relay: one per relay and identity.
+  RelayClients get relayClients =>
+      _relayClients ??= HttpRelayClients(crypto, serverHttp);
+
+  /// The mark of this install in the app's files, which tells the keys of
+  /// this install from those an earlier one left in the Keychain.
+  final InstallMark installMark;
+
+  SyncKeyStore get _keyStore => SyncKeyStore(crypto, _store, installMark);
+
+  /// What the screens show of the sync with the family.
+  final familySync = FamilySyncStatus();
+
+  FamilyLink? _family;
+
+  /// Checks that [address] answers as a relay this app speaks to
+  /// (`GET /v1/info`); throws otherwise.
+  Future<void> checkRelay(ServerAddress address) async {
+    final info = await relayClients.info(address);
+    if (!info.speaksV1) throw const RelayNotSpoken();
+  }
+
+  /// What the screens of the family need for the relay at [address]: this
+  /// phone's device id and keys (made at the first call of this install,
+  /// kept in the secure store), and its client of that relay.
+  Future<FamilyContext> familyContext(ServerAddress address) async {
+    final keys = await _keyStore.deviceKeys();
+    final id = unb64(repository.deviceB64, length: 16);
+    return FamilyContext(
+      crypto: crypto,
+      relay: relayClients.of(address, id, keys),
+      relayAddress: address.display,
+      repo: repository,
+      deviceId: id,
+      keys: keys,
+      now: repository.clock.now,
+      relayOf: (id, keys) => relayClients.of(address, id, keys),
+    );
+  }
+
+  /// After a start, a join or a recovery: this phone is in the space of
+  /// [device], on [address]. The way, the relay and the space are stored,
+  /// and a first sync starts.
+  Future<void> enterFamily(ServerAddress address, FamilyDevice device) async {
+    final context = await familyContext(address);
+    await repository.setFamily(
+      relayAddress: address.display,
+      space: b64(device.space),
+    );
+    await repository.setSyncMode(SyncMode.relay);
+    _family = _linkOf(context, address, device.space)..attach(device);
+    familySync.reset();
+    await refresh();
+    unawaited(syncWithFamily());
+  }
+
+  FamilyLink _linkOf(
+    FamilyContext context,
+    ServerAddress address,
+    Uint8List space,
+  ) => FamilyLink(
+    crypto: crypto,
+    clients: relayClients,
+    repository: repository,
+    keyStore: _keyStore,
+    address: address,
+    space: space,
+    deviceId: context.deviceId,
+    keys: context.keys,
+    now: repository.clock.now,
+    thumbnailer: thumbnailer,
+  );
+
+  /// The family of this phone as stored; `null` outside the second way.
+  Future<FamilyLink?> familyLink() async {
+    if (_family case final link?) return link;
+    if (await repository.storedSyncMode() != SyncMode.relay) return null;
+    final address = ServerAddress.stored(await repository.relayAddress());
+    final space = await repository.familySpace();
+    if (address == null || space == null) return null;
+    final context = await familyContext(address);
+    return _family = _linkOf(context, address, unb64(space, length: 16));
+  }
+
+  /// The view of the family space of this phone, read from the relay at
+  /// its first use in a start.
+  Future<FamilyDevice?> familyDevice() async => (await familyLink())?.device();
+
+  Future<FamilySyncResult?>? _familySyncing;
+  bool _familyAgain = false;
+
+  /// One round with the relay of the family: at the opening, when the app
+  /// comes back to the front, [syncDelay] after the last change made on the
+  /// phone, and from "Sync now". Only in the foreground: nothing runs when
+  /// the app is in the background (lot 6e4). One round at a time; asked
+  /// while one runs, another follows it. What stopped it is kept in
+  /// [familySync] for the screens.
+  Future<FamilySyncResult?> syncWithFamily() async {
+    if (_familySyncing case final running?) {
+      _familyAgain = true;
+      return running;
+    }
+    final done = Completer<FamilySyncResult?>();
+    _familySyncing = done.future;
+    FamilySyncResult? result;
+    try {
+      do {
+        _familyAgain = false;
+        result = await _familyRound();
+      } while (_familyAgain);
+    } finally {
+      done.complete(result);
+      _familySyncing = null;
+      await refresh();
+    }
+    return result;
+  }
+
+  Future<FamilySyncResult?> _familyRound() async {
+    final status = familySync;
+    status.running = true;
+    notifyListeners();
+    try {
+      final link = await familyLink();
+      if (link == null) return null;
+      final result = await (await link.sync()).syncNow();
+      status
+        ..unreachable = false
+        ..failed = false
+        ..removed = false
+        ..pausedFor = result.pausedFor
+        ..quotaFull = result.snapshotRefused == 'too_large';
+      if (result.pausedFor == null) status.lastSync = repository.clock.now();
+      return result;
+    } on RelayQuotaExceeded {
+      status.quotaFull = true;
+      return null;
+    } on RelayRefused catch (e) {
+      // A relay down for a moment (`503`) is out of reach as no network is.
+      if (e.code == 'unavailable') {
+        status.unreachable = true;
+      } else {
+        status.failed = true;
+      }
+      return null;
+    } on ServerHttpException {
+      status.unreachable = true;
+      return null;
+    } on FormatRejected catch (e) {
+      // The log no longer holds this phone: it was removed from the family.
+      if (e.reason == 'this phone is not in the log') {
+        status.removed = true;
+      } else {
+        status.failed = true;
+      }
+      return null;
+    } on Object {
+      status.failed = true;
+      return null;
+    } finally {
+      status.running = false;
+    }
+  }
 
   /// The camera and the gallery; `null` where there are none (tests).
   final PhotoSource? photoSource;
@@ -570,6 +758,12 @@ class AppState extends ChangeNotifier {
   /// address is needed: [syncWithServer] from the screens still tries, but
   /// for a stopped access, which waits for a new sign-in).
   void syncSoon() {
+    if (syncMode == SyncMode.relay) {
+      // Grouped: a burst of changes (typing) asks for one round.
+      _syncSoon?.cancel();
+      _syncSoon = Timer(syncDelay, syncWithFamily);
+      return;
+    }
     if (syncMode != SyncMode.server || serverSync.stoppedForGood) return;
     _syncSoon?.cancel();
     _syncSoon = Timer(syncDelay, syncWithServer);
@@ -577,21 +771,27 @@ class AppState extends ChangeNotifier {
 
   /// The app comes back to the front: a sync, at once.
   Future<void> resumed() async {
+    if (syncMode == SyncMode.relay) {
+      _syncSoon?.cancel();
+      await syncWithFamily();
+      return;
+    }
     if (syncMode != SyncMode.server || serverSync.stoppedForGood) return;
     _syncSoon?.cancel();
     await syncWithServer();
   }
 
   /// The opening of the app: the homes, the reminder tapped, then a sync in
-  /// the third way.
+  /// the second or the third way.
   Future<void> open({String? firstHomeName}) async {
     await refresh(firstHomeName: firstHomeName);
     await openLaunchReminder();
     if (syncMode == SyncMode.server) await syncWithServer();
+    if (syncMode == SyncMode.relay) await syncWithFamily();
   }
 
   void _watchLocalWrites() {
-    if (syncMode == SyncMode.server) {
+    if (syncMode == SyncMode.server || syncMode == SyncMode.relay) {
       _localWrites ??= repository.localWrites.listen((_) => syncSoon());
     } else {
       _localWrites?.cancel();
@@ -617,7 +817,11 @@ class AppState extends ChangeNotifier {
   /// not done is tried at once, with no wait, the refused ones too.
   Future<void> retryFiles() async {
     await repository.retryFiles();
-    await syncWithServer();
+    if (syncMode == SyncMode.relay) {
+      await syncWithFamily();
+    } else {
+      await syncWithServer();
+    }
   }
 
   /// Drops the refused change [id]: it is no longer sent, and a sync at once
@@ -850,6 +1054,37 @@ class ServerSyncStatus {
     failed = false;
     notices = const [];
     refused = const [];
+  }
+}
+
+/// The sync with the relay of the family as the screens show it (lot 6e3).
+class FamilySyncStatus {
+  bool running = false;
+  DateTime? lastSync;
+
+  /// The relay could not be reached, or was down for a moment.
+  bool unreachable = false;
+
+  /// The space is full: the relay refused data for its quota.
+  bool quotaFull = false;
+
+  /// The relay asked to wait this long before the next round.
+  Duration? pausedFor;
+
+  /// This phone is no longer in the family (another phone removed it).
+  bool removed = false;
+
+  /// The last round failed for another reason.
+  bool failed = false;
+
+  void reset() {
+    running = false;
+    lastSync = null;
+    unreachable = false;
+    quotaFull = false;
+    pausedFor = null;
+    removed = false;
+    failed = false;
   }
 }
 

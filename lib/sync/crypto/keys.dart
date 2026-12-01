@@ -157,9 +157,54 @@ class SyncKeyStore {
   /// Deletes every key of sync of this phone.
   Future<void> forget() => _forgetKeys();
 
+  static const blobKeysKey = 'sync_blob_keys';
+
+  /// The keys and sizes of the blobs of the relay way, by the `file` of
+  /// their reference, as text pairs (`b64` key, size) (lot 6e3): kept in
+  /// the secure store with the other keys, bound to this install as they
+  /// are, and gone with them.
+  Future<Map<String, (String, int)>> blobSecrets() async {
+    final install = await _install();
+    final bytes = await store.read(blobKeysKey);
+    if (bytes == null || bytes.length < 17 || bytes[0] != 1) return {};
+    if (!sameBytes(bytes.sublist(1, 17), install)) return {};
+    try {
+      final decoded = jsonDecode(utf8.decode(bytes.sublist(17)));
+      return {
+        for (final MapEntry(:key, :value)
+            in (decoded as Map<String, Object?>).entries)
+          key: switch (value) {
+            [final String k, final int size] => (k, size),
+            _ => throw const FormatException(),
+          },
+      };
+    } on Object {
+      return {};
+    }
+  }
+
+  /// Writes every blob secret of [all] at once.
+  Future<void> putBlobSecrets(Map<String, (String, int)> all) async {
+    final install = await _install();
+    await store.write(
+      blobKeysKey,
+      concat([
+        [1],
+        install,
+        utf8.encode(
+          jsonEncode({
+            for (final MapEntry(:key, :value) in all.entries)
+              key: [value.$1, value.$2],
+          }),
+        ),
+      ]),
+    );
+  }
+
   Future<void> _forgetKeys() async {
     await store.delete(deviceKeysKey);
     await store.delete(epochKeysKey);
+    await store.delete(blobKeysKey);
   }
 
   Future<Uint8List> _install() async {

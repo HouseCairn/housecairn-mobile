@@ -908,7 +908,26 @@ class Repository {
     if (mode == SyncMode.server && await _setting('server_address') == null) {
       return null;
     }
+    // The second way needs its relay and its space (lot 6e3): without them
+    // no space was started, joined or recovered.
+    if (mode == SyncMode.relay &&
+        (await _setting('relay_address') == null ||
+            await _setting('family_space') == null)) {
+      return null;
+    }
     return mode;
+  }
+
+  /// The address of the relay of the family, in the second way (lot 6e3).
+  Future<String?> relayAddress() => _setting('relay_address');
+
+  /// The id of the family space this phone is in (`b64`), in the second way.
+  Future<String?> familySpace() => _setting('family_space');
+
+  /// Keeps the relay and the space of the family; `null` forgets them.
+  Future<void> setFamily({String? relayAddress, String? space}) async {
+    await _setSetting('relay_address', relayAddress);
+    await _setSetting('family_space', space);
   }
 
   /// The way the phone is used: alone when none is written

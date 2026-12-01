@@ -2,6 +2,9 @@
 
 import 'dart:typed_data';
 
+import '../crypto/keys.dart';
+import '../crypto/wire.dart';
+
 /// What a phone of the relay way must know to fetch and open the blob of a
 /// file (docs/protocol.md section 2.9): its own key and the true size of
 /// the file, both carried in the file reference of a signed batch.
@@ -18,6 +21,40 @@ abstract interface class BlobKeys {
   Future<BlobSecret?> of(String file);
 
   Future<void> keep(String file, BlobSecret secret);
+}
+
+/// The blob keys of the app (lot 6e3): in the secure store, through
+/// [SyncKeyStore], so that a restart of the app still opens the photos it
+/// sent or read. Read once, then kept in memory too; each new key writes
+/// the whole set again.
+class StoredBlobKeys implements BlobKeys {
+  StoredBlobKeys(this.keys);
+
+  final SyncKeyStore keys;
+  Map<String, (String, int)>? _all;
+
+  Future<Map<String, (String, int)>> _read() async =>
+      _all ??= await keys.blobSecrets();
+
+  @override
+  Future<BlobSecret?> of(String file) async {
+    final found = (await _read())[file];
+    if (found == null) return null;
+    try {
+      return (key: unb64(found.$1), size: found.$2);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> keep(String file, BlobSecret secret) async {
+    final all = await _read();
+    final value = (b64(secret.key), secret.size);
+    if (all[file] == value) return;
+    all[file] = value;
+    await keys.putBlobSecrets(all);
+  }
 }
 
 class MemoryBlobKeys implements BlobKeys {

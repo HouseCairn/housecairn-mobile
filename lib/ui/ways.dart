@@ -18,6 +18,7 @@ import '../sync/transport.dart';
 import 'server_screens.dart';
 import 'server_sync.dart';
 import 'barcode_field.dart' show BarcodeLookupRow;
+import 'family_setup.dart';
 import 'state.dart';
 
 /// The words of one way to use the app (docs/adr/0010), from the ARB files.
@@ -103,7 +104,7 @@ class _WaysScreenState extends State<WaysScreen> {
                       key: Key('way-${way.name}'),
                       way: way,
                       selected: way == _selected,
-                      onTap: wayAvailable(way)
+                      onTap: wayAtFirstStart(way)
                           ? () => setState(() => _selected = way)
                           : null,
                     ),
@@ -340,6 +341,16 @@ class WaysRows extends StatelessWidget {
         ],
       );
     }
+    if (inUse == SyncMode.relay) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const FamilySettingsRows(),
+          const SizedBox(height: HcSpace.s3),
+          rows,
+        ],
+      );
+    }
     if (inUse != SyncMode.server) return rows;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -356,7 +367,32 @@ class WaysRows extends StatelessWidget {
     AppState state,
     SyncMode to,
   ) async {
+    if (to == SyncMode.relay) {
+      final l10n = AppLocalizations.of(context);
+      if (state.syncMode != SyncMode.alone) {
+        // One way at a time (docs/adr/0010): through the first way.
+        await _tell(
+          context,
+          l10n.wayFamilyTitle,
+          l10n.familyLeaveOtherWayFirst,
+        );
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const RelayAddressScreen()),
+      );
+      return;
+    }
     if (to == SyncMode.server) {
+      if (state.syncMode == SyncMode.relay) {
+        final l10n = AppLocalizations.of(context);
+        await _tell(
+          context,
+          l10n.wayServerTitle,
+          l10n.familyLeaveOtherWayFirst,
+        );
+        return;
+      }
       if (!state.canMoveToServer) {
         final l10n = AppLocalizations.of(context);
         await _tell(context, l10n.wayServerTitle, l10n.wayMoveToServerLater);

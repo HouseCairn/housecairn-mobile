@@ -39,10 +39,16 @@ class FamilyContext {
     required this.deviceId,
     required this.keys,
     required this.now,
+    this.relayOf,
   });
 
   final Crypto crypto;
   final SpaceRelay relay;
+
+  /// The client of the relay for another identity (the recovery member
+  /// during a recovery): over HTTP each holds the token of its own device.
+  /// `null` uses [relay] (the in-memory relay of the tests).
+  final SpaceRelay Function(Uint8List id, DeviceKeys keys)? relayOf;
   final String relayAddress;
   final Repository repo;
   final Uint8List deviceId;
@@ -760,6 +766,7 @@ class _RecoverFamilyScreenState extends State<RecoverFamilyScreen> {
         id: f.deviceId,
         keys: f.keys,
         now: f.now,
+        relayOf: f.relayOf,
       );
       await f.keepOwnMember(device);
       widget.onRecovered(device);
