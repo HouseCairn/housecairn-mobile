@@ -52,6 +52,9 @@ dependencies:
   sodium: 4.1.2+1
   # Unicode NFC of the backup passphrase (docs/protocol.md section 5).
   unorm_dart: 0.3.3
+  # The ZIP inside the backup file (docs/protocol.md section 5, lot 5b2c),
+  # already in the app through `image`.
+  archive: 4.7.1
 
 dev_dependencies:
   flutter_test:

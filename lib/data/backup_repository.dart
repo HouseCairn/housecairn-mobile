@@ -1,0 +1,584 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+part of 'repository.dart';
+
+/// The plaintext of a backup file (docs/protocol.md section 5), read and
+/// checked by [BackupContents.read] before anything is written: the
+/// manifest, the rows by app, and the files by blob id.
+class BackupContents {
+  const BackupContents._({
+    required this.manifest,
+    required this.rows,
+    required this.files,
+  });
+
+  /// `format` of the manifest.
+  static const format = 'housecairn-mobile-backup';
+
+  /// `version` of the manifest.
+  static const version = 1;
+
+  /// The most entries a file may hold, and the most bytes of one entry: a
+  /// file of a row is at most 20 MiB (section 2.9), the rows of one app at
+  /// most 64 MiB. A backup above these is refused before any entry is read.
+  static const maxEntries = 100000;
+  static const maxFileBytes = 20 * 1024 * 1024;
+  static const maxDataBytes = 64 * 1024 * 1024;
+
+  static final _dataName = RegExp(r'^data/[a-z_]{1,32}\.json$');
+  static final _fileName = RegExp(r'^files/[0-9A-Za-z_-]{1,64}$');
+
+  final Map<String, Object?> manifest;
+  final List<SnapshotRow> rows;
+  final Map<String, Uint8List> files;
+
+  /// The homes of the file, as the manifest lists them: id, name and whether
+  /// it is archived.
+  List<({String id, String name, bool archived})> get homes => [
+    for (final h in (manifest['homes']! as List).cast<Map<String, Object?>>())
+      (
+        id: h['id']! as String,
+        name: h['name']! as String,
+        archived: h['archived']! as bool,
+      ),
+  ];
+
+  /// Reads [zip], the plaintext of a backup file: every entry is named as
+  /// section 5 says, of the size and SHA-256 its manifest gives, none
+  /// missing and none more; each row is of the snapshot's form. Throws
+  /// [FormatRejected] otherwise. Reads only: nothing is written.
+  static BackupContents read(Uint8List zip) {
+    final Archive archive;
+    try {
+      archive = ZipDecoder().decodeBytes(zip, verify: true);
+    } on Object {
+      throw const FormatRejected('backup is not a ZIP');
+    }
+    if (archive.length > maxEntries) {
+      throw const FormatRejected('backup has too many entries');
+    }
+    final entries = <String, Uint8List>{};
+    for (final entry in archive) {
+      final name = entry.name;
+      if (!entry.isFile) continue;
+      final limit = name == 'manifest.json' || _dataName.hasMatch(name)
+          ? maxDataBytes
+          : _fileName.hasMatch(name)
+          ? maxFileBytes
+          : throw FormatRejected('backup entry $name');
+      if (entry.size > limit) throw FormatRejected('backup entry $name size');
+      if (entries.containsKey(name)) {
+        throw FormatRejected('backup entry $name twice');
+      }
+      final Uint8List bytes;
+      try {
+        bytes = entry.readBytes() ?? Uint8List(0);
+      } on Object {
+        throw FormatRejected('backup entry $name unreadable');
+      }
+      if (bytes.length > limit) {
+        throw FormatRejected('backup entry $name size');
+      }
+      entries[name] = bytes;
+    }
+    final manifestBytes = entries.remove('manifest.json');
+    if (manifestBytes == null) throw const FormatRejected('backup manifest');
+    final manifest = _json(manifestBytes, 'manifest.json');
+    if (manifest is! Map<String, Object?> ||
+        manifest['format'] != format ||
+        manifest['version'] != version ||
+        manifest['homes'] is! List ||
+        manifest['entries'] is! Map) {
+      throw const FormatRejected('backup manifest');
+    }
+    for (final h in manifest['homes']! as List) {
+      if (h is! Map ||
+          h['id'] is! String ||
+          h['name'] is! String ||
+          h['archived'] is! bool) {
+        throw const FormatRejected('backup manifest homes');
+      }
+    }
+    final listed = (manifest['entries']! as Map).cast<String, Object?>();
+    if (listed.length != entries.length ||
+        !listed.keys.every(entries.containsKey)) {
+      throw const FormatRejected('backup entries do not match the manifest');
+    }
+    for (final MapEntry(key: name, value: bytes) in entries.entries) {
+      final want = listed[name];
+      if (want is! Map ||
+          want['size'] != bytes.length ||
+          want['sha256'] != sha256Hex(bytes)) {
+        throw FormatRejected('backup entry $name does not match');
+      }
+    }
+    final rows = <SnapshotRow>[];
+    final files = <String, Uint8List>{};
+    for (final MapEntry(key: name, value: bytes) in entries.entries) {
+      if (name.startsWith('files/')) {
+        files[name.substring('files/'.length)] = bytes;
+        continue;
+      }
+      final list = _json(bytes, name);
+      if (list is! List) throw FormatRejected('backup entry $name');
+      for (final row in list) {
+        rows.add(_row(row, name));
+      }
+    }
+    return BackupContents._(manifest: manifest, rows: rows, files: files);
+  }
+
+  /// Opens the backup file [bytes] with [passphrase] and reads it: a wrong
+  /// passphrase throws [WrongPassphrase], a file cut or changed anywhere
+  /// throws [FormatRejected]. Nothing is written; the import comes after.
+  static BackupContents open(
+    Crypto crypto,
+    Uint8List bytes, {
+    required String passphrase,
+    required ({int ops, int mem}) maxLimits,
+  }) => read(
+    Backup.open(
+      crypto,
+      bytes,
+      passphrase: passphrase,
+      maxOps: maxLimits.ops,
+      maxMem: maxLimits.mem,
+    ),
+  );
+
+  /// The backup file of [plaintext] under [passphrase], with [limits]
+  /// (libsodium's `MODERATE` in the app).
+  static Uint8List seal(
+    Crypto crypto,
+    Uint8List plaintext, {
+    required String passphrase,
+    required ({int ops, int mem}) limits,
+  }) => Backup.encode(
+    crypto,
+    passphrase: passphrase,
+    plaintext: plaintext,
+    opsLimit: limits.ops,
+    memLimit: limits.mem,
+  );
+
+  static Object? _json(Uint8List bytes, String name) {
+    try {
+      return jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      throw FormatRejected('backup entry $name is not JSON');
+    }
+  }
+
+  static final _hlc = RegExp(r'^[0-9a-f]{16}$');
+
+  static SnapshotRow _row(Object? row, String name) {
+    if (row is! Map ||
+        row['t'] is! String ||
+        row['id'] is! String ||
+        (row['h'] != null && row['h'] is! String) ||
+        row['f'] is! Map) {
+      throw FormatRejected('backup row in $name');
+    }
+    final fields = <String, List<Object?>>{};
+    for (final MapEntry(:key, :value) in (row['f']! as Map).entries) {
+      if (key is! String ||
+          value is! List ||
+          value.length != 3 ||
+          value[1] is! String ||
+          !_hlc.hasMatch(value[1] as String) ||
+          value[2] is! String) {
+        throw FormatRejected('backup field in $name');
+      }
+      try {
+        unb64(value[2] as String);
+        if (row['id'] case final String id) uuidBytes(id);
+        if (row['h'] case final String h) uuidBytes(h);
+      } on Object {
+        throw FormatRejected('backup row in $name');
+      }
+      fields[key] = List<Object?>.of(value);
+    }
+    return SnapshotRow(
+      type: row['t']! as String,
+      home: row['h'] as String?,
+      id: row['id']! as String,
+      fields: fields,
+    );
+  }
+}
+
+/// A restore refused because this phone holds (or purged) [homes] of the
+/// file: nothing was written; each may be imported as a copy.
+class HomesAlreadyHere implements Exception {
+  const HomesAlreadyHere(this.homes);
+
+  final List<String> homes;
+
+  @override
+  String toString() => 'HomesAlreadyHere(${homes.length})';
+}
+
+/// The encrypted export and its import (docs/protocol.md section 5, lot
+/// 5b2c): every home of this phone, its rows with their clocks, tombstones
+/// included, the `family.*` rows, and the file of each row that holds one.
+/// The example home of the guide is never in it (web ADR 0084), nor what
+/// stays on this phone only (labels, ticks of the guide, settings, the
+/// state of a server).
+extension BackupRepository on Repository {
+  /// The ZIP of section 5, the plaintext that `Backup.encode` encrypts.
+  /// [appVersion] and the instant of the clock go in the manifest.
+  Future<Uint8List> exportPlaintext({required String appVersion}) async {
+    final snap = await snapshot();
+    final byApp = <String, List<Map<String, Object?>>>{};
+    for (final row in snap.rows) {
+      (byApp[row.type.split('.').first] ??= []).add(row.toJson());
+    }
+    final files = <String, Uint8List>{};
+    for (final row in snap.rows) {
+      final table = tableOfEntity[row.type];
+      final column = fileHolders[table];
+      final home = row.home;
+      if (column == null || home == null) continue;
+      final text = row.fields[column]?[0];
+      if (text is! String) continue;
+      final ref = FileReference.parse(text, rowId: row.id);
+      if (ref == null ||
+          !BackupContents._fileName.hasMatch('files/${ref.file}')) {
+        continue;
+      }
+      final file = fileOfRow(table!, home, row.id);
+      if (file.existsSync()) files[ref.file] = file.readAsBytesSync();
+    }
+    final entries = <String, Uint8List>{
+      for (final app in byApp.keys.toList()..sort())
+        'data/$app.json': Uint8List.fromList(
+          utf8.encode(jsonEncode(byApp[app])),
+        ),
+      for (final id in files.keys.toList()..sort()) 'files/$id': files[id]!,
+    };
+    final homes =
+        await (db.select(db.homes)
+              ..where((h) => h.isExample.equals(false))
+              ..orderBy([(h) => OrderingTerm.asc(h.name)]))
+            .get();
+    final manifest = {
+      'format': BackupContents.format,
+      'version': BackupContents.version,
+      'app_version': appVersion,
+      'date': clock.now().toUtc().toIso8601String(),
+      'schema': snap.schemaVersion,
+      'homes': [
+        for (final h in homes)
+          {'id': h.id, 'name': h.name, 'archived': h.archivedAt != null},
+      ],
+      'entries': {
+        for (final MapEntry(key: name, value: bytes) in entries.entries)
+          name: {'size': bytes.length, 'sha256': sha256Hex(bytes)},
+      },
+    };
+    final archive = Archive();
+    archive.addFile(
+      ArchiveFile.bytes(
+        'manifest.json',
+        Uint8List.fromList(utf8.encode(jsonEncode(manifest))),
+      ),
+    );
+    for (final MapEntry(key: name, value: bytes) in entries.entries) {
+      archive.addFile(ArchiveFile.bytes(name, bytes));
+    }
+    return Uint8List.fromList(ZipEncoder().encode(archive));
+  }
+
+  /// Restores [contents] on this phone, as it was on the phone the export
+  /// came from: every row with the clocks of the file, tombstones and
+  /// `family.*` rows included, applied by the field rules of sync, and the
+  /// file of each row. Refused with [HomesAlreadyHere], before anything is
+  /// written, when this phone holds or purged a home of the file: that home
+  /// is imported as a copy ([importHomeAsCopy]). One transaction: a failure
+  /// leaves the database as it was, and the files it wrote are removed.
+  Future<void> restoreBackup(BackupContents contents) async {
+    // Nothing of this phone is overwritten: a home of the file that this
+    // phone holds (or purged) is refused, and imported as a copy instead.
+    final present = <String>[];
+    final homeIds = {
+      for (final row in contents.rows)
+        if (row.home != null) row.home!,
+    };
+    for (final home in homeIds.toList()..sort()) {
+      final key = uuidBytes(home);
+      final found = await db
+          .customSelect(
+            'SELECT 1 FROM homes WHERE id = ? UNION ALL '
+            'SELECT 1 FROM purged_homes WHERE home_id = ?',
+            variables: [Variable<Uint8List>(key), Variable<Uint8List>(key)],
+          )
+          .get();
+      if (found.isNotEmpty) present.add(home);
+    }
+    if (present.isNotEmpty) throw HomesAlreadyHere(present);
+    final ops = SyncSnapshot(
+      schemaVersion: schemaVersion,
+      rows: contents.rows,
+    ).operations();
+    final written = <File>[];
+    try {
+      for (final row in contents.rows) {
+        _writeFileOf(row, row.home, row.id, contents, written);
+      }
+      await applyOperations(ops);
+    } on Object {
+      for (final f in written) {
+        if (f.existsSync()) f.deleteSync();
+      }
+      rethrow;
+    }
+  }
+
+  /// Adds the home [homeId] of [contents] as a copy: a new home, named
+  /// [name] (the file's name by default), whose rows are those of the file
+  /// with new ids, written as changes of this phone next to the existing
+  /// homes; nothing of this phone is changed. Deleted rows and fields this
+  /// version does not hold in a column are left out. The deterministic ids
+  /// (docs/adr/0003-sync-protocol.md) are made again from the new ids, and
+  /// every file gets a new id. Returns the id of the new home. One
+  /// transaction, as [restoreBackup].
+  Future<String> importHomeAsCopy(
+    BackupContents contents,
+    String homeId, {
+    String? name,
+  }) async {
+    final rows = [
+      for (final row in contents.rows)
+        if ((row.home == homeId) &&
+            tableOfEntity.containsKey(row.type) &&
+            row.fields['deleted_at']?[0] == null)
+          row,
+    ];
+    if (!rows.any((r) => r.type == 'homes.home' && r.id == homeId)) {
+      throw const Refused(Refusal.notFound);
+    }
+    final newHome = newId();
+    final ids = _copyIds(rows, homeId, newHome);
+    String? mapped(Object? value) =>
+        value is String ? ids[value] ?? value : null;
+    final written = <File>[];
+    try {
+      await db.transaction(() async {
+        // Parents before children, so that a check on read finds them.
+        final order = ['homes', ...homeTables.reversed];
+        rows.sort(
+          (a, b) => order
+              .indexOf(tableOfEntity[a.type]!)
+              .compareTo(order.indexOf(tableOfEntity[b.type]!)),
+        );
+        for (final row in rows) {
+          final table = tableOfEntity[row.type]!;
+          final columns = _columns(table);
+          final id = ids[row.id]!;
+          final fields = <String, Object?>{};
+          for (final MapEntry(key: field, value: cell) in row.fields.entries) {
+            final column = columns[field];
+            if (column == null ||
+                _keyFields.contains(field) ||
+                const {
+                  'created_at',
+                  'deleted_at',
+                  'is_example',
+                }.contains(field)) {
+              continue;
+            }
+            var value = cell[0];
+            if (value == null) {
+              fields[field] = null;
+            } else if (column.type == DriftSqlType.blob) {
+              fields[field] = mapped(value);
+            } else if (instantFields.contains(field)) {
+              fields[field] = Hlc.parse(value as String) >> 16;
+            } else if (fileHolders[table] == field && value is String) {
+              final ref = FileReference.parse(value, rowId: row.id);
+              final bytes = ref == null ? null : contents.files[ref.file];
+              if (ref == null) {
+                fields[field] = value;
+              } else {
+                final copy = FileReference(
+                  file: newId(),
+                  sha256: bytes == null ? ref.sha256 : sha256Hex(bytes),
+                  size: bytes?.length ?? ref.size,
+                  type: ref.type,
+                  width: ref.width,
+                  height: ref.height,
+                );
+                fields[field] = copy.encode();
+                _writeBytes(table, newHome, id, bytes, written);
+              }
+            } else {
+              fields[field] = value;
+            }
+          }
+          if (table == 'homes') {
+            fields['name'] = name ?? fields['name'];
+            await _put(table, id, fields, create: true);
+            continue;
+          }
+          // A required column the file left empty takes its zero value.
+          for (final column in columns.values) {
+            if (!column.$nullable &&
+                column.defaultValue == null &&
+                column.clientDefault == null &&
+                !fields.containsKey(column.$name) &&
+                !{
+                  'id',
+                  'home_id',
+                  'created_at',
+                  'updated_at',
+                }.contains(column.$name)) {
+              fields[column.$name] = column.type == DriftSqlType.blob
+                  ? null
+                  : SyncRepository._zero(column);
+            }
+          }
+          await _put(table, id, fields, homeId: newHome, create: true);
+        }
+      });
+    } on Object {
+      for (final f in written) {
+        if (f.existsSync()) f.deleteSync();
+      }
+      final directory = homeDirectory(newHome);
+      if (directory.existsSync()) directory.deleteSync(recursive: true);
+      rethrow;
+    }
+    return newHome;
+  }
+
+  /// The new id of each row of a copy: random, but the deterministic ids
+  /// made again from the new ids, so that the next change of the same pair
+  /// finds the row (a material of a task, a room of an article, an
+  /// envelope of a year, the occurrence that follows another).
+  Map<String, String> _copyIds(
+    List<SnapshotRow> rows,
+    String oldHome,
+    String newHome,
+  ) {
+    String? field(SnapshotRow r, String name) => r.fields[name]?[0] as String?;
+    // The formula of each kind of deterministic id, given a mapping.
+    String? derived(SnapshotRow r, String home, String? Function(String?) m) {
+      String? v5(String name) => Repository._uuid.v5(home, name);
+      String? pair(String prefix, String a, String b) {
+        final x = m(field(r, a));
+        final y = m(field(r, b));
+        return x == null || y == null ? null : v5('$prefix:$x:$y');
+      }
+
+      switch (r.type) {
+        case 'tasks.taskmaterial':
+          return pair('material', 'task_id', 'article_id');
+        case 'tasks.materialdraw':
+          return pair('draw', 'occurrence_id', 'article_id');
+        case 'stock.article_rooms':
+          return pair('stock.article_rooms', 'article_id', 'room_id');
+        case 'stock.article_compatible_items':
+          return pair(
+            'stock.article_compatible_items',
+            'article_id',
+            'item_id',
+          );
+        case 'projects.project_rooms':
+          return pair('projects.project_rooms', 'project_id', 'room_id');
+        case 'projects.projecttask':
+          final t = m(field(r, 'task_id'));
+          return t == null ? null : v5('projects.projecttask:$t');
+        case 'projects.annualenvelope':
+          final year = r.fields['year']?[0];
+          return year is int && year >= 0 && year <= 9999
+              ? envelopeIdOf(home, year)
+              : null;
+        case 'tasks.occurrence':
+          final f = m(field(r, 'follows'));
+          return f == null ? null : v5('next:$f');
+      }
+      return null;
+    }
+
+    final ids = <String, String>{oldHome: newHome};
+    final deterministic = <SnapshotRow>[];
+    for (final r in rows) {
+      if (r.id == oldHome) continue;
+      if (derived(r, oldHome, (v) => v) == r.id) {
+        deterministic.add(r);
+      } else {
+        ids[r.id] = newId();
+      }
+    }
+    // A chain of occurrences is made again one link after the other.
+    var left = deterministic;
+    while (left.isNotEmpty) {
+      final next = <SnapshotRow>[];
+      for (final r in left) {
+        var waiting = false;
+        final id = derived(r, newHome, (v) {
+          if (v == null) return null;
+          final known = ids[v];
+          if (known != null) return known;
+          if (left.any((o) => o.id == v)) waiting = true;
+          return v;
+        });
+        if (waiting) {
+          next.add(r);
+        } else {
+          ids[r.id] = id ?? newId();
+        }
+      }
+      if (next.length == left.length) {
+        for (final r in next) {
+          ids[r.id] = newId();
+        }
+        break;
+      }
+      left = next;
+    }
+    return ids;
+  }
+
+  void _writeFileOf(
+    SnapshotRow row,
+    String? home,
+    String id,
+    BackupContents contents,
+    List<File> written,
+  ) {
+    final table = tableOfEntity[row.type];
+    final column = fileHolders[table];
+    if (column == null || home == null) return;
+    final text = row.fields[column]?[0];
+    if (text is! String) return;
+    final ref = FileReference.parse(text, rowId: row.id);
+    if (ref == null) return;
+    _writeBytes(table!, home, id, contents.files[ref.file], written);
+  }
+
+  void _writeBytes(
+    String table,
+    String home,
+    String id,
+    Uint8List? bytes,
+    List<File> written,
+  ) {
+    if (bytes == null) return;
+    final file = fileOfRow(table, home, id);
+    if (file.existsSync()) return;
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(bytes, flush: true);
+    written.add(file);
+    if (table == 'photos') {
+      final thumb = thumbnailOfRow(home, id);
+      if (!thumb.existsSync()) {
+        final small = makeThumbnail(bytes);
+        if (small != null) {
+          thumb.writeAsBytesSync(small, flush: true);
+          written.add(thumb);
+        }
+      }
+    }
+  }
+}

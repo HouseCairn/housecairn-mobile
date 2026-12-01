@@ -404,10 +404,12 @@ final _uuidText = RegExp(
 
 /// Moves the fields of members kept in `extra` to their columns (schema
 /// 14), as [moveCostFieldsOutOfExtra] does: their clocks are in
-/// `field_clock` already, nothing is logged. A value that is neither a
-/// UUID in its canonical text form (8-4-4-4-12 hexadecimal digits, any
-/// version, the nil UUID included: the pattern checks neither version nor
-/// variant) nor `null` stays in `extra`. The key leaves `extra` only when
+/// `field_clock` already, nothing is logged. A value moves when it is
+/// `null`, or a UUID in its canonical text form (8-4-4-4-12 hexadecimal
+/// digits) that `uuidBytes` reads: `Uuid.parse` of package uuid 4.6 in its
+/// strict mode (RFC 4122) takes the nil UUID, the max UUID and versions 0
+/// to 8 of the RFC 4122 variant only. Any other value, another variant or
+/// version included, stays in `extra`. The key leaves `extra` only when
 /// the UPDATE reached a row: an `extra` row with no row of its own in
 /// `tasks` or `occurrences` keeps its value.
 Future<void> moveMemberFieldsOutOfExtra(GeneratedDatabase db) async {

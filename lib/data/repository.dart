@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:archive/archive.dart';
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -27,6 +28,9 @@ import '../domain/reminders.dart';
 import '../domain/search.dart';
 import '../domain/stock.dart' as stock;
 import '../domain/warranty.dart' as warranty;
+import '../core/crypto.dart' show Crypto;
+import '../sync/crypto/backup.dart' show Backup;
+import '../sync/crypto/wire.dart' show FormatRejected;
 import '../sync/mode.dart';
 import '../sync/operation.dart';
 import '../sync/server_sign_in.dart';
@@ -35,6 +39,7 @@ import '../sync/transport.dart';
 import 'database.dart';
 
 part 'attachment_repository.dart';
+part 'backup_repository.dart';
 part 'budget_repository.dart';
 part 'file_repository.dart';
 part 'guide_repository.dart';
@@ -2235,6 +2240,9 @@ class Repository {
     if (on != null && on > today) throw const Refused(Refusal.futureDate);
     _checkDate(on);
     final closedOn = on ?? today;
+    // Who did it: the member of this phone, when it has one (lot 5b2c);
+    // without a family nobody, and the field is not written.
+    final by = status == 'done' ? await ownMember() : null;
     String? nextId;
     var short = const <Shortage>[];
     await db.transaction(() async {
@@ -2243,6 +2251,7 @@ class Repository {
         'status': status,
         if (status == 'done') 'completed_on': closedOn,
         if (status == 'done') 'completion_note': note,
+        'completed_by_id': ?by,
       });
       // Done takes the materials of the task from the stock, in the same
       // transaction (`tasks/services.py:558`); a skip takes nothing.
@@ -2352,6 +2361,7 @@ class Repository {
         'completed_on': null,
         'actual_cost': null,
         'completion_note': '',
+        if (found.completedById != null) 'completed_by_id': null,
       });
     });
   }

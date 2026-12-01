@@ -129,8 +129,10 @@ it. In the third way the server asks them, never the phone.
 
 A QR code from an unknown source points to an attacker's relay: the app shows the relay address
 and the inviter's member name before joining, and joining moves no local data to the new space.
-An imported backup is parsed with size limits per entry, checked against its manifest, and
-restored as a copy; it never runs code.
+An imported backup is parsed with size limits per entry and checked against its manifest
+before anything is written; it is restored only on a phone that holds none of its homes, else a
+home goes in as a copy with new ids, so it never overwrites a row of the phone; it never runs
+code.
 
 ### A member of the family
 

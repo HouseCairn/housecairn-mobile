@@ -206,8 +206,10 @@ Schema 14 (lot 5b2b) adds two nullable references to a `family.member` row:
 `tasks.assignee_id` and `occurrences.completed_by_id`. Every row already there is assigned to
 nobody. The guided step from schema 13 adds the columns and moves a value another phone sent
 before this build, kept in `extra`, to its column when it is a UUID in its canonical text form
-(8-4-4-4-12 hexadecimal digits, any version, the nil UUID included: the pattern checks neither
-version nor variant); its clock was in `field_clock` already. The key leaves `extra` only when
+(8-4-4-4-12 hexadecimal digits) that `uuidBytes` reads: `Uuid.parse` of package uuid 4.6, in its
+strict mode (RFC 4122), takes the nil UUID, the max UUID and versions 0 to 8 of the RFC 4122
+variant only; any other value, another variant or version included, stays in `extra`. Its clock
+was in `field_clock` already. The key leaves `extra` only when
 a row of `tasks` or `occurrences` took the value: an `extra` row with no row of its own keeps it
 (`test/drift/housecairn/migration_test.dart`). The `family.member` rows
 stay whole in `extra`, as since schema 6: they are family-wide, have no home, and are read by

@@ -609,6 +609,27 @@ tombstones included; `family.member` and `family.settings` without `h`) and
 last one tagged `FINAL`; no chunk has additional data (the salt and the limits are bound to the
 key that opens them).
 
+The ZIP as lot 5b2c writes and reads it (`lib/data/backup_repository.dart`; vector
+`backup_content`, made by Python's `zipfile`):
+
+- `manifest.json`: `{"format": "housecairn-mobile-backup", "version": 1, "app_version",
+  "date"` (ISO 8601, UTC)`, "schema"` (the `sv` of the app)`, "homes": [{"id", "name",
+  "archived"}], "entries": {"<name>": {"size", "sha256"}}}`; `entries` names every other entry
+  of the ZIP, no more and no less.
+- `data/<app>.json`: a JSON list of rows in the form of the snapshot (section 2.4):
+  `{"t", "h", "id", "f": {"<field>": [value, hlc, device b64]}}`, `<app>` the part of `t`
+  before the dot (`homes`, `rooms`, `tasks`, `stock`, `projects`, `reports`, `family`).
+- `files/<blob id>`: `<blob id>` is the `file` of the reference (section 2.9).
+- A reader refuses the whole file, before writing anything, when an entry is named otherwise,
+  appears twice, is larger than its limit (20 MiB for a file, 64 MiB for the rest), or differs
+  from the size or SHA-256 the manifest gives, and when a row or a field is not of the form above.
+
+Import: a **restore** writes every row with its clocks, as on the phone the export came from;
+it is refused, with nothing written, when the phone holds or purged one of the file's homes.
+An **import as a copy** adds one home of the file with new ids next to the existing ones: its
+live rows only, written as changes of the importing phone, the deterministic ids (ADR 0003)
+made again from the new ids, and a new `file` id for each file. Both run in one transaction.
+
 The passphrase is prepared before `pwhash` as the `OpaqueString` profile of RFC 8265
 (section 4.2) does for a password: every non-ASCII space (Unicode general category `Zs`) is
 mapped to U+0020, then the text is normalized to Unicode NFC; `passphrase` is the UTF-8 bytes
