@@ -3741,4 +3741,118 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recoveryCodeInvalid =>
       'Ce code n\'est pas valide. Vérifiez chaque caractère.';
+
+  @override
+  String get recoveryCodeWarning =>
+      'Ne le gardez pas dans vos photos ni dans le presse-papiers : une capture ou une copie peut être lue par d\'autres applications ou partir dans une sauvegarde en ligne.';
+
+  @override
+  String get whoAreYouTitle => 'Qui êtes-vous ?';
+
+  @override
+  String get whoAreYouHelp =>
+      'Choisissez votre nom. Ce que vous marquez fait sur ce téléphone l\'affiche.';
+
+  @override
+  String get whoAreYouNewLabel => 'Ou ajoutez-vous, prénom';
+
+  @override
+  String get whoAreYouAdd => 'M\'ajouter';
+
+  @override
+  String get whoAreYouNameRequired => 'Saisissez un prénom.';
+
+  @override
+  String get whoAreYouNameTooLong => 'Ce nom est trop long.';
+
+  @override
+  String get backupExportTitle => 'Exporter';
+
+  @override
+  String get backupExportHelp =>
+      'Le fichier contient tous les logements de ce téléphone, avec leurs photos et fichiers, chiffrés par une phrase de passe. Sans elle, personne ne peut l\'ouvrir, pas même vous.';
+
+  @override
+  String get backupPassphraseLabel => 'Phrase de passe';
+
+  @override
+  String get backupPassphraseAgainLabel => 'Phrase de passe, à nouveau';
+
+  @override
+  String get backupExportGo => 'Exporter et partager';
+
+  @override
+  String get backupWorking => 'En cours, cela prend quelques secondes.';
+
+  @override
+  String get backupExportDone =>
+      'Le fichier est prêt. Gardez-le ailleurs que sur ce téléphone.';
+
+  @override
+  String get backupPassphraseRequired => 'Saisissez une phrase de passe.';
+
+  @override
+  String get backupPassphrasesDiffer => 'Les deux phrases de passe diffèrent.';
+
+  @override
+  String get backupExportFailed =>
+      'L\'export n\'a pas fonctionné. Rien n\'a été partagé.';
+
+  @override
+  String get backupImportTitle => 'Importer';
+
+  @override
+  String get backupImportHelp =>
+      'Choisissez un fichier d\'export de Housecairn, puis saisissez sa phrase de passe.';
+
+  @override
+  String get backupImportPick => 'Choisir le fichier';
+
+  @override
+  String get backupImportPickAnother => 'Choisir un autre fichier';
+
+  @override
+  String get backupImportOpen => 'Ouvrir';
+
+  @override
+  String get backupImportChoose =>
+      'Restaurez tous les logements du fichier, ou ajoutez-en un comme copie à côté des logements de ce téléphone.';
+
+  @override
+  String get backupImportRestore => 'Tout restaurer';
+
+  @override
+  String get backupImportCopy => 'Ajouter comme copie';
+
+  @override
+  String get backupArchived => 'Archivé';
+
+  @override
+  String get backupImportDone => 'L\'import est terminé.';
+
+  @override
+  String get backupWrongPassphrase =>
+      'Cette phrase de passe n\'ouvre pas le fichier.';
+
+  @override
+  String get backupTooNew =>
+      'Ce fichier vient d\'une version plus récente de Housecairn. Mettez l\'application à jour, puis importez-le.';
+
+  @override
+  String get backupHomesAlreadyHere =>
+      'Ce téléphone contient déjà des logements de ce fichier. Rien n\'a été écrit ; ajoutez plutôt un logement comme copie.';
+
+  @override
+  String get backupDamaged =>
+      'Ce fichier est abîmé ou n\'est pas un export de Housecairn.';
+
+  @override
+  String get backupImportFailed =>
+      'L\'import n\'a pas fonctionné. Rien n\'a été écrit.';
+
+  @override
+  String get taskAssignedTo => 'Assignée à';
+
+  @override
+  String get taskAssignedNobody => 'Personne';
 }

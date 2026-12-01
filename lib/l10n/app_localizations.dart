@@ -6079,6 +6079,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code is not valid. Check each character.'**
   String get recoveryCodeInvalid;
+
+  /// Warning under the recovery code, which can still be copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not keep it in your photos or in the clipboard: a screenshot or a copy can be read by other apps or end up in a cloud backup.'**
+  String get recoveryCodeWarning;
+
+  /// Title of the screen where the person picks their member of the family on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Who are you?'**
+  String get whoAreYouTitle;
+
+  /// Help of the screen Who are you.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your name. What you mark done on this phone shows it.'**
+  String get whoAreYouHelp;
+
+  /// Label of the field of a new member of the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Or add yourself, first name'**
+  String get whoAreYouNewLabel;
+
+  /// Button that adds a member of the family and chooses it for this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add me'**
+  String get whoAreYouAdd;
+
+  /// Error when the first name of a new member is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a first name.'**
+  String get whoAreYouNameRequired;
+
+  /// Error when the first name of a new member is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is too long.'**
+  String get whoAreYouNameTooLong;
+
+  /// Title of the screen of the encrypted export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get backupExportTitle;
+
+  /// Help of the export screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds every home of this phone, with its photos and files, encrypted with a passphrase. Without the passphrase nobody can open it, not even you.'**
+  String get backupExportHelp;
+
+  /// Label of the passphrase field of the export and of the import.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get backupPassphraseLabel;
+
+  /// Label of the field where the passphrase of the export is typed a second time.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase again'**
+  String get backupPassphraseAgainLabel;
+
+  /// Button that makes the encrypted file and opens the share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and share'**
+  String get backupExportGo;
+
+  /// Shown while the file is encrypted or opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Working, this takes a few seconds.'**
+  String get backupWorking;
+
+  /// Shown once the export file was handed to the share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is made. Keep it somewhere other than this phone.'**
+  String get backupExportDone;
+
+  /// Error when the passphrase is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a passphrase.'**
+  String get backupPassphraseRequired;
+
+  /// Error when the passphrase typed twice differs.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passphrases differ.'**
+  String get backupPassphrasesDiffer;
+
+  /// Error of the export for any reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The export did not work. Nothing was shared.'**
+  String get backupExportFailed;
+
+  /// Title of the screen of the import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get backupImportTitle;
+
+  /// Help of the import screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an export file of Housecairn, then type its passphrase.'**
+  String get backupImportHelp;
+
+  /// Button that opens the file picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file'**
+  String get backupImportPick;
+
+  /// Button that opens the file picker once a file is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get backupImportPickAnother;
+
+  /// Button that opens the file with the passphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get backupImportOpen;
+
+  /// Help once the file is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore every home of the file, or add one of them as a copy next to the homes of this phone.'**
+  String get backupImportChoose;
+
+  /// Button that restores every home of the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore everything'**
+  String get backupImportRestore;
+
+  /// Button of a home of the file that adds it as a copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as a copy'**
+  String get backupImportCopy;
+
+  /// Pill of an archived home of the file.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get backupArchived;
+
+  /// Shown once the import wrote its rows.
+  ///
+  /// In en, this message translates to:
+  /// **'The import is done.'**
+  String get backupImportDone;
+
+  /// Error when the passphrase of the import is wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This passphrase does not open the file.'**
+  String get backupWrongPassphrase;
+
+  /// Error when the file was made by a newer version of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'This file comes from a newer version of Housecairn. Update the app, then import it.'**
+  String get backupTooNew;
+
+  /// Error when a restore finds homes of the file on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already holds homes of this file. Nothing was written; add a home as a copy instead.'**
+  String get backupHomesAlreadyHere;
+
+  /// Error when the file cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is damaged or is not an export of Housecairn.'**
+  String get backupDamaged;
+
+  /// Error of the import for any other reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The import did not work. Nothing was written.'**
+  String get backupImportFailed;
+
+  /// Heading of the member a task is assigned to.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to'**
+  String get taskAssignedTo;
+
+  /// A task assigned to no member.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get taskAssignedNobody;
 }
 
 class _AppLocalizationsDelegate

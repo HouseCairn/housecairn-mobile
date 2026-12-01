@@ -159,6 +159,8 @@ class _TaskPageState extends State<TaskPage> {
   Map<String, costs.OccurrenceCost> _costs = const {};
   List<ReportRow> _reports = const [];
   budget.TaskBudget? _cost;
+  List<FamilyMember> _members = const [];
+  FamilyMember? _assignee;
   bool _loaded = false;
   int _revision = -1;
 
@@ -197,6 +199,8 @@ class _TaskPageState extends State<TaskPage> {
     final ledger = await repository.ledger(widget.homeId);
     final reports = await repository.reportsOfTask(widget.taskId);
     final real = await repository.costsOf(widget.homeId, all);
+    final members = await repository.members();
+    final assignee = await repository.assigneeOf(widget.taskId);
     if (!mounted) return;
     final closed = all.where((o) => closedStatuses.contains(o.status)).toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -211,6 +215,8 @@ class _TaskPageState extends State<TaskPage> {
       _history = all.where((o) => closedStatuses.contains(o.status)).toList();
       _costs = real;
       _reports = reports;
+      _members = members;
+      _assignee = assignee;
       // A task of a project has its money in the lines of the project.
       _cost = ledger.tasks
           .where((budget.TaskBudget t) => t.task.id == task.id)
@@ -594,6 +600,56 @@ class _TaskPageState extends State<TaskPage> {
     );
   }
 
+  /// Who the task is assigned to, among the members of the family (lot
+  /// 5b2e): hidden without a family (docs/spec.md, "Members and
+  /// assignment"); a tap chooses another member, or nobody.
+  Widget _assignment(AppLocalizations l10n, bool writable) => _section(
+    l10n.taskAssignedTo,
+    HcCardList(
+      children: [
+        HcRow(
+          key: const Key('task-assignee'),
+          title: _assignee?.name ?? l10n.taskAssignedNobody,
+          onTap: writable ? () => _chooseAssignee(l10n) : null,
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _chooseAssignee(AppLocalizations l10n) async {
+    final state = AppScope.of(context);
+    const nobody = '';
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              key: const Key('assignee-nobody'),
+              title: Text(l10n.taskAssignedNobody),
+              selected: _assignee == null,
+              onTap: () => Navigator.of(context).pop(nobody),
+            ),
+            for (final m in _members)
+              ListTile(
+                key: Key('assignee-${m.id}'),
+                title: Text(m.name),
+                selected: _assignee?.id == m.id,
+                onTap: () => Navigator.of(context).pop(m.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    await state.repository.assignTask(
+      widget.taskId,
+      chosen == nobody ? null : chosen,
+    );
+    await state.refresh();
+  }
+
   Widget _section(String heading, Widget body) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [HcSectionHeading(heading), body],
@@ -699,6 +755,7 @@ class _TaskPageState extends State<TaskPage> {
                 _head(l10n, writable),
                 ?_reported(l10n),
                 _when(l10n),
+                if (_members.isNotEmpty) _assignment(l10n, writable),
                 if (task.procedure.trim().isNotEmpty)
                   _section(
                     l10n.taskProcedure,

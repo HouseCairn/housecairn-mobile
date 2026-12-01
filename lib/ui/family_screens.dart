@@ -51,24 +51,162 @@ class FamilyContext {
 
   /// Starts a space with this phone as its admin. Returns the phone and the
   /// recovery code to show once ([RecoveryCodeScreen]). The genesis names
-  /// no member: this phone's member stays unset until one is chosen.
-  Future<(FamilyDevice, RecoveryCode)> start() async {
-    final (device, code) = await FamilyDevice.create(
-      crypto,
-      relay,
-      id: deviceId,
-      keys: keys,
-      now: now,
-    );
-    await repo.setOwnMember(null);
-    return (device, code);
-  }
+  /// no member: a member this phone already chose is kept, and without one
+  /// the person chooses it in [WhoAreYouScreen] ([needsOwnMember]). Nothing
+  /// in `lib` chains the two yet: that comes with the relay client of lot 6.
+  Future<(FamilyDevice, RecoveryCode)> start() =>
+      FamilyDevice.create(crypto, relay, id: deviceId, keys: keys, now: now);
 
   /// Sets the member of this phone to the one its device has in the log
   /// (the `member` of its `add` record), so that what it marks done names
-  /// it (`completed_by_id`).
-  Future<void> keepOwnMember(FamilyDevice device) =>
-      repo.setOwnMember(device.state.device(device.id)?.member);
+  /// it (`completed_by_id`). A device the log names no member for (the
+  /// genesis, a phone added without one, a recovered phone) leaves the
+  /// member of this phone as it is.
+  Future<void> keepOwnMember(FamilyDevice device) async {
+    final member = device.state.device(device.id)?.member;
+    if (member != null) await repo.setOwnMember(member);
+  }
+
+  /// Whether this phone has no member yet, one of the family's. The screen
+  /// ([WhoAreYouScreen]) and this predicate exist; chaining them after
+  /// start, join and recovery comes with the relay client of lot 6, and
+  /// until then `completed_by_id` stays null in real use.
+  Future<bool> needsOwnMember() async => await repo.ownMember() == null;
+}
+
+/// "Who are you?": the person picks their member among those of the
+/// family, or adds one by first name, and that member becomes the member
+/// of this phone ([Repository.setOwnMember]): what this phone marks done
+/// names it. For a phone that has none ([FamilyContext.needsOwnMember]),
+/// after a space is started, joined or recovered; nothing in `lib` shows it
+/// yet (lot 6). [onChosen] gets its id.
+class WhoAreYouScreen extends StatefulWidget {
+  const WhoAreYouScreen({
+    super.key,
+    required this.repo,
+    required this.onChosen,
+  });
+
+  final Repository repo;
+  final void Function(String memberId) onChosen;
+
+  @override
+  State<WhoAreYouScreen> createState() => _WhoAreYouScreenState();
+}
+
+class _WhoAreYouScreenState extends State<WhoAreYouScreen> {
+  final _name = TextEditingController();
+  List<FamilyMember> _members = const [];
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final members = await widget.repo.members();
+    if (mounted) setState(() => _members = members);
+  }
+
+  Future<void> _choose(String id) async {
+    await widget.repo.setOwnMember(id);
+    widget.onChosen(id);
+  }
+
+  /// The member [_add] created and the name it was created for, kept when
+  /// choosing it failed, so that a new try with the same name does not
+  /// create a second one.
+  (String, String)? _created;
+
+  Future<void> _add() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final name = _name.text.trim();
+      var created = _created;
+      if (created == null || created.$2 != name) {
+        created = (await widget.repo.addMember(_name.text), name);
+        _created = created;
+      }
+      await _choose(created.$1);
+    } on Refused catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = e.reason == Refusal.tooLong
+              ? l10n.whoAreYouNameTooLong
+              : l10n.whoAreYouNameRequired,
+        );
+      }
+    } on Object {
+      if (mounted) setState(() => _error = l10n.familyFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.whoAreYouTitle),
+          automaticallyImplyLeading: false,
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(HcSpace.s4),
+            children: [
+              Text(l10n.whoAreYouHelp, style: HcText.body),
+              if (_members.isNotEmpty) ...[
+                const SizedBox(height: HcSpace.s4),
+                HcCardList(
+                  children: [
+                    for (final m in _members)
+                      HcRow(
+                        key: Key('who-member-${m.id}'),
+                        title: m.name,
+                        onTap: _busy ? null : () => _choose(m.id),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: HcSpace.s4),
+              HcField(
+                label: l10n.whoAreYouNewLabel,
+                child: TextField(
+                  key: const Key('who-new-name'),
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  onSubmitted: (_) => _add(),
+                ),
+              ),
+              const SizedBox(height: HcSpace.s3),
+              FilledButton(
+                key: const Key('who-add'),
+                onPressed: _busy ? null : _add,
+                child: Text(l10n.whoAreYouAdd),
+              ),
+              _errorLine(_error),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The words of why a family step failed, without any value of it.
@@ -555,6 +693,14 @@ class RecoveryCodeScreen extends StatelessWidget {
                     style: HcText.cardTitle,
                   ),
                 ),
+              ),
+              const SizedBox(height: HcSpace.s3),
+              // The code may still be selected and copied (a password
+              // manager); the warning says where it must not stay.
+              Text(
+                l10n.recoveryCodeWarning,
+                key: const Key('recovery-code-warning'),
+                style: HcText.body.copyWith(color: HcColors.danger),
               ),
               const SizedBox(height: HcSpace.s4),
               FilledButton(
