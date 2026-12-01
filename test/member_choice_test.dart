@@ -202,18 +202,15 @@ void main() {
     expect(await doneBy(c.phone.repo), sam);
   });
 
-  test('the same first name on two phones makes two distinct members', () async {
+  test('the same first name twice makes two distinct members', () async {
     final first = await a.phone.repo.addMember('Robin');
     final second = await a.phone.repo.addMember('Robin');
     expect(second, isNot(first));
-    expect([for (final m in await a.phone.repo.members()) m.name], [
-      'Robin',
-      'Robin',
-    ]);
+    final names = [for (final m in await a.phone.repo.members()) m.name];
+    expect(names, ['Robin', 'Robin']);
   });
 
-  testWidgets('the screen lists the existing members before the field for a '
-      'new first name', (tester) async {
+  testWidgets('existing members come before the new name', (tester) async {
     await memberArrives(a.phone.repo, sam, 'Sam');
     await tester.pumpWidget(
       app(WhoAreYouScreen(repo: a.phone.repo, onChosen: (_) {})),
