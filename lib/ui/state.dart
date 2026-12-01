@@ -214,6 +214,8 @@ class AppState extends ChangeNotifier {
       relayAddress: address.display,
       space: b64(device.space),
     );
+    // A member chosen in another family is asked again ("Who are you?").
+    await repository.bindOwnMember(b64(device.space));
     await repository.setSyncMode(SyncMode.relay);
     _family = _linkOf(context, address, device.space)..attach(device);
     familySync.reset();
@@ -250,7 +252,9 @@ class AppState extends ChangeNotifier {
   Future<FamilyLink?>? _linking;
 
   Future<FamilyLink?> _readLink() async {
-    if (_leaving || await repository.storedSyncMode() != SyncMode.relay) {
+    if (_leaving ||
+        await repository.storedSyncMode() != SyncMode.relay ||
+        await repository.isLeavingFamily()) {
       return null;
     }
     final address = ServerAddress.stored(await repository.relayAddress());
@@ -314,21 +318,42 @@ class AppState extends ChangeNotifier {
       await _linking?.then<void>((_) {}, onError: (_) {});
       await _familySyncing;
       _family = null;
-      await _keyStore.forget();
-      await repository.forgetFamilySending();
-      await repository.setSyncCursor(null);
-      await repository.forgetFileSync();
-      await repository.setFamily();
-      await repository.setSyncMode(SyncMode.alone);
-      // The old id is in the log of the family left: a new one, so that
-      // this phone can join or recover that family again.
-      await repository.takeNewDevice(secrets: store);
-      recoveryCodeToShow = null;
-      familySync.reset();
+      // Written before anything is forgotten: an app stopped in the middle
+      // ends the leave at its next opening ([open]), so that the phone is
+      // never alone under the device id the family left knows.
+      await repository.markLeavingFamily();
+      await _endLeaving();
     } finally {
       _leaving = false;
     }
     await refresh();
+  }
+
+  /// The steps of [leaveFamily] after the mark, each one harmless to run
+  /// again: the keys, then what the phone kept of the family and the way
+  /// (one transaction), then a new device id, then the mark is cleared.
+  Future<void> _endLeaving() async {
+    await _keyStore.forget();
+    await repository.forgetFamily();
+    // The old id is in the log of the family left: a new one, so that
+    // this phone can join or recover that family again.
+    await repository.takeNewDevice(secrets: store);
+    await repository.doneLeavingFamily();
+    recoveryCodeToShow = null;
+    familySync.reset();
+  }
+
+  /// Ends a leave of the family that an earlier run of the app started and
+  /// did not end (stopped in the middle of [leaveFamily]).
+  Future<void> _resumeLeaving() async {
+    if (!await repository.isLeavingFamily()) return;
+    _leaving = true;
+    _family = null;
+    try {
+      await _endLeaving();
+    } finally {
+      _leaving = false;
+    }
   }
 
   /// Set while [leaveFamily] runs: the family is not read nor synced.
@@ -886,6 +911,7 @@ class AppState extends ChangeNotifier {
   /// The opening of the app: the homes, the reminder tapped, then a sync in
   /// the second or the third way.
   Future<void> open({String? firstHomeName}) async {
+    await _resumeLeaving();
     await refresh(firstHomeName: firstHomeName);
     if (syncMode == SyncMode.relay && store != null) {
       // A recovery code the person never confirmed is shown again.

@@ -115,15 +115,47 @@ extension MemberRepository on Repository {
   /// The `family.member` of this phone (the `member` of its device in the
   /// membership log) when this phone joins a space, else the one the person
   /// chose on "Who are you?" (lot 5b2e). Kept on this phone, never synced.
-  Future<void> setOwnMember(String? memberId) =>
-      _setSetting(_ownMemberKey, memberId);
+  ///
+  /// The member is bound to the family [space] it was chosen in (`b64`; by
+  /// default the space this phone is in, `null` when alone): it stands for
+  /// that family only. A member chosen alone is bound to the first family
+  /// entered after ([bindOwnMember]).
+  Future<void> setOwnMember(String? memberId, {String? space}) async {
+    await _setSetting(_ownMemberKey, memberId);
+    await _setSetting(
+      _ownMemberSpaceKey,
+      memberId == null ? null : space ?? await familySpace(),
+    );
+  }
+
+  /// The key of `local_settings` of the family space [setOwnMember] bound
+  /// the member of this phone to.
+  static const _ownMemberSpaceKey = 'own_member_space';
+
+  /// This phone enters the family [space]: a member chosen in another
+  /// family no longer stands for this phone, and "Who are you?" is asked
+  /// again ([ownMember] is `null`); one chosen alone is bound to [space];
+  /// one of [space] (the phone back in its family) is kept.
+  Future<void> bindOwnMember(String space) async {
+    if (await _setting(_ownMemberKey) == null) return;
+    final bound = await _setting(_ownMemberSpaceKey);
+    if (bound == null) {
+      await _setSetting(_ownMemberSpaceKey, space);
+    } else if (bound != space) {
+      await setOwnMember(null);
+    }
+  }
 
   /// The member of this phone, or `null` without a family or when that
-  /// member is not one of [members] (not arrived yet, or deleted). A done
+  /// member is not one of [members] (not arrived yet, or deleted), or when
+  /// it was chosen in another family than the one this phone is in. A done
   /// occurrence names it in `completed_by_id` (schema 14); a skip does not.
   Future<String?> ownMember() async {
     final id = await _setting(_ownMemberKey);
     if (id == null) return null;
+    final bound = await _setting(_ownMemberSpaceKey);
+    final space = await familySpace();
+    if (bound != null && space != null && bound != space) return null;
     return (await members()).any((m) => m.id == id) ? id : null;
   }
 

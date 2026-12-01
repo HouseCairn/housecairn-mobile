@@ -208,6 +208,9 @@ extension SyncRepository on Repository {
     String hlc,
   ) async {
     final home = table == 'homes' ? id : homeId ?? await _homeOf(table, id);
+    // A home of a family this phone left stays on this phone: no family
+    // joined after receives anything of it (lot 6e4, [leftHomes]).
+    if (home != null && (await leftHomes()).contains(home)) return;
     // The fields the server sets are never sent (web ADR 0092): a server
     // refuses the whole operation that writes one.
     final readOnly = serverOnlyFields[entityOf[table]] ?? const <String>{};
@@ -607,9 +610,14 @@ extension SyncRepository on Repository {
   /// the field rules of docs/adr/0003-sync-protocol.md, in one transaction,
   /// then runs the repair rules unless [repair] is false. The result is the
   /// same in any order and with duplicates.
+  ///
+  /// A home of [leftHomes] that one of [operations] names is of the family
+  /// this phone is in again, unless [rejoin] is false (operations kept on
+  /// this phone, applied again after an update).
   Future<List<SyncNotice>> applyOperations(
     List<SyncOperation> operations, {
     bool repair = true,
+    bool rejoin = true,
   }) async {
     final notices = <SyncNotice>[];
     // Only the writes of this zone skip the check of the server role (and
@@ -619,6 +627,12 @@ extension SyncRepository on Repository {
       () => db.transaction(() async {
         for (final op in operations) {
           await _applyOne(op, notices);
+        }
+        if (rejoin) {
+          await _rejoinedHomes({
+            for (final op in operations)
+              if (op[Op.home] case final String home) home,
+          });
         }
         if (repair) notices.addAll(await repairMerged());
       }),
@@ -1001,7 +1015,7 @@ extension SyncRepository on Repository {
       await applyOperations([
         for (final r in known)
           (jsonDecode(r.data['body'] as String) as Map).cast<String, Object?>(),
-      ]);
+      ], rejoin: false);
     });
   }
 
@@ -1093,7 +1107,11 @@ extension SyncRepository on Repository {
   /// it found here anyway is left out, so that neither the snapshot of the
   /// relay, nor an export made from it, nor a resend after a restart ever
   /// carries it (web ADR 0084).
-  Future<SyncSnapshot> snapshot() async {
+  ///
+  /// [forFamily]: the snapshot of a family space, which leaves out the homes
+  /// of the families this phone left ([leftHomes]); a backup keeps them.
+  Future<SyncSnapshot> snapshot({bool forFamily = false}) async {
+    final left = forFamily ? await leftHomes() : const <String>{};
     final rows = <String, SnapshotRow>{};
     final clockRows = await db
         .customSelect(
@@ -1147,7 +1165,7 @@ extension SyncRepository on Repository {
           : row != null
           ? Uuid.unparse(row['home_id'] as Uint8List)
           : extra?.$1;
-      if (_examples.contains(home)) continue;
+      if (_examples.contains(home) || left.contains(home)) continue;
       final entry = rows[key] ??= SnapshotRow(
         type: type,
         home: home,
@@ -1342,7 +1360,73 @@ extension SyncRepository on Repository {
   /// the family: they belong to the space that was left.
   Future<void> forgetFamilySending() =>
       _setSetting(_RepositorySending._key, null);
+
+  // ---------- leaving a family (lot 6e4) ----------
+
+  static const _leavingKey = 'family_leaving';
+  static const _leftHomesKey = 'family_left_homes';
+
+  /// The homes of the families this phone left, kept on this phone only: no
+  /// operation of theirs is written to `op_log`, no row of theirs goes into
+  /// a snapshot of a family, no file of theirs is sent to a relay. A family
+  /// that holds one of them (the phone back in its family) gives it back to
+  /// the sync as soon as one of its operations is applied here.
+  Future<Set<String>> leftHomes() async => _leftHomesCache[this] ??= {
+    for (final h in (jsonDecode(await _setting(_leftHomesKey) ?? '[]') as List))
+      h as String,
+  };
+
+  Future<void> _setLeftHomes(Set<String> homes) async {
+    await _setSetting(
+      _leftHomesKey,
+      homes.isEmpty ? null : jsonEncode(homes.toList()..sort()),
+    );
+    _leftHomesCache[this] = homes;
+  }
+
+  /// Whether a leave of the family started and did not end (the app
+  /// stopped in the middle): the opening ends it.
+  Future<bool> isLeavingFamily() async => await _setting(_leavingKey) != null;
+
+  /// Written first when the phone starts to leave its family.
+  Future<void> markLeavingFamily() => _setSetting(_leavingKey, '1');
+
+  /// Written last, once the phone left.
+  Future<void> doneLeavingFamily() => _setSetting(_leavingKey, null);
+
+  /// What this phone forgets of the family it leaves, in one transaction:
+  /// the operations not sent yet (all of them concern the homes of that
+  /// family, a space holding every home of the phone), the sending state,
+  /// the cursor, the file marks, the relay and the space, then the way is
+  /// "alone". The homes of the phone are kept as [leftHomes]. Doing it again
+  /// changes nothing.
+  Future<void> forgetFamily() => db.transaction(() async {
+    final homes = await db
+        .customSelect('SELECT id FROM homes WHERE is_example = 0')
+        .get();
+    await _setLeftHomes({
+      ...await leftHomes(),
+      for (final h in homes) Uuid.unparse(h.data['id'] as Uint8List),
+    });
+    await db.customStatement('DELETE FROM op_log');
+    await forgetFamilySending();
+    await setSyncCursor(null);
+    await forgetFileSync();
+    await setFamily();
+    await setSyncMode(SyncMode.alone);
+  });
+
+  /// The operations of [homes] were applied: those homes are of the family
+  /// this phone is in again.
+  Future<void> _rejoinedHomes(Set<String> homes) async {
+    final left = await leftHomes();
+    if (homes.isEmpty || !left.any(homes.contains)) return;
+    await _setLeftHomes(left.difference(homes));
+  }
 }
+
+/// [SyncRepository.leftHomes] as last read or written, per repository.
+final _leftHomesCache = Expando<Set<String>>('leftHomes');
 
 class _RepositorySending implements SendingStore {
   _RepositorySending(this.repository);

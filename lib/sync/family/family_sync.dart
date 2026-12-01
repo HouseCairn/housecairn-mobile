@@ -180,7 +180,7 @@ class FamilySync {
       return false;
     }
     final bytes = await transport.encodeSnapshot(
-      await repository.snapshot(),
+      await repository.snapshot(forFamily: true),
       covers: cursor,
     );
     await phone.relay.putSnapshot(phone.space, bytes);

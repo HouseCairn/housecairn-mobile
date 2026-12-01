@@ -41,8 +41,11 @@ ServerAddress get relayAddress => ServerAddress.parse(address).$1!;
 
 /// Another phone of the family, made through the services the screens
 /// call: it starts the space, with a home of its own.
-Future<(AppState, FamilyDevice, RecoveryCode)> admin(MemoryRelay relay) async {
-  final repository = await openRepository(seed: 7);
+Future<(AppState, FamilyDevice, RecoveryCode)> admin(
+  MemoryRelay relay, {
+  int seed = 7,
+}) async {
+  final repository = await openRepository(seed: seed);
   addTearDown(repository.db.close);
   await repository.createHome(name: 'Cottage');
   final state = AppState(
@@ -681,6 +684,132 @@ void main() {
     expect(await state.familyLink(), isNull);
     // Nothing was sent to the relay once the phone started to leave.
     expect(relay.calls.sublist(seen), isNot(contains('postBatch')));
+  });
+
+  test(
+    'what waits to be sent for the family left is dropped: a room made '
+    'offline in a home of A reaches neither A nor B, and stays here',
+    () async {
+      final relay = MemoryRelay(crypto);
+      final (_, bossA, _) = await admin(relay);
+      final (stateB, bossB, _) = await admin(relay, seed: 9);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, bossA);
+      final flat = phone.homes.firstWhere((h) => h.name == 'Flat').id;
+      relay.down = const ServerHttpException(ServerHttpFailure.unreachable);
+      await phone.repository.createRoom(flat, name: 'Attic');
+      await phone.syncWithFamily();
+      expect(phone.familySync.unreachable, isTrue);
+      expect(await phone.repository.outgoing(), isNotEmpty);
+      await phone.leaveFamily();
+      relay.down = null;
+      // Nothing waits; the data stays on the phone.
+      expect(await phone.repository.outgoing(), isEmpty);
+      expect(
+        (await phone.repository.rooms(flat)).map((r) => r.name),
+        contains('Attic'),
+      );
+      // Written while out of any family: kept here only too.
+      await phone.repository.createRoom(flat, name: 'Cellar');
+      expect(await phone.repository.outgoing(), isEmpty);
+      await joinBy(phone, bossB);
+      await phone.repository.createRoom(flat, name: 'Porch');
+      await phone.syncWithFamily();
+      await stateB.syncWithFamily();
+      final namesB = [
+        for (final h in await stateB.repository.homes()) ...[
+          h.name,
+          for (final r in await stateB.repository.rooms(h.id)) r.name,
+        ],
+      ];
+      expect(namesB, isNot(contains('Flat')));
+      expect(namesB, isNot(contains('Attic')));
+      expect(namesB, isNot(contains('Cellar')));
+      expect(namesB, isNot(contains('Porch')));
+      // Nor would a snapshot this phone makes for B.
+      final rows = (await phone.repository.snapshot(forFamily: true)).rows;
+      expect(rows.where((r) => r.home == flat), isEmpty);
+      // A backup keeps the home.
+      final all = (await phone.repository.snapshot()).rows;
+      expect(all.where((r) => r.home == flat), isNotEmpty);
+    },
+  );
+
+  test('a phone back in the family it left syncs the homes of that family '
+      'again', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, boss, _) = await admin(relay);
+    final phone = await freshPhone(relay);
+    await joinBy(phone, boss);
+    final flat = phone.homes.firstWhere((h) => h.name == 'Flat').id;
+    await phone.leaveFamily();
+    expect(await phone.repository.leftHomes(), contains(flat));
+    await joinBy(phone, boss);
+    expect(await phone.repository.leftHomes(), isNot(contains(flat)));
+    await phone.repository.createRoom(flat, name: 'Attic');
+    expect(await phone.repository.outgoing(), isNotEmpty);
+  });
+
+  group('a phone stopped while it leaves', () {
+    Future<void> stoppedAt(
+      Future<void> Function(Repository repository) steps,
+    ) async {
+      final relay = MemoryRelay(crypto);
+      final (_, boss, _) = await admin(relay);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, boss);
+      final old = phone.repository.deviceB64;
+      // The app stops after these steps of the leave.
+      await phone.repository.markLeavingFamily();
+      await steps(phone.repository);
+      final again = AppState(
+        phone.repository,
+        store: phone.store,
+        installMark: phone.installMark,
+        relayClients: MemoryRelayClients(relay),
+        syncDelay: const Duration(days: 1),
+      );
+      addTearDown(again.dispose);
+      // Until the opening ends the leave, the family is not read.
+      expect(await again.familyLink(), isNull);
+      await again.open();
+      expect(again.syncMode, SyncMode.alone);
+      expect(await phone.repository.isLeavingFamily(), isFalse);
+      expect(await phone.repository.familySpace(), isNull);
+      expect(phone.repository.deviceB64, isNot(old));
+      // And it can go back to its family.
+      await joinBy(again, boss);
+      expect(again.syncMode, SyncMode.relay);
+      expect(again.familySync.failed, isFalse);
+      expect(again.familySync.removed, isFalse);
+    }
+
+    test('right after it started', () => stoppedAt((_) async {}));
+
+    test('alone already, under the id the family knows', () {
+      return stoppedAt((repository) => repository.forgetFamily());
+    });
+  });
+
+  test('"Who are you?" is asked again in another family, not back in the '
+      'same one', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, bossA, _) = await admin(relay);
+    final (_, bossB, _) = await admin(relay, seed: 9);
+    final phone = await freshPhone(relay);
+    await joinBy(phone, bossA);
+    final me = await phone.repository.addMember('Sam');
+    await phone.repository.setOwnMember(me);
+    expect(await phone.needsOwnMember(), isFalse);
+    await phone.leaveFamily();
+    // Alone, the member chosen stays the one of this phone.
+    expect(await phone.repository.ownMember(), me);
+    await joinBy(phone, bossA);
+    expect(await phone.repository.ownMember(), me);
+    await phone.leaveFamily();
+    await joinBy(phone, bossB);
+    expect(await phone.repository.ownMember(), isNull);
+    expect(await phone.needsOwnMember(), isTrue);
   });
 
   test('a round asked at the very moment the phone leaves does not take the '
