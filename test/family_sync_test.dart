@@ -202,6 +202,25 @@ void main() {
       expect(done.pausedFor, isNull);
       expect(done.report, isNotNull);
     });
+
+    test('a 429 received by one service stops another on the same database '
+        '(the app and the background task), until retry_after', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 708);
+      await TwoHomes.create(a.phone.repo);
+      relay.busyNext = 30;
+      final paused = await serviceOf(a).syncNow();
+      expect(paused.pausedFor, const Duration(seconds: 30));
+      final before = relay.calls.length;
+      final other = await serviceOf(a).syncNow();
+      expect(other.pausedFor, const Duration(seconds: 30));
+      expect(relay.calls.length, before, reason: 'no request in the pause');
+      a.phone.clock.advance(const Duration(seconds: 31));
+      final done = await serviceOf(a).syncNow();
+      expect(done.pausedFor, isNull);
+      expect(done.report, isNotNull);
+      expect(await a.phone.repo.syncPausedUntil(), isNull);
+    });
   });
 
   group('snapshots (2.4)', () {

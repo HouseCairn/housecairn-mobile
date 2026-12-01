@@ -427,17 +427,24 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   `local_settings` as the homes of a family left (`Repository.leftHomes`). For those homes the
   phone writes no operation to `op_log` (a change made later, alone or in another family, stays on
   this phone), leaves their rows out of a snapshot of a space (`snapshot(forFamily: true)`; a
-  backup keeps them) and does not send their files. So a family joined after, another one, gets
-  neither the rows, nor the names, nor the photos of those homes, by a batch or by a snapshot.
+  backup keeps them) and does not send their files. The same goes for the rows with no home that
+  the phone held at that moment (`family.member` and `family.settings`, the members of the family
+  left; `Repository.leftFamilyRows`, also in `local_settings`): no operation, no row of a snapshot,
+  and the operations of them kept in `pending` stay out too. So a family joined after, another one,
+  gets neither the rows, nor the names, nor the photos of those homes, nor the members of the
+  family left, by a batch or by a snapshot.
   The local data is not deleted or changed: rows and files stay as they are, and the rows keep
   the clocks and device ids of their writers. A home made after leaving is not one of them and
   goes to the next family. Joined or recovered, a family is read from its start (the cursor was
   cleared) and its rows are merged into the local ones field by field, by clock (section 1); a
-  home of `leftHomes` that the family joined names in an operation applied here (the phone back in
-  the family it left) is of that family again, and its changes are sent from then on. What was
-  changed in it while the phone was out of the family, and what waited in `op_log` when it left,
-  is not sent. Rows with no home (the members of the family, `family.*`) are not covered by this
-  rule.
+  home of `leftHomes` (or a row of `leftFamilyRows`) that the family joined names in an operation
+  applied here (the phone back in the family it left) is of that family again, and its changes are
+  sent from then on. What waited in `op_log` when the phone left is never sent, and what was changed
+  in the home while the phone was out is not sent as operations. **But the next snapshot the phone
+  makes after it is back in that same family holds the whole local state of the home, including
+  what changed during the leave**, since the home is no longer left out of it: it is the phone's
+  own family, and the rows keep their clocks, so another phone that starts from that snapshot
+  merges them field by field like any others.
 - **The member of this phone and its family.** The member chosen on "Who are you?" (or given by
   the `add` record of a join) is bound to the space it was chosen in (`own_member_space` in
   `local_settings`); one chosen alone is bound to the first family entered after. Back in that

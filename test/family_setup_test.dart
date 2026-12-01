@@ -7,6 +7,7 @@
 // restart of the app.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +27,9 @@ import 'package:housecairn_mobile/ui/family_screens.dart';
 import 'package:housecairn_mobile/ui/family_setup.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/l10n/app_localizations_en.dart';
+import 'package:housecairn_mobile/sync/operation.dart' show Op, SyncSnapshot;
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import 'support/app.dart';
 import 'support/family_fixture.dart';
@@ -760,6 +763,123 @@ void main() {
     expect(await phone.repository.outgoing(), isNotEmpty);
   });
 
+  test('the operations kept in pending for a home left stay out of a snapshot '
+      'of a family, a backup keeps them', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, boss, _) = await admin(relay);
+    final phone = await freshPhone(relay);
+    await joinBy(phone, boss);
+    final flat = phone.homes.firstWhere((h) => h.name == 'Flat').id;
+    await phone.leaveFamily();
+    // A home made after leaving is not one of the homes left.
+    final later = await phone.repository.createHome(name: 'Later');
+    for (final (key, home) in [('k-left', flat), ('k-later', later)]) {
+      await phone.repository.db.customStatement(
+        'INSERT INTO pending (key, entity, home_id, body) VALUES (?, ?, ?, ?)',
+        [
+          key,
+          'tasks.attachment',
+          Uint8List.fromList(Uuid.parse(home)),
+          jsonEncode({Op.type: 'tasks.attachment', Op.home: home, Op.id: key}),
+        ],
+      );
+    }
+    List<Object?> ids(SyncSnapshot s) => [for (final p in s.pending) p[Op.id]];
+    expect(ids(await phone.repository.snapshot(forFamily: true)), ['k-later']);
+    expect(
+      ids(await phone.repository.snapshot()),
+      unorderedEquals(['k-left', 'k-later']),
+    );
+  });
+
+  test(
+    'nothing of the family left goes to the next one: its members and '
+    'what waits in pending stay out, and come back with the family',
+    () async {
+      final relay = MemoryRelay(crypto);
+      final (_, bossA, _) = await admin(relay);
+      final (_, bossB, _) = await admin(relay, seed: 9);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, bossA);
+      final old = await phone.repository.addMember('Sam');
+      final oldOperation = (await phone.repository.outgoing())
+          .map((o) => o.operation)
+          .firstWhere((o) => o[Op.id] == old);
+      await phone.syncWithFamily();
+      Future<List<String>> familyRows() async => [
+        for (final r in (await phone.repository.snapshot(forFamily: true)).rows)
+          if (r.type.startsWith('family.')) r.id,
+      ];
+      expect(await familyRows(), contains(old));
+      await phone.leaveFamily();
+      expect(
+        await phone.repository.leftFamilyRows(),
+        contains('family.member|$old'),
+      );
+      await joinBy(phone, bossB);
+      // A body for a row of the family left, kept in pending.
+      await phone.repository.db.customStatement(
+        'INSERT INTO pending (key, entity, home_id, body) VALUES (?, ?, ?, ?)',
+        ['k-old', 'family.member', null, jsonEncode(oldOperation)],
+      );
+      final fresh = await phone.repository.addMember('Alex');
+      expect(await phone.repository.outgoing(), isNotEmpty);
+      final rows = await familyRows();
+      expect(rows, isNot(contains(old)), reason: 'a member of the family left');
+      expect(rows, contains(fresh), reason: 'a member made in this one');
+      expect([
+        for (final p in (await phone.repository.snapshot(
+          forFamily: true,
+        )).pending)
+          p[Op.id],
+      ], isNot(contains(old)));
+      for (final o in await phone.repository.outgoing()) {
+        expect(o.operation[Op.id], isNot(old));
+      }
+      // The backup keeps it all.
+      expect([
+        for (final p in (await phone.repository.snapshot()).pending) p[Op.id],
+      ], contains(old));
+      expect(
+        (await phone.repository.snapshot()).rows.map((r) => r.id),
+        contains(old),
+      );
+      // Back in the first family: its members are its again.
+      await phone.leaveFamily();
+      await joinBy(phone, bossA);
+      expect(
+        await phone.repository.leftFamilyRows(),
+        isNot(contains('family.member|$old')),
+      );
+      expect(await familyRows(), contains(old));
+    },
+  );
+
+  test('back in the same family, the next snapshot holds the whole local '
+      'state of the home, what changed during the leave included, though '
+      'none of it was sent as an operation', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, boss, _) = await admin(relay);
+    final phone = await freshPhone(relay);
+    await joinBy(phone, boss);
+    final flat = phone.homes.firstWhere((h) => h.name == 'Flat').id;
+    await phone.leaveFamily();
+    await phone.repository.createRoom(flat, name: 'Attic');
+    bool hasAttic(SyncSnapshot s) =>
+        s.rows.any((r) => r.home == flat && r.fields['name']?.first == 'Attic');
+    // Still out: the home is left out of a snapshot of a family.
+    expect(hasAttic(await phone.repository.snapshot(forFamily: true)), isFalse);
+    await joinBy(phone, boss);
+    await phone.syncWithFamily();
+    expect(await phone.repository.leftHomes(), isNot(contains(flat)));
+    expect(hasAttic(await phone.repository.snapshot(forFamily: true)), isTrue);
+    // And it never went out as an operation.
+    expect(await phone.repository.outgoing(), isEmpty);
+    for (final entry in relay.calls) {
+      expect(entry, isNot('putSnapshot:refused'));
+    }
+  });
+
   group('a phone stopped while it leaves', () {
     Future<void> stoppedAt(
       Future<void> Function(Repository repository) steps,
@@ -885,6 +1005,86 @@ void main() {
         await repository.takeSyncLease('app', const Duration(minutes: 2)),
         isTrue,
       );
+    });
+
+    test('a round of the task in flight when the phone leaves: the leave '
+        'waits for it, and nothing of it is left after the keys are '
+        'forgotten', () async {
+      final relay = MemoryRelay(crypto);
+      final (boss, bossDevice, _) = await admin(relay);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, bossDevice);
+      final flat = phone.homes.firstWhere((h) => h.name == 'Flat').id;
+      final cottage = boss.homes.first.id;
+      await boss.repository.createRoom(cottage, name: 'Larder');
+      await boss.syncWithFamily();
+      final gate = Completer<void>();
+      relay.hold = gate;
+      final seen = relay.calls.length;
+      final inFlight = task(phone, relay).syncInBackground();
+      for (var i = 0; i < 100 && relay.calls.length == seen; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(relay.calls.length, greaterThan(seen), reason: 'round in flight');
+      var left = false;
+      final leaving = phone.leaveFamily().then((_) => left = true);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      expect(left, isFalse, reason: 'the leave waits for the round');
+      expect(await phone.repository.isLeavingFamily(), isFalse);
+      expect(phone.syncMode, SyncMode.relay);
+      relay.hold = null;
+      gate.complete();
+      expect(await inFlight, isTrue);
+      await leaving;
+      expect(phone.syncMode, SyncMode.alone);
+      expect(await phone.repository.syncCursor(), isNull);
+      expect(await phone.repository.familySending.read(), isNull);
+      expect(await phone.repository.outgoing(), isEmpty);
+      expect(await phone.repository.leftHomes(), contains(flat));
+      // The lease is given back: the app can sync again once back.
+      expect(
+        await phone.repository.takeSyncLease(
+          foregroundHolder,
+          const Duration(minutes: 1),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a task that starts while the phone leaves does nothing', () async {
+      final relay = MemoryRelay(crypto);
+      final (_, bossDevice, _) = await admin(relay);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, bossDevice);
+      expect(
+        await phone.repository.takeSyncLease(
+          leaveHolder,
+          const Duration(minutes: 2),
+        ),
+        isTrue,
+      );
+      final seen = relay.calls.length;
+      expect(await task(phone, relay).syncInBackground(), isTrue);
+      expect(relay.calls.length, seen, reason: 'nothing asked of the relay');
+    });
+
+    test('a pause the relay asked the app for stops the task, and the '
+        'other way round', () async {
+      final relay = MemoryRelay(crypto);
+      final (_, bossDevice, _) = await admin(relay);
+      final phone = await freshPhone(relay);
+      await joinBy(phone, bossDevice);
+      relay.busyNext = 60;
+      await phone.syncWithFamily();
+      expect(phone.familySync.pausedFor, const Duration(seconds: 60));
+      final seen = relay.calls.length;
+      expect(await task(phone, relay).syncInBackground(), isTrue);
+      expect(relay.calls.length, seen, reason: 'the task keeps to the pause');
+      // The pause is in the database, so a state of another isolate has it.
+      expect(await phone.repository.syncPausedUntil(), isNotNull);
+      // Leaving the family ends it.
+      await phone.leaveFamily();
+      expect(await phone.repository.syncPausedUntil(), isNull);
     });
 
     test('a lease that is over is taken by the other', () async {

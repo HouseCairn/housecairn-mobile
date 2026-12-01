@@ -201,10 +201,7 @@ class AppState extends ChangeNotifier {
   Future<bool> syncInBackground({
     Duration budget = backgroundSyncBudget,
   }) async {
-    if (await repository.isLeavingFamily() ||
-        await repository.syncMode() != SyncMode.relay) {
-      return true;
-    }
+    if (await _notInFamily()) return true;
     // The lease outlives the budget: a round cut by the timeout may still
     // be writing, and the app waits for it.
     if (!await repository.takeSyncLease(
@@ -213,9 +210,14 @@ class AppState extends ChangeNotifier {
     )) {
       return true;
     }
-    final link = await familyLink();
-    if (link == null) return true;
     try {
+      // Read again with the lease: a leave that started since the first
+      // read, and ended, leaves no family for this round.
+      final link = await _notInFamily() ? null : await familyLink();
+      if (link == null) {
+        await repository.releaseSyncLease(backgroundHolder);
+        return true;
+      }
       await (await link.sync()).syncNow().timeout(budget);
       await repository.releaseSyncLease(backgroundHolder);
       return true;
@@ -227,6 +229,10 @@ class AppState extends ChangeNotifier {
       return false;
     }
   }
+
+  Future<bool> _notInFamily() async =>
+      await repository.isLeavingFamily() ||
+      await repository.syncMode() != SyncMode.relay;
 
   /// Takes the lease of the sync for the app, waiting at most
   /// [foregroundLeaseWait] for a round of the background task to end.
@@ -382,16 +388,40 @@ class AppState extends ChangeNotifier {
       await _linking?.then<void>((_) {}, onError: (_) {});
       await _familySyncing;
       _family = null;
-      // Written before anything is forgotten: an app stopped in the middle
-      // ends the leave at its next opening ([open]), so that the phone is
-      // never alone under the device id the family left knows.
-      await repository.markLeavingFamily();
-      await _endLeaving();
+      // A round of the background task, in another isolate, may be in
+      // flight with the old link: the lease of the sync is taken before
+      // the mark and kept to the end, so that no such round starts or goes
+      // on while the keys, the cursor and the log are forgotten.
+      await _takeLeaveLease();
+      try {
+        // Written before anything is forgotten: an app stopped in the
+        // middle ends the leave at its next opening ([open]), so that the
+        // phone is never alone under the device id the family left knows.
+        await repository.markLeavingFamily();
+        await _endLeaving();
+      } finally {
+        await repository.releaseSyncLease(leaveHolder);
+      }
     } finally {
       _leaving = false;
     }
     await _tellBackground(false);
     await refresh();
+  }
+
+  /// Takes the lease of the sync for a leave, waiting at most
+  /// [leaveLeaseWait] for a round of the background task to end. Past it,
+  /// the leave goes on: that round is over or lost, and one that starts
+  /// later reads the mark again after taking the lease ([syncInBackground]).
+  Future<void> _takeLeaveLease() async {
+    final end = DateTime.now().add(leaveLeaseWait);
+    while (!await repository.takeSyncLease(
+      leaveHolder,
+      const Duration(minutes: 2),
+    )) {
+      if (DateTime.now().isAfter(end)) return;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
   }
 
   /// The steps of [leaveFamily] after the mark, each one harmless to run
@@ -415,7 +445,12 @@ class AppState extends ChangeNotifier {
     _leaving = true;
     _family = null;
     try {
-      await _endLeaving();
+      await _takeLeaveLease();
+      try {
+        await _endLeaving();
+      } finally {
+        await repository.releaseSyncLease(leaveHolder);
+      }
     } finally {
       _leaving = false;
     }

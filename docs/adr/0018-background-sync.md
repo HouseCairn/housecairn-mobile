@@ -38,7 +38,13 @@ other package of the app does background work.
   for its round (2 minutes at most, given back at the end) and by the task for its budget plus 10
   seconds. The task does nothing when the app holds it; the app waits up to 35 seconds for the
   task to end, then runs its round all the same (a task killed by the system leaves a lease that
-  ends by itself).
+  ends by itself). Leaving the family takes it too (holder `leave`, 40 seconds of waiting at most)
+  before the mark of the leave and gives it back at the end, so that a round of the task that
+  started before the mark does not go on with the old link while the keys, the cursor and the log
+  are forgotten; the task reads the mark again once it holds the lease.
+- **One pause for both.** The pause a relay asks for (`429`, `Retry-After`) is kept in
+  `local_settings` (`family_sync_paused_until`), not in memory: a pause received by the app also
+  stops the task, and the other way round. Leaving the family clears it.
 - iOS: `fetch` in `UIBackgroundModes`, the identifier in `BGTaskSchedulerPermittedIdentifiers`,
   and in `AppDelegate` `WorkmanagerPlugin.registerLaunchHandlers()` (the handler must be
   registered before the launch ends, which the UIScene lifecycle of the app requires) and the
@@ -88,5 +94,6 @@ an app opened rarely it can be once a day or less, and with "Background App Refr
 - `workmanager_apple` (every release since 0.9.6) uses `BGContinuedProcessingTask`, of the iOS 26
   SDK: Xcode 16 does not compile it. The required check "iOS build (unsigned)" moves from
   `macos-15` (Xcode 16.4) to `macos-26` with Xcode 26.6, the Xcode the TestFlight builds already
-  use (`ios-testflight.yml`). The diagnostic Flutter 3.50 build stays on `macos-15`; it is not a
-  required check and its outcome is reported, not enforced.
+  use (`ios-testflight.yml`). The diagnostic Flutter 3.50 build moves with it (`macos-26`,
+  Xcode 26.6): on `macos-15` it would fail on `workmanager` before it reached the `sodium` hook it
+  watches. It is not a required check and its outcome is reported, not enforced.

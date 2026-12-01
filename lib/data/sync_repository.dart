@@ -633,6 +633,12 @@ extension SyncRepository on Repository {
             for (final op in operations)
               if (op[Op.home] case final String home) home,
           });
+          await _rejoinedRows({
+            for (final op in operations)
+              if (op[Op.home] == null &&
+                  (op[Op.type] as String).startsWith('family.'))
+                _rowKey(op[Op.type] as String, op[Op.id] as String),
+          });
         }
         if (repair) notices.addAll(await repairMerged());
       }),
@@ -1112,6 +1118,7 @@ extension SyncRepository on Repository {
   /// of the families this phone left ([leftHomes]); a backup keeps them.
   Future<SyncSnapshot> snapshot({bool forFamily = false}) async {
     final left = forFamily ? await leftHomes() : const <String>{};
+    final leftRows = forFamily ? await leftFamilyRows() : const <String>{};
     final rows = <String, SnapshotRow>{};
     final clockRows = await db
         .customSelect(
@@ -1166,6 +1173,7 @@ extension SyncRepository on Repository {
           ? Uuid.unparse(row['home_id'] as Uint8List)
           : extra?.$1;
       if (_examples.contains(home) || left.contains(home)) continue;
+      if (home == null && leftRows.contains(key)) continue;
       final entry = rows[key] ??= SnapshotRow(
         type: type,
         home: home,
@@ -1191,7 +1199,12 @@ extension SyncRepository on Repository {
         for (final p in pending)
           if ((jsonDecode(p.data['body'] as String) as Map)
                   .cast<String, Object?>()
-              case final op when !left.contains(op[Op.home]))
+              case final op
+              when !left.contains(op[Op.home]) &&
+                  !(op[Op.home] == null &&
+                      leftRows.contains(
+                        _rowKey(op[Op.type] as String, op[Op.id] as String),
+                      )))
             op,
       ],
     );
@@ -1387,6 +1400,28 @@ extension SyncRepository on Repository {
     _leftHomesCache[this] = homes;
   }
 
+  static const _leftRowsKey = 'family_left_rows';
+
+  /// The key of a row with no home in [leftFamilyRows] and in a snapshot.
+  static String _rowKey(String type, String id) => '$type|$id';
+
+  /// The rows with no home (`family.*`: the members and the settings of the
+  /// family) that this phone held when it left a family, as `type|id`. They
+  /// are of that family as the homes of [leftHomes] are: no operation and no
+  /// row of a snapshot of another family carries them. Kept on this phone.
+  Future<Set<String>> leftFamilyRows() async => _leftRowsCache[this] ??= {
+    for (final k in (jsonDecode(await _setting(_leftRowsKey) ?? '[]') as List))
+      k as String,
+  };
+
+  Future<void> _setLeftRows(Set<String> keys) async {
+    await _setSetting(
+      _leftRowsKey,
+      keys.isEmpty ? null : jsonEncode(keys.toList()..sort()),
+    );
+    _leftRowsCache[this] = keys;
+  }
+
   /// Whether a leave of the family started and did not end (the app
   /// stopped in the middle): the opening ends it.
   Future<bool> isLeavingFamily() async => await _setting(_leavingKey) != null;
@@ -1411,8 +1446,23 @@ extension SyncRepository on Repository {
       ...await leftHomes(),
       for (final h in homes) Uuid.unparse(h.data['id'] as Uint8List),
     });
+    final held = await db
+        .customSelect(
+          'SELECT entity, row_id FROM extra WHERE home_id IS NULL '
+          "AND entity LIKE 'family.%'",
+        )
+        .get();
+    await _setLeftRows({
+      ...await leftFamilyRows(),
+      for (final r in held)
+        _rowKey(
+          r.data['entity'] as String,
+          Uuid.unparse(r.data['row_id'] as Uint8List),
+        ),
+    });
     await db.customStatement('DELETE FROM op_log');
     await forgetFamilySending();
+    await setSyncPausedUntil(null);
     await setSyncCursor(null);
     await forgetFileSync();
     await setFamily();
@@ -1450,6 +1500,29 @@ extension SyncRepository on Repository {
 
   /// The operations of [homes] were applied: those homes are of the family
   /// this phone is in again.
+  Future<void> _rejoinedRows(Set<String> keys) async {
+    final left = await leftFamilyRows();
+    if (keys.isEmpty || !left.any(keys.contains)) return;
+    await _setLeftRows(left.difference(keys));
+  }
+
+  static const _pausedKey = 'family_sync_paused_until';
+
+  /// Until when the relay asked this phone to wait (a `429`), kept in the
+  /// database so that the app and the background task, two isolates, both
+  /// keep to it. `null` when no pause is on.
+  Future<DateTime?> syncPausedUntil() async {
+    final ms = int.tryParse(await _setting(_pausedKey) ?? '');
+    return ms == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+
+  Future<void> setSyncPausedUntil(DateTime? until) => _setSetting(
+    _pausedKey,
+    until == null ? null : '${until.millisecondsSinceEpoch}',
+  );
+
   Future<void> _rejoinedHomes(Set<String> homes) async {
     final left = await leftHomes();
     if (homes.isEmpty || !left.any(homes.contains)) return;
@@ -1459,6 +1532,9 @@ extension SyncRepository on Repository {
 
 /// [SyncRepository.leftHomes] as last read or written, per repository.
 final _leftHomesCache = Expando<Set<String>>('leftHomes');
+
+/// [SyncRepository.leftFamilyRows] as last read or written.
+final _leftRowsCache = Expando<Set<String>>('leftFamilyRows');
 
 class _RepositorySending implements SendingStore {
   _RepositorySending(this.repository);

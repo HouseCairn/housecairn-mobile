@@ -105,7 +105,6 @@ class FamilySync {
   static const snapshotRetryAfter = Duration(hours: 6);
 
   Future<FamilySyncResult>? _running;
-  DateTime? _pausedUntil;
   DateTime? _sweptAt;
 
   /// When the relay refused a snapshot: the time and the cursor of that
@@ -119,11 +118,13 @@ class FamilySync {
       _running ??= _run().whenComplete(() => _running = null);
 
   Future<FamilySyncResult> _run() async {
-    final paused = _pausedUntil;
+    // Read from the database: the app and the background task, two
+    // isolates, keep to the same pause.
+    final paused = await repository.syncPausedUntil();
     if (paused != null) {
       final left = paused.difference(_now());
       if (left > Duration.zero) return FamilySyncResult(pausedFor: left);
-      _pausedUntil = null;
+      await repository.setSyncPausedUntil(null);
     }
     try {
       final report = await _engine.sync();
@@ -157,7 +158,7 @@ class FamilySync {
       );
     } on RelayRateLimited catch (e) {
       final wait = Duration(seconds: e.retryAfter);
-      _pausedUntil = _now().add(wait);
+      await repository.setSyncPausedUntil(_now().add(wait));
       return FamilySyncResult(pausedFor: wait);
     }
   }

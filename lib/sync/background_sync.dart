@@ -20,10 +20,17 @@ const backgroundSyncBudget = Duration(seconds: 25);
 /// background to end before it runs: the budget, and a margin.
 const foregroundLeaseWait = Duration(seconds: 35);
 
+/// How long leaving a family waits for a round of the background task to
+/// end, before it forgets the keys that round works with: the lease of a
+/// round lasts its budget and ten seconds, so a lease still held past this
+/// is not one of a live round.
+const leaveLeaseWait = Duration(seconds: 40);
+
 /// The holders of the lease of the family sync
 /// (`Repository.takeSyncLease`).
 const foregroundHolder = 'app';
 const backgroundHolder = 'background';
+const leaveHolder = 'leave';
 
 /// Asks the system to wake the app for the family sync, or no longer.
 abstract interface class BackgroundScheduler {
