@@ -375,14 +375,18 @@ class FamilyDevice {
       space: space,
       inviterSignPublicKey: keys.sign.publicKey,
     );
-    await relay.createInvite(invitation.invite, invitation.proof(crypto));
+    await relay.createInvite(
+      space,
+      invitation.invite,
+      invitation.proof(crypto),
+    );
     return invitation;
   }
 
   /// The request of the phone that scanned [invitation], with the code the
   /// joining phone shows, or `null` while none came.
   Future<JoinClaim?> request(Invitation invitation) async {
-    final claim = await relay.invite(invitation.invite);
+    final claim = await relay.invite(space, invitation.invite);
     if (claim == null) return null;
     final request = invitation.openRequest(crypto, claim.nonce, claim.box);
     return JoinClaim._(

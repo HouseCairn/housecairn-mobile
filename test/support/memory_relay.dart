@@ -194,7 +194,11 @@ class MemoryRelay implements SpaceRelay {
   }
 
   @override
-  Future<void> createInvite(Uint8List invite, Uint8List proof) async {
+  Future<void> createInvite(
+    Uint8List space,
+    Uint8List invite,
+    Uint8List proof,
+  ) async {
     _invites[b64(invite)] = (proof, null);
   }
 
@@ -213,7 +217,10 @@ class MemoryRelay implements SpaceRelay {
   }
 
   @override
-  Future<({Uint8List nonce, Uint8List box})?> invite(Uint8List invite) async {
+  Future<({Uint8List nonce, Uint8List box})?> invite(
+    Uint8List space,
+    Uint8List invite,
+  ) async {
     final entry = _invites[b64(invite)];
     if (entry == null) throw const RelayRefused('not_found');
     return entry.$2;

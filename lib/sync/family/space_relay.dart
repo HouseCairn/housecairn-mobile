@@ -6,7 +6,8 @@ import '../crypto/envelope.dart';
 import 'membership.dart';
 
 /// The routes of a relay (docs/protocol.md section 3) that the family uses,
-/// as calls. The network client is lot 6; until then the tests give an
+/// as calls. The network client is `RelayTransport` (`relay_transport.dart`, one
+/// per device, as each device holds its own token); the tests also give an
 /// in-memory relay. Calls are made for one device of one space, as with its
 /// token. A refusal throws [RelayRefused].
 abstract interface class SpaceRelay {
@@ -46,8 +47,8 @@ abstract interface class SpaceRelay {
   /// `DELETE /v1/spaces/{s}/blobs/{id}`; `404` counts as done.
   Future<void> deleteBlob(Uint8List space, Uint8List id);
 
-  /// `POST /v1/invites`.
-  Future<void> createInvite(Uint8List invite, Uint8List proof);
+  /// `POST /v1/invites`, with the token of [space].
+  Future<void> createInvite(Uint8List space, Uint8List invite, Uint8List proof);
 
   /// `POST /v1/invites/{i}/claim`.
   Future<void> claimInvite(
@@ -57,8 +58,12 @@ abstract interface class SpaceRelay {
     Uint8List box,
   );
 
-  /// `GET /v1/invites/{i}`: the claim, or `null` while it waits.
-  Future<({Uint8List nonce, Uint8List box})?> invite(Uint8List invite);
+  /// `GET /v1/invites/{i}`, with the token of [space]: the claim, or `null`
+  /// while it waits.
+  Future<({Uint8List nonce, Uint8List box})?> invite(
+    Uint8List space,
+    Uint8List invite,
+  );
 
   /// The space whose current recovery key has the device id [recovery],
   /// or `null`. A route this lot adds for recovery from the code alone

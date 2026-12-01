@@ -105,7 +105,7 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)" || { git diff; echo "::error::Generated files differ from the committed ones: regenerate them."; exit 1; }
       - name: Format (dart format)
-        run: dart format --output=none --set-exit-if-changed lib test test_e2e tool
+        run: dart format --output=none --set-exit-if-changed lib test test_e2e test_relay tool
       - name: Analyze (flutter analyze)
         run: flutter analyze --fatal-infos
       - name: Unit and widget tests (flutter test)
@@ -221,6 +221,72 @@ jobs:
       - name: Server log on failure
         if: failure()
         run: docker logs housecairn 2>&1 | tail -n 200
+
+  relay-e2e:
+    # The relay client (lib/sync/family/relay_transport.dart, lot 6e1) against
+    # the real relay: the image of HouseCairn/housecairn-relay published from
+    # its main at 8c57a95, pinned by digest, on the loopback of the runner
+    # (plain HTTP to a loopback address, taken by the client in a debug
+    # build only), with a throwaway volume. The quota of a space is lowered
+    # to 1 MiB for the quota test, the request limits raised so that the
+    # suite never meets them. test_relay/relay_e2e_test.dart plays the
+    # scenarios of the in-memory relay tests.
+    name: Relay client against the relay image (e2e)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HC_RELAY_IMAGE: ghcr.io/housecairn/housecairn-relay:sha-8c57a95@sha256:dec69f6380d4f5a418f4c1d15c59487c0ae7af44e89d8e4bb8fcbba95a26c705
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the relay (pinned by digest, throwaway volume)
+        run: |
+          docker volume create relay-e2e-data
+          docker run --detach --name relay --publish 127.0.0.1:8000:8000 \
+            --volume relay-e2e-data:/data \
+            --env RELAY_SPACE_BYTES=1048576 \
+            --env RELAY_REQUESTS_PER_HOUR=100000 \
+            --env RELAY_ANONYMOUS_REQUESTS_PER_HOUR=100000 \
+            "$HC_RELAY_IMAGE"
+          for _ in $(seq 1 60); do
+            if curl --silent --fail --max-redirs 0 http://127.0.0.1:8000/v1/info >/dev/null; then
+              curl --silent http://127.0.0.1:8000/v1/info
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs relay
+          exit 1
+      - name: Cache the Flutter archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/housecairn-ci/flutter-archives
+          key: flutter-archive-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/scripts/install-flutter.sh') }}
+      - name: Install Flutter (pinned, checksum verified)
+        run: .github/scripts/install-flutter.sh "$HOME/.cache/housecairn-ci/flutter-archives"
+      - name: Cache the pub packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+      - name: Get the locked packages (flutter pub get --enforce-lockfile)
+        run: flutter pub get --enforce-lockfile
+      - name: The relay client against the relay (flutter test test_relay)
+        env:
+          HC_RELAY_URL: http://127.0.0.1:8000
+          HC_RELAY_SHELL: docker exec -i relay python -m relay_project.entrypoint manage shell
+        run: flutter test --reporter expanded test_relay
+      - name: Relay log on failure
+        if: failure()
+        run: docker logs relay 2>&1 | tail -n 200
+      - name: Remove the relay and its volume
+        if: always()
+        run: |
+          docker rm --force relay || true
+          docker volume rm relay-e2e-data || true
 
   android:
     name: Android build
