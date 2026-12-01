@@ -20,9 +20,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/sync/crypto/blob.dart';
 import 'package:housecairn_mobile/sync/crypto/snapshot.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
+import 'package:housecairn_mobile/data/repository.dart';
+import 'package:housecairn_mobile/domain/file_reference.dart';
 import 'package:housecairn_mobile/sync/family/family_space.dart';
+import 'package:housecairn_mobile/sync/family/family_sync.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart';
+import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http_io.dart';
@@ -315,6 +319,193 @@ void main() {
     },
     skip: _skip,
   );
+
+  group('FamilySync over the relay (lot 6e2)', () {
+    /// Runs [script] of tool/relay_e2e inside the relay.
+    Future<void> inRelay(String script) async {
+      final shell = Platform.environment['HC_RELAY_SHELL'];
+      if (shell == null) fail('HC_RELAY_SHELL is not set');
+      final run = await Process.start('sh', ['-c', shell]);
+      run.stdin.add(File('tool/relay_e2e/$script').readAsBytesSync());
+      await run.stdin.close();
+      final out = await run.stdout.transform(utf8.decoder).join();
+      expect(await run.exitCode, 0, reason: out);
+    }
+
+    FamilySync serviceOf(Member m, {int snapshotEvery = 500}) => FamilySync(
+      m.phone.repo,
+      m.transport,
+      snapshotEvery: snapshotEvery,
+      now: m.phone.clock.now,
+    );
+
+    test('two phones: a change and a photo one side, seen on the other; '
+        '410, then the snapshot and the batches after it', () async {
+      final (a, relayA) = await founder(671);
+      final homes = await TwoHomes.create(a.phone.repo);
+      final ids = await photosIn(a, homes);
+      final serviceA = serviceOf(a, snapshotEvery: 1);
+      await serviceA.syncNow();
+      final b = await Member.open(672);
+      await inviteOver(a, b);
+      final serviceB = serviceOf(b);
+      final pulled = await serviceB.syncNow();
+      expect(pulled.report!.filesFetched, 2);
+      expect(await dumpOf(b.phone.repo), await dumpOf(a.phone.repo));
+      expect(await photoBytes(b, ids), await photoBytes(a, ids));
+      final behind = (await b.phone.repo.syncCursor())!;
+
+      // Two snapshots sent by the service, then the relay's retention.
+      for (final name in ['Attic', 'Cellar']) {
+        await a.phone.repo.createRoom(homes.main, name: name);
+        await serviceA.syncNow();
+        await serviceA.syncNow();
+      }
+      final covers = (await relayA.head(a.family.space)).snapshotCovers;
+      expect(covers, greaterThan(behind));
+      await inRelay('age_and_prune.py');
+      expect(
+        (await relayA.head(a.family.space)).oldestPos,
+        greaterThan(behind),
+      );
+      await a.phone.repo.createRoom(homes.second, name: 'Porch');
+      await serviceA.syncNow();
+
+      await serviceB.syncNow();
+      expect(b.transport.refused, isEmpty);
+      expect(await dumpOf(b.phone.repo), await dumpOf(a.phone.repo));
+      expect(await b.phone.repo.syncCursor(), greaterThan(covers));
+    }, skip: _skip);
+
+    test(
+      'a batch whose answer was lost goes again as the same bytes',
+      () async {
+        final (a, relayA) = await founder(673);
+        final homes = await TwoHomes.create(a.phone.repo);
+        final service = serviceOf(a);
+        await service.syncNow();
+        final pos = (await relayA.head(a.family.space)).pos;
+        // The same batch twice: the relay gives the same position.
+        final batch = a.family.seal([
+          {'t': 'core.room', 'h': homes.main},
+        ], sv: 1);
+        final first = await relayA.postBatch(a.family.space, batch);
+        expect(await relayA.postBatch(a.family.space, batch), first);
+        expect(first, pos + 1);
+      },
+      skip: _skip,
+    );
+
+    test('over the quota the photo stays not synced; orphans older than 7 '
+        'days go, referenced blobs stay; a purge takes the blobs of its home '
+        'and usage goes down', () async {
+      final (a, relayA) = await founder(674);
+      final space = a.family.space;
+      final homes = await TwoHomes.create(a.phone.repo);
+      final ids = await photosIn(a, homes);
+      final service = serviceOf(a);
+      expect((await service.syncNow()).report!.filesSent, 2);
+
+      // An upload whose batch never came: an orphan of 500 KiB.
+      const orphan = '11111111-2222-4333-8444-555555555555';
+      await a.transport.putFile(
+        'h',
+        orphan,
+        Uint8List(500 * 1024),
+        sha256: '0' * 64,
+        type: 'application/pdf',
+      );
+      // The space is nearly full: a new photo answers 413 and stays here.
+      const filler = '22222222-3333-4444-8555-666666666666';
+      await a.transport.putFile(
+        'h',
+        filler,
+        Uint8List(300 * 1024),
+        sha256: '0' * 64,
+        type: 'application/pdf',
+      );
+      final room = await a.phone.repo.createRoom(homes.main, name: 'Full');
+      final late = await a.phone.repo.addPhoto(
+        homes.main,
+        processPhoto(jpegWithGps(width: 96, orientation: 1)),
+        roomId: room,
+      );
+      final full = await service.syncNow();
+      expect(full.report!.filesSent, 0);
+      expect(
+        (await a.phone.repo.fileProblems()).values,
+        contains('quota_exceeded'),
+      );
+      // The row went all the same.
+      expect(await a.phone.repo.outgoing(), isEmpty);
+      expect(await photoBytes(a, [late]), isNot({late: const <int>[]}));
+
+      await inRelay('age_blobs.py');
+      expect(await service.sweepOrphans(), 2);
+      final left = {for (final b in await relayA.blobs(space)) b64(b.id)};
+      expect(left, hasLength(2));
+      for (final id in ids) {
+        final photo = (await a.phone.repo.photo(id))!;
+        final file = FileReference.parse(photo.image, rowId: photo.id)!.file;
+        expect(left, contains(b64(SealedRelayTransport.blobIdOf(file)!)));
+      }
+
+      final before = (await relayA.head(space)).usedBytes;
+      final second = (await a.phone.repo.photo(ids[1]))!;
+      final secondId = SealedRelayTransport.blobIdOf(
+        FileReference.parse(second.image, rowId: second.id)!.file,
+      )!;
+      final secondSize = (await relayA.blobs(space))
+          .singleWhere((b) => b64(b.id) == b64(secondId))
+          .size;
+      expect(await service.purgeHome(homes.second), 1);
+      expect(await relayA.blobs(space), hasLength(1));
+      expect(
+        (await relayA.head(space)).usedBytes,
+        lessThanOrEqualTo(before - secondSize + 1024),
+      );
+    }, skip: _skip);
+
+    test('recovery from the code alone, one client per identity', () async {
+      final a = await Member.open(675);
+      final relay = clientOf(a);
+      final (device, code) = await FamilyDevice.create(
+        crypto,
+        relay,
+        id: a.id,
+        keys: a.keys,
+        now: now,
+      );
+      a.attach(device);
+      final homes = await TwoHomes.create(a.phone.repo);
+      await serviceOf(a).syncNow();
+
+      final fresh = await Member.open(676);
+      final phone = await FamilyDevice.recover(
+        crypto,
+        clientOf(fresh),
+        code,
+        id: fresh.id,
+        keys: fresh.keys,
+        now: now,
+        lost: [a.id],
+        relayOf: (id, keys) => RelayTransport(
+          crypto,
+          IoServerHttp(_address),
+          _address,
+          device: id,
+          signSecretKey: keys.sign.secretKey,
+        ),
+      );
+      expect(phone.isAdmin, isTrue);
+      expect(phone.state.device(a.id)!.removed, isTrue);
+      fresh.attach(phone);
+      await serviceOf(fresh).syncNow();
+      expect(fresh.transport.refused, isEmpty);
+      expect(await dumpOf(fresh.phone.repo), await dumpOf(a.phone.repo));
+      expect(await fresh.phone.repo.isPurged(homes.main), isFalse);
+    }, skip: _skip);
+  });
 
   test('push token: set and cleared', () async {
     final (a, relayA) = await founder(661);

@@ -164,6 +164,18 @@ Two readings of this section, written explicitly in lot 5a and accepted by the m
   before it (magic to stream header included). Every other chunk has empty additional data.
   The plaintext is not padded.
 
+**When a snapshot is made (lot 6e2, `lib/sync/family/family_sync.dart`).** A phone sends one
+after a round of sync when at least 500 batches came after the `covers` of the latest snapshot
+(`GET …/head`, `snapshot_covers`), nothing of it waits to be sent, and it holds the key of the
+current epoch; the snapshot covers the last batch it applied. 500 is one page of the relay
+client (`RelayTransport.batchPage`): a new phone, or one back after a `410`, loads one snapshot
+and less than a page of batches. The relay keeps two snapshots and drops the batches both cover
+30 days later, so a space holds about two snapshots and a few pages of batches; a lower
+threshold would spend the quota on snapshots, each the whole state. File references are written
+in a snapshot as in a batch (section 2.2, with their key). A phone reads the latest snapshot
+when it pulls from the start (a new phone, or a restart after `410`), then the batches after its
+`covers`. No screen and no background task call this service yet (lot 6e3).
+
 ### 2.5 Membership log
 
 Records are JSON bytes signed as they are, so that no canonical form is needed:
