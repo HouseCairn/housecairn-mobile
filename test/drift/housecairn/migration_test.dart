@@ -54,7 +54,7 @@ void main() {
   }
 
   for (final from in [2, 3]) {
-    test('migrates a schema $from file with data to schema 13, keeping every '
+    test('migrates a schema $from file with data to schema 14, keeping every '
         'row', () async {
       final schema = await verifier.schemaAt(from);
       final raw = schema.rawDatabase;
@@ -154,7 +154,7 @@ void main() {
     });
   }
 
-  test('migrates a schema 4 file with items to schema 13: the end of a '
+  test('migrates a schema 4 file with items to schema 14: the end of a '
       'warranty typed before stays, the new columns are empty', () async {
     final schema = await verifier.schemaAt(4);
     final raw = schema.rawDatabase;
@@ -237,7 +237,7 @@ void main() {
     await db.close();
   });
 
-  test('migrates a schema 5 file with data to schema 13: every row and clock '
+  test('migrates a schema 5 file with data to schema 14: every row and clock '
       'stays, the tables of sync are new and empty', () async {
     final schema = await verifier.schemaAt(5);
     final raw = schema.rawDatabase;
@@ -385,7 +385,7 @@ void main() {
     await db.close();
   });
 
-  test('migrates a schema 7 file with a photo to schema 13: the row and its '
+  test('migrates a schema 7 file with a photo to schema 14: the row and its '
       'mark stay, the list of files is new and empty', () async {
     final schema = await verifier.schemaAt(7);
     final raw = schema.rawDatabase;
@@ -454,7 +454,7 @@ void main() {
     await db.close();
   });
 
-  test('migrates a schema 9 file with two homes to schema 13: every home '
+  test('migrates a schema 9 file with two homes to schema 14: every home '
       'stays as it was and reads as a real one, the table of ticks is new '
       'and empty', () async {
     final schema = await verifier.schemaAt(9);
@@ -615,6 +615,49 @@ void membersMigration() {
           .select("SELECT json FROM extra WHERE entity = 'family.member'")
           .single['json'],
       '{"name":"Sam","colour":"sage"}',
+    );
+    expect(await db.integrityCheck(), 'ok');
+    await db.close();
+  });
+
+  test('migrates a schema 13 file with an extra row that has no row of its '
+      'own: the assignee stays in extra, nothing is lost', () async {
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(13);
+    final raw = schema.rawDatabase;
+    Uint8List id(int n) => Uint8List.fromList(List.filled(16, n));
+    const member = '8f0c1d2e-3a4b-4c5d-9e6f-708192a3b4c5';
+    raw.execute(
+      'INSERT INTO homes (id, created_at, updated_at, name, currency, '
+      'hemisphere) VALUES (?, 1, 1, ?, ?, ?)',
+      [id(1), 'Main home', 'EUR', 'north'],
+    );
+    raw.execute(
+      'INSERT INTO extra (entity, row_id, home_id, json) VALUES '
+      "('tasks.task', ?, ?, ?), ('tasks.occurrence', ?, ?, ?)",
+      [
+        id(3),
+        id(1),
+        '{"assignee_id":"$member"}',
+        id(5),
+        id(1),
+        '{"completed_by_id":"$member"}',
+      ],
+    );
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 14);
+    expect(
+      raw
+          .select("SELECT json FROM extra WHERE entity = 'tasks.task'")
+          .single['json'],
+      '{"assignee_id":"$member"}',
+    );
+    expect(
+      raw
+          .select("SELECT json FROM extra WHERE entity = 'tasks.occurrence'")
+          .single['json'],
+      '{"completed_by_id":"$member"}',
     );
     expect(await db.integrityCheck(), 'ok');
     await db.close();

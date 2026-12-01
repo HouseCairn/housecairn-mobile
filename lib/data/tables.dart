@@ -154,7 +154,8 @@ class Contractors extends Table with ModelColumns, HomeOwned {
 
 /// `tasks.task` (`tasks/models.py:161-229`). Only the title is required. The
 /// labour and material budgets (schema 4) are decimal strings, null for none;
-/// the assignee comes with the members of the family (lot 5).
+/// [assigneeId] is the `family.member` it is assigned to (schema 14), null for
+/// nobody.
 @DataClassName('TaskRow')
 @TableIndex(name: 'task_home_created', columns: {#homeId, #createdAt})
 class Tasks extends Table with ModelColumns, HomeOwned {
@@ -190,7 +191,8 @@ class Tasks extends Table with ModelColumns, HomeOwned {
 
 /// `tasks.occurrence` (`tasks/models.py:324-346`). Dates are `YYYY-MM-DD`.
 /// [actualCost] is what a done occurrence really cost (schema 4);
-/// `completed_by` comes with the members (lot 5).
+/// [completedById] is the `family.member` who did it (schema 14), null for
+/// nobody.
 @DataClassName('OccurrenceRow')
 @TableIndex(name: 'occ_home_status_due', columns: {#homeId, #status, #dueOn})
 @TableIndex(name: 'occ_task_status', columns: {#taskId, #status})

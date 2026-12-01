@@ -405,7 +405,11 @@ final _uuidText = RegExp(
 /// Moves the fields of members kept in `extra` to their columns (schema
 /// 14), as [moveCostFieldsOutOfExtra] does: their clocks are in
 /// `field_clock` already, nothing is logged. A value that is neither a
-/// UUID in its text form nor `null` stays in `extra`.
+/// UUID in its canonical text form (8-4-4-4-12 hexadecimal digits, any
+/// version, the nil UUID included: the pattern checks neither version nor
+/// variant) nor `null` stays in `extra`. The key leaves `extra` only when
+/// the UPDATE reached a row: an `extra` row with no row of its own in
+/// `tasks` or `occurrences` keeps its value.
 Future<void> moveMemberFieldsOutOfExtra(GeneratedDatabase db) async {
   final rows = await db
       .customSelect(
@@ -434,13 +438,13 @@ Future<void> moveMemberFieldsOutOfExtra(GeneratedDatabase db) async {
         try {
           moved[field] = uuidBytes(value.toLowerCase());
         } on FormatException {
-          // Not an RFC 4122 UUID: it stays in `extra`.
+          // Not a UUID `uuidBytes` can read: it stays in `extra`.
         }
       }
     }
     if (moved.isEmpty) continue;
     final rowId = r.data['row_id'] as Uint8List;
-    await db.customUpdate(
+    final touched = await db.customUpdate(
       'UPDATE $table SET ${[for (final f in moved.keys) '$f = ?'].join(', ')} '
       'WHERE id = ?',
       variables: [
@@ -448,6 +452,8 @@ Future<void> moveMemberFieldsOutOfExtra(GeneratedDatabase db) async {
         Variable<Uint8List>(rowId),
       ],
     );
+    // No such row (an orphan `extra` row): nothing moved, nothing is lost.
+    if (touched == 0) continue;
     final left = {...kept}..removeWhere((k, _) => moved.containsKey(k));
     if (left.isEmpty) {
       await db.customStatement(
