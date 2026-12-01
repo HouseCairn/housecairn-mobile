@@ -109,6 +109,8 @@ class _ExportScreenState extends State<ExportScreen> {
         limits: widget.limits,
       );
       await widget.share(file, backupFileName(widget.now()));
+      _passphrase.clear();
+      _again.clear();
       if (mounted) setState(() => _done = true);
     } on Object {
       if (mounted) setState(() => _error = l10n.backupExportFailed);
@@ -279,6 +281,7 @@ class _ImportScreenState extends State<ImportScreen> {
   });
 
   void _finish() {
+    _passphrase.clear();
     widget.onImported();
     if (mounted) setState(() => _done = true);
   }

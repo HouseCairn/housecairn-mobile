@@ -201,4 +201,27 @@ void main() {
     expect(await c.phone.repo.ownMember(), sam);
     expect(await doneBy(c.phone.repo), sam);
   });
+
+  test('the same first name on two phones makes two distinct members', () async {
+    final first = await a.phone.repo.addMember('Robin');
+    final second = await a.phone.repo.addMember('Robin');
+    expect(second, isNot(first));
+    expect([for (final m in await a.phone.repo.members()) m.name], [
+      'Robin',
+      'Robin',
+    ]);
+  });
+
+  testWidgets('the screen lists the existing members before the field for a '
+      'new first name', (tester) async {
+    await memberArrives(a.phone.repo, sam, 'Sam');
+    await tester.pumpWidget(
+      app(WhoAreYouScreen(repo: a.phone.repo, onChosen: (_) {})),
+    );
+    await tester.pumpAndSettle();
+    final row = tester.getTopLeft(find.byKey(const Key('who-member-$sam')));
+    final field = tester.getTopLeft(find.byKey(const Key('who-new-name')));
+    expect(row.dy, lessThan(field.dy));
+    expect(find.text('Sam'), findsOneWidget);
+  });
 }

@@ -800,7 +800,8 @@ members, remove a device, recovery code shown and typed, export with its passphr
 import as a restore or as a copy of one home, the refusal `HomesAlreadyHere` and the errors of
 a wrong passphrase or a damaged file, assignment on a task); widget tests of invite then join
 over the in-memory relay, removal and recovery; no code, passphrase or key in a log; and the
-family flow setting the member of this phone (`setOwnMember`) when it starts or joins a space.
+screens keeping the member of this phone (`setOwnMember`) when it joins, as far as the family
+flow is chained (lot 6, see lot 5b2e).
 
 **Lot 5b2d in two pull requests.** Lot 5b2d: the fixes the review of 5b2c asked for in
 `lib/data/backup_repository.dart` (a copy of a home writes no id of the home of the file: a
@@ -815,18 +816,21 @@ the recovery code shown once and typed on a new install; their widget tests over
 relay, with no code in an error or a log; and the member of this phone kept from its `add`
 record when it joins (`setOwnMember`). A space started names none, and neither does a
 recovered phone: the log holds no member for it, so a phone that recovers has no member until
-"Who are you?" of 5b2e. Lot 5b2e: the screens of the export (passphrase and share) and of the
+the person chooses one in "Who are you?" (5b2e). Lot 5b2e: the screens of the export (passphrase and share) and of the
 import (restore or copy of one home, with the errors of a wrong passphrase, a damaged file, a
 file of a later schema and `HomesAlreadyHere`), the assignment on the task screen, the golden
 files of every screen of 5b2d and 5b2e, and the way into these screens from the settings, which
 waits for the relay client of lot 6.
 
-**Lot 5b2e as done.** "Who are you?" (`WhoAreYouScreen`, decision of the maintainer): after a
-space is started, joined or recovered, a phone with no member (`FamilyContext.needsOwnMember`)
-picks one of the family or adds one by first name (`addMember`: a `family.member` row with no
+**Lot 5b2e as done.** "Who are you?" (`WhoAreYouScreen`, decision of the maintainer): a phone with no member
+(`FamilyContext.needsOwnMember`) picks one of the family or adds one by first name (`addMember`: a `family.member` row with no
 home, kept in `extra` and written in `op_log` as any change of this phone), and that member
-becomes the member of this phone (`setOwnMember`); a member already chosen is kept by a new
-`start()`, and by a join or a recovery whose log names none. The export screen (passphrase typed
+becomes the member of this phone (`setOwnMember`); a member already chosen is kept when the
+log names none for this phone (`start()`, `keepOwnMember`). The screen and the predicate
+exist; nothing in `lib` calls them yet, nor `FamilyJoinScreen`, nor the recovery and code
+screens (only the tests chain them). Their chaining after start, join and recovery comes with
+the relay client of lot 6; until then `completed_by_id` stays null in real use. Two phones
+that add the same first name make two members (see Members in [spec.md](spec.md)). The export screen (passphrase typed
 twice, the file handed to a share function) and the import screen (a file picked, its
 passphrase, then a restore or one home added as a copy, with the four errors above); the
 assignment on the task screen (hidden without members, a sheet to choose a member or nobody);

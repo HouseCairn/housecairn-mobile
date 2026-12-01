@@ -207,7 +207,10 @@ section's root: a room of one home does not exist in the other.
 A **member** is a name and a colour, and belongs to every home of the family; the member who
 turns on sync is admin. A task's assignee and an occurrence's `completed_by` point to a member
 (they point to a user on the web, `tasks/models.py:187-194`, `:338-340`). Without sync there is
-one member, the owner of the phone, and assignment is hidden.
+one member, the owner of the phone, and assignment is hidden. A first name is not unique: two
+phones that each add "Robin" make two distinct members of the same name, and nothing merges
+them. "Who are you?" lists the members that exist before the field for a new first name, so a
+person picks theirs instead of adding it again; a duplicate is removed by hand.
 
 ## Screens of v1
 

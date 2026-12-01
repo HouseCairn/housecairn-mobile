@@ -52,7 +52,8 @@ class FamilyContext {
   /// Starts a space with this phone as its admin. Returns the phone and the
   /// recovery code to show once ([RecoveryCodeScreen]). The genesis names
   /// no member: a member this phone already chose is kept, and without one
-  /// the person chooses it next ([WhoAreYouScreen], [needsOwnMember]).
+  /// the person chooses it in [WhoAreYouScreen] ([needsOwnMember]). Nothing
+  /// in `lib` chains the two yet: that comes with the relay client of lot 6.
   Future<(FamilyDevice, RecoveryCode)> start() =>
       FamilyDevice.create(crypto, relay, id: deviceId, keys: keys, now: now);
 
@@ -66,17 +67,19 @@ class FamilyContext {
     if (member != null) await repo.setOwnMember(member);
   }
 
-  /// Whether this phone has no member yet, one of the family's: then the
-  /// family flow shows [WhoAreYouScreen] after starting, joining or
-  /// recovering a space.
+  /// Whether this phone has no member yet, one of the family's. The screen
+  /// ([WhoAreYouScreen]) and this predicate exist; chaining them after
+  /// start, join and recovery comes with the relay client of lot 6, and
+  /// until then `completed_by_id` stays null in real use.
   Future<bool> needsOwnMember() async => await repo.ownMember() == null;
 }
 
 /// "Who are you?": the person picks their member among those of the
 /// family, or adds one by first name, and that member becomes the member
 /// of this phone ([Repository.setOwnMember]): what this phone marks done
-/// names it. Shown after a space is started, joined or recovered when this
-/// phone has none ([FamilyContext.needsOwnMember]). [onChosen] gets its id.
+/// names it. For a phone that has none ([FamilyContext.needsOwnMember]),
+/// after a space is started, joined or recovered; nothing in `lib` shows it
+/// yet (lot 6). [onChosen] gets its id.
 class WhoAreYouScreen extends StatefulWidget {
   const WhoAreYouScreen({
     super.key,
@@ -119,6 +122,11 @@ class _WhoAreYouScreenState extends State<WhoAreYouScreen> {
     widget.onChosen(id);
   }
 
+  /// The member [_add] created and the name it was created for, kept when
+  /// choosing it failed, so that a new try with the same name does not
+  /// create a second one.
+  (String, String)? _created;
+
   Future<void> _add() async {
     final l10n = AppLocalizations.of(context);
     setState(() {
@@ -126,8 +134,13 @@ class _WhoAreYouScreenState extends State<WhoAreYouScreen> {
       _error = null;
     });
     try {
-      final id = await widget.repo.addMember(_name.text);
-      await _choose(id);
+      final name = _name.text.trim();
+      var created = _created;
+      if (created == null || created.$2 != name) {
+        created = (await widget.repo.addMember(_name.text), name);
+        _created = created;
+      }
+      await _choose(created.$1);
     } on Refused catch (e) {
       if (mounted) {
         setState(
