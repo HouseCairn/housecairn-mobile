@@ -6,6 +6,7 @@ import '../../core/crypto.dart';
 import '../crypto/batch.dart';
 import '../crypto/envelope.dart';
 import '../crypto/keys.dart';
+import '../crypto/snapshot.dart';
 import '../crypto/wire.dart';
 import 'invitation.dart';
 import 'membership.dart';
@@ -169,6 +170,12 @@ class FamilyDevice {
   /// device of [lost] (the phone that was lost or replaced), which rotates
   /// the epoch: a lost device opens no batch made after. Its batches already
   /// on the relay stay valid up to the highest `seq` of it found there.
+  ///
+  /// [relay] speaks for this phone. Over HTTP a client holds the token of
+  /// one device, so the records the recovery key signs go through a client
+  /// of their own, [relayOf] the recovery member's id and keys (a
+  /// `RelayTransport` for that device); without it, [relay] is used for
+  /// both (the in-memory relay of the tests).
   static Future<FamilyDevice> recover(
     Crypto crypto,
     SpaceRelay relay,
@@ -177,13 +184,14 @@ class FamilyDevice {
     required DeviceKeys keys,
     required DateTime Function() now,
     List<Uint8List> lost = const [],
+    SpaceRelay Function(Uint8List id, DeviceKeys keys)? relayOf,
   }) async {
     final recovery = code.member(crypto);
     final space = await relay.spaceOfRecovery(recovery.id);
     if (space == null) throw const RelayRefused('not_found');
     final asRecovery = await open(
       crypto,
-      relay,
+      relayOf?.call(recovery.id, recovery.keys) ?? relay,
       space: space,
       id: recovery.id,
       keys: recovery.keys,
@@ -228,28 +236,75 @@ class FamilyDevice {
   /// merged them yet (a phone just restored), so that the batches the lost
   /// phone sent before stay valid. The relay cannot make one up: each is
   /// checked against the device's key.
+  ///
+  /// When the relay no longer holds the batches from the start (`410`, its
+  /// retention dropped those a snapshot covers), the count starts from the
+  /// latest snapshot, as a pull does: its `vv` names the highest `seq` of
+  /// each device it merged, and it is read only if it opens (signed by a
+  /// device of the log, under an epoch key this phone holds). Then every
+  /// page of batches after its `covers`.
   Future<int> _lastSeqOnRelay(Uint8List device) async {
     final d = state.device(device);
     if (d == null) return 0;
     var last = 0;
-    for (final (_, bytes) in await relay.batches(space)) {
-      final BatchHeader header;
+    var after = 0;
+    while (true) {
+      final List<(int, Uint8List)> page;
       try {
-        header = Batch.peek(bytes);
-      } on FormatRejected {
+        page = await relay.batches(space, after: after);
+      } on RelayRefused catch (e) {
+        // `410` (RelaySnapshotNeeded) once: from the snapshot.
+        if (e.code != 'gone' || after != 0) rethrow;
+        final from = await _snapshotStart();
+        if (from == null) rethrow;
+        last = from.vv[b64(device)] ?? 0;
+        after = from.covers;
         continue;
       }
-      if (!sameBytes(header.device, device) || header.seq <= last) continue;
-      if (bytes.length < 64) continue;
-      if (crypto.verify(
-        publicKey: d.signPublicKey,
-        message: Uint8List.sublistView(bytes, 0, bytes.length - 64),
-        signature: Uint8List.sublistView(bytes, bytes.length - 64),
-      )) {
-        last = header.seq;
+      // An empty page is the end; one that does not move on as well.
+      if (page.isEmpty || page.last.$1 <= after) return last;
+      for (final (_, bytes) in page) {
+        final BatchHeader header;
+        try {
+          header = Batch.peek(bytes);
+        } on FormatRejected {
+          continue;
+        }
+        if (!sameBytes(header.device, device) || header.seq <= last) continue;
+        if (bytes.length < 64) continue;
+        if (crypto.verify(
+          publicKey: d.signPublicKey,
+          message: Uint8List.sublistView(bytes, 0, bytes.length - 64),
+          signature: Uint8List.sublistView(bytes, bytes.length - 64),
+        )) {
+          last = header.seq;
+        }
       }
+      after = page.last.$1;
     }
-    return last;
+  }
+
+  /// The `covers` and `vv` of the latest snapshot of the relay, or `null`
+  /// when there is none or it does not open for this phone.
+  Future<({int covers, Map<String, int> vv})?> _snapshotStart() async {
+    final bytes = await relay.snapshot(space);
+    if (bytes == null) return null;
+    try {
+      final header = Snapshot.peek(bytes);
+      final signer = state.device(header.device);
+      final key = epochKeys[header.epoch];
+      if (signer == null || key == null) return null;
+      final opened = Snapshot.open(
+        crypto,
+        bytes,
+        space: space,
+        signPublicKey: signer.signPublicKey,
+        snapshotKey: key.snapshotKey(crypto),
+      );
+      return (covers: opened.header.covers, vv: opened.header.vv);
+    } on FormatRejected {
+      return null;
+    }
   }
 
   /// Reads the records after those this phone has and applies them, each

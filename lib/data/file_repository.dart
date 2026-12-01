@@ -498,6 +498,100 @@ extension FileSyncRepository on Repository {
     return removed;
   }
 
+  /// The `file` of every reference a row holds, in every home: the rows
+  /// not deleted, and those deleted less than [fileKeepDays] days ago (a
+  /// `restore` brings their file back). With [home], that home only, and
+  /// every row of it, deleted long ago or not (a purge takes them all).
+  /// The relay way keeps on the relay the blobs of these files only
+  /// (docs/protocol.md section 2.9, "Orphans").
+  Future<Set<String>> referencedFiles({String? home}) async {
+    final before =
+        clock.now().millisecondsSinceEpoch -
+        const Duration(days: fileKeepDays).inMilliseconds;
+    final files = <String>{};
+    for (final MapEntry(key: holder, value: column) in fileHolders.entries) {
+      final rows = await db
+          .customSelect(
+            'SELECT id, home_id, $column AS ref, deleted_at FROM $holder '
+            'WHERE $column IS NOT NULL',
+          )
+          .get();
+      for (final row in rows) {
+        final homeId = Uuid.unparse(row.data['home_id'] as Uint8List);
+        final deleted = row.data['deleted_at'] as int?;
+        if (home != null) {
+          if (homeId != home) continue;
+        } else if (deleted != null && deleted <= before) {
+          continue;
+        }
+        final ref = FileReference.parse(
+          row.data['ref'] as String?,
+          rowId: Uuid.unparse(row.data['id'] as Uint8List),
+        );
+        if (ref != null) files.add(ref.file);
+      }
+    }
+    // The operations kept in `pending` (a type this version does not know
+    // yet, as the attachments of tasks before schema 9) are rows that wait
+    // to be applied: the blob of their file is as much referenced as any
+    // other, and no sweep may take it before the row is there.
+    final parked = await db
+        .customSelect('SELECT home_id, body FROM pending')
+        .get();
+    for (final row in parked) {
+      final homeBytes = row.data['home_id'] as Uint8List?;
+      final homeId = homeBytes == null ? null : Uuid.unparse(homeBytes);
+      if (home != null && homeId != home) continue;
+      try {
+        _filesIn(jsonDecode(row.data['body'] as String), files);
+      } on FormatException {
+        // A body that is not JSON holds no reference.
+      }
+    }
+    return files;
+  }
+
+  /// Adds to [files] each file [value] names: a reference of a batch
+  /// (`{"blob": "b64 id", ...}`), of the form of section 2.10 (`{"file":
+  /// "uuid", ...}`, also as JSON text), anywhere in the value.
+  static void _filesIn(Object? value, Set<String> files) {
+    switch (value) {
+      case Map():
+        final blob = value['blob'];
+        if (blob is String) {
+          try {
+            final id = unb64(blob);
+            if (id.length == 16) files.add(Uuid.unparse(id));
+          } on Object {
+            // Not a blob id.
+          }
+        }
+        final file = value['file'];
+        if (file is String && _uuidText.hasMatch(file)) {
+          files.add(file.toLowerCase());
+        }
+        for (final v in value.values) {
+          _filesIn(v, files);
+        }
+      case List():
+        for (final v in value) {
+          _filesIn(v, files);
+        }
+      case String() when value.startsWith('{'):
+        try {
+          _filesIn(jsonDecode(value), files);
+        } on FormatException {
+          // Text that only starts like JSON.
+        }
+      default:
+    }
+  }
+
+  static final _uuidText = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
+    r'[0-9a-fA-F]{12}$',
+  );
+
   /// Leaving the server: the list of files goes with the other marks of it.
   Future<void> forgetFileSync() => db.customStatement('DELETE FROM file_sync');
 }

@@ -7,13 +7,26 @@ import 'package:uuid/uuid.dart';
 
 import '../crypto/batch.dart';
 import '../crypto/blob.dart';
+import '../crypto/snapshot.dart';
 import '../crypto/wire.dart';
-import '../operation.dart' show Op;
+import '../operation.dart' show Op, SnapshotRow, SyncSnapshot;
 import '../server_transport.dart' show ServerTransport;
 import '../transport.dart';
 import 'blob_keys.dart';
 import 'family_space.dart';
+import 'relay_transport.dart' show RelayRateLimited, RelaySnapshotNeeded;
+import 'sending_store.dart';
 import 'space_relay.dart';
+
+/// The relay no longer holds the batches from the start of the space
+/// (`410`) and has no snapshot this phone can open: there is nothing to
+/// start from until a phone of the family sends one.
+class SnapshotUnavailable implements Exception {
+  const SnapshotUnavailable();
+
+  @override
+  String toString() => 'SnapshotUnavailable';
+}
 
 /// The [SyncTransport] of the relay way, over a [FamilyDevice]: each push
 /// is one sealed batch, each pull opens the batches after the cursor and
@@ -24,10 +37,20 @@ import 'space_relay.dart';
 /// goes to the other phones only inside the file reference of a sealed
 /// batch, and the blob is checked against that reference when it is read.
 class SealedRelayTransport implements SyncTransport {
-  SealedRelayTransport(this.phone, {this.sv = 1, BlobKeys? blobKeys})
-    : blobKeys = blobKeys ?? MemoryBlobKeys();
+  SealedRelayTransport(
+    this.phone, {
+    this.sv = 1,
+    BlobKeys? blobKeys,
+    SendingStore? sending,
+  }) : blobKeys = blobKeys ?? MemoryBlobKeys(),
+       sending = sending ?? MemorySendingStore();
 
   final FamilyDevice phone;
+
+  /// The `seq` of this phone and the batches it sealed but may not have
+  /// had taken, kept across a restart of the app (`Repository.familySending`
+  /// in the app; in memory by default).
+  final SendingStore sending;
 
   /// The key and size of each blob this phone made or read.
   final BlobKeys blobKeys;
@@ -64,7 +87,7 @@ class SealedRelayTransport implements SyncTransport {
     // Without the key of the current epoch nothing can be sealed: the
     // operations wait in op_log, and the round goes on with the pull.
     if (waitingForKey) return const PushResult(held: true);
-    await _send(ops, schema);
+    await _sendAll(ops, schema);
     return const PushResult();
   }
 
@@ -73,26 +96,127 @@ class SealedRelayTransport implements SyncTransport {
   /// 2.5): nothing was lost, it goes on once the envelope is there.
   bool waitingForKey = false;
 
+  /// The batches last sealed, with the operations they hold in the form
+  /// sent, as [sending] keeps them. The next push sends these same bytes
+  /// again first when the operations it gets begin with theirs: they are
+  /// still in `op_log`, because the relay's answer never came (a cut
+  /// connection, a `5xx`, a `429`) or the app stopped before `op_log` was
+  /// cleared. The relay answers a batch it already has (same device, `seq`
+  /// and bytes) with the position it gave it, so no operation is stored
+  /// twice and none is lost (section 3.3), across a restart of the app too.
+  ({List<String> ops, List<Uint8List> batches})? _unsent;
+
+  bool _restored = false;
+
+  /// Reads [sending] once: the `seq` of this phone's last batch, so that the
+  /// next one never takes a number the relay already holds, and the batches
+  /// sealed before a restart. A state of another space or device is not
+  /// this phone's.
+  Future<void> _restore() async {
+    if (_restored) return;
+    final kept = await sending.read();
+    _restored = true;
+    if (kept == null ||
+        !sameBytes(kept.space, phone.space) ||
+        !sameBytes(kept.device, phone.id)) {
+      return;
+    }
+    if (kept.seq > phone.seq) phone.seq = kept.seq;
+    if (kept.batches.isNotEmpty) {
+      _unsent = (ops: kept.ops, batches: kept.batches);
+    }
+  }
+
+  Future<void> _keep(List<String> ops, List<Uint8List> batches) async {
+    _unsent = batches.isEmpty ? null : (ops: ops, batches: batches);
+    await sending.write((
+      space: phone.space,
+      device: phone.id,
+      seq: phone.seq,
+      ops: ops,
+      batches: batches,
+    ));
+  }
+
+  /// Sends [ops]: first the batches of [_unsent] when [ops] begins with
+  /// their operations, then the rest, sealed now. What is sealed is written
+  /// to [sending] before any of it leaves the phone, and stays there after
+  /// the relay took it, until `op_log` no longer begins with its operations:
+  /// a restart between the relay's answer and the clearing of `op_log`
+  /// sends the same bytes again.
+  Future<void> _sendAll(List<Map<String, Object?>> ops, int schema) async {
+    await _restore();
+    final encoded = [for (final op in ops) jsonEncode(op)];
+    final batches = <Uint8List>[];
+    var rest = ops;
+    final unsent = _unsent;
+    if (unsent != null && _startsWith(encoded, unsent.ops)) {
+      batches.addAll(unsent.batches);
+      rest = ops.sublist(unsent.ops.length);
+    }
+    if (rest.isNotEmpty) {
+      batches.addAll(_seal(rest, schema));
+      await _keep(encoded, batches);
+    }
+    for (final bytes in batches) {
+      try {
+        await phone.relay.postBatch(phone.space, bytes);
+      } on RelayRefused catch (e) {
+        // Refused for good (another epoch now, a conflict): sealed again
+        // next round, under the next numbers. Busy or out of reach: the
+        // same bytes again.
+        if (e is! RelayRateLimited && e.code != 'unavailable') {
+          await _keep(const [], const []);
+        }
+        rethrow;
+      }
+    }
+  }
+
+  static bool _startsWith(List<String> all, List<String> head) {
+    if (head.length > all.length) return false;
+    for (var i = 0; i < head.length; i++) {
+      if (all[i] != head[i]) return false;
+    }
+    return true;
+  }
+
   /// One batch, or halves of it until each fits in 256 KiB (section 2.3).
-  Future<void> _send(List<Object?> ops, int schema) async {
-    final Uint8List bytes;
+  List<Uint8List> _seal(List<Object?> ops, int schema) {
     try {
-      bytes = phone.seal(ops, sv: schema);
+      return [phone.seal(ops, sv: schema)];
     } on ArgumentError {
       if (ops.length < 2) rethrow;
       final half = ops.length ~/ 2;
-      await _send(ops.sublist(0, half), schema);
-      await _send(ops.sublist(half), schema);
-      return;
+      return [
+        ..._seal(ops.sublist(0, half), schema),
+        ..._seal(ops.sublist(half), schema),
+      ];
     }
-    await phone.relay.postBatch(phone.space, bytes);
   }
 
+  /// Pulls the batches after [after]. From the start (`null`), the latest
+  /// snapshot of the relay comes first when there is one this phone can
+  /// open (a new phone, or a restart after `410`): its rows, then the
+  /// batches after its `covers` on the next page. After a position the
+  /// relay no longer keeps (`410`), a restart: the engine pulls again from
+  /// the start (docs/protocol.md section 2.10, "Starting again after 410").
   @override
   Future<PullResult> pull({SyncPosition? after}) async {
     await phone.refreshLog();
     await phone.refreshKeys();
-    final page = await phone.relay.batches(phone.space, after: after ?? 0);
+    if (after == null) {
+      final loaded = await _fromSnapshot();
+      if (loaded != null) return loaded;
+    }
+    final List<(int, Uint8List)> page;
+    try {
+      page = await phone.relay.batches(phone.space, after: after ?? 0);
+    } on RelaySnapshotNeeded {
+      // From the start with no snapshot to open: nothing to start from.
+      if (after == null) throw const SnapshotUnavailable();
+      return PullResult(position: after, restart: true);
+    }
     final operations = <SyncOperation>[];
     var position = after ?? 0;
     waitingForKey = false;
@@ -119,6 +243,156 @@ class SealedRelayTransport implements SyncTransport {
       }
     }
     return PullResult(operations: operations, position: position);
+  }
+
+  /// The latest snapshot of the relay as a first page, or `null` when the
+  /// space has none or this phone cannot take it: its signer is not a
+  /// device of the log (or was removed), this phone lacks the key of its
+  /// epoch, or it does not open (the reason goes to [refused]).
+  Future<PullResult?> _fromSnapshot() async {
+    final bytes = await phone.relay.snapshot(phone.space);
+    if (bytes == null) return null;
+    final Snapshot snapshot;
+    try {
+      final header = Snapshot.peek(bytes);
+      final signer = phone.state.device(header.device);
+      final key = phone.epochKeys[header.epoch];
+      if (signer == null || signer.removed) {
+        throw const FormatRejected('snapshot of a device not in the log');
+      }
+      if (key == null) {
+        waitingForKey = true;
+        return null;
+      }
+      snapshot = Snapshot.open(
+        phone.crypto,
+        bytes,
+        space: phone.space,
+        signPublicKey: signer.signPublicKey,
+        snapshotKey: key.snapshotKey(phone.crypto),
+      );
+    } on FormatRejected catch (e) {
+      refused.add(e.reason);
+      return null;
+    }
+    final operations = <SyncOperation>[];
+    final complete = <String, Set<(String, String)>>{};
+    try {
+      for (final line in const LineSplitter().convert(
+        utf8.decode(snapshot.plaintext),
+      )) {
+        if (line.isEmpty) continue;
+        final json = jsonDecode(line);
+        if (json is! Map<String, Object?>) continue;
+        final pending = json['pending'];
+        if (pending is Map<String, Object?>) {
+          operations.add(await _keptForm(pending));
+          continue;
+        }
+        final row = _rowOf(json);
+        if (row == null) continue;
+        if (row.home != null) {
+          (complete[row.home!] ??= {}).add((row.type, row.id));
+        }
+        for (final op in row.operations(schemaVersion: snapshot.header.sv)) {
+          operations.add(await _keptForm(op));
+        }
+      }
+    } on FormatException {
+      refused.add('snapshot plaintext');
+      return null;
+    }
+    // The batches the snapshot merged: a `remove` this phone signs keeps
+    // them valid (section 2.5, `last_seq`).
+    for (final MapEntry(:key, :value) in snapshot.header.vv.entries) {
+      if ((phone.merged[key] ?? 0) < value) phone.merged[key] = value;
+    }
+    return PullResult(
+      operations: operations,
+      position: snapshot.header.covers,
+      more: true,
+      complete: complete,
+    );
+  }
+
+  /// A row of a snapshot line, `{"t", "h", "id", "f": {field: [value, hlc,
+  /// device]}}`, or `null` when the line is not one.
+  static SnapshotRow? _rowOf(Map<String, Object?> json) {
+    final type = json['t'];
+    final home = json['h'];
+    final id = json['id'];
+    final fields = json['f'];
+    if (type is! String || id is! String || fields is! Map<String, Object?>) {
+      return null;
+    }
+    if (home != null && home is! String) return null;
+    final kept = <String, List<Object?>>{};
+    for (final MapEntry(:key, :value) in fields.entries) {
+      if (value is! List || value.length != 3) return null;
+      if (value[1] is! String || value[2] is! String) return null;
+      kept[key] = value;
+    }
+    return SnapshotRow(type: type, home: home as String?, id: id, fields: kept);
+  }
+
+  /// The snapshot of docs/protocol.md section 2.4 made from [state], the
+  /// merged state of this phone, which holds every batch up to [covers]:
+  /// signed by this phone, under the key of the current epoch, each file
+  /// reference with its key as in a batch, `vv` the `seq` merged of each
+  /// device and this phone's own.
+  Future<Uint8List> encodeSnapshot(
+    SyncSnapshot state, {
+    required int covers,
+  }) async {
+    final key = phone.epochKeys[phone.state.epoch];
+    if (key == null) throw StateError('no key for the current epoch');
+    // The `seq` of this phone in `vv` is the one of its last batch, also
+    // after a restart.
+    await _restore();
+    final lines = <String>[];
+    for (final row in state.rows) {
+      final field = ServerTransport.fileFields[row.type];
+      final value = field == null ? null : row.fields[field];
+      if (value == null) {
+        lines.add(jsonEncode(row.toJson()));
+        continue;
+      }
+      final sealed = await _sealedForm({
+        Op.type: row.type,
+        Op.fields: {field!: value[0]},
+      });
+      final fields = {
+        ...row.fields,
+        field: [(sealed[Op.fields]! as Map)[field], value[1], value[2]],
+      };
+      lines.add(
+        jsonEncode(
+          SnapshotRow(
+            type: row.type,
+            home: row.home,
+            id: row.id,
+            fields: fields,
+          ).toJson(),
+        ),
+      );
+    }
+    for (final op in state.pending) {
+      lines.add(jsonEncode({'pending': await _sealedForm(op)}));
+    }
+    return Snapshot.encode(
+      phone.crypto,
+      header: SnapshotHeader(
+        space: phone.space,
+        epoch: phone.state.epoch,
+        device: phone.id,
+        covers: covers,
+        vv: {...phone.merged, b64(phone.id): phone.seq},
+        sv: state.schemaVersion,
+      ),
+      plaintext: Uint8List.fromList(utf8.encode(lines.join('\n'))),
+      snapshotKey: key.snapshotKey(phone.crypto),
+      signSecretKey: phone.keys.sign.secretKey,
+    );
   }
 
   /// A batch signed by a device the log accepts, of the current epoch or a
@@ -184,6 +458,11 @@ class SealedRelayTransport implements SyncTransport {
     try {
       await phone.relay.putBlob(phone.space, blobId, blob);
     } on RelayRefused catch (e) {
+      // Busy (`429`) or out of service (`503`): not a refusal of the file.
+      // It goes up as it is, and the photo stays `waiting` for the next
+      // round (`FileSyncer.upload`); a `failed` photo is not tried again
+      // without a gesture of the person.
+      if (e is RelayRateLimited || e.code == 'unavailable') rethrow;
       throw switch (e.code) {
         'too_large' => const FileRefused('quota_exceeded'),
         'conflict' => const FileRefused('file_conflict'),

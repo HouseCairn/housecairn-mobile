@@ -164,6 +164,18 @@ Two readings of this section, written explicitly in lot 5a and accepted by the m
   before it (magic to stream header included). Every other chunk has empty additional data.
   The plaintext is not padded.
 
+**When a snapshot is made (lot 6e2, `lib/sync/family/family_sync.dart`).** A phone sends one
+after a round of sync when at least 500 batches came after the `covers` of the latest snapshot
+(`GET …/head`, `snapshot_covers`), nothing of it waits to be sent, and it holds the key of the
+current epoch; the snapshot covers the last batch it applied. 500 is one page of the relay
+client (`RelayTransport.batchPage`): a new phone, or one back after a `410`, loads one snapshot
+and less than a page of batches. The relay keeps two snapshots and drops the batches both cover
+30 days later, so a space holds about two snapshots and a few pages of batches; a lower
+threshold would spend the quota on snapshots, each the whole state. File references are written
+in a snapshot as in a batch (section 2.2, with their key). A phone reads the latest snapshot
+when it pulls from the start (a new phone, or a restart after `410`), then the batches after its
+`covers`. No screen and no background task call this service yet (lot 6e3).
+
 ### 2.5 Membership log
 
 Records are JSON bytes signed as they are, so that no canonical form is needed:
@@ -325,6 +337,63 @@ review:
   then and the later upload uses it, so the reference sent never changes.
 - **A blob that does not open** (swapped, cut, changed, of another size) is refused for good: the
   row is applied and the photo stays missing on that phone.
+
+Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`,
+`family_space.dart`), to be confirmed by the external review. No screen and no background task
+call this code yet (lot 6e3):
+
+- **The blobs of a purged home, on the other phones.** The purging phone
+  (`FamilySync.purgeHome`) deletes at once the blob of every row of that home it holds, live or
+  deleted, so `usage` goes down by their size. The other phones apply the `purge` record by
+  erasing the home and its files on the phone; they send no `DELETE`. A blob names no home (the
+  space is family-wide), so a blob of the purged home that the purging phone held no row for (a
+  photo whose batch it had not pulled yet, an upload whose batch never came) cannot be told from
+  a new upload whose batch has not arrived. Every phone treats it as any orphan: its sweep
+  (`FamilySync.sweepOrphans`, at most once a day per service, only when its cursor covers the
+  latest snapshot) deletes it once the relay's `created` is more than 7 days old, and it counts
+  in `usage` until then. The "at once" of the Orphans rule above is therefore done by the
+  purging phone only, for the blobs it knows.
+- **The age of an orphan is the relay's.** `created` of `GET …/blobs` is stamped by the relay's
+  clock, so the sweep measures the age on that clock too: the `Date` header of the answer of
+  `GET …/head` read at the start of the sweep, never the phone's own clock (a phone whose clock
+  runs ahead would take a blob whose batch is still on its way for an old one). A relay that
+  sends no `Date` leaves the phone with its own clock only: it then deletes nothing as soon as
+  that clock is ahead of the newest `created` listed, which it is in any normal case, and so
+  the sweep does nothing against such a relay. A blob is also kept when a row waiting in
+  `pending` (an operation of a type this version does not know yet, applied after an update)
+  refers to it, as for a row applied.
+- **The blob sent more than 7 days before its row (a limit of this lot).** The Order rule above
+  (upload again first when the batch leaves more than 7 days after the upload) is not done by
+  this code: the sender does not upload a file twice. The sender's own sweep never takes the
+  blob (its row is on its phone), but a blob whose row leaves the sender more than 7 days after
+  the upload (the sender offline for a week) can be deleted by the sweep of another phone whose
+  state covers the latest snapshot, before the row reaches it. The row then arrives and the file
+  is missing on the other phones (\"photo on another phone\") until it is sent again, which
+  nothing does by itself. Sending the file again when the relay no longer holds it, or a longer
+  age for an orphan, would close it; neither is done yet, and the window is the 7 days between
+  an upload and its batch.
+- **A snapshot the relay refuses.** A `413` (or any refusal but `429`) on `PUT …/snapshot` does
+  not stop the round: the sweep of the orphans runs before the snapshot, the round returns the
+  refusal (`FamilySyncResult.snapshotRefused`), and the same service does not build and send a
+  snapshot again for 6 hours or until as many batches as its threshold came after the refused
+  one, whichever is first. The snapshot is the largest request of the sync and only shortens the
+  start of a new phone.
+- **A restart of the app.** The `seq` of the phone's last batch and the batches sealed for the
+  operations still in `op_log` are written to `local_settings` (`Repository.familySending`,
+  never synced, never in an export) before any of them leaves the phone, and kept after the
+  relay took them until `op_log` no longer begins with their operations. After a restart the
+  phone sends the same bytes again under the same numbers (section 3.3: `200` with the same
+  `pos`), and its next batch takes the next `seq`, never one the relay already holds. The store
+  is a parameter of `SealedRelayTransport`; the screens of lot 6e3 are to pass it.
+- **`last_seq` of a recovery after `410`.** A restored phone counts the batches of the lost
+  phone on the relay to sign its `remove`. When the relay has dropped the first batches, the
+  count starts from the `vv` of the latest snapshot (read only if it opens for this phone), then
+  every page after its `covers`.
+- **A snapshot signed by a removed device is refused** by every phone, as a batch of a device
+  not in the log would be. After a recovery removes the lost phone, a snapshot that phone signed
+  no longer serves: a phone that pulls from the start gets `SnapshotUnavailable` until another
+  phone sends one. Whether such a snapshot stays valid, as the batches of a removed device stay
+  valid up to its `last_seq`, is left to the external review.
 
 ### 2.10 With a Housecairn server
 
