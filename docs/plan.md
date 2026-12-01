@@ -774,6 +774,13 @@ the screen alone. `recover` makes the restored phone an admin and removes the lo
 which rotates the epoch, in one flow. The expiry of the QR code (15 minutes, section 3.4)
 is tested with the relay of lot 6: the in-memory relay does not implement it.
 
+**Lot 5b2 in two pull requests.** Lot 5b2a: the photos as blobs through the sealed transport
+(the file step of the engine runs for every home on the relay way), `admit` with the code typed,
+and `recover` with the admin record and the removal of the lost device. Lot 5b2b: members and
+assignment (`family.member`, a schema change with its migration), the encrypted export and the
+import (as a copy included), and the screens in English and French. The blob format of lot 5a is
+unchanged: 5b2a adds no byte format, so no vector.
+
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
 

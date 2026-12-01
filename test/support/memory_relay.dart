@@ -21,6 +21,7 @@ class _Space {
   final records = <MembershipRecord>[];
   final envelopes = <KeyEnvelope>[];
   final batches = <(int, Uint8List)>[];
+  final blobs = <String, Uint8List>{};
 }
 
 /// The relay went down during [call]; nothing of the call was done.
@@ -154,6 +155,43 @@ class MemoryRelay implements SpaceRelay {
     for (final b in _space(space).batches)
       if (b.$1 > after) b,
   ];
+
+  /// Blob uploads this relay refuses as over the quota (`413`).
+  bool full = false;
+
+  /// Every blob stored, for the tests.
+  Map<String, Uint8List> allBlobs(Uint8List space) => _space(space).blobs;
+
+  @override
+  Future<void> putBlob(Uint8List space, Uint8List id, Uint8List blob) async {
+    final s = _space(space);
+    // The relay checks the magic and the size, never the content.
+    if (blob.length < 4 || String.fromCharCodes(blob.sublist(0, 4)) != 'HCF1') {
+      throw const RelayRefused('bad_request');
+    }
+    final known = s.blobs[b64(id)];
+    if (known != null) {
+      if (!sameBytes(known, blob)) throw const RelayRefused('conflict');
+      return;
+    }
+    if (full) throw const RelayRefused('too_large');
+    s.blobs[b64(id)] = Uint8List.fromList(blob);
+  }
+
+  @override
+  Future<Uint8List?> blob(Uint8List space, Uint8List id) async =>
+      _space(space).blobs[b64(id)];
+
+  @override
+  Future<void> deleteBlob(Uint8List space, Uint8List id) async {
+    _space(space).blobs.remove(b64(id));
+  }
+
+  /// Puts [blob] under [id] without the relay's checks: a relay that swaps
+  /// or changes blobs.
+  void forgeBlob(Uint8List space, Uint8List id, Uint8List blob) {
+    _space(space).blobs[b64(id)] = blob;
+  }
 
   @override
   Future<void> createInvite(Uint8List invite, Uint8List proof) async {

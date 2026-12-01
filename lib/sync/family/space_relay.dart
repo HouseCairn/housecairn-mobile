@@ -35,6 +35,17 @@ abstract interface class SpaceRelay {
   /// `GET /v1/spaces/{s}/batches?after=pos`.
   Future<List<(int, Uint8List)>> batches(Uint8List space, {int after = 0});
 
+  /// `PUT /v1/spaces/{s}/blobs/{id}`: taken, or already there with the same
+  /// bytes. Refused with `conflict` (other bytes under that id) or
+  /// `too_large` (over the quota).
+  Future<void> putBlob(Uint8List space, Uint8List id, Uint8List blob);
+
+  /// `GET /v1/spaces/{s}/blobs/{id}`: the blob, or `null` (`404`).
+  Future<Uint8List?> blob(Uint8List space, Uint8List id);
+
+  /// `DELETE /v1/spaces/{s}/blobs/{id}`; `404` counts as done.
+  Future<void> deleteBlob(Uint8List space, Uint8List id);
+
   /// `POST /v1/invites`.
   Future<void> createInvite(Uint8List invite, Uint8List proof);
 
