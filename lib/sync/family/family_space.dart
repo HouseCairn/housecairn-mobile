@@ -169,6 +169,12 @@ class FamilyDevice {
   /// device of [lost] (the phone that was lost or replaced), which rotates
   /// the epoch: a lost device opens no batch made after. Its batches already
   /// on the relay stay valid up to the highest `seq` of it found there.
+  ///
+  /// [relay] speaks for this phone. Over HTTP a client holds the token of
+  /// one device, so the records the recovery key signs go through a client
+  /// of their own, [relayOf] the recovery member's id and keys (a
+  /// `RelayTransport` for that device); without it, [relay] is used for
+  /// both (the in-memory relay of the tests).
   static Future<FamilyDevice> recover(
     Crypto crypto,
     SpaceRelay relay,
@@ -177,13 +183,14 @@ class FamilyDevice {
     required DeviceKeys keys,
     required DateTime Function() now,
     List<Uint8List> lost = const [],
+    SpaceRelay Function(Uint8List id, DeviceKeys keys)? relayOf,
   }) async {
     final recovery = code.member(crypto);
     final space = await relay.spaceOfRecovery(recovery.id);
     if (space == null) throw const RelayRefused('not_found');
     final asRecovery = await open(
       crypto,
-      relay,
+      relayOf?.call(recovery.id, recovery.keys) ?? relay,
       space: space,
       id: recovery.id,
       keys: recovery.keys,

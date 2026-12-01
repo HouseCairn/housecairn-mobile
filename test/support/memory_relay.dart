@@ -10,8 +10,11 @@ import 'dart:typed_data';
 import 'package:housecairn_mobile/core/crypto.dart';
 import 'package:housecairn_mobile/sync/crypto/batch.dart';
 import 'package:housecairn_mobile/sync/crypto/envelope.dart';
+import 'package:housecairn_mobile/sync/crypto/snapshot.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
 import 'package:housecairn_mobile/sync/family/membership.dart';
+import 'package:housecairn_mobile/sync/family/relay_transport.dart'
+    show RelayQuotaExceeded, RelayRateLimited, RelaySnapshotNeeded;
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
 
 class _Space {
@@ -22,6 +25,24 @@ class _Space {
   final envelopes = <KeyEnvelope>[];
   final batches = <(int, Uint8List)>[];
   final blobs = <String, Uint8List>{};
+
+  /// When each blob arrived.
+  final created = <String, DateTime>{};
+
+  /// The snapshots kept, the one served first (greatest `covers`, then the
+  /// latest), at most two (docs/protocol.md section 3.3, "Retention").
+  final snapshots = <(int covers, Uint8List bytes)>[];
+
+  /// The batches up to this position are gone (`410` below it).
+  int oldestPos = 0;
+
+  /// The last position given.
+  int pos = 0;
+
+  int get usedBytes =>
+      batches.fold<int>(0, (n, b) => n + b.$2.length) +
+      snapshots.fold<int>(0, (n, s) => n + s.$2.length) +
+      blobs.values.fold<int>(0, (n, b) => n + b.length);
 }
 
 /// The relay went down during [call]; nothing of the call was done.
@@ -35,9 +56,19 @@ class RelayDown implements Exception {
 }
 
 class MemoryRelay implements SpaceRelay {
-  MemoryRelay(this.crypto);
+  MemoryRelay(this.crypto, {DateTime Function()? now})
+    : now = now ?? DateTime.now;
 
   final Crypto crypto;
+
+  /// The relay's clock, for the `created` of the blobs.
+  DateTime Function() now;
+
+  /// The quota of a space, in bytes (2 GiB by default, section 3.3).
+  int limitBytes = 2 * 1024 * 1024 * 1024;
+
+  /// Calls made, by name, for the tests that count them.
+  final calls = <String>[];
   final _spaces = <String, _Space>{};
   final _invites =
       <String, (Uint8List proof, ({Uint8List nonce, Uint8List box})?)>{};
@@ -61,7 +92,29 @@ class MemoryRelay implements SpaceRelay {
   /// could serve to the phones.
   void inject(Uint8List space, Uint8List batch) {
     final s = _space(space);
-    s.batches.add((s.batches.length + 1, batch));
+    s.batches.add((++s.pos, batch));
+  }
+
+  /// Calls done whose answer is lost once, as a connection cut after the
+  /// relay stored what it was sent: `postBatch`, `putBlob`.
+  final loseAnswer = <String>{};
+
+  void _maybeLose(String call) {
+    if (loseAnswer.remove(call)) throw RelayDown(call);
+  }
+
+  /// The retention of the relay run now (section 3.3): the batches up to
+  /// [upTo] go, and a pull after a position before it answers `410`.
+  void dropBatches(Uint8List space, int upTo) {
+    final s = _space(space);
+    s.batches.removeWhere((b) => b.$1 <= upTo);
+    if (upTo > s.oldestPos) s.oldestPos = upTo;
+  }
+
+  /// Ages the blob [id] by [age], as if it had come that long ago.
+  void ageBlob(Uint8List space, Uint8List id, Duration age) {
+    final s = _space(space);
+    s.created[b64(id)] = s.created[b64(id)]!.subtract(age);
   }
 
   /// Every batch stored, for the tests.
@@ -142,19 +195,110 @@ class MemoryRelay implements SpaceRelay {
     )) {
       throw const RelayRefused('bad_request');
     }
-    final pos = s.batches.length + 1;
+    // The same (device, seq): the same position for the same bytes, a
+    // conflict for others (section 3.3).
+    for (final (pos, stored) in s.batches) {
+      final h = Batch.peek(stored);
+      if (sameBytes(h.device, header.device) && h.seq == header.seq) {
+        if (!sameBytes(stored, batch)) throw const RelayRefused('conflict');
+        calls.add('postBatch:again');
+        return pos;
+      }
+    }
+    if (s.usedBytes + batch.length > limitBytes) {
+      throw const RelayQuotaExceeded();
+    }
+    final pos = ++s.pos;
     s.batches.add((pos, batch));
+    calls.add('postBatch');
+    _maybeLose('postBatch');
     return pos;
   }
+
+  /// Seconds a `429` asks to wait on the next pull of batches, once.
+  int? busyNext;
 
   @override
   Future<List<(int, Uint8List)>> batches(
     Uint8List space, {
     int after = 0,
-  }) async => [
-    for (final b in _space(space).batches)
-      if (b.$1 > after) b,
-  ];
+  }) async {
+    calls.add('batches');
+    final busy = busyNext;
+    if (busy != null) {
+      busyNext = null;
+      throw RelayRateLimited(retryAfter: busy);
+    }
+    final s = _space(space);
+    if (after < s.oldestPos) throw const RelaySnapshotNeeded();
+    return [
+      for (final b in s.batches)
+        if (b.$1 > after) b,
+    ];
+  }
+
+  @override
+  Future<RelayHead> head(Uint8List space) async {
+    final s = _space(space);
+    return RelayHead(
+      pos: s.pos,
+      log: s.records.length,
+      epoch: s.state.epoch,
+      snapshotCovers: s.snapshots.isEmpty ? 0 : s.snapshots.first.$1,
+      oldestPos: s.oldestPos,
+      usedBytes: s.usedBytes,
+      limitBytes: limitBytes,
+    );
+  }
+
+  @override
+  Future<void> putSnapshot(Uint8List space, Uint8List snapshot) async {
+    final s = _space(space);
+    final header = Snapshot.peek(snapshot);
+    final d = s.state.device(header.device);
+    if (d == null || d.removed) throw const RelayRefused('forbidden');
+    if (!crypto.verify(
+      publicKey: d.signPublicKey,
+      message: Uint8List.sublistView(snapshot, 0, snapshot.length - 64),
+      signature: Uint8List.sublistView(snapshot, snapshot.length - 64),
+    )) {
+      throw const RelayRefused('bad_request');
+    }
+    if (header.covers > s.pos) throw const RelayRefused('bad_request');
+    if (s.snapshots.any((k) => sameBytes(k.$2, snapshot))) return;
+    calls.add('putSnapshot');
+    // The latest first among equal covers; two kept.
+    final at = s.snapshots.indexWhere((k) => k.$1 <= header.covers);
+    s.snapshots.insert(at < 0 ? s.snapshots.length : at, (
+      header.covers,
+      Uint8List.fromList(snapshot),
+    ));
+    while (s.snapshots.length > 2) {
+      s.snapshots.removeLast();
+    }
+  }
+
+  @override
+  Future<Uint8List?> snapshot(Uint8List space) async {
+    final s = _space(space);
+    return s.snapshots.isEmpty ? null : s.snapshots.first.$2;
+  }
+
+  @override
+  Future<List<RelayBlob>> blobs(Uint8List space) async {
+    final s = _space(space);
+    final ids = s.blobs.keys.map((k) => unb64(k, length: 16)).toList()
+      ..sort((a, b) {
+        for (var i = 0; i < 16; i++) {
+          if (a[i] != b[i]) return a[i] - b[i];
+        }
+        return 0;
+      });
+    return [
+      for (final id in ids)
+        RelayBlob(id, s.blobs[b64(id)]!.length, s.created[b64(id)]!),
+    ];
+  }
 
   /// Blob uploads this relay refuses as over the quota (`413`).
   bool full = false;
@@ -174,8 +318,13 @@ class MemoryRelay implements SpaceRelay {
       if (!sameBytes(known, blob)) throw const RelayRefused('conflict');
       return;
     }
-    if (full) throw const RelayRefused('too_large');
+    if (full || s.usedBytes + blob.length > limitBytes) {
+      throw const RelayQuotaExceeded();
+    }
     s.blobs[b64(id)] = Uint8List.fromList(blob);
+    s.created[b64(id)] = now();
+    calls.add('putBlob');
+    _maybeLose('putBlob');
   }
 
   @override
@@ -184,13 +333,18 @@ class MemoryRelay implements SpaceRelay {
 
   @override
   Future<void> deleteBlob(Uint8List space, Uint8List id) async {
-    _space(space).blobs.remove(b64(id));
+    final s = _space(space);
+    s.blobs.remove(b64(id));
+    s.created.remove(b64(id));
+    calls.add('deleteBlob');
   }
 
   /// Puts [blob] under [id] without the relay's checks: a relay that swaps
   /// or changes blobs.
   void forgeBlob(Uint8List space, Uint8List id, Uint8List blob) {
-    _space(space).blobs[b64(id)] = blob;
+    final s = _space(space);
+    s.blobs[b64(id)] = blob;
+    s.created[b64(id)] ??= now();
   }
 
   @override

@@ -13,6 +13,8 @@ import '../server_http.dart';
 import 'membership.dart';
 import 'space_relay.dart';
 
+export 'space_relay.dart' show RelayBlob, RelayHead;
+
 /// The relay over HTTP (docs/protocol.md section 3), for one device: the
 /// [SpaceRelay] of the family, plus the routes no family call uses yet
 /// (`info`, `head`, the snapshot, the list of blobs, the push token,
@@ -150,7 +152,7 @@ class RelayTransport implements SpaceRelay {
     );
   }
 
-  /// `GET /v1/spaces/{s}/head`.
+  @override
   Future<RelayHead> head(Uint8List space) async =>
       RelayHead.fromJson(_json(await _space('GET', space, '/head')));
 
@@ -279,13 +281,12 @@ class RelayTransport implements SpaceRelay {
     }
   }
 
-  /// `PUT /v1/spaces/{s}/snapshot`.
+  @override
   Future<void> putSnapshot(Uint8List space, Uint8List snapshot) async {
     await _space('PUT', space, '/snapshot', bytes: snapshot);
   }
 
-  /// `GET /v1/spaces/{s}/snapshot`: the latest, or `null` when the space
-  /// has none.
+  @override
   Future<Uint8List?> snapshot(Uint8List space) async {
     try {
       return (await _space('GET', space, '/snapshot')).body;
@@ -319,7 +320,7 @@ class RelayTransport implements SpaceRelay {
     }
   }
 
-  /// `GET /v1/spaces/{s}/blobs`: every blob of the space, in id order.
+  @override
   Future<List<RelayBlob>> blobs(Uint8List space) async {
     final all = <RelayBlob>[];
     String? after;
@@ -706,69 +707,5 @@ class RelayInfo {
             if (key is String && value is int) key: value,
       },
     );
-  }
-}
-
-/// The answer of `GET /v1/spaces/{s}/head`.
-class RelayHead {
-  const RelayHead({
-    required this.pos,
-    required this.log,
-    required this.epoch,
-    required this.snapshotCovers,
-    required this.oldestPos,
-    required this.usedBytes,
-    required this.limitBytes,
-  });
-
-  final int pos;
-  final int log;
-  final int epoch;
-  final int snapshotCovers;
-  final int oldestPos;
-  final int usedBytes;
-  final int limitBytes;
-
-  factory RelayHead.fromJson(Map<String, Object?> json) {
-    int field(Object? v) =>
-        v is int ? v : throw const RelayRefused('bad_answer');
-    final usage = json['usage'];
-    if (usage is! Map) throw const RelayRefused('bad_answer');
-    return RelayHead(
-      pos: field(json['pos']),
-      log: field(json['log']),
-      epoch: field(json['epoch']),
-      snapshotCovers: field(json['snapshot_covers']),
-      oldestPos: field(json['oldest_pos']),
-      usedBytes: field(usage['bytes']),
-      limitBytes: field(usage['limit']),
-    );
-  }
-}
-
-/// One blob of `GET /v1/spaces/{s}/blobs`.
-class RelayBlob {
-  const RelayBlob(this.id, this.size, this.created);
-
-  final Uint8List id;
-  final int size;
-  final DateTime created;
-
-  factory RelayBlob.fromJson(Object? json) {
-    if (json is! Map) throw const RelayRefused('bad_answer');
-    final size = json['size'];
-    final created = json['created'];
-    if (size is! int || created is! int) {
-      throw const RelayRefused('bad_answer');
-    }
-    try {
-      return RelayBlob(
-        unb64(json['id'], length: 16, what: 'blob id'),
-        size,
-        DateTime.fromMillisecondsSinceEpoch(created * 1000, isUtc: true),
-      );
-    } on FormatRejected {
-      throw const RelayRefused('bad_answer');
-    }
   }
 }

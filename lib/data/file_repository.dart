@@ -498,6 +498,42 @@ extension FileSyncRepository on Repository {
     return removed;
   }
 
+  /// The `file` of every reference a row holds, in every home: the rows
+  /// not deleted, and those deleted less than [fileKeepDays] days ago (a
+  /// `restore` brings their file back). With [home], that home only, and
+  /// every row of it, deleted long ago or not (a purge takes them all).
+  /// The relay way keeps on the relay the blobs of these files only
+  /// (docs/protocol.md section 2.9, "Orphans").
+  Future<Set<String>> referencedFiles({String? home}) async {
+    final before =
+        clock.now().millisecondsSinceEpoch -
+        const Duration(days: fileKeepDays).inMilliseconds;
+    final files = <String>{};
+    for (final MapEntry(key: holder, value: column) in fileHolders.entries) {
+      final rows = await db
+          .customSelect(
+            'SELECT id, home_id, $column AS ref, deleted_at FROM $holder '
+            'WHERE $column IS NOT NULL',
+          )
+          .get();
+      for (final row in rows) {
+        final homeId = Uuid.unparse(row.data['home_id'] as Uint8List);
+        final deleted = row.data['deleted_at'] as int?;
+        if (home != null) {
+          if (homeId != home) continue;
+        } else if (deleted != null && deleted <= before) {
+          continue;
+        }
+        final ref = FileReference.parse(
+          row.data['ref'] as String?,
+          rowId: Uuid.unparse(row.data['id'] as Uint8List),
+        );
+        if (ref != null) files.add(ref.file);
+      }
+    }
+    return files;
+  }
+
   /// Leaving the server: the list of files goes with the other marks of it.
   Future<void> forgetFileSync() => db.customStatement('DELETE FROM file_sync');
 }
