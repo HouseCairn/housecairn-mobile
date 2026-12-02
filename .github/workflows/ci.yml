@@ -368,7 +368,13 @@ jobs:
       - name: Get the locked packages
         run: flutter pub get --enforce-lockfile
       - name: Build the test APK (debug, integration_test/two_phones_test.dart)
-        run: flutter build apk --debug --target integration_test/two_phones_test.dart
+        # The Gradle and Kotlin daemons are stopped after the build: they keep
+        # memory the two emulators need.
+        run: |
+          flutter build apk --debug --target integration_test/two_phones_test.dart
+          pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
+          sleep 3
+          free -m
       - name: Start two emulators, one AVD configuration (ports 5554 and 5556)
         # After the build: the two emulators and Gradle on the same four
         # processors would slow both.

@@ -68,6 +68,13 @@ echo "Memory and processors before the emulators:"
 free -m
 nproc
 
+# The adb server first: it makes the key of ~/.android/adbkey, which the
+# emulators read at start. Started while the emulators boot, the key is not
+# there yet and adb sees both as "offline".
+adb kill-server >/dev/null 2>&1 || true
+adb start-server
+test -f "$HOME/.android/adbkey.pub"
+
 for port in 5554 5556; do
   "$sdk/emulator/emulator" -avd "hc-$port" -port "$port" -no-window \
     -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect \
@@ -82,6 +89,7 @@ for port in 5554 5556; do
   until [ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
     if [ "$SECONDS" -ge "$end" ]; then
       echo "::error::$serial did not boot in 10 minutes"
+      adb devices -l
       tail -n 50 "$work/emulator-$port.log"
       free -m
       exit 1
