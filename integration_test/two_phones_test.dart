@@ -48,8 +48,11 @@ final _http = HttpClient();
 Future<(int, String)> _call(String method, String path, [String? body]) async {
   final request = await _http.openUrl(method, _host.resolve(path));
   if (body != null) {
+    // A length, not chunks: the host reads Content-Length.
+    final bytes = utf8.encode(body);
     request.headers.contentType = ContentType.text;
-    request.write(body);
+    request.contentLength = bytes.length;
+    request.add(bytes);
   }
   final response = await request.close();
   return (response.statusCode, await utf8.decodeStream(response));

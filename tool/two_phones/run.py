@@ -217,7 +217,7 @@ def main() -> int:
     results = {role: rendezvous.done.get(role, "no result (timeout)") for role in serials}
     ok = all(v == "pass" for v in results.values())
     for role in serials:
-        print(f"phone {role.upper()}: {results[role].splitlines()[0]}")
+        print(f"phone {role.upper()}: {(results[role].splitlines() or ['(empty)'])[0]}")
         if results[role] != "pass":
             lines = (args.logs / f"logcat-{role}.txt").read_text(errors="replace").splitlines()
             keep = [l for l in lines if re.search(r"flutter|WM-|WorkManager|AndroidRuntime|FATAL", l)]
