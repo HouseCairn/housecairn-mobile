@@ -1222,5 +1222,11 @@
   "familyLeaveText": "Ce téléphone garde tout ce qu’il contient, et n’envoie ni ne reçoit plus rien de la famille.",
   "familyLeaveKeys": "Les clés de la famille sont supprimées de ce téléphone. Pour revenir, rejoignez à nouveau avec une invitation ou le code de récupération.",
   "familyLeaveConfirm": "Quitter la famille",
-  "familyWhoRowText": "Choisissez quel membre de la famille vous êtes sur ce téléphone."
+  "familyWhoRowText": "Choisissez quel membre de la famille vous êtes sur ce téléphone.",
+  "pushWakeTitle": "Réveils",
+  "pushWakeUnifiedPush": "Réveillé par UnifiedPush, avec {distributor}, dès qu'un autre téléphone de la famille se synchronise. Touchez pour choisir un autre distributeur.",
+  "pushWakeFcm": "Réveillé par Firebase Cloud Messaging, de Google, dès qu'un autre téléphone de la famille se synchronise.",
+  "pushWakeApns": "Réveillé par le service de notifications d'Apple dès qu'un autre téléphone de la famille se synchronise.",
+  "pushWakeNone": "Rien ne réveille ce téléphone tout de suite : aucun distributeur UnifiedPush n'est installé, ou le relais ne réveille pas ce téléphone. Il se synchronise quand même en arrière-plan, environ toutes les 15 minutes quand le système le permet, et à chaque ouverture.",
+  "pushChooseDistributor": "Choisir le distributeur"
 }

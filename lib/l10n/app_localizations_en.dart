@@ -3927,4 +3927,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get familyWhoRowText =>
       'Choose which member of the family you are on this phone.';
+
+  @override
+  String get pushWakeTitle => 'Wake-ups';
+
+  @override
+  String pushWakeUnifiedPush(String distributor) {
+    return 'Woken through UnifiedPush, by $distributor, as soon as another phone of the family syncs. Tap to choose another distributor.';
+  }
+
+  @override
+  String get pushWakeFcm =>
+      'Woken through Firebase Cloud Messaging, from Google, as soon as another phone of the family syncs.';
+
+  @override
+  String get pushWakeApns =>
+      'Woken by Apple\'s push service as soon as another phone of the family syncs.';
+
+  @override
+  String get pushWakeNone =>
+      'Nothing wakes this phone at once: no UnifiedPush distributor is installed, or the relay does not wake this phone. It still syncs in the background, about every 15 minutes when the system allows it, and at each opening.';
+
+  @override
+  String get pushChooseDistributor => 'Choose the distributor';
 }

@@ -714,15 +714,32 @@ that is per family, all homes together ([ADR 0005](adr/0005-relay-server.md)).
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `PUT /v1/spaces/{s}/push` | `{"platform": "apns" or "fcm", "token", "sandbox": bool}` | 204 |
+| `PUT /v1/spaces/{s}/push` | `{"platform": "apns" or "fcm", "token", "sandbox": bool}`, or `{"platform": "unifiedpush", "endpoint", "keys": {"p256dh", "auth"}}` | 204 |
 | `DELETE /v1/spaces/{s}/push` | | 204 |
 | `POST /v1/spaces/{s}/entitlement` | `{"store": "apple", "jws"}` or `{"store": "google", "product", "token"}` | `{"state", "expires"}` |
 | `POST /v1/stores/apple` | App Store Server Notification V2 | 200 |
 | `POST /v1/stores/google` | Pub/Sub push of a Real-time developer notification | 200 |
 
 Wake-up payloads carry nothing: APNs `{"aps": {"content-available": 1}}`, FCM a data message
-with no key. A relay without push credentials MAY forward to a push gateway with
-`POST <gateway>/v1/wake {"platform", "token", "sandbox"}`.
+with no key, UnifiedPush a Web Push message (RFC 8030, `aes128gcm` of RFC 8291) whose plaintext
+is empty. A relay without push credentials MAY forward APNs and FCM to a push gateway with
+`POST <gateway>/v1/wake {"platform", "token", "sandbox"}`; it wakes UnifiedPush itself.
+
+**UnifiedPush** (lot 6e4b, ADR 0019; the relay's side is `docs/unifiedpush.md` of the relay).
+`GET /v1/info` adds `"unifiedpush": bool` to `push`, and `"vapid"`, the relay's VAPID public key
+(RFC 8292; 87 characters, base64url of the uncompressed P-256 point) when it wakes UnifiedPush.
+The app gives that key to the distributor when it registers (UnifiedPush for Android,
+AND_3.1.0), then sends the endpoint the distributor gave and the keys of the subscription:
+`p256dh`, the phone's P-256 public key (65 bytes, uncompressed point), and `auth`, its 16-byte
+secret, both base64url without padding (section 1). The endpoint is a capability: it is never
+logged, on either side.
+
+**One target per device.** A `PUT` replaces the device's target wholly (an FCM token by an
+endpoint, an endpoint by another when the person changes distributor, or back); the same
+target sent again changes nothing. The channel is the app's choice: on Android UnifiedPush when
+the phone has a distributor and the relay announces UnifiedPush with a key, FCM otherwise when
+both have it; on iOS APNs. The app removes its target (`DELETE`) when it leaves the family,
+before it forgets its keys. A wake-up starts one round of the sync and nothing else.
 
 When `entitlement_required` is true and the space has no active entitlement, uploads answer
 402; downloads stay open 30 days after expiry, then the space is deleted.

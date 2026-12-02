@@ -3958,4 +3958,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get familyWhoRowText =>
       'Choisissez quel membre de la famille vous êtes sur ce téléphone.';
+
+  @override
+  String get pushWakeTitle => 'Réveils';
+
+  @override
+  String pushWakeUnifiedPush(String distributor) {
+    return 'Réveillé par UnifiedPush, avec $distributor, dès qu\'un autre téléphone de la famille se synchronise. Touchez pour choisir un autre distributeur.';
+  }
+
+  @override
+  String get pushWakeFcm =>
+      'Réveillé par Firebase Cloud Messaging, de Google, dès qu\'un autre téléphone de la famille se synchronise.';
+
+  @override
+  String get pushWakeApns =>
+      'Réveillé par le service de notifications d\'Apple dès qu\'un autre téléphone de la famille se synchronise.';
+
+  @override
+  String get pushWakeNone =>
+      'Rien ne réveille ce téléphone tout de suite : aucun distributeur UnifiedPush n\'est installé, ou le relais ne réveille pas ce téléphone. Il se synchronise quand même en arrière-plan, environ toutes les 15 minutes quand le système le permet, et à chaque ouverture.';
+
+  @override
+  String get pushChooseDistributor => 'Choisir le distributeur';
 }

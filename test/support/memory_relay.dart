@@ -17,6 +17,7 @@ import 'package:housecairn_mobile/sync/family/membership.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart'
     show RelayQuotaExceeded, RelayRateLimited, RelaySnapshotNeeded;
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
+import 'package:housecairn_mobile/sync/push/push_wake.dart';
 
 class _Space {
   _Space(this.state);
@@ -56,7 +57,7 @@ class RelayDown implements Exception {
   String toString() => 'RelayDown($call)';
 }
 
-class MemoryRelay implements SpaceRelay {
+class MemoryRelay implements SpaceRelay, PushRelay {
   MemoryRelay(this.crypto, {DateTime Function()? now})
     : now = now ?? DateTime.now;
 
@@ -70,6 +71,24 @@ class MemoryRelay implements SpaceRelay {
 
   /// Calls made, by name, for the tests that count them.
   final calls = <String>[];
+
+  /// The push target of each space (lot 6e4b), as `PUT …/push` left it.
+  final pushTargets = <String, PushTarget>{};
+
+  @override
+  Future<void> setPush(Uint8List space, PushTarget target) async {
+    _gate();
+    calls.add('setPush');
+    pushTargets[b64(space)] = target;
+  }
+
+  @override
+  Future<void> clearPush(Uint8List space) async {
+    _gate();
+    calls.add('clearPush');
+    pushTargets.remove(b64(space));
+  }
+
   final _spaces = <String, _Space>{};
   final _invites =
       <String, (Uint8List proof, ({Uint8List nonce, Uint8List box})?)>{};

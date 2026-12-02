@@ -1521,6 +1521,24 @@ extension SyncRepository on Repository {
     return written > 0;
   }
 
+  // ---------- the wake-up push (lot 6e4b) ----------
+
+  static const _pushKey = 'family_push';
+
+  /// What was registered on the relay for the wake-up push: the channel,
+  /// the distributor and a digest of the target (`PushRecord` of
+  /// `lib/sync/push/push_wake.dart`), never the token itself.
+  Future<String?> pushRecordText() => _setting(_pushKey);
+
+  /// Writes it while [entry] holds ([_setSettingInEntry]); `null` clears it.
+  Future<bool> setPushRecordText(String? text, {String? entry}) async {
+    if (text == null) {
+      await _setSetting(_pushKey, null);
+      return true;
+    }
+    return _setSettingInEntry(_pushKey, text, entry);
+  }
+
   /// Moves the cursor to [position] for a round of the family entry [entry]
   /// ([familyEntry]; `null` outside a family), unless a leave of the family
   /// is marked or the entry token is no longer [entry]. A round that went on
@@ -1569,6 +1587,7 @@ extension SyncRepository on Repository {
     await setSyncPausedUntil(null);
     await setSyncCursor(null);
     await forgetFileSync();
+    await _setSetting(_pushKey, null);
     await setFamily();
     await setSyncMode(SyncMode.alone);
   });

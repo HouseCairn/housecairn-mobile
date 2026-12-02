@@ -225,7 +225,7 @@ jobs:
   relay-e2e:
     # The relay client (lib/sync/family/relay_transport.dart, lot 6e1) against
     # the real relay: the image of HouseCairn/housecairn-relay published from
-    # its main at 8c57a95, pinned by digest, on the loopback of the runner
+    # its main at b074cc4 with a VAPID key of the run, pinned by digest, on the loopback of the runner
     # (plain HTTP to a loopback address, taken by the client in a debug
     # build only), with a throwaway volume. The quota of a space is lowered
     # to 1 MiB for the quota test, the request limits raised so that the
@@ -235,7 +235,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      HC_RELAY_IMAGE: ghcr.io/housecairn/housecairn-relay:sha-8c57a95@sha256:dec69f6380d4f5a418f4c1d15c59487c0ae7af44e89d8e4bb8fcbba95a26c705
+      # 6e4b: the first relay that wakes UnifiedPush (relay main b074cc4).
+      HC_RELAY_IMAGE: ghcr.io/housecairn/housecairn-relay:sha-b074cc4@sha256:bc09dd2d66e638e86b2a584b499c0c0bb8b78be1bee2ee8650618f15119999df
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -244,8 +245,15 @@ jobs:
       - name: Start the relay (pinned by digest, throwaway volume)
         run: |
           docker volume create relay-e2e-data
+          # A VAPID key of this run only, which turns UnifiedPush on
+          # (docs/adr/0019); never kept.
+          docker run --rm --entrypoint python "$HC_RELAY_IMAGE" manage.py vapid_key \
+            > "$RUNNER_TEMP/vapid.pem"
+          chmod 444 "$RUNNER_TEMP/vapid.pem"
           docker run --detach --name relay --publish 127.0.0.1:8000:8000 \
             --volume relay-e2e-data:/data \
+            --volume "$RUNNER_TEMP/vapid.pem:/run/secrets/vapid.pem:ro" \
+            --env RELAY_VAPID_KEY_FILE=/run/secrets/vapid.pem \
             --env RELAY_SPACE_BYTES=1048576 \
             --env RELAY_REQUESTS_PER_HOUR=100000 \
             --env RELAY_ANONYMOUS_REQUESTS_PER_HOUR=100000 \

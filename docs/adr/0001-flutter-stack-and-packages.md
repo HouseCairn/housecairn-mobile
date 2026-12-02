@@ -31,6 +31,7 @@ Dart 3, Material 3 widgets with the Housecairn design tokens. No web or desktop 
 | Unicode NFC of the backup passphrase ([protocol.md](../protocol.md) section 5, lot 5a) | unorm_dart | 0.3.3, 2026-10-04 (Unicode 18) | unverified publisher | MIT | all (pure Dart, no dependency) | <https://pub.dev/packages/unorm_dart> |
 | The ZIP inside the backup file ([protocol.md](../protocol.md) section 5, lot 5b2c) | archive | 4.7.1, the version `image` already brought in, transitively | Brendan Duncan (github.com/brendan-duncan/archive) | MIT | all (pure Dart) | <https://pub.dev/packages/archive> |
 | The family sync in the background ([ADR 0018](0018-background-sync.md), lot 6e4) | workmanager | 0.10.10, with its federated packages | Flutter Community (fluttercommunity.dev) | MIT | Android, iOS | <https://pub.dev/packages/workmanager> |
+| The wake-up push on Android ([ADR 0019](0019-wake-up-push.md), lot 6e4b) | unifiedpush_android, unifiedpush_platform_interface (not the `unifiedpush` facade, whose Linux part brings BoringSSL) | 3.5.1 and 4.1.0 | UnifiedPush (unifiedpush.org) | Apache-2.0 | Android | <https://pub.dev/packages/unifiedpush_android> |
 | Keys at rest (Keychain, Android Keystore) | flutter_secure_storage | 11.2.0, 2026-09-16 | steenbakker.dev | BSD-3-Clause | Android, iOS, others | <https://pub.dev/packages/flutter_secure_storage> |
 | Local notifications | flutter_local_notifications | 23.0.2, 2026-11-13 | dexterx.dev, Flutter Favorite | BSD-3-Clause | Android, iOS, others | <https://pub.dev/packages/flutter_local_notifications> |
 | Time zone database | timezone | 0.11.2, 2026-10-12 | labs.dart.dev | BSD-2-Clause | all | <https://pub.dev/packages/timezone> |
@@ -92,6 +93,8 @@ Dart 3, Material 3 widgets with the Housecairn design tokens. No web or desktop 
   path; background and push only shorten the wait.
 - **No analytics, crash reporting or advertising SDK.** Of Firebase, only messaging is a
   dependency, on Android; lot 1 checks that no analytics package enters the dependency tree.
+  Lot 6e4b (ADR 0019) wakes Android through UnifiedPush first and adds no Firebase yet:
+  `firebase_messaging`, the FCM fallback, waits for a build flavor with Google.
 
 **Lot 2b, changes to the table.** `flutter_image_compress` is replaced by `image`, pure Dart:
 the rule (upright, no metadata, 2560 px, quality 85, a 360 px thumbnail) is then the same on

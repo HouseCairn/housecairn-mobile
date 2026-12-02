@@ -50,3 +50,9 @@ app.*.map.json
 # Downloaded wheels (e.g. a local zizmor), never committed
 *.whl
 test/failures/
+
+# Push credentials (docs/adr/0019-wake-up-push.md): never committed. A
+# Firebase configuration of a later build with Google, an APNs key.
+google-services.json
+GoogleService-Info.plist
+*.p8

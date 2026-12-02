@@ -25,3 +25,4 @@ repository (`docs/adr/` there).
 | [0016](0016-libsodium-binding.md) | libsodium through `sodium` 4.1.2+1, built from the source archive it carries | proposed, amends 0001 |
 | [0017](0017-export-compliance.md) | Export compliance of the app's own cryptography | proposed, answers 0009 |
 | [0018](0018-background-sync.md) | Sync with the family in the background, through `workmanager` | proposed, amends 0001 |
+| [0019](0019-wake-up-push.md) | The wake-up push: UnifiedPush first, FCM otherwise, APNs on iOS | proposed, amends 0001 and 0018 |

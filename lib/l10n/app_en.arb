@@ -2113,5 +2113,17 @@
   "familyLeaveConfirm": "Leave the family",
   "@familyLeaveConfirm": {"description": "Button that confirms leaving the family."},
   "familyWhoRowText": "Choose which member of the family you are on this phone.",
-  "@familyWhoRowText": {"description": "Text of the Settings row that offers Who are you, while this phone has no member."}
+  "@familyWhoRowText": {"description": "Text of the Settings row that offers Who are you, while this phone has no member."},
+  "pushWakeTitle": "Wake-ups",
+  "@pushWakeTitle": {"description": "Title of the Settings row that says what wakes this phone when another phone of the family syncs."},
+  "pushWakeUnifiedPush": "Woken through UnifiedPush, by {distributor}, as soon as another phone of the family syncs. Tap to choose another distributor.",
+  "@pushWakeUnifiedPush": {"description": "Wake-ups row: the UnifiedPush distributor the person chose wakes the phone.", "placeholders": {"distributor": {"type": "String", "example": "io.heckel.ntfy"}}},
+  "pushWakeFcm": "Woken through Firebase Cloud Messaging, from Google, as soon as another phone of the family syncs.",
+  "@pushWakeFcm": {"description": "Wake-ups row: Google's push service wakes the phone."},
+  "pushWakeApns": "Woken by Apple's push service as soon as another phone of the family syncs.",
+  "@pushWakeApns": {"description": "Wake-ups row on an iPhone."},
+  "pushWakeNone": "Nothing wakes this phone at once: no UnifiedPush distributor is installed, or the relay does not wake this phone. It still syncs in the background, about every 15 minutes when the system allows it, and at each opening.",
+  "@pushWakeNone": {"description": "Wake-ups row when no push service wakes the phone."},
+  "pushChooseDistributor": "Choose the distributor",
+  "@pushChooseDistributor": {"description": "Title of the list of the UnifiedPush distributors installed on the phone."}
 }

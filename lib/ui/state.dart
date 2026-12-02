@@ -38,6 +38,8 @@ import '../sync/family/family_sync.dart';
 import '../sync/family/relay_transport.dart' show RelayQuotaExceeded;
 import '../sync/family/space_relay.dart' show RelayRefused;
 import '../sync/files.dart';
+import '../sync/push/push_store.dart';
+import '../sync/push/push_wake.dart';
 import 'family_screens.dart' show FamilyContext;
 import '../sync/mode.dart';
 import '../sync/server_address.dart';
@@ -152,6 +154,7 @@ class AppState extends ChangeNotifier {
     this._relayClients,
     InstallMark? installMark,
     this.background,
+    this.pushSource,
   }) : _cryptoOf = crypto ?? SodiumCrypto.new,
        installMark = installMark ?? MemoryInstallMark();
 
@@ -230,6 +233,109 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  // ---------- the wake-up push (lot 6e4b, docs/adr/0019) ----------
+
+  /// The system's side of the push (UnifiedPush, APNs); `null` in tests
+  /// that do not need it, and in a build without any.
+  final PushSource? pushSource;
+
+  /// What the settings show: the channel that wakes this phone, and the
+  /// UnifiedPush distributors it could use.
+  final pushStatus = PushStatus();
+
+  /// Whether the app is on screen: a wake-up then runs the round of the
+  /// app ([syncWithFamily]), otherwise the round of the background task
+  /// ([syncInBackground]). Set by the app's lifecycle (`app.dart`).
+  bool onScreen = false;
+
+  Future<void>? _pushing;
+
+  /// Chooses the channel of the wake-up push and keeps this device's target
+  /// on the relay of its family (the maintainer's decision: UnifiedPush
+  /// first, FCM otherwise, APNs on iOS). At each opening, after an entry in
+  /// a family, and when the person picks a distributor. Never throws: a
+  /// phone that cannot register keeps the background sync.
+  Future<void> refreshPush({String? distributor}) async {
+    final running = _pushing;
+    if (running != null) await running;
+    final step = _refreshPush(distributor);
+    _pushing = step;
+    try {
+      await step;
+    } finally {
+      if (identical(_pushing, step)) _pushing = null;
+    }
+  }
+
+  Future<void> _refreshPush(String? distributor) async {
+    final source = pushSource;
+    if (source == null) return;
+    try {
+      final offer = await source.offer();
+      pushStatus
+        ..distributors = offer.distributors
+        ..distributor = distributor ?? offer.distributor;
+      final link = await familyLink();
+      if (link == null) {
+        pushStatus.channel = PushChannel.none;
+        return;
+      }
+      final relay = link.relay;
+      final entry = await repository.familyEntry(b64(link.space));
+      if (entry == null || relay is! PushRelay) return;
+      final info = await relayClients.info(link.address);
+      pushStatus.channel =
+          await PushRegistrar(source, RepositoryPushStore(repository)).refresh(
+            space: link.space,
+            relay: relay as PushRelay,
+            relayPush: info.push,
+            entry: entry,
+            distributor: distributor,
+          );
+      final record = await RepositoryPushStore(repository).pushRecord();
+      pushStatus.distributor = record?.distributor ?? pushStatus.distributor;
+    } on Object catch (e) {
+      // Nothing of a token or an endpoint in a log: the type only.
+      debugPrint('push registration: ${e.runtimeType}');
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  /// A target the system gave on its own (a distributor that changed its
+  /// endpoint, a new APNs token), sent to the relay when it differs.
+  Future<void> pushRenewed(PushTarget target) async {
+    try {
+      final link = await familyLink();
+      if (link == null) return;
+      final relay = link.relay;
+      final entry = await repository.familyEntry(b64(link.space));
+      if (entry == null || relay is! PushRelay) return;
+      await PushRegistrar(
+        pushSource ?? const NoPushSource(),
+        RepositoryPushStore(repository),
+      ).renewed(
+        space: link.space,
+        relay: relay as PushRelay,
+        target: target,
+        entry: entry,
+      );
+    } on Object catch (e) {
+      debugPrint('push renewal: ${e.runtimeType}');
+    }
+  }
+
+  /// A wake-up arrived (the app on screen, in the background, or started
+  /// by it): one round of the family sync, with the lease and the guard of
+  /// the background task. Nothing of the message is read.
+  Future<bool> onPushWake() async {
+    if (onScreen) {
+      await syncWithFamily();
+      return true;
+    }
+    return syncInBackground();
+  }
+
   Future<bool> _notInFamily() async =>
       await repository.isLeavingFamily() ||
       await repository.syncMode() != SyncMode.relay;
@@ -290,6 +396,7 @@ class AppState extends ChangeNotifier {
     familySync.reset();
     await refresh();
     unawaited(_tellBackground(true));
+    unawaited(refreshPush());
     unawaited(syncWithFamily());
   }
 
@@ -382,6 +489,9 @@ class AppState extends ChangeNotifier {
     // old one from here on. Then what is in flight ends, so that nothing of
     // it reaches the relay or the cursor after the keys are forgotten.
     _leaving = true;
+    // The wake-up push of this device is removed from the relay while the
+    // keys that sign the request are still here (lot 6e4b).
+    final pushLink = _family;
     _family = null;
     _familyAgain = false;
     try {
@@ -394,6 +504,7 @@ class AppState extends ChangeNotifier {
       // on while the keys, the cursor and the log are forgotten.
       await _takeLeaveLease();
       try {
+        await _forgetPush(pushLink);
         // Written before anything is forgotten: an app stopped in the
         // middle ends the leave at its next opening ([open]), so that the
         // phone is never alone under the device id the family left knows.
@@ -407,6 +518,38 @@ class AppState extends ChangeNotifier {
     }
     await _tellBackground(false);
     await refresh();
+  }
+
+  /// Removes this device's target from the relay of [link] (best effort,
+  /// at most a few seconds) and unregisters the app from its channel: no
+  /// wake-up of the family left reaches the phone after the leave.
+  Future<void> _forgetPush(FamilyLink? held) async {
+    var link = held;
+    if (link == null && pushSource != null) {
+      // Not read since the opening: made for the request only, never kept.
+      try {
+        final address = ServerAddress.stored(await repository.relayAddress());
+        final space = await repository.familySpace();
+        if (address != null && space != null) {
+          link = _linkOf(
+            await familyContext(address),
+            address,
+            unb64(space, length: 16),
+          );
+        }
+      } on Object {
+        link = null;
+      }
+    }
+    final relay = link?.relay;
+    await PushRegistrar(
+      pushSource ?? const NoPushSource(),
+      RepositoryPushStore(repository),
+    ).forget(
+      space: link?.space,
+      relay: relay is PushRelay ? relay as PushRelay : null,
+    );
+    pushStatus.channel = PushChannel.none;
   }
 
   /// Takes the lease of the sync for a leave, waiting at most
@@ -1037,6 +1180,9 @@ class AppState extends ChangeNotifier {
     // Scheduled again at each opening (a task the system dropped, an app
     // updated); cancelled outside a family.
     unawaited(_tellBackground(syncMode == SyncMode.relay));
+    // The target of the wake-up push, at each opening (lot 6e4b): sent
+    // again only when it changed.
+    if (syncMode == SyncMode.relay) unawaited(refreshPush());
     await openLaunchReminder();
     if (syncMode == SyncMode.server) await syncWithServer();
     if (syncMode == SyncMode.relay) await syncWithFamily();

@@ -10,6 +10,7 @@ import '../crypto/envelope.dart';
 import '../crypto/wire.dart';
 import '../server_address.dart';
 import '../server_http.dart';
+import '../push/push_wake.dart';
 import 'membership.dart';
 import 'relay_http_rule.dart';
 import 'space_relay.dart';
@@ -42,7 +43,7 @@ export 'space_relay.dart' show RelayBlob, RelayHead;
 /// Made by the app through `HttpRelayClients` (`family_link.dart`, lot
 /// 6e3): one per relay and identity, for the screens of the family and the
 /// foreground sync. The background sync comes with lot 6e4.
-class RelayTransport implements SpaceRelay {
+class RelayTransport implements SpaceRelay, PushRelay {
   RelayTransport(
     this.crypto,
     this.http,
@@ -494,6 +495,17 @@ class RelayTransport implements SpaceRelay {
     await _space('DELETE', space, '/push');
   }
 
+  /// `PUT /v1/spaces/{s}/push` with any target of lot 6e4b: an APNs or FCM
+  /// token, or a UnifiedPush endpoint with its keys. Replaces the device's
+  /// target wholly.
+  @override
+  Future<void> setPush(Uint8List space, PushTarget target) async {
+    await _space('PUT', space, '/push', json: target.toJson());
+  }
+
+  @override
+  Future<void> clearPush(Uint8List space) => clearPushToken(space);
+
   // --- Requests -------------------------------------------------------------
 
   Future<ServerReply> _space(
@@ -704,6 +716,8 @@ class RelayInfo {
     required this.apns,
     required this.fcm,
     required this.limits,
+    this.unifiedPush = false,
+    this.vapid,
   });
 
   final List<int> protocols;
@@ -711,6 +725,15 @@ class RelayInfo {
   final bool entitlementRequired;
   final bool apns;
   final bool fcm;
+
+  /// The relay wakes UnifiedPush endpoints (lot 6e4b), signed with the
+  /// VAPID key [vapid] (87 characters of base64url).
+  final bool unifiedPush;
+  final String? vapid;
+
+  /// What the relay wakes, for the choice of the channel.
+  RelayPush get push =>
+      RelayPush(apns: apns, fcm: fcm, unifiedPush: unifiedPush, vapid: vapid);
 
   /// The limits the relay announces, by name (`space_bytes`...).
   final Map<String, int> limits;
@@ -741,6 +764,12 @@ class RelayInfo {
       entitlementRequired: json['entitlement_required'] == true,
       apns: push is Map && push['apns'] == true,
       fcm: push is Map && push['fcm'] == true,
+      unifiedPush: push is Map && push['unifiedpush'] == true,
+      // A key of another form is never given to a distributor.
+      vapid: switch (json['vapid']) {
+        final String v when RegExp(r'^[A-Za-z0-9_-]{87}$').hasMatch(v) => v,
+        _ => null,
+      },
       limits: {
         if (limits is Map)
           for (final MapEntry(:key, :value) in limits.entries)

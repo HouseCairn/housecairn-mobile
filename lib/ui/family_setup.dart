@@ -12,6 +12,7 @@ import '../domain/scanned_code.dart';
 import '../l10n/app_localizations.dart';
 import '../sync/family/family_space.dart';
 import '../sync/family/relay_transport.dart' show RelayAddressRefused;
+import '../sync/push/push_wake.dart';
 import '../sync/server_address.dart';
 import '../sync/server_http.dart';
 import 'family_screens.dart';
@@ -388,6 +389,28 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
     }
   }
 
+  /// The UnifiedPush distributors installed: the one chosen is registered
+  /// with the relay's key and replaces the target of this phone (lot 6e4b).
+  Future<void> _chooseDistributor(AppState state) async {
+    final l10n = AppLocalizations.of(context);
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.pushChooseDistributor),
+        children: [
+          for (final d in state.pushStatus.distributors)
+            SimpleDialogOption(
+              key: Key('distributor-$d'),
+              onPressed: () => Navigator.of(context).pop(d),
+              child: Text(d),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null) return;
+    await state.refreshPush(distributor: chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -426,6 +449,14 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
               child: Text(l10n.syncNow),
             ),
           ),
+        ),
+        HcRow(
+          key: const Key('family-wake-row'),
+          title: l10n.pushWakeTitle,
+          text: pushWakeText(l10n, state.pushStatus),
+          onTap: state.pushStatus.distributors.isEmpty
+              ? null
+              : () => _chooseDistributor(state),
         ),
         const FilesRow(),
         HcRow(
@@ -466,3 +497,14 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
     );
   }
 }
+
+/// What the Wake-ups row says of [status] (lot 6e4b).
+String pushWakeText(AppLocalizations l10n, PushStatus status) =>
+    switch (status.channel) {
+      PushChannel.unifiedPush => l10n.pushWakeUnifiedPush(
+        status.distributor ?? '',
+      ),
+      PushChannel.fcm => l10n.pushWakeFcm,
+      PushChannel.apns => l10n.pushWakeApns,
+      PushChannel.none => l10n.pushWakeNone,
+    };

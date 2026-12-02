@@ -6439,6 +6439,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose which member of the family you are on this phone.'**
   String get familyWhoRowText;
+
+  /// Title of the Settings row that says what wakes this phone when another phone of the family syncs.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake-ups'**
+  String get pushWakeTitle;
+
+  /// Wake-ups row: the UnifiedPush distributor the person chose wakes the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Woken through UnifiedPush, by {distributor}, as soon as another phone of the family syncs. Tap to choose another distributor.'**
+  String pushWakeUnifiedPush(String distributor);
+
+  /// Wake-ups row: Google's push service wakes the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Woken through Firebase Cloud Messaging, from Google, as soon as another phone of the family syncs.'**
+  String get pushWakeFcm;
+
+  /// Wake-ups row on an iPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Woken by Apple\'s push service as soon as another phone of the family syncs.'**
+  String get pushWakeApns;
+
+  /// Wake-ups row when no push service wakes the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing wakes this phone at once: no UnifiedPush distributor is installed, or the relay does not wake this phone. It still syncs in the background, about every 15 minutes when the system allows it, and at each opening.'**
+  String get pushWakeNone;
+
+  /// Title of the list of the UnifiedPush distributors installed on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the distributor'**
+  String get pushChooseDistributor;
 }
 
 class _AppLocalizationsDelegate

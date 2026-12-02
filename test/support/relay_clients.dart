@@ -10,6 +10,7 @@ import 'package:housecairn_mobile/sync/crypto/keys.dart';
 import 'package:housecairn_mobile/sync/family/family_link.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
+import 'package:housecairn_mobile/sync/push/push_wake.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http.dart';
 
@@ -22,6 +23,9 @@ class MemoryRelayClients implements RelayClients {
 
   /// The addresses that answer as a relay; any other is not one.
   final relays = {'https://relay.example.com'};
+
+  /// What the relay announces it wakes (lot 6e4b).
+  RelayPush push = const RelayPush();
 
   /// The addresses that do not answer at all.
   final unreachable = <String>{};
@@ -44,13 +48,15 @@ class MemoryRelayClients implements RelayClients {
     if (!relays.contains(address.display)) {
       throw const FormatException('not a relay');
     }
-    return const RelayInfo(
+    return RelayInfo(
       protocols: [1],
       features: [],
       entitlementRequired: false,
-      apns: false,
-      fcm: false,
-      limits: {},
+      apns: push.apns,
+      fcm: push.fcm,
+      unifiedPush: push.unifiedPush,
+      vapid: push.vapid,
+      limits: const {},
     );
   }
 }
