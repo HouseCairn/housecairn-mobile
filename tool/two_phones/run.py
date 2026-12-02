@@ -42,10 +42,16 @@ PORTS = {"a": 8765, "b": 8766}
 PHONE_PORT = 8765
 RELAY_PORT = 8000
 
-# A WorkManager job of this package in `dumpsys jobscheduler`, e.g.
-# "JOB #u0a190/3: 1b6a1f8 app.housecairn.mobile/androidx.work.impl...".
+# A WorkManager job of this package in `dumpsys jobscheduler`. WorkManager
+# schedules in its own job namespace, which the line shows and which
+# `cmd jobscheduler run` needs (`-n`), e.g.
+# "JOB androidx.work.systemjobscheduler:u0a192/0: 15c734b
+# @androidx.work.systemjobscheduler@app.housecairn.mobile/androidx.work.impl...".
+# Without a namespace: "JOB #u0a190/3: 1b6a1f8 app.housecairn.mobile/...".
 JOB = re.compile(
-    r"JOB #\S+/(\d+): .*?" + re.escape(PACKAGE) + r"/androidx\.work\."
+    r"JOB (?:#|(?P<ns>[\w.]+):)u\d+a\d+/(?P<id>\d+): .*?"
+    + re.escape(PACKAGE)
+    + r"/androidx\.work\."
 )
 
 
@@ -62,9 +68,10 @@ def adb(serial: str, *args: str, check: bool = True) -> str:
     return out
 
 
-def workmanager_jobs(text: str) -> list[str]:
-    """The ids of the WorkManager jobs of the app in `dumpsys jobscheduler`."""
-    return sorted(set(JOB.findall(text)), key=int)
+def workmanager_jobs(text: str) -> list[tuple[str | None, str]]:
+    """The (namespace, id) of the WorkManager jobs of the app in `dumpsys jobscheduler`."""
+    found = {(m["ns"], m["id"]) for m in JOB.finditer(text)}
+    return sorted(found, key=lambda j: (j[0] or "", int(j[1])))
 
 
 class Rendezvous:
@@ -92,9 +99,12 @@ class Rendezvous:
                     f"{len(dump)} bytes, lines of the app: " + " | ".join(mine[:12])
                 )
             lines = []
-            for job in jobs:
-                out = adb(serial, "shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, job)
-                lines.append(f"job {job}: {out}")
+            for namespace, job in jobs:
+                command = ["shell", "cmd", "jobscheduler", "run", "-f"]
+                if namespace:
+                    command += ["-n", namespace]
+                out = adb(serial, *command, PACKAGE, job)
+                lines.append(f"job {namespace or '-'}/{job}: {out}")
             return "host: forced " + "; ".join(lines)
         if action == "foreground":
             adb(serial, "shell", "am", "start", "-n", ACTIVITY)
