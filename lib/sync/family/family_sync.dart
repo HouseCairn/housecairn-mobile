@@ -4,6 +4,7 @@ import '../../data/repository.dart';
 import '../crypto/wire.dart';
 import '../engine.dart';
 import '../files.dart' show Thumbnailer;
+import '../transport.dart' show RoundAborted, RoundGuard;
 import 'family_space.dart';
 import 'relay_transport.dart' show RelayRateLimited;
 import 'sealed_transport.dart';
@@ -17,10 +18,11 @@ class FamilySyncResult {
     this.orphansDeleted = 0,
     this.pausedFor,
     this.snapshotRefused,
+    this.aborted = false,
   });
 
   /// The round of the engine; `null` when none ran (a pause asked by the
-  /// relay).
+  /// relay), or when it stopped part way ([aborted]).
   final SyncReport? report;
 
   /// Whether this phone sent a new snapshot of the space.
@@ -39,6 +41,12 @@ class FamilySyncResult {
   /// went, and the snapshot is tried again later (see
   /// [FamilySync.snapshotRetryAfter]).
   final String? snapshotRefused;
+
+  /// The round stopped before one of its writes, or did not start: the phone
+  /// is no longer in the entry of the family this sync was made for (it
+  /// left, is leaving, or entered a family again since). Nothing of the
+  /// round was written after that check.
+  final bool aborted;
 }
 
 /// The sync of the relay way for one family space (docs/plan.md, lot 6):
@@ -56,11 +64,21 @@ class FamilySyncResult {
 /// twice changes nothing (the field rules of docs/adr/0003 keep the write
 /// with the greater clock).
 ///
-/// Called by the app in the foreground only (lot 6e3,
-/// `AppState.syncWithFamily`): at the opening, on resume, after a change
-/// made on the phone and from "Sync now". The background sync and the push
-/// that wakes it come with lot 6e4. One call at a time: a call made while
-/// one runs gets its result.
+/// A round belongs to one entry in the family (docs/adr/0018-background-sync.md,
+/// "One check before each write"): it takes the entry token of the database
+/// at its start ([Repository.familyEntry]), and [_stillMine] checks it before
+/// each of its writes, in the database, the secure store and on the relay.
+/// Once the phone left that family, is leaving it, or entered a family again
+/// (another, or the same one), the round stops with [FamilySyncResult.aborted]
+/// and writes nothing more. A sync is made for one entry: a round asked after
+/// another entry does not start.
+///
+/// Called by the app in the foreground (lot 6e3, `AppState.syncWithFamily`):
+/// at the opening, on resume, after a change made on the phone and from
+/// "Sync now"; and by the background task the system starts now and then
+/// (lot 6e4, `AppState.syncInBackground`), in another isolate, never at the
+/// same time (`Repository.takeSyncLease`). One call at a time: a call made
+/// while one runs gets its result.
 class FamilySync {
   FamilySync(
     this.repository,
@@ -104,8 +122,11 @@ class FamilySync {
   static const snapshotRetryAfter = Duration(hours: 6);
 
   Future<FamilySyncResult>? _running;
-  DateTime? _pausedUntil;
   DateTime? _sweptAt;
+
+  /// The entry token of the first round of this sync: its device and keys
+  /// are those of that entry, so a round under another token never starts.
+  String? _entry;
 
   /// When the relay refused a snapshot: the time and the cursor of that
   /// refusal. Kept in memory: an app that restarts tries again once.
@@ -113,30 +134,50 @@ class FamilySync {
 
   /// Runs one round now (the app in the foreground, the person pulling to
   /// refresh). Throws what stops the round other than a pause of the relay
-  /// ([SnapshotUnavailable], a refusal for good, the relay out of reach).
+  /// or the end of its entry in the family ([SnapshotUnavailable], a refusal
+  /// for good, the relay out of reach).
   Future<FamilySyncResult> syncNow() =>
       _running ??= _run().whenComplete(() => _running = null);
 
+  /// The one check of a round, before each of its writes: the entry token
+  /// is still [entry] and no leave is marked ([Repository.holdsFamilyEntry],
+  /// one statement). Throws [RoundAborted] otherwise.
+  Future<void> _stillMine(String entry) async {
+    if (!await repository.holdsFamilyEntry(entry)) throw const RoundAborted();
+  }
+
   Future<FamilySyncResult> _run() async {
-    final paused = _pausedUntil;
+    final entry = await repository.familyEntry(b64(phone.space));
+    if (entry == null || (_entry != null && entry != _entry)) {
+      return const FamilySyncResult(aborted: true);
+    }
+    _entry = entry;
+    // Read from the database: the app and the background task, two
+    // isolates, keep to the same pause.
+    final paused = await repository.syncPausedUntil();
     if (paused != null) {
       final left = paused.difference(_now());
       if (left > Duration.zero) return FamilySyncResult(pausedFor: left);
-      _pausedUntil = null;
     }
+    Future<void> guard() => _stillMine(entry);
+    transport.guard = guard;
     try {
-      final report = await _engine.sync();
+      if (paused != null) {
+        await guard();
+        await repository.setSyncPausedUntil(null);
+      }
+      final report = await _engine.sync(guard: guard, entry: entry);
       // The orphans first: what they free may be what the snapshot needs.
       var orphans = 0;
       final swept = _sweptAt;
       if (swept == null || _now().difference(swept) >= sweepEvery) {
-        orphans = await sweepOrphans();
+        orphans = await sweepOrphans(guard: guard);
         _sweptAt = _now();
       }
       var snapshotSent = false;
       String? refused;
       try {
-        snapshotSent = await sendSnapshotIfDue();
+        snapshotSent = await sendSnapshotIfDue(guard: guard);
       } on RelayRateLimited {
         rethrow;
       } on RelayRefused catch (e) {
@@ -154,10 +195,17 @@ class FamilySync {
         orphansDeleted: orphans,
         snapshotRefused: refused,
       );
+    } on RoundAborted {
+      return const FamilySyncResult(aborted: true);
     } on RelayRateLimited catch (e) {
       final wait = Duration(seconds: e.retryAfter);
-      _pausedUntil = _now().add(wait);
+      // One statement, on the entry token, as the cursor.
+      if (!await repository.pauseSyncUntil(_now().add(wait), entry: entry)) {
+        return const FamilySyncResult(aborted: true);
+      }
       return FamilySyncResult(pausedFor: wait);
+    } finally {
+      transport.guard = null;
     }
   }
 
@@ -166,8 +214,9 @@ class FamilySync {
   /// one: nothing of it waits to be sent (a change not in a batch yet
   /// would be in the snapshot and in no batch), and it holds the key of the
   /// current epoch. The snapshot covers the cursor of this phone, the last
-  /// batch it applied.
-  Future<bool> sendSnapshotIfDue() async {
+  /// batch it applied. [guard] runs just before the upload: a snapshot made
+  /// from a database that is no longer of this family never leaves.
+  Future<bool> sendSnapshotIfDue({RoundGuard? guard}) async {
     if (!phone.holdsCurrentKey) return false;
     if ((await repository.outgoing()).isNotEmpty) return false;
     final cursor = await repository.syncCursor() ?? 0;
@@ -180,9 +229,10 @@ class FamilySync {
       return false;
     }
     final bytes = await transport.encodeSnapshot(
-      await repository.snapshot(),
+      await repository.snapshot(forFamily: true),
       covers: cursor,
     );
+    await guard?.call();
     await phone.relay.putSnapshot(phone.space, bytes);
     _snapshotRefusedAt = null;
     return true;
@@ -193,7 +243,8 @@ class FamilySync {
   /// [orphanAge]; a blob a row refers to is never deleted. Only when this
   /// phone's state covers the latest snapshot: a phone behind could miss a
   /// row that refers to a blob (docs/protocol.md section 2.9, "Orphans").
-  Future<int> sweepOrphans() async {
+  /// [guard] runs before each deletion.
+  Future<int> sweepOrphans({RoundGuard? guard}) async {
     final head = await phone.relay.head(phone.space);
     final cursor = await repository.syncCursor() ?? 0;
     if (cursor < head.snapshotCovers) return 0;
@@ -222,6 +273,7 @@ class FamilySync {
     for (final blob in blobs) {
       if (referenced.contains(b64(blob.id))) continue;
       if (now.difference(blob.created) < orphanAge) continue;
+      await guard?.call();
       await phone.relay.deleteBlob(phone.space, blob.id);
       deleted++;
     }

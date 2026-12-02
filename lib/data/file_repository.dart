@@ -197,6 +197,8 @@ extension FileSyncRepository on Repository {
         // Only a home of the server sends its files; never the example home
         // of the guide, whatever the state of the transport says.
         if (await isExampleHome(homeId)) continue;
+        // Nor a home of a family this phone left (lot 6e4, [leftHomes]).
+        if ((await leftHomes()).contains(homeId)) continue;
         if (!await _filesSynced(homeId)) continue;
         final text = row.data['ref'] as String;
         var ref = FileReference.parse(text, rowId: rowId);

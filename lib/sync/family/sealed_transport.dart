@@ -63,12 +63,22 @@ class SealedRelayTransport implements SyncTransport {
   /// the sync screen); never applied.
   final refused = <String>[];
 
+  /// The check of the round running ([FamilySync] sets it for each round):
+  /// it runs before each write of this transport, on the relay (a batch, a
+  /// blob, a deletion, and the reads of the log, which may rotate the key
+  /// of an admin phone), in the database (the sending state) and in the
+  /// secure store (a blob key). `null` outside a round of [FamilySync].
+  RoundGuard? guard;
+
+  Future<void> _check() async => await guard?.call();
+
   @override
   Future<SyncCapabilities> capabilities() async =>
       const SyncCapabilities(version: 'relay/1');
 
   @override
   Future<PushResult> push(List<SyncOperation> operations) async {
+    await _check();
     // The writer and its schema are in the signed header, not in each
     // operation (section 2.3).
     final schema = operations.isEmpty
@@ -128,6 +138,7 @@ class SealedRelayTransport implements SyncTransport {
   }
 
   Future<void> _keep(List<String> ops, List<Uint8List> batches) async {
+    await _check();
     _unsent = batches.isEmpty ? null : (ops: ops, batches: batches);
     await sending.write((
       space: phone.space,
@@ -159,6 +170,7 @@ class SealedRelayTransport implements SyncTransport {
       await _keep(encoded, batches);
     }
     for (final bytes in batches) {
+      await _check();
       try {
         await phone.relay.postBatch(phone.space, bytes);
       } on RelayRefused catch (e) {
@@ -203,6 +215,7 @@ class SealedRelayTransport implements SyncTransport {
   /// the start (docs/protocol.md section 2.10, "Starting again after 410").
   @override
   Future<PullResult> pull({SyncPosition? after}) async {
+    await _check();
     await phone.refreshLog();
     await phone.refreshKeys();
     if (after == null) {
@@ -421,6 +434,7 @@ class SealedRelayTransport implements SyncTransport {
 
   @override
   Future<List<String>> homesGone() async {
+    await _check();
     await phone.refreshLog();
     return [...phone.state.purgedHomes];
   }
@@ -443,6 +457,7 @@ class SealedRelayTransport implements SyncTransport {
     var secret = await blobKeys.of(id);
     if (secret == null) {
       secret = (key: Blob.newKey(phone.crypto), size: bytes.length);
+      await _check();
       await blobKeys.keep(id, secret);
     } else if (secret.size != bytes.length) {
       // The batch named another size: the blob would not open anywhere.
@@ -455,6 +470,7 @@ class SealedRelayTransport implements SyncTransport {
       blobKey: secret.key,
       file: bytes,
     );
+    await _check();
     try {
       await phone.relay.putBlob(phone.space, blobId, blob);
     } on RelayRefused catch (e) {
@@ -502,6 +518,7 @@ class SealedRelayTransport implements SyncTransport {
   Future<void> deleteFile(String home, String id) async {
     final blobId = blobIdOf(id);
     if (blobId == null) return;
+    await _check();
     try {
       await phone.relay.deleteBlob(phone.space, blobId);
     } on RelayRefused catch (e) {
@@ -548,6 +565,7 @@ class SealedRelayTransport implements SyncTransport {
     var secret = await blobKeys.of(file as String);
     if (secret == null) {
       secret = (key: Blob.newKey(phone.crypto), size: size);
+      await _check();
       await blobKeys.keep(file, secret);
     }
     return {
@@ -592,6 +610,7 @@ class SealedRelayTransport implements SyncTransport {
       // The first key read for a file is kept: a later reference cannot
       // point this phone to another blob under the same name.
       if (await blobKeys.of(file) == null) {
+        await _check();
         await blobKeys.keep(file, (key: key, size: size));
       }
       final digest = ref['sha256'];
@@ -603,6 +622,8 @@ class SealedRelayTransport implements SyncTransport {
         'width': ?ref['width'],
         'height': ?ref['height'],
       };
+    } on RoundAborted {
+      rethrow;
     } on Object {
       return {
         ...op,

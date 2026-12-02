@@ -174,9 +174,10 @@ and less than a page of batches. The relay keeps two snapshots and drops the bat
 threshold would spend the quota on snapshots, each the whole state. File references are written
 in a snapshot as in a batch (section 2.2, with their key). A phone reads the latest snapshot
 when it pulls from the start (a new phone, or a restart after `410`), then the batches after its
-`covers`. Since lot 6e3 the app calls this service in the foreground only (`AppState.syncWithFamily`:
+`covers`. Since lot 6e3 the app calls this service in the foreground (`AppState.syncWithFamily`:
 at the opening, on resume, a moment after a change made on the phone, and from "Sync now" in
-Settings); no background task calls it yet (lot 6e4).
+Settings), and since lot 6e4 a background task the system starts calls it too
+(`AppState.syncInBackground`, [ADR 0018](adr/0018-background-sync.md)), never at the same time.
 
 ### 2.5 Membership log
 
@@ -342,7 +343,7 @@ review:
 
 Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`,
 `family_space.dart`), to be confirmed by the external review. Since lot 6e3 the app runs this code in the foreground
-(`AppState.syncWithFamily`); no background task runs it yet (lot 6e4):
+(`AppState.syncWithFamily`), and since lot 6e4 in a background task too (ADR 0018):
 
 - **The blobs of a purged home, on the other phones.** The purging phone
   (`FamilySync.purgeHome`) deletes at once the blob of every row of that home it holds, live or
@@ -370,7 +371,7 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   blob (its row is on its phone), but a blob whose row leaves the sender more than 7 days after
   the upload (the sender offline for a week) can be deleted by the sweep of another phone whose
   state covers the latest snapshot, before the row reaches it. The row then arrives and the file
-  is missing on the other phones (\"photo on another phone\") until it is sent again, which
+  is missing on the other phones ("photo on another phone") until it is sent again, which
   nothing does by itself. Sending the file again when the relay no longer holds it, or a longer
   age for an orphan, would close it; neither is done yet, and the window is the 7 days between
   an upload and its batch.
@@ -402,7 +403,28 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   same way. The family is not told: an admin removes the phone from its phones. The switch comes
   first: from the moment the phone starts to leave, no round starts and the link is not read again
   (`AppState.syncWithFamily` answers `null`), then the round in flight ends, then the keys and
-  marks are forgotten, so that nothing of an old round reaches the relay or the cursor after.
+  marks are forgotten. A round that outlives the leave (the background task, cut but not
+  stopped) stops before its next write: each entry in a family writes a new entry token
+  (`family_entry`, cleared by the leave), the round takes it at its start, and one check
+  (`FamilySync._stillMine`: the token unchanged, `family_leaving` not set) runs before each of its
+  writes, in the database, the secure store and on the relay; the page it pulled is checked in
+  the transaction that would apply it, and the cursor and the pause are written by one
+  conditional statement on the token ([ADR 0018](adr/0018-background-sync.md), "One check before
+  each write"). Such a round applies no page, sends no batch, snapshot or blob, deletes no blob
+  and writes no cursor or pause once the phone left, or entered a family again, the same one
+  included. What remains: a request to the relay whose check passed before the leave was marked
+  may reach the relay after it, for the family left and made of what the phone held for that
+  family, never of a family entered after; and a write of the database or the secure store
+  (other than the cursor, the pause and a page) whose check passed lands after the forgetting
+  only if a whole leave ran in the other isolate between that check and the statement after it.
+- **A leave stopped in the middle** (lot 6e4). The phone writes a mark (`family_leaving` in
+  `local_settings`) before it forgets anything, and clears it last. In between: the keys are
+  deleted from the secure store, then one transaction clears `op_log`, the sending state, the
+  cursor, the file marks, the relay and the space and writes the way "alone"
+  (`Repository.forgetFamily`), then the phone takes its new device id. Every step is harmless to
+  run again. An app stopped anywhere in between finds the mark at its next opening
+  (`AppState.open`), reads no family while it is there, and runs the steps again: it never stays
+  alone under the device id the family left knows, and it can join or recover that family again.
 - **A new device id after leaving.** The phone takes a new device id when it leaves
   (`Repository.takeNewDevice`, the same change as after a restore, section 2.10), and keeps it in
   the secure store with the check of a restore. The old id stays in the membership log of the
@@ -411,16 +433,40 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   invitation (`device already in the log`) nor recover it (`this phone is not in the log`). With
   a new id and new device keys it does both, as a new phone would, and an admin who wants the phone
   back after removing it invites it again.
-- **What a family joined after leaving receives.** The operations the old family took are no
-  longer in `op_log` (it is pruned once the relay holds them). What still waits there, because the
-  old family never took it, stays and is re-signed under the new device id (the `device` of each
-  operation), so the next family, the same one or another, gets it at the next round. Nothing
-  else is sent again. The local data is not deleted or changed: rows and files stay as they are,
-  including what the old family gave, and the rows keep the clocks and device ids of their
-  writers. Joined or recovered, a family is read from its start (the cursor was cleared) and its
-  rows are merged into the local ones field by field, by clock (section 1). A snapshot this phone
-  makes later (section 2.4) is made of the whole local state, so rows that came from the old
-  family can reach the new one that way.
+- **What a family joined after leaving receives: nothing of the family left** (decision of the
+  maintainer, lot 6e4). A space holds every home of the phone (ADR 0008), so every operation that
+  waits in `op_log` when the phone leaves concerns that family: they are all deleted, unsent. The
+  homes of the phone at that moment (the example home of the guide aside) are kept in
+  `local_settings` as the homes of a family left (`Repository.leftHomes`). For those homes the
+  phone writes no operation to `op_log` (a change made later, alone or in another family, stays on
+  this phone), leaves their rows out of a snapshot of a space (`snapshot(forFamily: true)`; a
+  backup keeps them) and does not send their files. The same goes for the rows with no home that
+  the phone held at that moment (`family.member` and `family.settings`, the members of the family
+  left; `Repository.leftFamilyRows`, also in `local_settings`): no operation, no row of a snapshot,
+  and the operations of them kept in `pending` stay out too. So a family joined after, another one,
+  gets neither the rows, nor the names, nor the photos of those homes, nor the members of the
+  family left, by a batch or by a snapshot. In a family, `members()` leaves those members out as
+  well (so they are not offered on "Who are you?", not assignable, and a task assigned to one reads
+  as assigned to nobody); they come back as soon as a family gives them back. A member the family
+  did not hold when the phone left (made and not synced yet) is not given back by it.
+  The local data is not deleted or changed: rows and files stay as they are, and the rows keep
+  the clocks and device ids of their writers. A home made after leaving is not one of them and
+  goes to the next family. Joined or recovered, a family is read from its start (the cursor was
+  cleared) and its rows are merged into the local ones field by field, by clock (section 1); a
+  home of `leftHomes` (or a row of `leftFamilyRows`) that the family joined names in an operation
+  applied here (the phone back in the family it left) is of that family again, and its changes are
+  sent from then on. What waited in `op_log` when the phone left is never sent, and what was changed
+  in the home while the phone was out is not sent as operations. **But the next snapshot the phone
+  makes after it is back in that same family holds the whole local state of the home, including
+  what changed during the leave**, since the home is no longer left out of it: it is the phone's
+  own family, and the rows keep their clocks, so another phone that starts from that snapshot
+  merges them field by field like any others.
+- **The member of this phone and its family.** The member chosen on "Who are you?" (or given by
+  the `add` record of a join) is bound to the space it was chosen in (`own_member_space` in
+  `local_settings`); one chosen alone is bound to the first family entered after. Back in that
+  family, it is kept; in another family, it no longer counts and "Who are you?" is asked again
+  (`Repository.bindOwnMember`, called by `AppState.enterFamily`). Alone after leaving, it stays the
+  member of this phone.
 - **`last_seq` of a recovery after `410`.** A restored phone counts the batches of the lost
   phone on the relay to sign its `remove`. When the relay has dropped the first batches, the
   count starts from the `vv` of the latest snapshot (read only if it opens for this phone), then

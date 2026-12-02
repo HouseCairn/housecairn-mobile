@@ -71,7 +71,9 @@ class FamilyContext {
   /// member of this phone as it is.
   Future<void> keepOwnMember(FamilyDevice device) async {
     final member = device.state.device(device.id)?.member;
-    if (member != null) await repo.setOwnMember(member);
+    if (member != null) {
+      await repo.setOwnMember(member, space: b64(device.space));
+    }
   }
 
   /// Whether this phone has no member yet, one of the family's: then

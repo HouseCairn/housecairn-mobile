@@ -63,7 +63,7 @@ Future<Member> founder(MemoryRelay relay, int seed) async {
     keys: a.keys,
     now: now,
   );
-  a.attach(device);
+  await a.attach(device);
   return a;
 }
 
@@ -251,7 +251,7 @@ void main() {
       }
       expect((await relay.log(a.family.space)).length, records);
       await a.family.admit(request, typed: ' ${request.code} ');
-      b.attach(await joining.join(now: now));
+      await b.attach(await joining.join(now: now));
       expect(b.family.state.device(b.id), isNotNull);
     });
   });
@@ -268,7 +268,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final homes = await TwoHomes.create(a.phone.repo);
       final ids = await photosIn(a, homes);
       await a.phone.sync();
@@ -276,7 +276,7 @@ void main() {
 
       // A is lost. A new install with the code alone.
       final fresh = await Member.open(95);
-      fresh.attach(
+      await fresh.attach(
         await FamilyDevice.recover(
           crypto,
           relay,
@@ -333,7 +333,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final fresh = await Member.open(97);
       relay.failNext.add('appendRecord:admin');
       await expectLater(

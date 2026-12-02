@@ -155,7 +155,7 @@ void main() {
   testWidgets('join without a member in the add record: none kept, the '
       'person picks an existing member', (tester) async {
     final (device, _) = await contextOf(a, relay).start();
-    a.attach(device);
+    await a.attach(device);
     final (joining, request) = await claim(relay, a, b);
     await a.family.admit(request, typed: request.code);
     final joined = await joining.join(now: now);

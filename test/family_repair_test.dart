@@ -34,7 +34,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final invitation = Invitation.parse(
         (await a.family.invite('https://relay.example.com')).toText(),
       );
@@ -128,7 +128,7 @@ void main() {
           keys: a.keys,
           now: now,
         );
-        a.attach(device);
+        await a.attach(device);
         await invite(relay, a, b);
         await a.family.setAdmin(b.id, admin: true);
         await b.family.refreshLog();
@@ -163,7 +163,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       homes = await TwoHomes.create(a.phone.repo);
       await a.sync();
       await invite(relay, a, b);
@@ -249,7 +249,7 @@ void main() {
           throwsA(isA<RelayDown>()),
         );
         await a.family.admit(request, typed: request.code);
-        d.attach(await joining.join(now: now));
+        await d.attach(await joining.join(now: now));
         expect(d.family.epochKeys.keys, [1]);
         await d.sync();
         expect(await dumpOf(d.phone.repo), await dumpOf(a.phone.repo));

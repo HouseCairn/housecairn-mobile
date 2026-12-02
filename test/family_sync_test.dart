@@ -48,7 +48,7 @@ Future<Member> founder(MemoryRelay relay, int seed) async {
     keys: a.keys,
     now: now,
   );
-  a.attach(device);
+  await a.attach(device);
   return a;
 }
 
@@ -152,7 +152,7 @@ void main() {
         now: now,
       );
       expect(reopened.seq, 0);
-      a.attach(reopened);
+      await a.attach(reopened);
       await serviceOf(a).syncNow();
       expect(relay.calls, contains('postBatch:again'));
       expect(relay.allBatches(space), hasLength(1));
@@ -160,7 +160,7 @@ void main() {
       expect(await a.phone.repo.outgoing(), isEmpty);
 
       // The next change takes the next number, after one more restart.
-      a.attach(
+      await a.attach(
         await FamilyDevice.open(
           crypto,
           relay,
@@ -201,6 +201,73 @@ void main() {
       final done = await service.syncNow();
       expect(done.pausedFor, isNull);
       expect(done.report, isNotNull);
+    });
+
+    test('a 429 received by one service stops another on the same database '
+        '(the app and the background task), until retry_after', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 708);
+      await TwoHomes.create(a.phone.repo);
+      relay.busyNext = 30;
+      final paused = await serviceOf(a).syncNow();
+      expect(paused.pausedFor, const Duration(seconds: 30));
+      final before = relay.calls.length;
+      final other = await serviceOf(a).syncNow();
+      expect(other.pausedFor, const Duration(seconds: 30));
+      expect(relay.calls.length, before, reason: 'no request in the pause');
+      a.phone.clock.advance(const Duration(seconds: 31));
+      final done = await serviceOf(a).syncNow();
+      expect(done.pausedFor, isNull);
+      expect(done.report, isNotNull);
+      expect(await a.phone.repo.syncPausedUntil(), isNull);
+    });
+  });
+
+  group('a leave marked while a round runs', () {
+    test('no round starts once the leave is marked, so no pause the relay '
+        'asks for is written; one is before it', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 709);
+      await TwoHomes.create(a.phone.repo);
+      await a.phone.repo.markLeavingFamily();
+      relay.busyNext = 30;
+      final before = relay.calls.length;
+      final paused = await serviceOf(a).syncNow();
+      expect(paused.aborted, isTrue);
+      expect(paused.pausedFor, isNull);
+      expect(relay.calls.length, before, reason: 'nothing asked of the relay');
+      expect(await a.phone.repo.syncPausedUntil(), isNull);
+      await a.phone.repo.doneLeavingFamily();
+      relay.busyNext = 30;
+      await serviceOf(a).syncNow();
+      expect(await a.phone.repo.syncPausedUntil(), isNotNull);
+    });
+
+    test('the cursor is not written once the leave is marked: the round '
+        'stops, and the next one goes on from the old cursor', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 710);
+      final homes = await TwoHomes.create(a.phone.repo);
+      await serviceOf(a).syncNow();
+      final b = await Member.open(711);
+      await invite(relay, a, b);
+      await serviceOf(b).syncNow();
+      await b.phone.repo.createRoom(homes.main, name: 'Cellar');
+      await serviceOf(b).syncNow();
+      final before = await a.phone.repo.syncCursor();
+      await a.phone.repo.markLeavingFamily();
+      await serviceOf(a).syncNow();
+      expect(
+        (await a.phone.repo.syncCursor())?.toString(),
+        before?.toString(),
+        reason: 'no cursor of the family left after the mark',
+      );
+      await a.phone.repo.doneLeavingFamily();
+      await serviceOf(a).syncNow();
+      expect(
+        (await a.phone.repo.syncCursor())?.toString(),
+        isNot(before?.toString()),
+      );
     });
   });
 
@@ -595,7 +662,7 @@ void main() {
       keys: a.keys,
       now: now,
     );
-    a.attach(device);
+    await a.attach(device);
     final fresh = await Member.open(732);
     final asked = <Uint8List>[];
     final phone = await FamilyDevice.recover(
@@ -629,7 +696,7 @@ void main() {
       keys: a.keys,
       now: now,
     );
-    a.attach(device);
+    await a.attach(device);
     final homes = await TwoHomes.create(a.phone.repo);
     await serviceOf(a).syncNow();
     // The snapshot is made by another phone of the family, which stays.
@@ -666,7 +733,7 @@ void main() {
     expect(phone.state.device(a.id)!.removed, isTrue);
     expect(phone.state.acceptsBatch(a.id, a.family.seq), isTrue);
     expect(phone.state.acceptsBatch(a.id, a.family.seq + 1), isFalse);
-    fresh.attach(phone);
+    await fresh.attach(phone);
     await serviceOf(fresh).syncNow();
     expect(fresh.transport.refused, isEmpty);
     expect(await dumpOf(fresh.phone.repo), await dumpOf(a.phone.repo));

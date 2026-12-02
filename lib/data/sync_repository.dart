@@ -208,6 +208,9 @@ extension SyncRepository on Repository {
     String hlc,
   ) async {
     final home = table == 'homes' ? id : homeId ?? await _homeOf(table, id);
+    // A home of a family this phone left stays on this phone: no family
+    // joined after receives anything of it (lot 6e4, [leftHomes]).
+    if (home != null && (await leftHomes()).contains(home)) return;
     // The fields the server sets are never sent (web ADR 0092): a server
     // refuses the whole operation that writes one.
     final readOnly = serverOnlyFields[entityOf[table]] ?? const <String>{};
@@ -607,9 +610,18 @@ extension SyncRepository on Repository {
   /// the field rules of docs/adr/0003-sync-protocol.md, in one transaction,
   /// then runs the repair rules unless [repair] is false. The result is the
   /// same in any order and with duplicates.
+  ///
+  /// A home of [leftHomes] that one of [operations] names is of the family
+  /// this phone is in again, unless [rejoin] is false (operations kept on
+  /// this phone, applied again after an update).
+  ///
+  /// [guard], the check of a round of the family sync, runs first inside the
+  /// transaction: when it throws, nothing is applied.
   Future<List<SyncNotice>> applyOperations(
     List<SyncOperation> operations, {
     bool repair = true,
+    bool rejoin = true,
+    Future<void> Function()? guard,
   }) async {
     final notices = <SyncNotice>[];
     // Only the writes of this zone skip the check of the server role (and
@@ -617,8 +629,21 @@ extension SyncRepository on Repository {
     // outside it, and is checked.
     await runZoned(
       () => db.transaction(() async {
+        if (guard != null) await guard();
         for (final op in operations) {
           await _applyOne(op, notices);
+        }
+        if (rejoin) {
+          await _rejoinedHomes({
+            for (final op in operations)
+              if (op[Op.home] case final String home) home,
+          });
+          await _rejoinedRows({
+            for (final op in operations)
+              if (op[Op.home] == null &&
+                  (op[Op.type] as String).startsWith('family.'))
+                _rowKey(op[Op.type] as String, op[Op.id] as String),
+          });
         }
         if (repair) notices.addAll(await repairMerged());
       }),
@@ -1001,7 +1026,7 @@ extension SyncRepository on Repository {
       await applyOperations([
         for (final r in known)
           (jsonDecode(r.data['body'] as String) as Map).cast<String, Object?>(),
-      ]);
+      ], rejoin: false);
     });
   }
 
@@ -1093,7 +1118,12 @@ extension SyncRepository on Repository {
   /// it found here anyway is left out, so that neither the snapshot of the
   /// relay, nor an export made from it, nor a resend after a restart ever
   /// carries it (web ADR 0084).
-  Future<SyncSnapshot> snapshot() async {
+  ///
+  /// [forFamily]: the snapshot of a family space, which leaves out the homes
+  /// of the families this phone left ([leftHomes]); a backup keeps them.
+  Future<SyncSnapshot> snapshot({bool forFamily = false}) async {
+    final left = forFamily ? await leftHomes() : const <String>{};
+    final leftRows = forFamily ? await leftFamilyRows() : const <String>{};
     final rows = <String, SnapshotRow>{};
     final clockRows = await db
         .customSelect(
@@ -1147,7 +1177,8 @@ extension SyncRepository on Repository {
           : row != null
           ? Uuid.unparse(row['home_id'] as Uint8List)
           : extra?.$1;
-      if (_examples.contains(home)) continue;
+      if (_examples.contains(home) || left.contains(home)) continue;
+      if (home == null && leftRows.contains(key)) continue;
       final entry = rows[key] ??= SnapshotRow(
         type: type,
         home: home,
@@ -1171,7 +1202,15 @@ extension SyncRepository on Repository {
       rows: [for (final k in rows.keys.toList()..sort()) rows[k]!],
       pending: [
         for (final p in pending)
-          (jsonDecode(p.data['body'] as String) as Map).cast<String, Object?>(),
+          if ((jsonDecode(p.data['body'] as String) as Map)
+                  .cast<String, Object?>()
+              case final op
+              when !left.contains(op[Op.home]) &&
+                  !(op[Op.home] == null &&
+                      leftRows.contains(
+                        _rowKey(op[Op.type] as String, op[Op.id] as String),
+                      )))
+            op,
       ],
     );
   }
@@ -1342,7 +1381,264 @@ extension SyncRepository on Repository {
   /// the family: they belong to the space that was left.
   Future<void> forgetFamilySending() =>
       _setSetting(_RepositorySending._key, null);
+
+  // ---------- leaving a family (lot 6e4) ----------
+
+  static const _leavingKey = 'family_leaving';
+  static const _spaceKey = 'family_space';
+  static const _leftHomesKey = 'family_left_homes';
+
+  /// The homes of the families this phone left, kept on this phone only: no
+  /// operation of theirs is written to `op_log`, no row of theirs goes into
+  /// a snapshot of a family, no file of theirs is sent to a relay. A family
+  /// that holds one of them (the phone back in its family) gives it back to
+  /// the sync as soon as one of its operations is applied here.
+  Future<Set<String>> leftHomes() async => _leftHomesCache[this] ??= {
+    for (final h in (jsonDecode(await _setting(_leftHomesKey) ?? '[]') as List))
+      h as String,
+  };
+
+  Future<void> _setLeftHomes(Set<String> homes) async {
+    await _setSetting(
+      _leftHomesKey,
+      homes.isEmpty ? null : jsonEncode(homes.toList()..sort()),
+    );
+    _leftHomesCache[this] = homes;
+  }
+
+  static const _leftRowsKey = 'family_left_rows';
+
+  /// The key of a row with no home in [leftFamilyRows] and in a snapshot.
+  static String _rowKey(String type, String id) => '$type|$id';
+
+  /// The rows with no home (`family.*`: the members and the settings of the
+  /// family) that this phone held when it left a family, as `type|id`. They
+  /// are of that family as the homes of [leftHomes] are: no operation and no
+  /// row of a snapshot of another family carries them. Kept on this phone.
+  Future<Set<String>> leftFamilyRows() async => _leftRowsCache[this] ??= {
+    for (final k in (jsonDecode(await _setting(_leftRowsKey) ?? '[]') as List))
+      k as String,
+  };
+
+  Future<void> _setLeftRows(Set<String> keys) async {
+    await _setSetting(
+      _leftRowsKey,
+      keys.isEmpty ? null : jsonEncode(keys.toList()..sort()),
+    );
+    _leftRowsCache[this] = keys;
+  }
+
+  /// Whether a leave of the family started and did not end (the app
+  /// stopped in the middle): the opening ends it.
+  Future<bool> isLeavingFamily() async => await _setting(_leavingKey) != null;
+
+  /// Written first when the phone starts to leave its family.
+  Future<void> markLeavingFamily() => _setSetting(_leavingKey, '1');
+
+  /// Written last, once the phone left.
+  Future<void> doneLeavingFamily() => _setSetting(_leavingKey, null);
+
+  static const _entryKey = 'family_entry';
+
+  /// The entry token of the family this phone is in, for a round of the
+  /// family sync of [space] (`b64`): `null` when the space stored here is not
+  /// [space], or a leave of the family is marked. Each entry in a family (a
+  /// start, a join, a recovery, the phone back in the family it left) writes
+  /// a new one ([setFamily]) and the leave clears it: a round takes it at its
+  /// start, and a token that changed since says that the database is no
+  /// longer of the family of that round. A phone that entered its family
+  /// before the token existed gets one here, in one statement.
+  Future<String?> familyEntry(String space) async {
+    await db.customStatement(
+      'INSERT INTO local_settings (key, value) SELECT ?, ? '
+      'WHERE EXISTS (SELECT 1 FROM local_settings WHERE key = ? AND value = ?) '
+      'AND NOT EXISTS (SELECT 1 FROM local_settings WHERE key = ?) '
+      'ON CONFLICT(key) DO NOTHING',
+      [_entryKey, newId(), _spaceKey, space, _leavingKey],
+    );
+    final row = await db
+        .customSelect(
+          'SELECT value FROM local_settings WHERE key = ? AND EXISTS '
+          '(SELECT 1 FROM local_settings WHERE key = ? AND value = ?) '
+          'AND NOT EXISTS (SELECT 1 FROM local_settings WHERE key = ?)',
+          variables: [
+            const Variable<String>(_entryKey),
+            const Variable<String>(_spaceKey),
+            Variable<String>(space),
+            const Variable<String>(_leavingKey),
+          ],
+        )
+        .getSingleOrNull();
+    return row?.data['value'] as String?;
+  }
+
+  /// Whether the entry token is still [entry] and no leave of the family is
+  /// marked, in one statement: the one check of a round of the family sync
+  /// before each of its writes (`FamilySync`, docs/adr/0018). A token never
+  /// comes back once changed, so a check that passes also says that nothing
+  /// of another entry was read since the round took [entry].
+  Future<bool> holdsFamilyEntry(String entry) async =>
+      await db
+          .customSelect(
+            'SELECT 1 FROM local_settings WHERE key = ? AND value = ? '
+            'AND NOT EXISTS (SELECT 1 FROM local_settings WHERE key = ?)',
+            variables: [
+              const Variable<String>(_entryKey),
+              Variable<String>(entry),
+              const Variable<String>(_leavingKey),
+            ],
+          )
+          .getSingleOrNull() !=
+      null;
+
+  /// Writes [key] only while no leave of the family is marked and, when
+  /// [entry] is given, only while the entry token is that one
+  /// ([holdsFamilyEntry]), in one statement: a write that lands before the
+  /// mark is forgotten by the leave, one that comes after finds the mark (or
+  /// another token, or none) and writes nothing. `true` when written.
+  Future<bool> _setSettingInEntry(
+    String key,
+    String value,
+    String? entry,
+  ) async {
+    final written = await db.customUpdate(
+      'INSERT INTO local_settings (key, value) SELECT ?, ? WHERE NOT EXISTS '
+      '(SELECT 1 FROM local_settings WHERE key = ?) '
+      '${entry == null ? '' : 'AND EXISTS (SELECT 1 FROM local_settings '
+                'WHERE key = ? AND value = ?) '}'
+      'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      variables: [
+        Variable<String>(key),
+        Variable<String>(value),
+        const Variable<String>(_leavingKey),
+        if (entry != null) ...[
+          const Variable<String>(_entryKey),
+          Variable<String>(entry),
+        ],
+      ],
+      updates: {db.localSettings},
+    );
+    return written > 0;
+  }
+
+  /// Moves the cursor to [position] for a round of the family entry [entry]
+  /// ([familyEntry]; `null` outside a family), unless a leave of the family
+  /// is marked or the entry token is no longer [entry]. A round that went on
+  /// past the mark, past the end of the leave and an entry in another
+  /// family, or in the same family again, must not write its cursor: the
+  /// next entry would read it as its own and skip its first operations.
+  /// `false` when it did not.
+  Future<bool> advanceSyncCursor(SyncPosition position, {String? entry}) =>
+      _setSettingInEntry('sync_cursor', position.toString(), entry);
+
+  /// Sets the pause of the relay for a round of [entry], on the same terms as
+  /// [advanceSyncCursor]. `false` when it did not.
+  Future<bool> pauseSyncUntil(DateTime until, {String? entry}) =>
+      _setSettingInEntry(_pausedKey, '${until.millisecondsSinceEpoch}', entry);
+
+  /// What this phone forgets of the family it leaves, in one transaction:
+  /// the operations not sent yet (all of them concern the homes of that
+  /// family, a space holding every home of the phone), the sending state,
+  /// the cursor, the file marks, the relay and the space, then the way is
+  /// "alone". The homes of the phone are kept as [leftHomes]. Doing it again
+  /// changes nothing.
+  Future<void> forgetFamily() => db.transaction(() async {
+    final homes = await db
+        .customSelect('SELECT id FROM homes WHERE is_example = 0')
+        .get();
+    await _setLeftHomes({
+      ...await leftHomes(),
+      for (final h in homes) Uuid.unparse(h.data['id'] as Uint8List),
+    });
+    final held = await db
+        .customSelect(
+          'SELECT entity, row_id FROM extra WHERE home_id IS NULL '
+          "AND entity LIKE 'family.%'",
+        )
+        .get();
+    await _setLeftRows({
+      ...await leftFamilyRows(),
+      for (final r in held)
+        _rowKey(
+          r.data['entity'] as String,
+          Uuid.unparse(r.data['row_id'] as Uint8List),
+        ),
+    });
+    await db.customStatement('DELETE FROM op_log');
+    await forgetFamilySending();
+    await setSyncPausedUntil(null);
+    await setSyncCursor(null);
+    await forgetFileSync();
+    await setFamily();
+    await setSyncMode(SyncMode.alone);
+  });
+
+  // ---------- one sync at a time across isolates (lot 6e4) ----------
+
+  static const _leaseKey = 'family_sync_lease';
+
+  /// Takes the lease of the family sync for [holder] for [length], unless
+  /// another holder has one that is not over: the app in the foreground and
+  /// the background task run in two isolates, with two connections to the
+  /// database, and only one of them syncs at a time. One statement, so two
+  /// connections cannot both take it. `false` when another holds it.
+  Future<bool> takeSyncLease(String holder, Duration length) async {
+    final now = clock.now().millisecondsSinceEpoch;
+    await db.customStatement(
+      'INSERT INTO local_settings (key, value) VALUES (?, ?) '
+      'ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE '
+      "CAST(substr(value, 1, instr(value, '|') - 1) AS INTEGER) <= ? "
+      "OR substr(value, instr(value, '|') + 1) = ?",
+      [_leaseKey, '${now + length.inMilliseconds}|$holder', now, holder],
+    );
+    final text = await _setting(_leaseKey);
+    return text != null && text.substring(text.indexOf('|') + 1) == holder;
+  }
+
+  /// Gives the lease back, when [holder] has it.
+  Future<void> releaseSyncLease(String holder) => db.customStatement(
+    'DELETE FROM local_settings WHERE key = ? AND '
+    "substr(value, instr(value, '|') + 1) = ?",
+    [_leaseKey, holder],
+  );
+
+  /// The operations of [homes] were applied: those homes are of the family
+  /// this phone is in again.
+  Future<void> _rejoinedRows(Set<String> keys) async {
+    final left = await leftFamilyRows();
+    if (keys.isEmpty || !left.any(keys.contains)) return;
+    await _setLeftRows(left.difference(keys));
+  }
+
+  static const _pausedKey = 'family_sync_paused_until';
+
+  /// Until when the relay asked this phone to wait (a `429`), kept in the
+  /// database so that the app and the background task, two isolates, both
+  /// keep to it. `null` when no pause is on.
+  Future<DateTime?> syncPausedUntil() async {
+    final ms = int.tryParse(await _setting(_pausedKey) ?? '');
+    return ms == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+
+  Future<void> setSyncPausedUntil(DateTime? until) => _setSetting(
+    _pausedKey,
+    until == null ? null : '${until.millisecondsSinceEpoch}',
+  );
+
+  Future<void> _rejoinedHomes(Set<String> homes) async {
+    final left = await leftHomes();
+    if (homes.isEmpty || !left.any(homes.contains)) return;
+    await _setLeftHomes(left.difference(homes));
+  }
 }
+
+/// [SyncRepository.leftHomes] as last read or written, per repository.
+final _leftHomesCache = Expando<Set<String>>('leftHomes');
+
+/// [SyncRepository.leftFamilyRows] as last read or written.
+final _leftRowsCache = Expando<Set<String>>('leftFamilyRows');
 
 class _RepositorySending implements SendingStore {
   _RepositorySending(this.repository);
