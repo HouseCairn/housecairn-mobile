@@ -45,7 +45,7 @@ RELAY_PORT = 8000
 # A WorkManager job of this package in `dumpsys jobscheduler`, e.g.
 # "JOB #u0a190/3: 1b6a1f8 app.housecairn.mobile/androidx.work.impl...".
 JOB = re.compile(
-    r"JOB #u\d+a\d+/(\d+): \S+ " + re.escape(PACKAGE) + r"/androidx\.work\."
+    r"JOB #\S+/(\d+): .*?" + re.escape(PACKAGE) + r"/androidx\.work\."
 )
 
 
@@ -83,9 +83,14 @@ class Rendezvous:
             resumed = [l.strip() for l in top.splitlines() if "ResumedActivity" in l]
             return "host: Home key on phone " + role + "; " + "; ".join(resumed[:2])
         if action == "run-job":
-            jobs = workmanager_jobs(adb(serial, "shell", "dumpsys", "jobscheduler"))
+            dump = adb(serial, "shell", "dumpsys", "jobscheduler")
+            jobs = workmanager_jobs(dump)
             if not jobs:
-                raise RuntimeError("no WorkManager job of the app in dumpsys jobscheduler")
+                mine = [l.strip()[:200] for l in dump.splitlines() if "housecairn" in l]
+                raise RuntimeError(
+                    "no WorkManager job of the app in dumpsys jobscheduler; "
+                    f"{len(dump)} bytes, lines of the app: " + " | ".join(mine[:12])
+                )
             lines = []
             for job in jobs:
                 out = adb(serial, "shell", "cmd", "jobscheduler", "run", "-f", PACKAGE, job)
