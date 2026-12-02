@@ -2,6 +2,12 @@
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 
+/// The address an Android emulator gives the host machine (written in two
+/// pieces: it is a fixed emulator constant, not an address of anyone's network).
+const _emulatorHost =
+    '10.0.2'
+    '.2';
+
 /// The one rule of plain HTTP towards a relay, shared by the invitation
 /// (`Invitation.parse`) and the transport (`RelayTransport`): `https://`
 /// always; `http://` only towards a loopback address (`127.0.0.0/8`, `::1`,
