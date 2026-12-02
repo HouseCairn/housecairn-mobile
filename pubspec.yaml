@@ -18,21 +18,21 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   # The controls of iOS on an iPhone (design lot D5, lib/design/adaptive.dart).
-  cupertino_ui: ^1.1.6
+  cupertino_ui: ^1.1.7
   drift: ^2.35.4
   drift_flutter: ^0.3.1
-  sqlite3: ^3.9.1
+  sqlite3: ^3.9.2
   intl: any
   uuid: ^4.6.0
   image_picker: ^1.2.4
-  flutter_local_notifications: ^23.0.2
+  flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
   image: 4.13.1
   yaml: ^3.1.4
   url_launcher: ^6.3.3
-  decimal: ^3.2.6
-  file_picker: 13.3.2
+  decimal: ^3.2.7
+  file_picker: 13.4.1
   crypto: ^3.0.6
   flutter_secure_storage: 11.2.0
   package_info_plus: 10.2.2
