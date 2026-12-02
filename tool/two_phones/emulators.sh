@@ -27,6 +27,9 @@ work=$2
 mkdir -p "$work/avd"
 work=$(cd "$work" && pwd)
 export ANDROID_SDK_ROOT="$sdk" ANDROID_HOME="$sdk" ANDROID_AVD_HOME="$work/avd"
+# adb of the SDK first, when it has one.
+export PATH="$sdk/platform-tools:$PATH"
+command -v adb >/dev/null || { echo "emulators.sh: no adb on the PATH nor in $sdk/platform-tools" >&2; exit 1; }
 
 for port in 5554 5556; do
   mkdir -p "$work/avd/hc-$port.avd"

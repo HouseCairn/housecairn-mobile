@@ -349,7 +349,12 @@ jobs:
             libpulse0 libgl1 libnss3 libxkbfile1 libxcomposite1 libxcursor1 \
             libxdamage1 libxi6 libxtst6
       - name: Install the emulator and the system image (pinned, checksum verified)
-        run: .github/scripts/install-android-emulator.sh "$HOME/.cache/housecairn-ci/android-emulator-archives" "$RUNNER_TEMP/android-sdk"
+        # adb (the runner's platform-tools, linked into that SDK) is not on
+        # the PATH of the runner image.
+        run: |
+          .github/scripts/install-android-emulator.sh "$HOME/.cache/housecairn-ci/android-emulator-archives" "$RUNNER_TEMP/android-sdk"
+          echo "$RUNNER_TEMP/android-sdk/platform-tools" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/android-sdk/platform-tools/adb" version
       - name: Cache the Flutter archive
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
