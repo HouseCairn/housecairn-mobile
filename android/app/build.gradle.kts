@@ -63,3 +63,15 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
+
+// The UnifiedPush connector (docs/adr/0019) depends on Tink for Java
+// (`com.google.crypto.tink:tink`), the secure store on Tink for Android
+// (`tink-android`): the same classes twice. One Tink, the Android one, at
+// the version the connector asks for.
+configurations.all {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("com.google.crypto.tink:tink"))
+            .using(module("com.google.crypto.tink:tink-android:1.24.0"))
+            .because("one Tink in the app: tink-android, for the connector and the secure store")
+    }
+}
