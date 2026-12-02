@@ -293,7 +293,8 @@ jobs:
     # the real relay (docs/two-phones-e2e.md): the relay image of the job
     # above, pinned by digest; the emulator and an Android 14 system image
     # from Google's archives, pinned by SHA-256
-    # (.github/scripts/install-android-emulator.sh); one AVD run twice
+    # (.github/scripts/install-android-emulator.sh); two AVDs of one
+    # configuration
     # (tool/two_phones/emulators.sh); one test APK installed on both and
     # driven by tool/two_phones/run.py. Not a required check yet. Runs when
     # the change touches the app, as the builds do.
@@ -368,7 +369,7 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Build the test APK (debug, integration_test/two_phones_test.dart)
         run: flutter build apk --debug --target integration_test/two_phones_test.dart
-      - name: Start two emulators of one AVD (ports 5554 and 5556)
+      - name: Start two emulators, one AVD configuration (ports 5554 and 5556)
         # After the build: the two emulators and Gradle on the same four
         # processors would slow both.
         run: tool/two_phones/emulators.sh "$RUNNER_TEMP/android-sdk" "$RUNNER_TEMP/emulators"
