@@ -339,6 +339,14 @@ jobs:
         with:
           path: ~/.cache/housecairn-ci/android-emulator-archives
           key: android-emulator-${{ runner.os }}-${{ hashFiles('.github/scripts/install-android-emulator.sh') }}
+      - name: System libraries the emulator loads (Ubuntu packages)
+        # QEMU of the emulator links PulseAudio even with -no-audio; the
+        # runner image lacks it (exit 127 on libpulse.so.0 without it).
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libpulse0 libgl1 libnss3 libxkbfile1 libxcomposite1 libxcursor1 \
+            libxdamage1 libxi6 libxtst6
       - name: Install the emulator and the system image (pinned, checksum verified)
         run: .github/scripts/install-android-emulator.sh "$HOME/.cache/housecairn-ci/android-emulator-archives" "$RUNNER_TEMP/android-sdk"
       - name: Cache the Flutter archive

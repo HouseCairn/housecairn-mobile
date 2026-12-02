@@ -49,7 +49,10 @@ what reached each phone's database.
 ## Run it locally
 
 You need an x86_64 Linux host with KVM (about 6 GB of free memory for the
-two emulators), Docker, adb on the `PATH`, and Flutter 3.47.9.
+two emulators), Docker, adb on the `PATH`, and Flutter 3.47.9. On Ubuntu the
+emulator also needs `libpulse0`, `libgl1` and `libnss3` (and a few X
+libraries: the list is in the step "System libraries the emulator loads" of
+the job).
 
 ```sh
 # The relay, pinned as in CI (HC_RELAY_IMAGE of the job), on port 8000.
