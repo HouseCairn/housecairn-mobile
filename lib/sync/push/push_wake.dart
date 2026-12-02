@@ -382,7 +382,9 @@ class PushRegistrar {
   /// system, and the record is cleared.
   Future<void> forget({Uint8List? space, PushRelay? relay}) async {
     final before = await store.pushRecord();
-    if (space != null && relay != null) {
+    // Only a target this phone registered is removed: a phone that never
+    // registered one asks nothing of the relay as it leaves.
+    if (before != null && space != null && relay != null) {
       await _quietly(() => relay.clearPush(space));
     }
     if (before != null) {

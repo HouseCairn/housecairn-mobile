@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import 'dart:async';
-import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugPrint, defaultTargetPlatform, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:unifiedpush_platform_interface/data/push_endpoint.dart';
 import 'package:unifiedpush_platform_interface/unifiedpush_platform_interface.dart';
@@ -30,10 +30,10 @@ Future<PushSource> systemPushSource({
   required void Function(PushTarget target) onRenewed,
   required Future<bool> Function() onWake,
 }) async {
-  if (Platform.isAndroid) {
+  if (defaultTargetPlatform == TargetPlatform.android) {
     return UnifiedPushSource.initialize(onRenewed: onRenewed, onWake: onWake);
   }
-  if (Platform.isIOS) {
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
     return ApnsSource(onRenewed: onRenewed, onWake: onWake);
   }
   return const NoPushSource();
