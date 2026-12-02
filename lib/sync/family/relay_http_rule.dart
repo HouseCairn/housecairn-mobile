@@ -13,12 +13,6 @@ const _emulatorHost =
 /// always; `http://` only towards a loopback address (`127.0.0.0/8`, `::1`,
 /// `localhost`, and the alias an Android emulator gives the host machine), and
 /// only in a debug build. In a release build nothing changes: HTTPS only.
-/// The address an Android emulator gives the host machine (written in two
-/// pieces: it is a fixed emulator constant, not an address of anyone's network).
-const _emulatorHost =
-    '10.0.2'
-    '.2';
-
 bool relayPlainHttpAllowed(String host, {bool debug = kDebugMode}) =>
     debug && isRelayLoopbackHost(host);
 
