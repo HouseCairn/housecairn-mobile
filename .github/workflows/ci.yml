@@ -374,9 +374,11 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Build the test APK (debug, integration_test/two_phones_test.dart)
         # The Gradle and Kotlin daemons are stopped after the build: they keep
-        # memory the two emulators need.
+        # memory the two emulators need. One more try after a pause: Maven
+        # Central answers 429 to a shared runner now and then.
         run: |
-          flutter build apk --debug --target integration_test/two_phones_test.dart
+          build() { flutter build apk --debug --target integration_test/two_phones_test.dart; }
+          build || { sleep 60; build; }
           pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
           sleep 3
           free -m
