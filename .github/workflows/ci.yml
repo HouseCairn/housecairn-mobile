@@ -105,7 +105,7 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)" || { git diff; echo "::error::Generated files differ from the committed ones: regenerate them."; exit 1; }
       - name: Format (dart format)
-        run: dart format --output=none --set-exit-if-changed lib test test_e2e test_relay tool
+        run: dart format --output=none --set-exit-if-changed lib test test_e2e test_relay integration_test tool
       - name: Analyze (flutter analyze)
         run: flutter analyze --fatal-infos
       - name: Unit and widget tests (flutter test)
@@ -287,6 +287,109 @@ jobs:
         run: |
           docker rm --force relay || true
           docker volume rm relay-e2e-data || true
+
+  two-phones:
+    # Two installs of the app on two Android emulators, one family through
+    # the real relay (docs/two-phones-e2e.md): the relay image of the job
+    # above, pinned by digest; the emulator and an Android 14 system image
+    # from Google's archives, pinned by SHA-256
+    # (.github/scripts/install-android-emulator.sh); one AVD run twice
+    # (tool/two_phones/emulators.sh); one test APK installed on both and
+    # driven by tool/two_phones/run.py. Not a required check yet. Runs when
+    # the change touches the app, as the builds do.
+    name: Two Android phones against the relay (e2e)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      HC_RELAY_IMAGE: ghcr.io/housecairn/housecairn-relay:sha-8c57a95@sha256:dec69f6380d4f5a418f4c1d15c59487c0ae7af44e89d8e4bb8fcbba95a26c705
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Let the runner user open /dev/kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm-runner.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Start the relay (pinned by digest, throwaway volume)
+        run: |
+          docker volume create two-phones-data
+          docker run --detach --name relay --publish 127.0.0.1:8000:8000 \
+            --volume two-phones-data:/data \
+            --env RELAY_REQUESTS_PER_HOUR=100000 \
+            --env RELAY_ANONYMOUS_REQUESTS_PER_HOUR=100000 \
+            "$HC_RELAY_IMAGE"
+          for _ in $(seq 1 60); do
+            if curl --silent --fail --max-redirs 0 http://127.0.0.1:8000/v1/info >/dev/null; then
+              curl --silent http://127.0.0.1:8000/v1/info
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs relay
+          exit 1
+      - name: Cache the emulator and system image archives
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/housecairn-ci/android-emulator-archives
+          key: android-emulator-${{ runner.os }}-${{ hashFiles('.github/scripts/install-android-emulator.sh') }}
+      - name: Install the emulator and the system image (pinned, checksum verified)
+        run: .github/scripts/install-android-emulator.sh "$HOME/.cache/housecairn-ci/android-emulator-archives" "$RUNNER_TEMP/android-sdk"
+      - name: Cache the Flutter archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/housecairn-ci/flutter-archives
+          key: flutter-archive-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/scripts/install-flutter.sh') }}
+      - name: Install Flutter (pinned, checksum verified)
+        run: .github/scripts/install-flutter.sh "$HOME/.cache/housecairn-ci/flutter-archives"
+      - name: Cache the pub packages and Gradle
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.pub-cache
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: android-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Get the locked packages
+        run: flutter pub get --enforce-lockfile
+      - name: Build the test APK (debug, integration_test/two_phones_test.dart)
+        run: flutter build apk --debug --target integration_test/two_phones_test.dart
+      - name: Start two emulators of one AVD (ports 5554 and 5556)
+        # After the build: the two emulators and Gradle on the same four
+        # processors would slow both.
+        run: tool/two_phones/emulators.sh "$RUNNER_TEMP/android-sdk" "$RUNNER_TEMP/emulators"
+      - name: The two phones, one family, through the relay (tool/two_phones/run.py)
+        run: |
+          python3 tool/two_phones/run.py \
+            --apk build/app/outputs/flutter-apk/app-debug.apk \
+            --logs "$RUNNER_TEMP/two-phones-logs"
+      - name: Relay and emulator logs on failure
+        if: failure()
+        run: |
+          docker logs relay 2>&1 | tail -n 200
+          tail -n 60 "$RUNNER_TEMP"/emulators/emulator-*.log || true
+          free -m
+      - name: Keep the logcat of both phones (14 days)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: two-phones-logcat
+          path: ${{ runner.temp }}/two-phones-logs
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Stop the emulators, remove the relay and its volume
+        if: always()
+        run: |
+          adb -s emulator-5554 emu kill || true
+          adb -s emulator-5556 emu kill || true
+          docker rm --force relay || true
+          docker volume rm two-phones-data || true
 
   android:
     name: Android build
