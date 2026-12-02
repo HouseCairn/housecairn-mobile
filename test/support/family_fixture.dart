@@ -3,7 +3,6 @@
 // The phones of a family for the tests of lot 5b: a database and engine
 // each, and their view of the space through the in-memory relay.
 
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -51,11 +50,11 @@ class Member {
 
   /// Attaches [device] with a transport that keeps its sending in the
   /// database of the phone (`Repository.familySending`).
-  void attach(FamilyDevice device) {
+  Future<void> attach(FamilyDevice device) async {
     family = device;
-    // The space the phone is in: the cursor and the pause are written for
-    // it only. Queued on the database before any later read.
-    unawaited(phone.repo.setFamily(space: b64(device.space)));
+    // The space the phone is in, and its entry token: a round of the family
+    // sync writes only for that entry.
+    await phone.repo.setFamily(space: b64(device.space));
     transport = SealedRelayTransport(device, sending: phone.repo.familySending);
     phone.on(transport);
   }
@@ -94,7 +93,7 @@ Future<(JoiningPhone, JoinClaim)> claim(
 Future<void> invite(MemoryRelay relay, Member a, Member joiner) async {
   final (joining, request) = await claim(relay, a, joiner);
   await a.family.admit(request, typed: request.code, member: newMemberId);
-  joiner.attach(await joining.join(now: now));
+  await joiner.attach(await joining.join(now: now));
 }
 
 const newMemberId = '0b7f2e3c-1d4a-4c8e-9f10-2a3b4c5d6e7f';

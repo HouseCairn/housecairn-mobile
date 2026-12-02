@@ -614,10 +614,14 @@ extension SyncRepository on Repository {
   /// A home of [leftHomes] that one of [operations] names is of the family
   /// this phone is in again, unless [rejoin] is false (operations kept on
   /// this phone, applied again after an update).
+  ///
+  /// [guard], the check of a round of the family sync, runs first inside the
+  /// transaction: when it throws, nothing is applied.
   Future<List<SyncNotice>> applyOperations(
     List<SyncOperation> operations, {
     bool repair = true,
     bool rejoin = true,
+    Future<void> Function()? guard,
   }) async {
     final notices = <SyncNotice>[];
     // Only the writes of this zone skip the check of the server role (and
@@ -625,6 +629,7 @@ extension SyncRepository on Repository {
     // outside it, and is checked.
     await runZoned(
       () => db.transaction(() async {
+        if (guard != null) await guard();
         for (final op in operations) {
           await _applyOne(op, notices);
         }
@@ -1433,29 +1438,82 @@ extension SyncRepository on Repository {
   /// Written last, once the phone left.
   Future<void> doneLeavingFamily() => _setSetting(_leavingKey, null);
 
+  static const _entryKey = 'family_entry';
+
+  /// The entry token of the family this phone is in, for a round of the
+  /// family sync of [space] (`b64`): `null` when the space stored here is not
+  /// [space], or a leave of the family is marked. Each entry in a family (a
+  /// start, a join, a recovery, the phone back in the family it left) writes
+  /// a new one ([setFamily]) and the leave clears it: a round takes it at its
+  /// start, and a token that changed since says that the database is no
+  /// longer of the family of that round. A phone that entered its family
+  /// before the token existed gets one here, in one statement.
+  Future<String?> familyEntry(String space) async {
+    await db.customStatement(
+      'INSERT INTO local_settings (key, value) SELECT ?, ? '
+      'WHERE EXISTS (SELECT 1 FROM local_settings WHERE key = ? AND value = ?) '
+      'AND NOT EXISTS (SELECT 1 FROM local_settings WHERE key = ?) '
+      'ON CONFLICT(key) DO NOTHING',
+      [_entryKey, newId(), _spaceKey, space, _leavingKey],
+    );
+    final row = await db
+        .customSelect(
+          'SELECT value FROM local_settings WHERE key = ? AND EXISTS '
+          '(SELECT 1 FROM local_settings WHERE key = ? AND value = ?) '
+          'AND NOT EXISTS (SELECT 1 FROM local_settings WHERE key = ?)',
+          variables: [
+            const Variable<String>(_entryKey),
+            const Variable<String>(_spaceKey),
+            Variable<String>(space),
+            const Variable<String>(_leavingKey),
+          ],
+        )
+        .getSingleOrNull();
+    return row?.data['value'] as String?;
+  }
+
+  /// Whether the entry token is still [entry] and no leave of the family is
+  /// marked, in one statement: the one check of a round of the family sync
+  /// before each of its writes (`FamilySync`, docs/adr/0018). A token never
+  /// comes back once changed, so a check that passes also says that nothing
+  /// of another entry was read since the round took [entry].
+  Future<bool> holdsFamilyEntry(String entry) async =>
+      await db
+          .customSelect(
+            'SELECT 1 FROM local_settings WHERE key = ? AND value = ? '
+            'AND NOT EXISTS (SELECT 1 FROM local_settings WHERE key = ?)',
+            variables: [
+              const Variable<String>(_entryKey),
+              Variable<String>(entry),
+              const Variable<String>(_leavingKey),
+            ],
+          )
+          .getSingleOrNull() !=
+      null;
+
   /// Writes [key] only while no leave of the family is marked and, when
-  /// [space] is given, only while the space stored on this phone is that one,
-  /// in one statement: a write that lands before the mark is forgotten by the
-  /// leave, one that comes after finds the mark (or another space, or none)
-  /// and writes nothing. `true` when written.
-  Future<bool> _setSettingInSpace(
+  /// [entry] is given, only while the entry token is that one
+  /// ([holdsFamilyEntry]), in one statement: a write that lands before the
+  /// mark is forgotten by the leave, one that comes after finds the mark (or
+  /// another token, or none) and writes nothing. `true` when written.
+  Future<bool> _setSettingInEntry(
     String key,
     String value,
-    String? space,
+    String? entry,
   ) async {
     final written = await db.customUpdate(
       'INSERT INTO local_settings (key, value) SELECT ?, ? WHERE NOT EXISTS '
       '(SELECT 1 FROM local_settings WHERE key = ?) '
-      '${space == null ? '' : 'AND EXISTS (SELECT 1 FROM local_settings '
+      '${entry == null ? '' : 'AND EXISTS (SELECT 1 FROM local_settings '
                 'WHERE key = ? AND value = ?) '}'
       'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
       variables: [
         Variable<String>(key),
         Variable<String>(value),
         const Variable<String>(_leavingKey),
-        if (space != null) ...[
-          const Variable<String>(_spaceKey),
-          Variable<String>(space),
+        if (entry != null) ...[
+          const Variable<String>(_entryKey),
+          Variable<String>(entry),
         ],
       ],
       updates: {db.localSettings},
@@ -1463,19 +1521,20 @@ extension SyncRepository on Repository {
     return written > 0;
   }
 
-  /// Moves the cursor to [position] for a round of the family space [space]
-  /// (`b64`; `null` outside a family), unless a leave of the family is marked
-  /// or the space stored here is no longer [space]. A round that went on past
-  /// the mark, or past the end of the leave and the join of another family,
-  /// must not write the cursor of the family left: the next one would read it
-  /// as its own and skip its first operations. `false` when it did not.
-  Future<bool> advanceSyncCursor(SyncPosition position, {String? space}) =>
-      _setSettingInSpace('sync_cursor', position.toString(), space);
+  /// Moves the cursor to [position] for a round of the family entry [entry]
+  /// ([familyEntry]; `null` outside a family), unless a leave of the family
+  /// is marked or the entry token is no longer [entry]. A round that went on
+  /// past the mark, past the end of the leave and an entry in another
+  /// family, or in the same family again, must not write its cursor: the
+  /// next entry would read it as its own and skip its first operations.
+  /// `false` when it did not.
+  Future<bool> advanceSyncCursor(SyncPosition position, {String? entry}) =>
+      _setSettingInEntry('sync_cursor', position.toString(), entry);
 
-  /// Sets the pause of the relay for a round of [space], on the same terms as
+  /// Sets the pause of the relay for a round of [entry], on the same terms as
   /// [advanceSyncCursor]. `false` when it did not.
-  Future<bool> pauseSyncUntil(DateTime until, {String? space}) =>
-      _setSettingInSpace(_pausedKey, '${until.millisecondsSinceEpoch}', space);
+  Future<bool> pauseSyncUntil(DateTime until, {String? entry}) =>
+      _setSettingInEntry(_pausedKey, '${until.millisecondsSinceEpoch}', entry);
 
   /// What this phone forgets of the family it leaves, in one transaction:
   /// the operations not sent yet (all of them concern the homes of that

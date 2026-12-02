@@ -939,10 +939,13 @@ class Repository {
   Future<String?> familySpace() => _setting('family_space');
 
   /// Keeps the relay and the space of the family; `null` forgets them. A
-  /// space written starts from nothing: the cursor and the pause of the relay
-  /// are cleared in the same transaction, so that what an earlier family left
-  /// there (a round still running when its leave ended) is never read as the
-  /// position or the pause of this one.
+  /// space written is an entry in a family (a start, a join, a recovery, the
+  /// phone back in the family it left): it starts from nothing, and gets a
+  /// new entry token ([SyncRepository.familyEntry]). The cursor and the pause
+  /// of the relay are cleared in the same transaction, so that what an
+  /// earlier entry left there is never read as the position or the pause of
+  /// this one; a round of an earlier entry still running finds another token
+  /// and stops before its next write. `null` clears the token too.
   Future<void> setFamily({String? relayAddress, String? space}) =>
       db.transaction(() async {
         if (space != null) {
@@ -951,6 +954,7 @@ class Repository {
         }
         await _setSetting('relay_address', relayAddress);
         await _setSetting('family_space', space);
+        await _setSetting('family_entry', space == null ? null : newId());
       });
 
   /// The way the phone is used: alone when none is written

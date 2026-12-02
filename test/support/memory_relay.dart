@@ -251,11 +251,17 @@ class MemoryRelay implements SpaceRelay {
     }
     final s = _space(space);
     if (after < s.oldestPos) throw const RelaySnapshotNeeded();
-    return [
+    final page = [
       for (final b in s.batches)
         if (b.$1 > after) b,
     ];
+    await holdPage?.future;
+    return page;
   }
+
+  /// While set, `batches` reads its page, then waits for it: a round that
+  /// pulled a page and has not applied it yet, while the test goes on.
+  Completer<void>? holdPage;
 
   @override
   Future<RelayHead> head(Uint8List space) async {

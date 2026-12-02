@@ -105,7 +105,7 @@ Future<(Member, RelayTransport)> founder(int seed) async {
     keys: a.keys,
     now: now,
   );
-  a.attach(device);
+  await a.attach(device);
   return (a, relay);
 }
 
@@ -130,7 +130,7 @@ Future<RelayTransport> inviteOver(Member a, Member b) async {
   final request = (await a.family.request(invitation))!;
   expect(request.code, shown);
   await a.family.admit(request, typed: shown, member: newMemberId);
-  b.attach(await joining.join(now: now));
+  await b.attach(await joining.join(now: now));
   return relay;
 }
 
@@ -491,7 +491,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final homes = await TwoHomes.create(a.phone.repo);
       await serviceOf(a).syncNow();
 
@@ -514,7 +514,7 @@ void main() {
       );
       expect(phone.isAdmin, isTrue);
       expect(phone.state.device(a.id)!.removed, isTrue);
-      fresh.attach(phone);
+      await fresh.attach(phone);
       await serviceOf(fresh).syncNow();
       expect(fresh.transport.refused, isEmpty);
       expect(await dumpOf(fresh.phone.repo), await dumpOf(a.phone.repo));
@@ -532,7 +532,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final homes = await TwoHomes.create(a.phone.repo);
       await serviceOf(a).syncNow();
       // Two snapshots, made by another phone of the family, which stays.
@@ -574,7 +574,7 @@ void main() {
       );
       expect(phone.state.device(a.id)!.removed, isTrue);
       expect(phone.state.acceptsBatch(a.id, a.family.seq), isTrue);
-      fresh.attach(phone);
+      await fresh.attach(phone);
       await serviceOf(fresh).syncNow();
       expect(fresh.transport.refused, isEmpty);
       expect(await dumpOf(fresh.phone.repo), await dumpOf(a.phone.repo));

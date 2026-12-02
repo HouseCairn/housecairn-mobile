@@ -38,7 +38,7 @@ void main() {
         keys: admin.keys,
         now: now,
       );
-      admin.attach(device);
+      await admin.attach(device);
       await invite(relay, admin, other);
     });
 
@@ -207,7 +207,7 @@ void main() {
         keys: admin.keys,
         now: now,
       );
-      admin.attach(device);
+      await admin.attach(device);
       final invitation = await admin.family.invite('https://relay.example.com');
       // A claim without the proof is refused.
       await expectLater(
@@ -313,7 +313,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final homes = await TwoHomes.create(a.phone.repo);
       await a.sync();
       await invite(relay, a, b);
@@ -383,7 +383,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final homes = await TwoHomes.create(a.phone.repo);
       await a.sync();
       // A rotation in between: the code still reads every epoch.
@@ -393,7 +393,7 @@ void main() {
       final text = code.text(crypto);
 
       final fresh = await Member.open(22);
-      fresh.attach(
+      await fresh.attach(
         await FamilyDevice.recover(
           crypto,
           relay,
@@ -423,7 +423,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final code = await a.family.newRecoveryCode();
       expect(await relay.spaceOfRecovery(old.member(crypto).id), isNull);
       expect(
@@ -452,7 +452,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final ops = [
         for (var i = 0; i < 300; i++)
           {
@@ -491,7 +491,7 @@ void main() {
         keys: a.keys,
         now: now,
       );
-      a.attach(device);
+      await a.attach(device);
       final homes = await TwoHomes.create(a.phone.repo);
       await a.sync();
       await invite(relay, a, b);

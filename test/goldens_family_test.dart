@@ -130,7 +130,7 @@ void main() {
       addTearDown(a.phone.repo.db.close);
       addTearDown(b.phone.repo.db.close);
       final (device, _) = await _context(a, relay).start();
-      a.attach(device);
+      await a.attach(device);
       await invite(relay, a, b);
       await device.refreshLog();
       await shoot(

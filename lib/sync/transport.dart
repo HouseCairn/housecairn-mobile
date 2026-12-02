@@ -10,6 +10,22 @@ typedef SyncOperation = Map<String, Object?>;
 /// the phone.
 typedef SyncPosition = int;
 
+/// The check a round of the family sync makes before each of its writes, in
+/// the database, the secure store or on the relay (`FamilySync`,
+/// docs/adr/0018-background-sync.md): it throws [RoundAborted] once the
+/// phone is no longer in the entry of the family the round began in.
+typedef RoundGuard = Future<void> Function();
+
+/// A round of the family sync stopped before a write: the phone left the
+/// family the round began in, is leaving it, or entered a family again since.
+/// Nothing of that round is written after it; the round is over.
+class RoundAborted implements Exception {
+  const RoundAborted();
+
+  @override
+  String toString() => 'RoundAborted';
+}
+
 /// What a transport says about itself: the version of what it talks to and
 /// its limits (batch size, file size, rate), by name.
 class SyncCapabilities {

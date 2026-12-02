@@ -45,20 +45,37 @@ other package of the app does background work.
 - **The limit of the lease.** The task is cut at 25 seconds, but the round it cut (`syncNow`) is
   not stopped: it stays in flight in its isolate. The lease ends 35 seconds after the task took
   it and the leave goes on at 40 seconds at the latest, so a round still running past that can
-  outlive the forgetting, and the join of another family after it. What it can no longer do:
-  write the cursor or a pause of the family it belongs to once that family is not the one stored
-  on the phone. `advanceSyncCursor` and `pauseSyncUntil` take the space (`family_space`, `b64`)
-  of the round and are one statement that writes nothing when `family_leaving` is set or when
-  the space stored is not that one (none after the leave, another after a join). A write either
-  lands before the mark and is forgotten by the leave, or finds the mark, no space or the space
-  of another family and is refused; a round that is refused when it moves the cursor stops. The
-  join, start or recovery of a family also clears the cursor and the pause in the transaction
-  that writes its space (`Repository.setFamily`), so that nothing left there is read as the
-  position of the new family. Nothing of a round of the family left reaches the family joined:
-  no cursor, no pause, no operation. What it can still do, at most until the end of the page or
-  request it is in: apply a page it already pulled on this phone (rows of the family left, on
-  homes already left), and send to the old relay, to the old family, a batch it already sealed
-  for it (a request in flight cannot be recalled). It stops at its next write of the cursor.
+  outlive the forgetting, and an entry in a family after it (another family, or the same one
+  again). The next point is what keeps such a round from writing anything.
+- **One check before each write.** Each entry in a family (a start, a join, a recovery, the
+  phone back in the family it left) writes a new random entry token (`family_entry` in
+  `local_settings`) in the transaction that writes the space (`Repository.setFamily`, which also
+  clears the cursor and the pause); the leave clears it (`forgetFamily`). A token never comes
+  back once changed. A round of `FamilySync` takes the token at its start
+  (`Repository.familyEntry`, `null` when the space stored is not the space of the round or
+  `family_leaving` is set: the round does not start), and a `FamilySync` runs only under the
+  token of its first round. One function, `FamilySync._stillMine`, checks that the token is
+  unchanged and that `family_leaving` is not set (`Repository.holdsFamilyEntry`, one statement),
+  and runs before every write of the round: in the database (the maintenance of the start of the
+  round, the purge of a home, the marks of a file, a file stored, `op_log` acknowledged, what
+  lost on the other side, a page pulled, the rows a restart reconciles, the files swept), in the
+  secure store (a blob key) and on the relay (a batch, a blob sent or deleted, an orphan deleted,
+  a snapshot, and each read of the log, which may rotate the key of an admin phone). When it
+  fails the round throws `RoundAborted` and ends there with `FamilySyncResult.aborted`: no sweep,
+  no snapshot, nothing else. The page pulled is checked inside the transaction that applies it,
+  and the cursor and the pause stay one conditional statement each, now on the token
+  (`advanceSyncCursor`, `pauseSyncUntil`). Since a token never comes back, a check that passes
+  also says that everything the round read since its start (the cursor, the rows of a snapshot,
+  the files a sweep keeps) was of its own entry. **What remains possible:** a request to the
+  relay whose check passed before the leave is marked can still reach the relay after the leave
+  (a request in flight cannot be recalled): it goes to the family of the round, under its keys,
+  and holds what the database held for that family when the check passed, never anything of a
+  family entered after. A write of the database or the secure store follows its check with no
+  request to the relay in between; only a whole leave run by the other isolate between the two
+  statements would let it land after the forgetting (the cursor, the pause and a page applied
+  are not exposed to this: their check and their write are one statement or one transaction).
+  Writes outside a round (the admin actions of the screens, `FamilySync.purgeHome`) are not
+  under this check: the leave waits for the round of the app, not for them.
 - **One pause for both.** The pause a relay asks for (`429`, `Retry-After`) is kept in
   `local_settings` (`family_sync_paused_until`), not in memory: a pause received by the app also
   stops the task, and the other way round. Leaving the family clears it.

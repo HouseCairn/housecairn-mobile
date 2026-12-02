@@ -531,7 +531,10 @@ class AppState extends ChangeNotifier {
         ..quotaFull =
             result.snapshotRefused == 'too_large' ||
             (await repository.fileQueue()).codes.contains('quota_exceeded');
-      if (result.pausedFor == null) status.lastSync = repository.clock.now();
+      // A round stopped because the phone left its family synced nothing.
+      if (result.pausedFor == null && !result.aborted) {
+        status.lastSync = repository.clock.now();
+      }
       return result;
     } on RelayQuotaExceeded {
       status.quotaFull = true;

@@ -404,12 +404,19 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   first: from the moment the phone starts to leave, no round starts and the link is not read again
   (`AppState.syncWithFamily` answers `null`), then the round in flight ends, then the keys and
   marks are forgotten. A round that outlives the leave (the background task, cut but not
-  stopped) can still apply a page of the family left that it had already pulled and send that
-  family a batch already sealed for it; it can write no cursor and no pause: both are written for
-  the space of the round and only while that space is the one stored on the phone, so none after
-  the leave and none of the family left once another is joined (`family_space`; the join, start
-  or recovery of a space also clears the cursor and the pause). Nothing of it reaches the next
-  family.
+  stopped) stops before its next write: each entry in a family writes a new entry token
+  (`family_entry`, cleared by the leave), the round takes it at its start, and one check
+  (`FamilySync._stillMine`: the token unchanged, `family_leaving` not set) runs before each of its
+  writes, in the database, the secure store and on the relay; the page it pulled is checked in
+  the transaction that would apply it, and the cursor and the pause are written by one
+  conditional statement on the token ([ADR 0018](adr/0018-background-sync.md), "One check before
+  each write"). Such a round applies no page, sends no batch, snapshot or blob, deletes no blob
+  and writes no cursor or pause once the phone left, or entered a family again, the same one
+  included. What remains: a request to the relay whose check passed before the leave was marked
+  may reach the relay after it, for the family left and made of what the phone held for that
+  family, never of a family entered after; and a write of the database or the secure store
+  (other than the cursor, the pause and a page) whose check passed lands after the forgetting
+  only if a whole leave ran in the other isolate between that check and the statement after it.
 - **A leave stopped in the middle** (lot 6e4). The phone writes a mark (`family_leaving` in
   `local_settings`) before it forgets anything, and clears it last. In between: the keys are
   deleted from the secure store, then one transaction clears `op_log`, the sending state, the

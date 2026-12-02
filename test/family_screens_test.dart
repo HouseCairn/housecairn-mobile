@@ -209,7 +209,7 @@ void main() {
     (tester) => withLogs(() async {
       final family = contextOf(a, relay);
       final (device, _) = await family.start();
-      a.attach(device);
+      await a.attach(device);
       await invite(relay, a, b);
       await device.refreshLog();
       final epoch = device.state.epoch;
