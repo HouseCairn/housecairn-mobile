@@ -194,6 +194,57 @@ void main() {
         () => Invitation.parse(http.toText()),
         rejected('invitation relay'),
       );
+      expect(
+        () => Invitation.parse(http.toText(), debug: true),
+        rejected('invitation relay'),
+      );
+    });
+
+    test('plain HTTP: loopback only, debug build only', () {
+      Invitation to(String relay) => Invitation(
+        relay: relay,
+        space: Uint8List(16),
+        invite: Uint8List(16),
+        secret: Uint8List(32),
+        inviterSignPublicKey: Uint8List(32),
+      );
+      for (final relay in [
+        'http://127.0.0.1:8000',
+        'http://[::1]:8000',
+        'http://localhost:8000',
+        'http://10.0.2'
+            '.2:8000',
+      ]) {
+        expect(
+          Invitation.parse(to(relay).toText(), debug: true).relay,
+          relay,
+          reason: relay,
+        );
+        expect(
+          () => Invitation.parse(to(relay).toText(), debug: false),
+          rejected('invitation relay'),
+          reason: relay,
+        );
+      }
+      for (final relay in [
+        'http://192.0.2.10:8000',
+        'http://relay.example.com',
+        'http://127.0.0.1.example.com',
+        'ftp://127.0.0.1',
+      ]) {
+        expect(
+          () => Invitation.parse(to(relay).toText(), debug: true),
+          rejected('invitation relay'),
+          reason: relay,
+        );
+      }
+      expect(
+        Invitation.parse(
+          to('https://relay.example.com').toText(),
+          debug: false,
+        ).relay,
+        'https://relay.example.com',
+      );
     });
 
     test('a relay without the secret can neither claim nor change the '

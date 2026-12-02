@@ -3,8 +3,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 import '../../core/crypto.dart';
 import '../crypto/wire.dart';
+import 'relay_http_rule.dart';
 
 /// The invitation of docs/protocol.md section 2.7, shown as a QR code by an
 /// admin phone:
@@ -69,8 +72,12 @@ class Invitation {
 
   /// Reads the text of a scanned QR code. Throws [FormatRejected] for
   /// anything that is not an invitation of version 1, a relay address that
-  /// is not `https://` included.
-  factory Invitation.parse(String text) {
+  /// is not `https://` included (see below).
+  ///
+  /// [debug] says whether this is a debug build (the default): only then is
+  /// `http://` taken, and only towards a loopback address
+  /// ([relayPlainHttpAllowed], the rule of `RelayTransport`).
+  factory Invitation.parse(String text, {bool debug = kDebugMode}) {
     if (!text.startsWith(prefix)) {
       throw const FormatRejected('invitation prefix');
     }
@@ -86,7 +93,13 @@ class Invitation {
     }
     final relay = json['r'];
     final uri = relay is String ? Uri.tryParse(relay) : null;
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+    final ok =
+        uri != null &&
+        uri.host.isNotEmpty &&
+        (uri.scheme == 'https' ||
+            (uri.scheme == 'http' &&
+                relayPlainHttpAllowed(uri.host, debug: debug)));
+    if (!ok) {
       throw const FormatRejected('invitation relay');
     }
     return Invitation(

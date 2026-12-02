@@ -11,8 +11,10 @@ import '../crypto/wire.dart';
 import '../server_address.dart';
 import '../server_http.dart';
 import 'membership.dart';
+import 'relay_http_rule.dart';
 import 'space_relay.dart';
 
+export 'relay_http_rule.dart' show isLoopbackLiteral, isRelayLoopbackHost;
 export 'space_relay.dart' show RelayBlob, RelayHead;
 
 /// The relay over HTTP (docs/protocol.md section 3), for one device: the
@@ -52,7 +54,7 @@ class RelayTransport implements SpaceRelay {
   }) : _now = now ?? DateTime.now {
     // The flag counts only in a debug build, whatever the caller passes.
     if (!address.secure &&
-        !(allowLoopbackHttp && kDebugMode && isLoopbackLiteral(address.host))) {
+        !(allowLoopbackHttp && relayPlainHttpAllowed(address.host))) {
       throw const RelayAddressRefused();
     }
     if (device.length != 16) throw ArgumentError('device');
@@ -640,20 +642,6 @@ class RelayTransport implements SpaceRelay {
 /// The families of routes a `429` pauses apart: the invitations, the routes
 /// without a token (`info`, the token, recovery), the data of a space.
 enum _Family { invites, anonymous, data }
-
-/// Whether [host] is a loopback IP literal (`127.0.0.0/8`, `::1`).
-bool isLoopbackLiteral(String host) {
-  final h = host.startsWith('[') && host.endsWith(']')
-      ? host.substring(1, host.length - 1)
-      : host;
-  if (h == '::1') return true;
-  final parts = h.split('.');
-  if (parts.length != 4 || parts.first != '127') return false;
-  return parts.every((p) {
-    final n = int.tryParse(p);
-    return n != null && n >= 0 && n <= 255 && '$n' == p;
-  });
-}
 
 /// A relay address that is not `https://` (plain HTTP is taken only
 /// towards a loopback address, in a debug build).

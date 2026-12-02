@@ -141,6 +141,21 @@ void main() {
       expect(isLoopbackLiteral('128.0.0.1'), isFalse);
       expect(isLoopbackLiteral('127.0.0.01'), isFalse);
       expect(isLoopbackLiteral('localhost'), isFalse);
+      expect(isRelayLoopbackHost('localhost'), isTrue);
+      expect(
+        isRelayLoopbackHost(
+          '10.0.2'
+          '.2',
+        ),
+        isTrue,
+      );
+      expect(
+        isRelayLoopbackHost(
+          '10.0.2'
+          '.3',
+        ),
+        isFalse,
+      );
     });
   });
 

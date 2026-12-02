@@ -259,7 +259,7 @@ QR code text: `hcinvite:1:` followed by `b64` of the JSON
   `hash(32, key = secret, inviter_sign_pk || joiner_sign_pk || joiner_box_pk)`, as an unsigned
   integer modulo 1 000 000, six digits with leading zeros. The 4 bytes are read big-endian, as
   every integer of section 1 (lot 5b).
-- The QR text is refused unless the relay address is `https://` (lot 5b).
+- The QR text is refused unless the relay address is `https://` (lot 5b). In a debug build only, `http://` is also taken towards a loopback address (`127.0.0.0/8`, `::1`, `localhost`, the emulator's alias of the host): the same rule as the relay client (`relay_http_rule.dart`), used by the tests against a relay on the machine. A release build takes `https://` only.
 - After confirmation the inviter posts an `add` record and an envelope for the new device. When
   those envelopes do not reach the relay, admitting the same request again (same device id and
   keys) seals them again without a second `add` (lot 5b).
