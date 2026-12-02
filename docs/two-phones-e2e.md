@@ -18,7 +18,7 @@ host (below).
    a photo to a room; B gets it, with the same bytes.
 3. B goes to the background (the Home key). A makes a task. The host forces
    the WorkManager job of the family sync on B
-   (`adb shell cmd jobscheduler run -f app.housecairn.mobile <job id>`); B
+   (`adb shell cmd jobscheduler run -f -n <namespace> app.housecairn.mobile <job id>`; WorkManager schedules in its own job namespace, read from `dumpsys jobscheduler`); B
    gets the task without any sync of the app.
 4. B leaves the family: its data stays, it is alone on the phone. A makes a
    task, B makes one; for 20 seconds A syncs and never gets B's, and B never
