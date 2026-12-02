@@ -1380,6 +1380,7 @@ extension SyncRepository on Repository {
   // ---------- leaving a family (lot 6e4) ----------
 
   static const _leavingKey = 'family_leaving';
+  static const _spaceKey = 'family_space';
   static const _leftHomesKey = 'family_left_homes';
 
   /// The homes of the families this phone left, kept on this phone only: no
@@ -1432,35 +1433,49 @@ extension SyncRepository on Repository {
   /// Written last, once the phone left.
   Future<void> doneLeavingFamily() => _setSetting(_leavingKey, null);
 
-  /// Writes [key] only while no leave of the family is marked, in one
-  /// statement: a write that lands before the mark is forgotten by the
-  /// leave, one that comes after finds the mark and writes nothing. `true`
-  /// when written.
-  Future<bool> _setSettingUnlessLeaving(String key, String value) async {
+  /// Writes [key] only while no leave of the family is marked and, when
+  /// [space] is given, only while the space stored on this phone is that one,
+  /// in one statement: a write that lands before the mark is forgotten by the
+  /// leave, one that comes after finds the mark (or another space, or none)
+  /// and writes nothing. `true` when written.
+  Future<bool> _setSettingInSpace(
+    String key,
+    String value,
+    String? space,
+  ) async {
     final written = await db.customUpdate(
       'INSERT INTO local_settings (key, value) SELECT ?, ? WHERE NOT EXISTS '
       '(SELECT 1 FROM local_settings WHERE key = ?) '
+      '${space == null ? '' : 'AND EXISTS (SELECT 1 FROM local_settings '
+                'WHERE key = ? AND value = ?) '}'
       'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
       variables: [
         Variable<String>(key),
         Variable<String>(value),
         const Variable<String>(_leavingKey),
+        if (space != null) ...[
+          const Variable<String>(_spaceKey),
+          Variable<String>(space),
+        ],
       ],
       updates: {db.localSettings},
     );
     return written > 0;
   }
 
-  /// Moves the cursor to [position] unless a leave of the family is marked
-  /// (a round that went on past the mark must not write the cursor of the
-  /// family left after the leave forgot it). `false` when it did not.
-  Future<bool> advanceSyncCursor(SyncPosition position) =>
-      _setSettingUnlessLeaving('sync_cursor', position.toString());
+  /// Moves the cursor to [position] for a round of the family space [space]
+  /// (`b64`; `null` outside a family), unless a leave of the family is marked
+  /// or the space stored here is no longer [space]. A round that went on past
+  /// the mark, or past the end of the leave and the join of another family,
+  /// must not write the cursor of the family left: the next one would read it
+  /// as its own and skip its first operations. `false` when it did not.
+  Future<bool> advanceSyncCursor(SyncPosition position, {String? space}) =>
+      _setSettingInSpace('sync_cursor', position.toString(), space);
 
-  /// Sets the pause of the relay unless a leave of the family is marked,
-  /// for the same reason as [advanceSyncCursor]. `false` when it did not.
-  Future<bool> pauseSyncUntil(DateTime until) =>
-      _setSettingUnlessLeaving(_pausedKey, '${until.millisecondsSinceEpoch}');
+  /// Sets the pause of the relay for a round of [space], on the same terms as
+  /// [advanceSyncCursor]. `false` when it did not.
+  Future<bool> pauseSyncUntil(DateTime until, {String? space}) =>
+      _setSettingInSpace(_pausedKey, '${until.millisecondsSinceEpoch}', space);
 
   /// What this phone forgets of the family it leaves, in one transaction:
   /// the operations not sent yet (all of them concern the homes of that

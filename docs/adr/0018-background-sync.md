@@ -45,13 +45,20 @@ other package of the app does background work.
 - **The limit of the lease.** The task is cut at 25 seconds, but the round it cut (`syncNow`) is
   not stopped: it stays in flight in its isolate. The lease ends 35 seconds after the task took
   it and the leave goes on at 40 seconds at the latest, so a round still running past that can
-  outlive the forgetting. What it can no longer do: write the cursor or a pause once the mark of
-  the leave is there (`advanceSyncCursor` and `pauseSyncUntil` are one statement that writes
-  nothing when `family_leaving` is set, so a write either lands before the mark and is forgotten
-  by the leave, or finds it; a round that finds the mark when it moves the cursor stops). What
-  it can still do, at most until the end of the page or request it is in: apply a page it already
-  pulled and send the batch it already sealed to the old relay with the old link (a request in
-  flight cannot be recalled). It stops at its next write of the cursor.
+  outlive the forgetting, and the join of another family after it. What it can no longer do:
+  write the cursor or a pause of the family it belongs to once that family is not the one stored
+  on the phone. `advanceSyncCursor` and `pauseSyncUntil` take the space (`family_space`, `b64`)
+  of the round and are one statement that writes nothing when `family_leaving` is set or when
+  the space stored is not that one (none after the leave, another after a join). A write either
+  lands before the mark and is forgotten by the leave, or finds the mark, no space or the space
+  of another family and is refused; a round that is refused when it moves the cursor stops. The
+  join, start or recovery of a family also clears the cursor and the pause in the transaction
+  that writes its space (`Repository.setFamily`), so that nothing left there is read as the
+  position of the new family. Nothing of a round of the family left reaches the family joined:
+  no cursor, no pause, no operation. What it can still do, at most until the end of the page or
+  request it is in: apply a page it already pulled on this phone (rows of the family left, on
+  homes already left), and send to the old relay, to the old family, a batch it already sealed
+  for it (a request in flight cannot be recalled). It stops at its next write of the cursor.
 - **One pause for both.** The pause a relay asks for (`429`, `Retry-After`) is kept in
   `local_settings` (`family_sync_paused_until`), not in memory: a pause received by the app also
   stops the task, and the other way round. Leaving the family clears it.

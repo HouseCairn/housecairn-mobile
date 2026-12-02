@@ -41,12 +41,20 @@ class SyncReport {
 /// the relay (lots 5 and 6) and a Housecairn server (lot 4b) are each a
 /// [SyncTransport].
 class SyncEngine {
-  SyncEngine(this.repository, this.transport, {Thumbnailer? thumbnailer})
-    : _files = FileSyncer(repository, transport, thumbnailer: thumbnailer);
+  SyncEngine(
+    this.repository,
+    this.transport, {
+    Thumbnailer? thumbnailer,
+    this.space,
+  }) : _files = FileSyncer(repository, transport, thumbnailer: thumbnailer);
 
   final Repository repository;
   final SyncTransport transport;
   final FileSyncer _files;
+
+  /// The family space (`b64`) this engine syncs, when it syncs one: the
+  /// cursor is written only while the phone is still in it.
+  final String? space;
 
   /// One round: the homes gone are purged, this phone's operations are
   /// sent (unless the space asks for a newer app), the changes after the
@@ -100,7 +108,7 @@ class SyncEngine {
       // A leave of the family marked while this round ran (the background
       // task, in another isolate): the round stops, and writes no cursor of
       // the family that is being forgotten.
-      if (!await repository.advanceSyncCursor(cursor)) {
+      if (!await repository.advanceSyncCursor(cursor, space: space)) {
         return SyncReport(
           sent: sent,
           received: received,

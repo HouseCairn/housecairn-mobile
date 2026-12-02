@@ -403,7 +403,13 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   same way. The family is not told: an admin removes the phone from its phones. The switch comes
   first: from the moment the phone starts to leave, no round starts and the link is not read again
   (`AppState.syncWithFamily` answers `null`), then the round in flight ends, then the keys and
-  marks are forgotten, so that nothing of an old round reaches the relay or the cursor after.
+  marks are forgotten. A round that outlives the leave (the background task, cut but not
+  stopped) can still apply a page of the family left that it had already pulled and send that
+  family a batch already sealed for it; it can write no cursor and no pause: both are written for
+  the space of the round and only while that space is the one stored on the phone, so none after
+  the leave and none of the family left once another is joined (`family_space`; the join, start
+  or recovery of a space also clears the cursor and the pause). Nothing of it reaches the next
+  family.
 - **A leave stopped in the middle** (lot 6e4). The phone writes a mark (`family_leaving` in
   `local_settings`) before it forgets anything, and clears it last. In between: the keys are
   deleted from the secure store, then one transaction clears `op_log`, the sending state, the

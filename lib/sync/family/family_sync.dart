@@ -69,7 +69,12 @@ class FamilySync {
     this.snapshotEvery = defaultSnapshotEvery,
     Thumbnailer? thumbnailer,
     DateTime Function()? now,
-  }) : _engine = SyncEngine(repository, transport, thumbnailer: thumbnailer),
+  }) : _engine = SyncEngine(
+         repository,
+         transport,
+         thumbnailer: thumbnailer,
+         space: b64(transport.phone.space),
+       ),
        _now = now ?? DateTime.now;
 
   final Repository repository;
@@ -158,7 +163,10 @@ class FamilySync {
       );
     } on RelayRateLimited catch (e) {
       final wait = Duration(seconds: e.retryAfter);
-      await repository.pauseSyncUntil(_now().add(wait));
+      await repository.pauseSyncUntil(
+        _now().add(wait),
+        space: b64(phone.space),
+      );
       return FamilySyncResult(pausedFor: wait);
     }
   }

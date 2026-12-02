@@ -881,13 +881,73 @@ void main() {
         isA<Refused>().having((r) => r.reason, 'reason', Refusal.notFound),
       ),
     );
-    await repo.assignTask(task, alex);
-    for (final o in await repo.outgoing()) {
+    // On a home made in this family, where operations are written.
+    final cottage = await repo.createHome(name: 'Cottage');
+    final fresh = await repo.createTask(
+      cottage,
+      const TaskInput(title: 'Roof'),
+    );
+    await repo.assignTask(fresh, alex);
+    final sent = await repo.outgoing();
+    expect(sent, isNotEmpty);
+    expect(sent.map((o) => jsonEncode(o.operation)), contains(contains(alex)));
+    for (final o in sent) {
       expect(jsonEncode(o.operation), isNot(contains(sam)));
     }
     await phone.leaveFamily();
     await joinBy(phone, bossA);
     expect((await repo.members()).map((m) => m.id), contains(sam));
+  });
+
+  test('a round of the family left writes neither a cursor nor a pause once '
+      'the leave ended, in no space or in the next one', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, bossA, _) = await admin(relay);
+    final (_, bossB, _) = await admin(relay, seed: 9);
+    final phone = await freshPhone(relay);
+    final repo = phone.repository;
+    await joinBy(phone, bossA);
+    final a = b64(bossA.space);
+    final b = b64(bossB.space);
+    final until = DateTime.utc(2030);
+    expect(await repo.advanceSyncCursor(5, space: a), isTrue);
+    await phone.leaveFamily();
+    expect(await repo.advanceSyncCursor(7, space: a), isFalse);
+    expect(await repo.pauseSyncUntil(until, space: a), isFalse);
+    expect(await repo.syncCursor(), isNull);
+    expect(await repo.syncPausedUntil(), isNull);
+    await joinBy(phone, bossB);
+    expect(await repo.advanceSyncCursor(7, space: a), isFalse);
+    expect(await repo.pauseSyncUntil(until, space: a), isFalse);
+    expect(await repo.syncPausedUntil(), isNull);
+    expect(await repo.advanceSyncCursor(9, space: b), isTrue);
+    expect(await repo.syncCursor(), 9);
+    expect(await repo.pauseSyncUntil(until, space: b), isTrue);
+    expect(await repo.syncPausedUntil(), until);
+  });
+
+  test('a cursor and a pause left behind do not carry into the next family: '
+      'its first operations are read', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, bossA, _) = await admin(relay);
+    final (boss, bossB, _) = await admin(relay, seed: 9);
+    final phone = await freshPhone(relay);
+    final repo = phone.repository;
+    await joinBy(phone, bossA);
+    await phone.leaveFamily();
+    await boss.repository.createRoom(boss.homes.first.id, name: 'Larder');
+    await boss.syncWithFamily();
+    // What a round still running when the leave ended could have written.
+    await repo.setSyncCursor(100000);
+    await repo.setSyncPausedUntil(DateTime.now().add(const Duration(days: 1)));
+    await joinBy(phone, bossB);
+    expect(await repo.syncPausedUntil(), isNull);
+    final rooms = [
+      for (final h in phone.homes)
+        for (final r in await repo.rooms(h.id)) r.name,
+    ];
+    expect(rooms, contains('Larder'));
+    expect((await repo.syncCursor())!, lessThan(100000));
   });
 
   test('back in the same family, the next snapshot holds the whole local '

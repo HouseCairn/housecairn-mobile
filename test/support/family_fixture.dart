@@ -3,6 +3,7 @@
 // The phones of a family for the tests of lot 5b: a database and engine
 // each, and their view of the space through the in-memory relay.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,9 @@ class Member {
   /// database of the phone (`Repository.familySending`).
   void attach(FamilyDevice device) {
     family = device;
+    // The space the phone is in: the cursor and the pause are written for
+    // it only. Queued on the database before any later read.
+    unawaited(phone.repo.setFamily(space: b64(device.space)));
     transport = SealedRelayTransport(device, sending: phone.repo.familySending);
     phone.on(transport);
   }

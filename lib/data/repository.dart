@@ -938,11 +938,20 @@ class Repository {
   /// The id of the family space this phone is in (`b64`), in the second way.
   Future<String?> familySpace() => _setting('family_space');
 
-  /// Keeps the relay and the space of the family; `null` forgets them.
-  Future<void> setFamily({String? relayAddress, String? space}) async {
-    await _setSetting('relay_address', relayAddress);
-    await _setSetting('family_space', space);
-  }
+  /// Keeps the relay and the space of the family; `null` forgets them. A
+  /// space written starts from nothing: the cursor and the pause of the relay
+  /// are cleared in the same transaction, so that what an earlier family left
+  /// there (a round still running when its leave ended) is never read as the
+  /// position or the pause of this one.
+  Future<void> setFamily({String? relayAddress, String? space}) =>
+      db.transaction(() async {
+        if (space != null) {
+          await _setSetting('sync_cursor', null);
+          await _setSetting('family_sync_paused_until', null);
+        }
+        await _setSetting('relay_address', relayAddress);
+        await _setSetting('family_space', space);
+      });
 
   /// The way the phone is used: alone when none is written
   /// (docs/adr/0010-three-ways-to-use-the-app.md).
