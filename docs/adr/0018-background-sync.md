@@ -42,6 +42,16 @@ other package of the app does background work.
   before the mark of the leave and gives it back at the end, so that a round of the task that
   started before the mark does not go on with the old link while the keys, the cursor and the log
   are forgotten; the task reads the mark again once it holds the lease.
+- **The limit of the lease.** The task is cut at 25 seconds, but the round it cut (`syncNow`) is
+  not stopped: it stays in flight in its isolate. The lease ends 35 seconds after the task took
+  it and the leave goes on at 40 seconds at the latest, so a round still running past that can
+  outlive the forgetting. What it can no longer do: write the cursor or a pause once the mark of
+  the leave is there (`advanceSyncCursor` and `pauseSyncUntil` are one statement that writes
+  nothing when `family_leaving` is set, so a write either lands before the mark and is forgotten
+  by the leave, or finds it; a round that finds the mark when it moves the cursor stops). What
+  it can still do, at most until the end of the page or request it is in: apply a page it already
+  pulled and send the batch it already sealed to the old relay with the old link (a request in
+  flight cannot be recalled). It stops at its next write of the cursor.
 - **One pause for both.** The pause a relay asks for (`429`, `Retry-After`) is kept in
   `local_settings` (`family_sync_paused_until`), not in memory: a pause received by the app also
   stops the task, and the other way round. Leaving the family clears it.

@@ -18,8 +18,14 @@ class FamilyMember {
 /// the assignee of a task, a column of `tasks` since schema 14.
 extension MemberRepository on Repository {
   /// The members of the family not deleted, by name. Empty without a
-  /// family: assignment is then hidden.
+  /// family: assignment is then hidden. In a family, the members of a
+  /// family this phone left ([leftFamilyRows]) are not of this one: they stay
+  /// in the database and come back with their family, as soon as it gives
+  /// them back. Alone, nothing is left out (the member of this phone stays).
   Future<List<FamilyMember>> members() async {
+    final left = await familySpace() == null
+        ? const <String>{}
+        : await leftFamilyRows();
     final rows = await db
         .customSelect(
           "SELECT row_id, json FROM extra WHERE entity = 'family.member'",
@@ -34,13 +40,15 @@ extension MemberRepository on Repository {
         continue;
       }
       if (json is! Map) continue;
+      final id = Uuid.unparse(r.data['row_id'] as Uint8List);
+      if (left.contains(SyncRepository._rowKey('family.member', id))) continue;
       if (json['deleted_at'] != null) continue;
       final name = json['name'];
       if (name is! String || name.trim().isEmpty) continue;
       final colour = json['colour'];
       found.add(
         FamilyMember(
-          id: Uuid.unparse(r.data['row_id'] as Uint8List),
+          id: id,
           name: name,
           colour: colour is String ? colour : null,
         ),

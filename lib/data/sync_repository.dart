@@ -1432,6 +1432,36 @@ extension SyncRepository on Repository {
   /// Written last, once the phone left.
   Future<void> doneLeavingFamily() => _setSetting(_leavingKey, null);
 
+  /// Writes [key] only while no leave of the family is marked, in one
+  /// statement: a write that lands before the mark is forgotten by the
+  /// leave, one that comes after finds the mark and writes nothing. `true`
+  /// when written.
+  Future<bool> _setSettingUnlessLeaving(String key, String value) async {
+    final written = await db.customUpdate(
+      'INSERT INTO local_settings (key, value) SELECT ?, ? WHERE NOT EXISTS '
+      '(SELECT 1 FROM local_settings WHERE key = ?) '
+      'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      variables: [
+        Variable<String>(key),
+        Variable<String>(value),
+        const Variable<String>(_leavingKey),
+      ],
+      updates: {db.localSettings},
+    );
+    return written > 0;
+  }
+
+  /// Moves the cursor to [position] unless a leave of the family is marked
+  /// (a round that went on past the mark must not write the cursor of the
+  /// family left after the leave forgot it). `false` when it did not.
+  Future<bool> advanceSyncCursor(SyncPosition position) =>
+      _setSettingUnlessLeaving('sync_cursor', position.toString());
+
+  /// Sets the pause of the relay unless a leave of the family is marked,
+  /// for the same reason as [advanceSyncCursor]. `false` when it did not.
+  Future<bool> pauseSyncUntil(DateTime until) =>
+      _setSettingUnlessLeaving(_pausedKey, '${until.millisecondsSinceEpoch}');
+
   /// What this phone forgets of the family it leaves, in one transaction:
   /// the operations not sent yet (all of them concern the homes of that
   /// family, a space holding every home of the phone), the sending state,

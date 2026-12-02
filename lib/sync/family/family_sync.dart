@@ -158,7 +158,7 @@ class FamilySync {
       );
     } on RelayRateLimited catch (e) {
       final wait = Duration(seconds: e.retryAfter);
-      await repository.setSyncPausedUntil(_now().add(wait));
+      await repository.pauseSyncUntil(_now().add(wait));
       return FamilySyncResult(pausedFor: wait);
     }
   }

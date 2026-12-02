@@ -97,7 +97,18 @@ class SyncEngine {
       }
       received += page.operations.length;
       cursor = page.position;
-      await repository.setSyncCursor(cursor);
+      // A leave of the family marked while this round ran (the background
+      // task, in another isolate): the round stops, and writes no cursor of
+      // the family that is being forgotten.
+      if (!await repository.advanceSyncCursor(cursor)) {
+        return SyncReport(
+          sent: sent,
+          received: received,
+          notices: notices,
+          readOnly: false,
+          filesSent: filesSent,
+        );
+      }
       if (!page.more) break;
     }
     await _purgeGone();

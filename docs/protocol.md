@@ -432,7 +432,10 @@ Readings of lot 6e2 (`lib/sync/family/family_sync.dart`, `sealed_transport.dart`
   left; `Repository.leftFamilyRows`, also in `local_settings`): no operation, no row of a snapshot,
   and the operations of them kept in `pending` stay out too. So a family joined after, another one,
   gets neither the rows, nor the names, nor the photos of those homes, nor the members of the
-  family left, by a batch or by a snapshot.
+  family left, by a batch or by a snapshot. In a family, `members()` leaves those members out as
+  well (so they are not offered on "Who are you?", not assignable, and a task assigned to one reads
+  as assigned to nobody); they come back as soon as a family gives them back. A member the family
+  did not hold when the phone left (made and not synced yet) is not given back by it.
   The local data is not deleted or changed: rows and files stay as they are, and the rows keep
   the clocks and device ids of their writers. A home made after leaving is not one of them and
   goes to the next family. Joined or recovered, a family is read from its start (the cursor was

@@ -223,6 +223,51 @@ void main() {
     });
   });
 
+  group('a leave marked while a round runs', () {
+    test('a pause the relay asks for is not written once the leave is '
+        'marked, and is before it', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 709);
+      await TwoHomes.create(a.phone.repo);
+      await a.phone.repo.markLeavingFamily();
+      relay.busyNext = 30;
+      final paused = await serviceOf(a).syncNow();
+      expect(paused.pausedFor, const Duration(seconds: 30));
+      expect(await a.phone.repo.syncPausedUntil(), isNull);
+      await a.phone.repo.doneLeavingFamily();
+      relay.busyNext = 30;
+      await serviceOf(a).syncNow();
+      expect(await a.phone.repo.syncPausedUntil(), isNotNull);
+    });
+
+    test('the cursor is not written once the leave is marked: the round '
+        'stops, and the next one goes on from the old cursor', () async {
+      final relay = MemoryRelay(crypto, now: () => testNow);
+      final a = await founder(relay, 710);
+      final homes = await TwoHomes.create(a.phone.repo);
+      await serviceOf(a).syncNow();
+      final b = await Member.open(711);
+      await invite(relay, a, b);
+      await serviceOf(b).syncNow();
+      await b.phone.repo.createRoom(homes.main, name: 'Cellar');
+      await serviceOf(b).syncNow();
+      final before = await a.phone.repo.syncCursor();
+      await a.phone.repo.markLeavingFamily();
+      await serviceOf(a).syncNow();
+      expect(
+        (await a.phone.repo.syncCursor())?.toString(),
+        before?.toString(),
+        reason: 'no cursor of the family left after the mark',
+      );
+      await a.phone.repo.doneLeavingFamily();
+      await serviceOf(a).syncNow();
+      expect(
+        (await a.phone.repo.syncCursor())?.toString(),
+        isNot(before?.toString()),
+      );
+    });
+  });
+
   group('snapshots (2.4)', () {
     test('sent past the threshold only, never with changes waiting', () async {
       final relay = MemoryRelay(crypto, now: () => testNow);

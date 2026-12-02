@@ -855,6 +855,41 @@ void main() {
     },
   );
 
+  test('the members of the family left are no members of the next one: not '
+      'listed, not assignable, not an assignee, nothing sent for them, and '
+      'they are back with their family', () async {
+    final relay = MemoryRelay(crypto);
+    final (_, bossA, _) = await admin(relay);
+    final (_, bossB, _) = await admin(relay, seed: 9);
+    final phone = await freshPhone(relay);
+    final repo = phone.repository;
+    await joinBy(phone, bossA);
+    final sam = await repo.addMember('Sam');
+    final home = (await repo.homes()).first.id;
+    final task = await repo.createTask(home, const TaskInput(title: 'Gutters'));
+    await repo.assignTask(task, sam);
+    expect((await repo.assigneeOf(task))?.name, 'Sam');
+    await phone.syncWithFamily();
+    await phone.leaveFamily();
+    await joinBy(phone, bossB);
+    final alex = await repo.addMember('Alex');
+    expect([for (final m in await repo.members()) m.id], [alex]);
+    expect(await repo.assigneeOf(task), isNull);
+    await expectLater(
+      repo.assignTask(task, sam),
+      throwsA(
+        isA<Refused>().having((r) => r.reason, 'reason', Refusal.notFound),
+      ),
+    );
+    await repo.assignTask(task, alex);
+    for (final o in await repo.outgoing()) {
+      expect(jsonEncode(o.operation), isNot(contains(sam)));
+    }
+    await phone.leaveFamily();
+    await joinBy(phone, bossA);
+    expect((await repo.members()).map((m) => m.id), contains(sam));
+  });
+
   test('back in the same family, the next snapshot holds the whole local '
       'state of the home, what changed during the leave included, though '
       'none of it was sent as an operation', () async {
@@ -931,6 +966,8 @@ void main() {
     final me = await phone.repository.addMember('Sam');
     await phone.repository.setOwnMember(me);
     expect(await phone.needsOwnMember(), isFalse);
+    // The family holds the member: it gives it back when the phone returns.
+    await phone.syncWithFamily();
     await phone.leaveFamily();
     // Alone, the member chosen stays the one of this phone.
     expect(await phone.repository.ownMember(), me);
