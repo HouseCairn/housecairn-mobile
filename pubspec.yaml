@@ -58,6 +58,11 @@ dependencies:
   # The family sync in the background (docs/adr/0018-background-sync.md):
   # WorkManager on Android, BGTaskScheduler on iOS.
   workmanager: 0.10.10
+  # The wake-up push (docs/adr/0019-wake-up-push.md): the connector of the
+  # UnifiedPush project, Apache-2.0, with the distributor the person chose
+  # on Android; APNs on iOS through the app delegate. No Firebase.
+  unifiedpush_android: 3.5.1
+  unifiedpush_platform_interface: 4.1.0
 
 dev_dependencies:
   flutter_test:

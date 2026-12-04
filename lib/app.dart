@@ -85,7 +85,19 @@ class _FirstStartState extends State<_FirstStart> {
       // back to the front.
       unawaited(state.open(firstHomeName: l10n.firstHomeName));
       unawaited(state.ready.then((_) => _offerWho(state)));
-      _lifecycle = AppLifecycleListener(onResume: state.resumed);
+      // On screen or not: a wake-up push runs the round of the app, or
+      // the one of the background task (lot 6e4b).
+      state.onScreen =
+          WidgetsBinding.instance.lifecycleState == null ||
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+      _lifecycle = AppLifecycleListener(
+        onResume: () {
+          state.onScreen = true;
+          state.resumed();
+        },
+        onHide: () => state.onScreen = false,
+        onShow: () => state.onScreen = true,
+      );
     } else if (languageChanged) {
       state.reschedule();
     }

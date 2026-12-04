@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The wake-up push (docs/adr/0019-wake-up-push.md), Release and Profile
+	     configurations: the APNs environment of TestFlight and the App Store.
+	     Debug uses Runner.entitlements ("development"). -->
+	<key>aps-environment</key>
+	<string>production</string>
+</dict>
+</plist>

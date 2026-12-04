@@ -29,6 +29,7 @@ import 'package:housecairn_mobile/sync/family/relay_transport.dart';
 import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
+import 'package:housecairn_mobile/sync/push/push_wake.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http_io.dart';
 import 'package:housecairn_mobile/sync/transport.dart';
@@ -133,6 +134,11 @@ Future<RelayTransport> inviteOver(Member a, Member b) async {
   await b.attach(await joining.join(now: now));
   return relay;
 }
+
+Uint8List hexBytes(String hex) => Uint8List.fromList([
+  for (var i = 0; i < hex.length; i += 2)
+    int.parse(hex.substring(i, i + 2), radix: 16),
+]);
 
 void main() {
   test('the relay speaks protocol 1 and announces its limits', () async {
@@ -585,6 +591,50 @@ void main() {
     final (a, relayA) = await founder(661);
     await relayA.setPushToken(a.family.space, platform: 'fcm', token: 'x' * 40);
     await relayA.clearPushToken(a.family.space);
+  }, skip: _skip);
+
+  // Lot 6e4b: the relay of the job runs with a VAPID key, so it announces
+  // UnifiedPush; a Web Push subscription is taken, replaced by an FCM token
+  // and back, an endpoint of a private address is refused, and the target
+  // is removed. No wake-up is sent here: no other device posts a batch.
+  test('UnifiedPush: the VAPID key of /v1/info, a Web Push subscription '
+      'registered and replaced, a private endpoint refused', () async {
+    final (a, relayA) = await founder(662);
+    final info = await relayA.info();
+    expect(info.push.wakesUnifiedPush, isTrue, reason: 'RELAY_VAPID_KEY_FILE');
+    expect(info.vapid, hasLength(87));
+    // The generator of P-256, uncompressed: a point on the curve.
+    final g = Uint8List.fromList([
+      0x04,
+      ...hexBytes(
+        '6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296',
+      ),
+      ...hexBytes(
+        '4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5',
+      ),
+    ]);
+    final target = UnifiedPushTarget(
+      'https://push.example.net/up/e2e',
+      p256dh: unpaddedB64Url(base64.encode(g)),
+      auth: unpaddedB64Url(base64.encode(List.filled(16, 7))),
+    );
+    final space = a.family.space;
+    await relayA.setPush(space, target);
+    await relayA.setPush(space, target); // the same again: no change
+    await relayA.setPush(space, FcmTarget('f' * 40));
+    await relayA.setPush(space, target);
+    await expectLater(
+      relayA.setPush(
+        space,
+        UnifiedPushTarget(
+          'https://127.0.0.1/up/e2e',
+          p256dh: target.p256dh,
+          auth: target.auth,
+        ),
+      ),
+      throwsA(isA<RelayRefused>()),
+    );
+    await relayA.clearPush(space);
   }, skip: _skip);
 
   // Lot 6e3: two apps through the services the screens call (the address

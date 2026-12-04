@@ -52,8 +52,15 @@ dart format lib test tool                  # format
 flutter analyze --fatal-infos              # static analysis
 flutter test                               # unit and widget tests
 dart run tool/check_licenses.dart          # licence of every dependency
-flutter run                                # on a connected phone or an emulator
+flutter run --flavor foss                  # on a connected phone or an emulator
 ```
+
+Android has two builds ([ADR 0019](docs/adr/0019-wake-up-push.md)), and every Android command
+names one with `--flavor`: `foss`, without any code of Google (the one to use day to day), and
+`play`, with FCM for Google Play. `play` reads its Firebase project from
+`android/firebase.properties` (ignored by git) or from the environment variables of the same
+names (`HC_FIREBASE_PROJECT_ID`, `HC_FIREBASE_APP_ID`, `HC_FIREBASE_API_KEY`,
+`HC_FIREBASE_SENDER_ID`); without them it builds and runs with no FCM. iOS has no flavor.
 
 After a change to the database schema (`lib/data/database.dart`), regenerate the drift files
 and the migration tests, then commit them:

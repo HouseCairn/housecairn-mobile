@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The wake-up push (docs/adr/0019-wake-up-push.md), Debug configuration:
+	     a build signed for development gets tokens of the APNs sandbox.
+	     Release and Profile use RunnerRelease.entitlements ("production"),
+	     the environment of TestFlight and the App Store. -->
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>
