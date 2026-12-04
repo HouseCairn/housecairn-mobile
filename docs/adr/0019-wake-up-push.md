@@ -1,6 +1,6 @@
 # 0019. The wake-up push: UnifiedPush first, FCM otherwise, APNs on iOS
 
-- Status: proposed (lot 6e4b)
+- Status: proposed (lot 6e4b; two Android builds and the ntfy wake-up in the CI)
 - Date: 2026-12-02
 
 ## Context
@@ -59,22 +59,47 @@ endpoint with its keys is sent as a Web Push subscription. The person sees the c
 are installed; the one chosen replaces the target. No distributor: the row says so, and that
 the background sync of about every 15 minutes remains.
 
-**FCM is not in this build.** Adding `firebase_messaging` would put Firebase (Google Play
-services, a Firebase project and its configuration) into the only build the app has; there is
-no flavor without Google yet. The choice of the channel, the target and the registration take
-FCM already (`FcmTarget`, `PushOffer.fcmAvailable`), so a later build flavor with Google can
-plug a `PushSource` that gives a token, configured from ignored files and CI secrets
-(`google-services.json`, never in the repository). Until then **a phone without a distributor
-gets no wake-up**: it syncs at each opening and in the background as in lot 6e4, with or
-without Play Services.
+**Two Android builds** (the maintainer's decision of 2026-12-03), Gradle flavors of one
+package name, `app.housecairn.mobile`:
+
+- **`foss`**: no code of Google at all, no Firebase and no Play services, not even through
+  another library. UnifiedPush only; a phone without a distributor gets no wake-up and syncs
+  at each opening and in the background (ADR 0018). The CI proves it on every change
+  (`.github/scripts/no-google.sh`, in the required check "Android build"): the resolved
+  dependencies of `fossRelease`, the class names in the dex files and the files of the APK
+  name nothing of `com.google.firebase` or `com.google.android.gms`, and the same searches
+  find Firebase in the `play` APK. The fix of the two Tinks (the connector's
+  `com.google.crypto.tink:tink` replaced by `tink-android`, also used by the secure store)
+  is not about Google's services: Tink is a cryptography library, under Apache-2.0.
+- **`play`**: UnifiedPush first, **FCM** when the phone has no distributor and the relay
+  wakes FCM. `com.google.firebase:firebase-messaging` is a `playImplementation` dependency,
+  and its code is in `android/app/src/play` only: `PushFlavor` answers the channel
+  `app.housecairn.mobile/fcm` (`available`, `token`, `deleteToken`; to Dart `token` and
+  `wake`), `WakeMessagingService` receives the messages. A message with the app running
+  runs the round of the app; with the app closed it enqueues one run of the background
+  sync task of WorkManager (ADR 0018). No token is asked before the app registers
+  (`firebase_messaging_auto_init_enabled` off), nothing of Firebase Analytics is collected.
+  The Dart side has no Firebase package: `FcmSource` (`lib/sync/push/system_push.dart`)
+  talks to that channel; in `foss` the channel has no handler, which means "no FCM".
+
+**No secret in the repository.** The Firebase project of `play` is read at build time from
+`android/firebase.properties` (ignored by git) or from the environment variables
+`HC_FIREBASE_PROJECT_ID`, `HC_FIREBASE_APP_ID`, `HC_FIREBASE_API_KEY` and
+`HC_FIREBASE_SENDER_ID`, and initialised by the app (`FirebaseOptions`), without the
+`google-services` plugin nor a `google-services.json`. Without them the `play` build has no
+FCM. The CI builds `play` with a fake project written in the job and keeps only the `foss`
+APK as an artifact. The real values are the maintainer's, set as secrets of the release
+workflow when the store release comes (plan lot 7); the relay's side of FCM is its service
+account (`RELAY_FCM_SERVICE_ACCOUNT_FILE`).
 
 **APNs on iOS.** No package: the app delegate asks `registerForRemoteNotifications` (a
 background notification needs no permission of the person) and gives the token in
-hexadecimal; `UIBackgroundModes` has `remote-notification`, and `Runner.entitlements` has
-`aps-environment`. The `sandbox` flag of the target is set for a debug build (signed for
-development, tokens of the APNs sandbox) and cleared otherwise (TestFlight and the App Store
-are production; the export with the distribution profile sets `aps-environment` to
-`production`). No secret of Apple is in the repository: the APNs key is the relay's
+hexadecimal; `UIBackgroundModes` has `remote-notification`. `aps-environment` is set per
+configuration: `development` in `Runner.entitlements` for Debug, `production` in
+`RunnerRelease.entitlements` for Release and Profile (TestFlight and the App Store are
+production); the CI job "iOS build (unsigned)" reads both through the build settings. The
+`sandbox` flag of the target is set for a debug build (tokens of the APNs sandbox) and
+cleared otherwise. No secret of Apple is in the repository: the APNs key is the relay's
 (`RELAY_APNS_KEY_FILE`), and the push capability of the App ID is set by the maintainer.
 
 ## Consequences
@@ -84,14 +109,15 @@ are production; the export with the distribution profile sets `aps-environment` 
   and never logs them. The App Privacy and Data safety declarations are unchanged by this
   lot (they are due with the store release, plan lot 7); the distributor the person installed
   is a service they chose, and the endpoint goes only to the relay of their family.
-- **Not verified on a device** in this lot: a real wake-up through a distributor or APNs,
-  the start of the app by the connector when it is closed, the launch of an iOS app killed
-  by a background notification under the UIScene lifecycle. The tests run the choice, the
-  registration, the leave and the wake-up on the in-memory relay, and the registration of a
-  Web Push subscription against the relay image (`test_relay`).
-- **No end-to-end wake-up through ntfy in the CI.** The relay connects only to a public
-  address on port 443 with a certificate of a public authority (its protection against
-  request forgery, `docs/unifiedpush.md` of the relay); an ntfy server in a container of the
-  runner has a private address and no such certificate, so the published image refuses its
-  endpoint. Such a test needs a relay setting meant for tests, or a public push server.
-- No real APNs push in the CI: there is no key there.
+- **A real wake-up through ntfy in the CI** (job "Two Android phones against the relay
+  (e2e)", docs/two-phones-e2e.md): the `foss` app on an emulator registers with the ntfy
+  app as its distributor, on a ntfy server in a container; the other phone writes; the
+  relay, in its test mode (`RELAY_TEST_MODE`, `RELAY_TEST_PUSH_ORIGINS`, relay `main`
+  `613a0cb`), wakes it through ntfy, and the round of the wake-up brings the change, with
+  no sync called and no network for WorkManager.
+- **Not verified on a device**: a wake-up through FCM (the CI has no Firebase project) or
+  APNs (no key), the start of the app by the connector or by FCM when it is closed, the
+  launch of an iOS app killed by a background notification under the UIScene lifecycle.
+  The tests run the choice of the channel in both builds, the registration, the leave and
+  the wake-up on the in-memory relay, and the registration of a Web Push subscription
+  against the relay image (`test_relay`).

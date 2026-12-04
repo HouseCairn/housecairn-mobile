@@ -48,6 +48,57 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // Two builds of the app (docs/adr/0019-wake-up-push.md), one package name:
+    // - `foss`, without any code of Google (no Firebase, no Play services,
+    //   not even through another library): woken by UnifiedPush only, or by
+    //   nothing and synced in the background; the CI proves it from the APK;
+    // - `play`, for Google Play: UnifiedPush first, FCM when the phone has no
+    //   distributor. Firebase is a dependency of this flavor only, and its
+    //   code is under src/play.
+    // Every build names one: `flutter build apk --flavor foss`.
+    flavorDimensions += "store"
+    productFlavors {
+        create("foss") {
+            dimension = "store"
+        }
+        create("play") {
+            dimension = "store"
+            // The Firebase project of the `play` build, read at build time
+            // from android/firebase.properties (ignored by git) or from the
+            // environment (a CI secret); never in the repository. Without
+            // them the build has no FCM and is woken as `foss` is.
+            val firebase = firebaseOptions()
+            for ((field, value) in firebase) {
+                buildConfigField("String", field, "\"$value\"")
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+/// The options of the Firebase project, each from android/firebase.properties
+/// or from the environment variable of the same name; an empty string when
+/// neither has it.
+fun firebaseOptions(): Map<String, String> {
+    val file = rootProject.file("firebase.properties")
+    val properties = java.util.Properties()
+    if (file.exists()) file.inputStream().use { properties.load(it) }
+    return listOf(
+        "HC_FIREBASE_PROJECT_ID",
+        "HC_FIREBASE_APP_ID",
+        "HC_FIREBASE_API_KEY",
+        "HC_FIREBASE_SENDER_ID",
+    ).associateWith { name ->
+        val value = (properties.getProperty(name) ?: System.getenv(name) ?: "").trim()
+        require(value.all { it.isLetterOrDigit() || it in ":-_." }) {
+            "$name holds a character a Firebase option never has"
+        }
+        value
+    }
 }
 
 kotlin {
@@ -62,6 +113,12 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // FCM, in the `play` build only (docs/adr/0019): never on the classpath
+    // of `foss`, which the CI checks.
+    "playImplementation"("com.google.firebase:firebase-messaging:26.0.2")
+    // A wake-up of FCM with the app closed runs the background sync task of
+    // the `workmanager` plugin, at the plugin's version of WorkManager.
+    "playImplementation"("androidx.work:work-runtime:2.11.2")
 }
 
 // The UnifiedPush connector (docs/adr/0019) depends on Tink for Java

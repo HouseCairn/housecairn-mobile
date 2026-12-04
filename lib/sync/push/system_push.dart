@@ -22,8 +22,8 @@ const pushRegisterWait = Duration(seconds: 20);
 /// app's engine for a message, the app closed (`UnifiedPushService`).
 const unifiedPushBackgroundArgument = '--unifiedpush-bg';
 
-/// The push of this phone's system: UnifiedPush on Android (no Google; FCM
-/// is not in this build, docs/adr/0019), APNs on iOS, nothing elsewhere.
+/// The push of this phone's system: on Android UnifiedPush, and FCM in the
+/// `play` build (docs/adr/0019); APNs on iOS; nothing elsewhere.
 /// [onRenewed] gets a target the system gives on its own; [onWake] runs for
 /// each wake-up, whose content is never read.
 Future<PushSource> systemPushSource({
@@ -31,7 +31,10 @@ Future<PushSource> systemPushSource({
   required Future<bool> Function() onWake,
 }) async {
   if (defaultTargetPlatform == TargetPlatform.android) {
-    return UnifiedPushSource.initialize(onRenewed: onRenewed, onWake: onWake);
+    return AndroidPushSource(
+      await UnifiedPushSource.initialize(onRenewed: onRenewed, onWake: onWake),
+      FcmSource(onRenewed: onRenewed, onWake: onWake),
+    );
   }
   if (defaultTargetPlatform == TargetPlatform.iOS) {
     return ApnsSource(onRenewed: onRenewed, onWake: onWake);
@@ -132,6 +135,119 @@ class UnifiedPushSource implements PushSource {
   Future<void> unregister(PushChannel channel) async {
     if (channel == PushChannel.unifiedPush) {
       await _up.unregister(unifiedPushInstance);
+    }
+  }
+}
+
+/// Android: UnifiedPush, and FCM when this build has it. The offer joins
+/// both; each channel registers and unregisters on its own source.
+class AndroidPushSource implements PushSource {
+  AndroidPushSource(this.unifiedPush, this.fcm);
+
+  final PushSource unifiedPush;
+  final FcmSource fcm;
+
+  @override
+  Future<PushOffer> offer() async {
+    final up = await unifiedPush.offer();
+    return PushOffer(
+      ios: false,
+      distributors: up.distributors,
+      distributor: up.distributor,
+      fcmAvailable: await fcm.available(),
+    );
+  }
+
+  @override
+  Future<PushTarget?> register(
+    PushChannel channel, {
+    String? distributor,
+    String? vapid,
+  }) => channel == PushChannel.fcm
+      ? fcm.register(channel)
+      : unifiedPush.register(channel, distributor: distributor, vapid: vapid);
+
+  @override
+  Future<void> unregister(PushChannel channel) => channel == PushChannel.fcm
+      ? fcm.unregister(channel)
+      : unifiedPush.unregister(channel);
+}
+
+/// The channel of the `play` build's Android code
+/// (`android/app/src/play/.../PushFlavor.kt`). The `foss` build has no
+/// handler for it: every call then fails with [MissingPluginException],
+/// which means "no FCM here".
+const fcmChannel = MethodChannel('app.housecairn.mobile/fcm');
+
+/// FCM, the fallback of a phone without a UnifiedPush distributor, in the
+/// `play` build only (docs/adr/0019). The `foss` build has no code of
+/// Google: [available] answers false there.
+class FcmSource implements PushSource {
+  FcmSource({
+    required void Function(PushTarget target) onRenewed,
+    required Future<bool> Function() onWake,
+  }) {
+    fcmChannel.setMethodCallHandler((call) async {
+      switch (call.method) {
+        case 'token':
+          final token = call.arguments;
+          if (token is String && token.isNotEmpty) onRenewed(FcmTarget(token));
+          return null;
+        case 'wake':
+          try {
+            return await onWake();
+          } on Object catch (e) {
+            debugPrint('wake-up: ${e.runtimeType}');
+            return false;
+          }
+      }
+      return null;
+    });
+  }
+
+  /// Whether this build has FCM, a Firebase project and Play services.
+  Future<bool> available() async {
+    try {
+      return await fcmChannel.invokeMethod<bool>('available') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<PushOffer> offer() async =>
+      PushOffer(ios: false, fcmAvailable: await available());
+
+  @override
+  Future<PushTarget?> register(
+    PushChannel channel, {
+    String? distributor,
+    String? vapid,
+  }) async {
+    if (channel != PushChannel.fcm) return null;
+    try {
+      final token = await fcmChannel
+          .invokeMethod<String>('token')
+          .timeout(pushRegisterWait, onTimeout: () => null);
+      return token == null || token.isEmpty ? null : FcmTarget(token);
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> unregister(PushChannel channel) async {
+    if (channel != PushChannel.fcm) return;
+    try {
+      await fcmChannel.invokeMethod<void>('deleteToken');
+    } on MissingPluginException {
+      return;
+    } on PlatformException {
+      return;
     }
   }
 }

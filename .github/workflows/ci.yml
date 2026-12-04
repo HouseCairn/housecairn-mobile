@@ -303,16 +303,27 @@ jobs:
     # from Google's archives, pinned by SHA-256
     # (.github/scripts/install-android-emulator.sh); two AVDs of one
     # configuration
-    # (tool/two_phones/emulators.sh); one test APK installed on both and
-    # driven by tool/two_phones/run.py. Not a required check yet. Runs when
-    # the change touches the app, as the builds do.
+    # (tool/two_phones/emulators.sh); one test APK (the `foss` build)
+    # installed on both and driven by tool/two_phones/run.py. Phone B also
+    # has the ntfy app as its UnifiedPush distributor, on a ntfy server in a
+    # container: the relay, in its test mode, wakes B through it
+    # (docs/adr/0019). Not a required check yet. Runs when the change touches
+    # the app, as the builds do.
     name: Two Android phones against the relay (e2e)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      HC_RELAY_IMAGE: ghcr.io/housecairn/housecairn-relay:sha-8c57a95@sha256:dec69f6380d4f5a418f4c1d15c59487c0ae7af44e89d8e4bb8fcbba95a26c705
+      # The first relay with the test mode for a private push server
+      # (relay main 613a0cb, its docs/unifiedpush.md "Test mode").
+      HC_RELAY_IMAGE: ghcr.io/housecairn/housecairn-relay:sha-613a0cb@sha256:54abfde947b4716f37748e27749f4ca6512413c67858109dd0f3cff6f5286fa5
+      # The ntfy server of the relay's own CI (its image.yml).
+      NTFY_IMAGE: binwiederhier/ntfy:v2.38.3@sha256:874299b207a9815e7a0cf551b3a094241db7604fa2d274bbd86f569154b6ea51
+      # The ntfy Android app, F-Droid flavour (no Google), from its release
+      # on GitHub; the SHA-256 is the one GitHub gives for the asset.
+      NTFY_APK_URL: https://github.com/binwiederhier/ntfy-android/releases/download/v1.25.2/ntfy-1.25.2-fdroid-release.apk
+      NTFY_APK_SHA256: 8a1075c0963caa1e0dc404996531bc641cb2b982f92a4bc692d4999f9eb53f39
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -325,11 +336,26 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
-      - name: Start the relay (pinned by digest, throwaway volume)
+      - name: Start ntfy and the relay in its test mode (pinned by digest, throwaway volume)
+        # ntfy on 127.0.0.1:8080 of the runner, phone B's server through
+        # `adb reverse`: its endpoints are http://127.0.0.1:8080/up...?up=1.
+        # The relay shares the runner's network to reach that same address,
+        # the one origin its test mode opens (RELAY_TEST_PUSH_ORIGINS; no
+        # push credentials, which the test mode refuses). A VAPID key of
+        # this run only turns UnifiedPush on; never kept.
         run: |
+          docker run --detach --name ntfy --publish 127.0.0.1:8080:80 \
+            "$NTFY_IMAGE" serve --base-url http://127.0.0.1:8080
           docker volume create two-phones-data
-          docker run --detach --name relay --publish 127.0.0.1:8000:8000 \
+          docker run --rm --entrypoint python "$HC_RELAY_IMAGE" manage.py vapid_key \
+            > "$RUNNER_TEMP/vapid.pem"
+          chmod 444 "$RUNNER_TEMP/vapid.pem"
+          docker run --detach --name relay --network host \
             --volume two-phones-data:/data \
+            --volume "$RUNNER_TEMP/vapid.pem:/run/secrets/vapid.pem:ro" \
+            --env RELAY_VAPID_KEY_FILE=/run/secrets/vapid.pem \
+            --env RELAY_TEST_MODE=true \
+            --env RELAY_TEST_PUSH_ORIGINS=http://127.0.0.1:8080 \
             --env RELAY_REQUESTS_PER_HOUR=100000 \
             --env RELAY_ANONYMOUS_REQUESTS_PER_HOUR=100000 \
             "$HC_RELAY_IMAGE"
@@ -343,6 +369,20 @@ jobs:
           done
           docker logs relay
           exit 1
+      - name: The relay runs in its test mode, ntfy answers
+        run: |
+          docker logs relay 2>&1 | grep -F "TEST MODE: UnifiedPush endpoints of http://127.0.0.1:8080"
+          curl --silent --fail http://127.0.0.1:8000/v1/info | python3 -c 'import json, sys
+          info = json.load(sys.stdin)
+          print(info["push"])
+          assert info["push"].get("unifiedpush") is True and info.get("vapid"), info'
+          curl --silent --fail http://127.0.0.1:8080/v1/health
+          echo
+      - name: Download the ntfy app (pinned, checksum verified)
+        run: |
+          curl --silent --show-error --fail --location --retry 3 \
+            --output "$RUNNER_TEMP/ntfy.apk" "$NTFY_APK_URL"
+          echo "$NTFY_APK_SHA256  $RUNNER_TEMP/ntfy.apk" | sha256sum --check --strict
       - name: Cache the emulator and system image archives
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -380,12 +420,12 @@ jobs:
           key: android-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Get the locked packages
         run: flutter pub get --enforce-lockfile
-      - name: Build the test APK (debug, integration_test/two_phones_test.dart)
+      - name: Build the test APK (foss, debug, integration_test/two_phones_test.dart)
         # The Gradle and Kotlin daemons are stopped after the build: they keep
         # memory the two emulators need. One more try after a pause: Maven
         # Central answers 429 to a shared runner now and then.
         run: |
-          build() { flutter build apk --debug --target integration_test/two_phones_test.dart; }
+          build() { flutter build apk --debug --flavor foss --target integration_test/two_phones_test.dart; }
           build || { sleep 60; build; }
           pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
           sleep 3
@@ -394,15 +434,21 @@ jobs:
         # After the build: the two emulators and Gradle on the same four
         # processors would slow both.
         run: tool/two_phones/emulators.sh "$RUNNER_TEMP/android-sdk" "$RUNNER_TEMP/emulators"
-      - name: The two phones, one family, through the relay (tool/two_phones/run.py)
+      - name: The two phones, one family, through the relay, B woken through ntfy (tool/two_phones/run.py)
         run: |
           python3 tool/two_phones/run.py \
-            --apk build/app/outputs/flutter-apk/app-debug.apk \
+            --apk build/app/outputs/flutter-apk/app-foss-debug.apk \
+            --ntfy-apk "$RUNNER_TEMP/ntfy.apk" \
             --logs "$RUNNER_TEMP/two-phones-logs"
+      - name: The relay sent the wake-up to ntfy (its log)
+        run: |
+          docker logs relay 2>&1 | grep -i -E "wake|push|unifiedpush" | tail -n 40 || true
+          docker logs ntfy 2>&1 | tail -n 40
       - name: Relay and emulator logs on failure
         if: failure()
         run: |
           docker logs relay 2>&1 | tail -n 200
+          docker logs ntfy 2>&1 | tail -n 60
           tail -n 60 "$RUNNER_TEMP"/emulators/emulator-*.log || true
           free -m
       - name: Keep the logcat of both phones (14 days)
@@ -418,7 +464,7 @@ jobs:
         run: |
           adb -s emulator-5554 emu kill || true
           adb -s emulator-5556 emu kill || true
-          docker rm --force relay || true
+          docker rm --force relay ntfy || true
           docker volume rm two-phones-data || true
 
   android:
@@ -449,33 +495,60 @@ jobs:
           key: android-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Get the locked packages
         run: flutter pub get --enforce-lockfile
-      - name: Build the APK (release mode, signed with the debug key)
+      - name: Build the foss APK (release mode, signed with the debug key)
         # Not for distribution: the release signing key comes with lot 8. The
         # debug signature lets the maintainer install it on a phone (Device).
-        run: flutter build apk --release
-      - name: The Android package is app.housecairn.mobile (from the APK)
+        # Two builds (docs/adr/0019): `foss`, without any code of Google, and
+        # `play`, with FCM. This required check covers both.
+        run: flutter build apk --release --flavor foss
+      - name: Build the play APK, with a fake Firebase project (never a real one here)
+        # The build reads android/firebase.properties (ignored by git). The
+        # one written here is fake, made for this run, so that the `play`
+        # build compiles with FCM on without any secret; this APK is not
+        # kept as an artifact.
         run: |
-          apk=build/app/outputs/flutter-apk/app-release.apk
-          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)
-          "$aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -E "^(package|application-label|sdkVersion|targetSdkVersion|uses-permission|locales)" "$RUNNER_TEMP/badging.txt"
-          package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" "$RUNNER_TEMP/badging.txt")
-          echo "Android package: $package"
-          test "$package" = "app.housecairn.mobile"
-          sha256sum "$apk"
-      - name: The APK carries the Housecairn icon (adaptive, from the APK)
+          cat > android/firebase.properties <<'EOF'
+          HC_FIREBASE_PROJECT_ID=housecairn-ci-fake
+          HC_FIREBASE_APP_ID=1:000000000000:android:0000000000000000
+          HC_FIREBASE_API_KEY=ci-fake-api-key
+          HC_FIREBASE_SENDER_ID=000000000000
+          EOF
+          flutter build apk --release --flavor play
+          rm android/firebase.properties
+      - name: The Android package is app.housecairn.mobile (from both APKs)
         run: |
-          apk=build/app/outputs/flutter-apk/app-release.apk
           aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)
-          "$aapt2" dump badging "$apk" | grep -E "^(application-icon|application:)"
-          "$aapt2" dump badging "$apk" | grep -q "^application-icon-65534:'res/.*\.xml'"
+          for flavor in foss play; do
+            apk=build/app/outputs/flutter-apk/app-$flavor-release.apk
+            "$aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging-$flavor.txt"
+            grep -E "^(package|application-label|sdkVersion|targetSdkVersion|uses-permission|locales)" "$RUNNER_TEMP/badging-$flavor.txt"
+            package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" "$RUNNER_TEMP/badging-$flavor.txt")
+            echo "Android package of $flavor: $package"
+            test "$package" = "app.housecairn.mobile"
+            sha256sum "$apk"
+          done
+      - name: The APKs carry the Housecairn icon (adaptive, from the APK)
+        run: |
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)
+          for flavor in foss play; do
+            apk=build/app/outputs/flutter-apk/app-$flavor-release.apk
+            "$aapt2" dump badging "$apk" | grep -E "^(application-icon|application:)"
+            "$aapt2" dump badging "$apk" | grep -q "^application-icon-65534:'res/.*\.xml'"
+          done
           # 65534 is the "any density" entry: the adaptive icon is an XML resource
           # (its path is obfuscated by resource shrinking, hence not matched by name).
-      - name: Keep the APK (14 days)
+      - name: The foss APK holds no code of Google (dependencies and dex)
+        # Fails when Firebase or Play services reach the `foss` build, even
+        # through another library: the resolved dependencies of the build,
+        # then the class names in its dex files and the files of the APK.
+        # The same search on the `play` APK must find Firebase, which shows
+        # that the search sees what it looks for.
+        run: .github/scripts/no-google.sh build/app/outputs/flutter-apk/app-foss-release.apk build/app/outputs/flutter-apk/app-play-release.apk
+      - name: Keep the foss APK (14 days)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: housecairn-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-foss-release.apk
           retention-days: 14
           if-no-files-found: error
 
@@ -526,6 +599,20 @@ jobs:
           echo "iOS bundle id: $bundle"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleLocalizations' "$plist"
           test "$bundle" = "app.housecairn.mobile"
+      - name: APNs environment per configuration (production for Release and Profile, development for Debug)
+        # docs/adr/0019: TestFlight and the App Store are production; a debug
+        # build signed for development gets tokens of the APNs sandbox.
+        run: |
+          for configuration in Debug Release Profile; do
+            file=$(xcodebuild -project ios/Runner.xcodeproj -target Runner -configuration "$configuration" \
+              -showBuildSettings 2>/dev/null | sed -n 's/^ *CODE_SIGN_ENTITLEMENTS = //p')
+            environment=$(/usr/libexec/PlistBuddy -c 'Print :aps-environment' "ios/$file")
+            echo "$configuration: $file, aps-environment $environment"
+            case "$configuration" in
+              Debug) test "$environment" = development ;;
+              *) test "$environment" = production ;;
+            esac
+          done
       - name: The .app carries the Housecairn icon (Assets.car, CFBundleIcons)
         run: |
           app=build/ios/iphoneos/Runner.app

@@ -32,6 +32,8 @@ import 'package:housecairn_mobile/sync/background_task.dart';
 import 'package:housecairn_mobile/sync/family/family_space.dart';
 import 'package:housecairn_mobile/sync/family/invitation.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
+import 'package:housecairn_mobile/sync/push/push_wake.dart';
+import 'package:housecairn_mobile/sync/push/system_push.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:image/image.dart' as img;
@@ -126,9 +128,44 @@ Uint8List cameraJpeg(int seed) {
   return img.encodeJpg(image, quality: 90);
 }
 
+/// The push of the system (UnifiedPush through the ntfy app run.py installs
+/// on phone B), held back until the test arms it: a target registered at
+/// the entry in the family would be woken by every batch of A, and the relay
+/// wakes a device at most once every 20 minutes.
+class ArmedPush implements PushSource {
+  PushSource? system;
+  bool armed = false;
+
+  /// The wake-ups the system delivered to the app.
+  int wakes = 0;
+
+  @override
+  Future<PushOffer> offer() async {
+    final source = system;
+    return armed && source != null
+        ? source.offer()
+        : const PushOffer(ios: false);
+  }
+
+  @override
+  Future<PushTarget?> register(
+    PushChannel channel, {
+    String? distributor,
+    String? vapid,
+  }) async {
+    final source = system;
+    if (!armed || source == null) return null;
+    return source.register(channel, distributor: distributor, vapid: vapid);
+  }
+
+  @override
+  Future<void> unregister(PushChannel channel) async =>
+      system?.unregister(channel);
+}
+
 /// The app as `main` opens it: the phone's database and secure store, the
-/// WorkManager scheduler, the state of the screens.
-Future<AppState> openApp(String firstHome) async {
+/// WorkManager scheduler, the push of the system, the state of the screens.
+Future<AppState> openApp(String firstHome, {ArmedPush? push}) async {
   final phone = await openPhone();
   final background = await WorkmanagerScheduler.initialize();
   final state = AppState(
@@ -136,7 +173,19 @@ Future<AppState> openApp(String firstHome) async {
     store: phone.secrets,
     installMark: phone.installMark,
     background: background,
+    pushSource: push,
   );
+  if (push != null) {
+    // As `main` does: a wake-up runs `onPushWake`, never a sync of the test.
+    push.system = await systemPushSource(
+      onRenewed: (target) => state.pushRenewed(target),
+      onWake: () async {
+        push.wakes++;
+        await say('wake-up received (${push.wakes})');
+        return state.onPushWake();
+      },
+    );
+  }
   await state.startAlone(firstHome);
   return state;
 }
@@ -234,6 +283,18 @@ Future<void> phoneA(AppState state, ServerAddress address) async {
   await take('b-background-pulled');
   await say('the background task of B pulled the task');
 
+  // The wake-up push: once B is registered with its distributor, a change
+  // on A makes the relay wake B through ntfy.
+  await take('b-push-ready');
+  final woken = await repo.createTask(
+    home,
+    const TaskInput(title: 'Test the smoke alarm'),
+  );
+  await syncOf(state);
+  await put('wake-task', woken);
+  await take('b-woken', timeout: const Duration(minutes: 3));
+  await say('B was woken through ntfy and pulled the task');
+
   // B leaves. Nothing of B reaches A any more, nothing of A reaches B.
   await take('b-left');
   final afterLeave = await repo.createTask(
@@ -259,7 +320,11 @@ Future<void> phoneA(AppState state, ServerAddress address) async {
   await say('A received nothing of B after B left');
 }
 
-Future<void> phoneB(AppState state, ServerAddress address) async {
+Future<void> phoneB(
+  AppState state,
+  ServerAddress address,
+  ArmedPush push,
+) async {
   final repo = state.repository;
   final context = await state.familyContext(address);
   // B reads the invitation (the QR code of A) and claims it.
@@ -330,6 +395,34 @@ Future<void> phoneB(AppState state, ServerAddress address) async {
   await put('b-background-pulled', '1');
   await say(await host('foreground'));
 
+  // The wake-up push (docs/adr/0019): B registers with its UnifiedPush
+  // distributor, the ntfy app on the ntfy server of the host; A writes; the
+  // relay wakes B through ntfy, and the round of the wake-up brings the
+  // task. No sync is called on B from here: only a wake-up can bring it
+  // (the phone has no network, so the WorkManager job cannot run).
+  push.armed = true;
+  await state.refreshPush();
+  expect(
+    state.pushStatus.channel,
+    PushChannel.unifiedPush,
+    reason: 'registered with a UnifiedPush distributor',
+  );
+  await say(
+    'registered for wake-ups with ${state.pushStatus.distributor} '
+    '(distributors: ${state.pushStatus.distributors.join(', ')})',
+  );
+  expect(push.wakes, 0);
+  await put('b-push-ready', '1');
+  final woken = await take('wake-task');
+  await until(
+    'the task of A, brought by a wake-up through ntfy',
+    () async => await taskOf(repo, woken) != null,
+    timeout: const Duration(minutes: 2),
+  );
+  expect(push.wakes, greaterThan(0), reason: 'brought by a wake-up');
+  await put('b-woken', '1');
+  await say('woken through ntfy (${push.wakes}), the task pulled');
+
   // B leaves: its data stays, it is alone on this phone.
   await state.leaveFamily();
   expect(await repo.syncMode(), SyncMode.alone);
@@ -379,13 +472,15 @@ void main() {
       final address = ServerAddress.parse(_relay).$1!;
       await say('role $role');
       try {
+        final push = role == 'b' ? ArmedPush() : null;
         final state = await openApp(
           role == 'a' ? 'Maple House' : 'Second home',
+          push: push,
         );
         if (role == 'a') {
           await phoneA(state, address);
         } else {
-          await phoneB(state, address);
+          await phoneB(state, address, push!);
         }
         await _call('POST', '/done', 'pass');
       } on Object catch (e, stack) {

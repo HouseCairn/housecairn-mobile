@@ -56,3 +56,7 @@ test/failures/
 google-services.json
 GoogleService-Info.plist
 *.p8
+
+# The Firebase project of the `play` Android build (docs/adr/0019): a secret
+# of the maintainer, never committed.
+/android/firebase.properties

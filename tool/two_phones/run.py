@@ -19,6 +19,10 @@ is installed on both phones and started on each; this script, on the host:
   ``GET /get/<key>``, ``POST /log``, ``POST /done``, and for phone B
   ``POST /host/background`` (the Home key), ``POST /host/run-job`` (the
   WorkManager job forced), ``POST /host/foreground``;
+- with ``--ntfy-apk``, installs the ntfy app on phone B as its UnifiedPush
+  distributor (``adb root`` to set its server), its server being the ntfy
+  container of the host on port 8080, reached by ``adb reverse``: the
+  wake-up of B through the relay and ntfy (docs/two-phones-e2e.md);
 - waits for both phones to say ``pass`` or ``fail``, keeps their logcat,
   and exits 0 only when both passed.
 
@@ -41,6 +45,10 @@ ACTIVITY = f"{PACKAGE}/.MainActivity"
 PORTS = {"a": 8765, "b": 8766}
 PHONE_PORT = 8765
 RELAY_PORT = 8000
+# The ntfy server of the host, phone B's UnifiedPush distributor
+# (--ntfy-apk, docs/two-phones-e2e.md).
+NTFY_PORT = 8080
+NTFY_PACKAGE = "io.heckel.ntfy"
 
 # A WorkManager job of this package in `dumpsys jobscheduler`. WorkManager
 # schedules in its own job namespace, which the line shows and which
@@ -66,6 +74,56 @@ def adb(serial: str, *args: str, check: bool = True) -> str:
     if check and done.returncode != 0:
         raise RuntimeError(f"adb {' '.join(args)}: {done.returncode}\n{out}")
     return out
+
+
+def ntfy_preferences(base_url: str) -> str:
+    """The shared preferences of the ntfy app with [base_url] as its server
+    (``Repository.SHARED_PREFS_DEFAULT_BASE_URL`` of ntfy-android): the
+    server it registers UnifiedPush apps on."""
+    return (
+        "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
+        "<map>\n"
+        f'    <string name="DefaultBaseURL">{base_url}</string>\n'
+        "</map>\n"
+    )
+
+
+def setup_ntfy(serial: str, apk: Path) -> None:
+    """Installs the ntfy app on [serial] and makes the ntfy server of the host
+    its server, through ``adb reverse`` (the phone has no network): the
+    endpoints it gives are ``http://127.0.0.1:8080/up...?up=1``, the origin
+    the relay is started with (``RELAY_TEST_PUSH_ORIGINS``)."""
+    print(adb(serial, "root"), flush=True)
+    adb(serial, "wait-for-device")
+    for _ in range(30):
+        if adb(serial, "shell", "id", "-u", check=False).strip() == "0":
+            break
+        time.sleep(1)
+    adb(serial, "uninstall", NTFY_PACKAGE, check=False)
+    print(adb(serial, "install", "-r", str(apk)), flush=True)
+    adb(serial, "shell", "pm", "grant", NTFY_PACKAGE, "android.permission.POST_NOTIFICATIONS", check=False)
+    launch = ["shell", "monkey", "-p", NTFY_PACKAGE, "-c", "android.intent.category.LAUNCHER", "1"]
+    # A first start makes its data directory; the preferences are written
+    # with the app stopped, then it starts again (an app stopped by force
+    # receives no broadcast, the registration of a UnifiedPush app included).
+    adb(serial, *launch)
+    time.sleep(5)
+    adb(serial, "shell", "am", "force-stop", NTFY_PACKAGE)
+    data = f"/data/data/{NTFY_PACKAGE}"
+    owner = adb(serial, "shell", "stat", "-c", "%u:%g", data).strip()
+    prefs = f"{data}/shared_prefs/MainPreferences.xml"
+    local = Path(subprocess.run(["mktemp"], capture_output=True, text=True, check=True).stdout.strip())
+    local.write_text(ntfy_preferences(f"http://127.0.0.1:{NTFY_PORT}"))
+    adb(serial, "shell", "mkdir", "-p", f"{data}/shared_prefs")
+    adb(serial, "push", str(local), prefs)
+    local.unlink()
+    adb(serial, "shell", "chown", "-R", owner, f"{data}/shared_prefs")
+    adb(serial, "shell", "chmod", "660", prefs)
+    adb(serial, "shell", "restorecon", "-R", f"{data}/shared_prefs", check=False)
+    print("ntfy preferences: " + adb(serial, "shell", "cat", prefs).replace("\n", " "), flush=True)
+    adb(serial, *launch)
+    time.sleep(3)
+    adb(serial, "shell", "input", "keyevent", "KEYCODE_HOME")
 
 
 def workmanager_jobs(text: str) -> list[tuple[str | None, str]]:
@@ -179,6 +237,12 @@ def main() -> int:
     parser.add_argument("--serial-b", default="emulator-5556")
     parser.add_argument("--logs", type=Path, default=Path("two-phones-logs"))
     parser.add_argument("--timeout", type=int, default=1500, help="seconds")
+    parser.add_argument(
+        "--ntfy-apk",
+        type=Path,
+        help="the ntfy app, installed on phone B as its UnifiedPush distributor, "
+        f"on the ntfy server of the host (port {NTFY_PORT})",
+    )
     args = parser.parse_args()
     serials = {"a": args.serial_a, "b": args.serial_b}
     args.logs.mkdir(parents=True, exist_ok=True)
@@ -190,6 +254,10 @@ def main() -> int:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         servers.append(server)
 
+    if args.ntfy_apk:
+        # Before the reverses: `adb root` restarts adbd, which drops them.
+        setup_ntfy(serials["b"], args.ntfy_apk)
+
     logcats = {}
     for role, serial in serials.items():
         adb(serial, "uninstall", PACKAGE, check=False)
@@ -197,6 +265,8 @@ def main() -> int:
         adb(serial, "reverse", "--remove-all", check=False)
         adb(serial, "reverse", f"tcp:{RELAY_PORT}", f"tcp:{RELAY_PORT}")
         adb(serial, "reverse", f"tcp:{PHONE_PORT}", f"tcp:{PORTS[role]}")
+        if args.ntfy_apk and role == "b":
+            adb(serial, "reverse", f"tcp:{NTFY_PORT}", f"tcp:{NTFY_PORT}")
         adb(serial, "shell", "svc", "wifi", "disable")
         adb(serial, "shell", "svc", "data", "disable")
         adb(serial, "logcat", "-c", check=False)
@@ -235,7 +305,11 @@ def main() -> int:
         print(f"phone {role.upper()}: {(results[role].splitlines() or ['(empty)'])[0]}")
         if results[role] != "pass":
             lines = (args.logs / f"logcat-{role}.txt").read_text(errors="replace").splitlines()
-            keep = [l for l in lines if re.search(r"flutter|WM-|WorkManager|AndroidRuntime|FATAL", l)]
+            keep = [
+                l
+                for l in lines
+                if re.search(r"flutter|WM-|WorkManager|AndroidRuntime|FATAL|NtfyUp|NtfySub|UnifiedPush", l)
+            ]
             print(f"--- logcat of phone {role.upper()} (flutter, WorkManager, crashes; last 150 lines) ---")
             print("\n".join(keep[-150:]))
     print(f"Two phones: {'passed' if ok else 'FAILED'} in {elapsed:.0f}s")
