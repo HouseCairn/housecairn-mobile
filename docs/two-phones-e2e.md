@@ -24,8 +24,8 @@ host (below).
    distributor, the ntfy app, whose server is a ntfy container of the host.
    A makes a task and syncs; the relay, in its test mode, wakes B through
    ntfy, and the round of the wake-up brings the task to B. No sync is called
-   on B in this step, and B has no network, so the WorkManager job cannot
-   run: the task can only come from the wake-up, which B counts.
+   on B in this step, and its WorkManager job ran just before (next run 15
+   minutes later): the task comes from the wake-up, which B counts.
 5. B leaves the family: its data stays, it is alone on the phone. A makes a
    task, B makes one; for 20 seconds A syncs and never gets B's, and B never
    gets A's.
@@ -64,7 +64,10 @@ what reached each phone's database.
   battery optimisations, and once B has registered, the host brings the ntfy
   app to the screen and back (`POST /host/ntfy`), as a person opens it once:
   it listens to a new topic from a foreground service, which Android does not
-  let it start from the background.
+  let it start from the background. ntfy connects only when Android reports a
+  network, so Wi-Fi is on for that step and off again after it
+  (`POST /host/offline`); the WorkManager job of B ran by force just before
+  and its next run is 15 minutes away, and B counts the wake-ups it gets.
 
 ## Run it locally
 

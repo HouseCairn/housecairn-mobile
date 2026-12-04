@@ -412,7 +412,10 @@ Future<void> phoneB(
     '(distributors: ${state.pushStatus.distributors.join(', ')})',
   );
   // The ntfy app listens to the new topic from its foreground service,
-  // which it starts when on screen (as a person opens it once).
+  // which it starts when on screen (as a person opens it once), and only
+  // with a network: the host turns Wi-Fi on for this step. The WorkManager
+  // job of B ran by force a moment ago, and its next run is 15 minutes away:
+  // what arrives in the next two minutes is the wake-up's, which B counts.
   await say(await host('ntfy'));
   expect(push.wakes, 0);
   await put('b-push-ready', '1');
@@ -425,6 +428,7 @@ Future<void> phoneB(
   expect(push.wakes, greaterThan(0), reason: 'brought by a wake-up');
   await put('b-woken', '1');
   await say('woken through ntfy (${push.wakes}), the task pulled');
+  await say(await host('offline'));
 
   // B leaves: its data stays, it is alone on this phone.
   await state.leaveFamily();

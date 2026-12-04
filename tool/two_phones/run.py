@@ -176,6 +176,10 @@ class Rendezvous:
             # The ntfy app subscribes to a new UnifiedPush topic from its
             # foreground service, which Android lets it start from the
             # foreground: it is brought to the screen, then the app back.
+            # ntfy connects only when Android says there is a network: Wi-Fi
+            # on for this step (its server is still reached through `adb
+            # reverse`); `POST /host/offline` turns it off again.
+            adb(serial, "shell", "svc", "wifi", "enable")
             adb(serial, *NTFY_LAUNCH)
             service = ""
             for _ in range(20):
@@ -183,9 +187,13 @@ class Rendezvous:
                 service = adb(serial, "shell", "dumpsys", "activity", "services", NTFY_PACKAGE, check=False)
                 if "SubscriberService" in service:
                     break
+            time.sleep(8)
             adb(serial, "shell", "am", "start", "-n", ACTIVITY)
             running = "SubscriberService" in service
             return f"host: ntfy brought to the screen on phone {role}, its subscriber service {'running' if running else 'NOT running'}; app back on screen"
+        if action == "offline":
+            adb(serial, "shell", "svc", "wifi", "disable")
+            return f"host: Wi-Fi off on phone {role}"
         raise RuntimeError(f"unknown action {action}")
 
 
