@@ -411,6 +411,9 @@ Future<void> phoneB(
     'registered for wake-ups with ${state.pushStatus.distributor} '
     '(distributors: ${state.pushStatus.distributors.join(', ')})',
   );
+  // The ntfy app listens to the new topic from its foreground service,
+  // which it starts when on screen (as a person opens it once).
+  await say(await host('ntfy'));
   expect(push.wakes, 0);
   await put('b-push-ready', '1');
   final woken = await take('wake-task');

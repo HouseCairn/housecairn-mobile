@@ -60,7 +60,11 @@ what reached each phone's database.
   mode with `RELAY_TEST_MODE=true` and
   `RELAY_TEST_PUSH_ORIGINS=http://127.0.0.1:8080`, the one origin it then
   reaches over HTTP at a private address (the relay's `docs/unifiedpush.md`,
-  "Test mode"), and with a VAPID key of the run.
+  "Test mode"), and with a VAPID key of the run. ntfy is taken out of the
+  battery optimisations, and once B has registered, the host brings the ntfy
+  app to the screen and back (`POST /host/ntfy`), as a person opens it once:
+  it listens to a new topic from a foreground service, which Android does not
+  let it start from the background.
 
 ## Run it locally
 

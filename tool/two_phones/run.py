@@ -49,6 +49,7 @@ RELAY_PORT = 8000
 # (--ntfy-apk, docs/two-phones-e2e.md).
 NTFY_PORT = 8080
 NTFY_PACKAGE = "io.heckel.ntfy"
+NTFY_LAUNCH = ("shell", "monkey", "-p", NTFY_PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
 
 # A WorkManager job of this package in `dumpsys jobscheduler`. WorkManager
 # schedules in its own job namespace, which the line shows and which
@@ -102,7 +103,11 @@ def setup_ntfy(serial: str, apk: Path) -> None:
     adb(serial, "uninstall", NTFY_PACKAGE, check=False)
     print(adb(serial, "install", "-r", str(apk)), flush=True)
     adb(serial, "shell", "pm", "grant", NTFY_PACKAGE, "android.permission.POST_NOTIFICATIONS", check=False)
-    launch = ["shell", "monkey", "-p", NTFY_PACKAGE, "-c", "android.intent.category.LAUNCHER", "1"]
+    # Out of the battery optimisations, as ntfy asks its users: its foreground
+    # service may then start from the background, when an app registers.
+    adb(serial, "shell", "dumpsys", "deviceidle", "whitelist", f"+{NTFY_PACKAGE}", check=False)
+    adb(serial, "shell", "cmd", "appops", "set", NTFY_PACKAGE, "RUN_ANY_IN_BACKGROUND", "allow", check=False)
+    launch = NTFY_LAUNCH
     # A first start makes its data directory; the preferences are written
     # with the app stopped, then it starts again (an app stopped by force
     # receives no broadcast, the registration of a UnifiedPush app included).
@@ -167,6 +172,20 @@ class Rendezvous:
         if action == "foreground":
             adb(serial, "shell", "am", "start", "-n", ACTIVITY)
             return "host: app of phone " + role + " back on screen"
+        if action == "ntfy":
+            # The ntfy app subscribes to a new UnifiedPush topic from its
+            # foreground service, which Android lets it start from the
+            # foreground: it is brought to the screen, then the app back.
+            adb(serial, *NTFY_LAUNCH)
+            service = ""
+            for _ in range(20):
+                time.sleep(1)
+                service = adb(serial, "shell", "dumpsys", "activity", "services", NTFY_PACKAGE, check=False)
+                if "SubscriberService" in service:
+                    break
+            adb(serial, "shell", "am", "start", "-n", ACTIVITY)
+            running = "SubscriberService" in service
+            return f"host: ntfy brought to the screen on phone {role}, its subscriber service {'running' if running else 'NOT running'}; app back on screen"
         raise RuntimeError(f"unknown action {action}")
 
 
