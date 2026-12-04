@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -80,13 +82,16 @@ android {
     }
 }
 
-/// The options of the Firebase project, each from android/firebase.properties
-/// or from the environment variable of the same name; an empty string when
-/// neither has it.
+// The options of the Firebase project, each from android/firebase.properties
+// or from the environment variable of the same name; an empty string when
+// neither has it. (`java` alone is the Java extension of the project here,
+// hence the import of Properties at the top.)
 fun firebaseOptions(): Map<String, String> {
     val file = rootProject.file("firebase.properties")
-    val properties = java.util.Properties()
-    if (file.exists()) file.inputStream().use { properties.load(it) }
+    val properties = Properties()
+    if (file.exists()) {
+        file.inputStream().use { stream -> properties.load(stream) }
+    }
     return listOf(
         "HC_FIREBASE_PROJECT_ID",
         "HC_FIREBASE_APP_ID",
