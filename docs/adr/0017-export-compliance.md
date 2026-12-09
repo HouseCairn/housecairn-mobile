@@ -81,4 +81,15 @@ for data confidentiality, not limited to authentication, and it is not the opera
   as build 274 already does.
 - The declaration describes the cryptography; a change of primitive (not of parameters) means
   a new declaration.
-- `Info.plist` is not changed by this record.
+- `Info.plist` is not changed by this record (see Outcome).
+
+## Outcome
+
+The French declaration of supply was filed and its receipt uploaded as the export compliance
+documentation of the app in App Store Connect. Apple approved it and assigned a code.
+`ITSAppUsesNonExemptEncryption` stays `true` and `ITSEncryptionExportComplianceCode` now holds
+that code in `ios/Runner/Info.plist`, so a TestFlight upload no longer asks for the compliance
+information and is no longer refused as "Invalid Export Compliance Code". The code is not a
+secret: it is in the `Info.plist` of every published build. The
+`.github/scripts/check_testflight_config.py` check, run on every pull request, fails if the key
+is `false`, missing or different.
