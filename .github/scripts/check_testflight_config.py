@@ -9,8 +9,10 @@ Checks:
 - ios/ExportOptions-testflight.plist parses, uploads to App Store Connect with
   automatic signing, and holds no teamID (it is added at run time);
 - ios/Runner/Info.plist takes its build number and version from Flutter, so the
-  number given by the workflow reaches the build, and declares
-  ITSAppUsesNonExemptEncryption (export compliance, see ADR 0009).
+  number given by the workflow reaches the build, and declares the export
+  compliance: ITSAppUsesNonExemptEncryption is true and
+  ITSEncryptionExportComplianceCode is the code App Store Connect assigned to
+  the approved encryption documentation (ADR 0009 and 0017).
 
 Usage: check_testflight_config.py [repository root]   (default: current directory)
 """
@@ -29,6 +31,9 @@ EXPECTED_INFO = {
     "CFBundleVersion": "$(FLUTTER_BUILD_NUMBER)",
     "CFBundleShortVersionString": "$(FLUTTER_BUILD_NAME)",
 }
+# Not a secret: it is in the Info.plist of every published build. Without it each
+# TestFlight upload is refused as "Invalid Export Compliance Code" (ADR 0017).
+EXPORT_COMPLIANCE_CODE = "170eb2c6-6b76-442c-9ee2-fd1d7b2cd66e"
 
 
 def check(root: Path) -> list[str]:
@@ -49,9 +54,15 @@ def check(root: Path) -> list[str]:
     for key, value in EXPECTED_INFO.items():
         if info.get(key) != value:
             errors.append(f"Info.plist: {key} is {info.get(key)!r}, expected {value!r}")
-    # Presence only: the value is the maintainer's decision (true since lot 5a, ADR 0009).
-    if not isinstance(info.get("ITSAppUsesNonExemptEncryption"), bool):
-        errors.append("Info.plist: ITSAppUsesNonExemptEncryption must be declared (true or false)")
+    # The app embeds libsodium (true since lot 5a, ADR 0009) and Apple approved its
+    # encryption documentation: the code must be in the Info.plist (ADR 0017).
+    if info.get("ITSAppUsesNonExemptEncryption") is not True:
+        errors.append("Info.plist: ITSAppUsesNonExemptEncryption must be true")
+    if info.get("ITSEncryptionExportComplianceCode") != EXPORT_COMPLIANCE_CODE:
+        errors.append(
+            "Info.plist: ITSEncryptionExportComplianceCode is "
+            f"{info.get('ITSEncryptionExportComplianceCode')!r}, expected {EXPORT_COMPLIANCE_CODE!r}"
+        )
     return errors
 
 

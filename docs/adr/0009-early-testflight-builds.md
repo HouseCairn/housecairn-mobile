@@ -83,8 +83,8 @@ which embeds libsodium; it was `false` until then, when no data left the phone a
 data was encrypted by the system ([ADR 0002](0002-local-storage-and-migrations.md)). The
 maintainer files the French declaration for the supply of a means of cryptology (ANSSI). Once the
 attestation is received it is uploaded to App Store Connect and `ITSEncryptionExportComplianceCode`
-is added to `Info.plist` in a later change; until then App Store Connect asks for the
-compliance information on each uploaded build
+is added to `Info.plist` (done, [ADR 0017](0017-export-compliance.md)); until then App Store
+Connect asked for the compliance information on each uploaded build
 ([ITSAppUsesNonExemptEncryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption),
 [Provide export compliance information for beta builds](https://developer.apple.com/help/app-store-connect/test-a-beta-version/provide-export-compliance-information-for-beta-builds)).
 
