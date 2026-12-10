@@ -17,6 +17,7 @@ import '../sync/family/family_space.dart';
 import '../sync/family/invitation.dart';
 import '../sync/family/membership.dart';
 import '../sync/family/recovery.dart';
+import '../sync/family/relay_transport.dart' show RelayPaymentRequired;
 import '../sync/family/space_relay.dart';
 import '../sync/server_http.dart';
 
@@ -229,6 +230,8 @@ String familyProblem(AppLocalizations l10n, Object error) => switch (error) {
   ServerHttpException(failure: ServerHttpFailure.unreachable) =>
     l10n.familyRelayUnreachable,
   RelayRefused(code: 'not_found') => l10n.familyNotFound,
+  // The space is not paid (lot 7): the screen of the subscription says more.
+  RelayPaymentRequired() => l10n.familySyncReadOnly,
   RelayRefused() => l10n.familyRelayRefused,
   FormatRejected() => l10n.familyDamaged,
   _ => l10n.familyFailed,

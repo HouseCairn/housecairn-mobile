@@ -2243,7 +2243,7 @@ abstract class AppLocalizations {
   /// Explains the second way (family sync through the relay). The relay cannot read the data.
   ///
   /// In en, this message translates to:
-  /// **'Share your homes with the phones of your family. Everything is encrypted on your phones before it leaves them: our server cannot read it. Needs a subscription.'**
+  /// **'Share your homes with the phones of your family. Everything is encrypted on your phones before it leaves them: our server cannot read it. The hosted relay is paid by a subscription; a relay you run yourself is free.'**
   String get wayFamilyText;
 
   /// Third way to use the app: the person's own Housecairn server, web application or Home Assistant add-on.
@@ -6475,6 +6475,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the distributor'**
   String get pushChooseDistributor;
+
+  /// Title of the screen of the subscription to Family sync, and of its row in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sync subscription'**
+  String get subscriptionTitle;
+
+  /// Row of Settings: the space of the family has no subscription yet, on a relay that asks for one.
+  ///
+  /// In en, this message translates to:
+  /// **'Not subscribed yet.'**
+  String get subscriptionRowNone;
+
+  /// Row of Settings: the space is paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed. Family sync is on.'**
+  String get subscriptionRowActive;
+
+  /// Row of Settings: the space is not paid, nothing is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only: your changes wait on this phone.'**
+  String get subscriptionRowReadOnly;
+
+  /// State of the subscription: paid, until a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed. Family sync is on until {date}.'**
+  String subscriptionStateActive(String date);
+
+  /// State of the subscription: paid, the relay gave no end date.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed. Family sync is on.'**
+  String get subscriptionStateActiveNoDate;
+
+  /// State of the subscription: grace period after a failed payment.
+  ///
+  /// In en, this message translates to:
+  /// **'The store could not take the payment. Family sync goes on for a few days: update the payment method in the store.'**
+  String get subscriptionStateGrace;
+
+  /// State of the subscription: ended.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription ended. Family sync is read only.'**
+  String get subscriptionStateExpired;
+
+  /// State of the subscription: refunded by the store.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription was refunded. Family sync is read only.'**
+  String get subscriptionStateRefunded;
+
+  /// State of the subscription: a space that was never paid for, on a relay that asks for payment.
+  ///
+  /// In en, this message translates to:
+  /// **'This family space is not subscribed to Family sync yet. It is read only.'**
+  String get subscriptionStateNone;
+
+  /// Banner above the navigation bar: the space is not paid, never was.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only: this family space is not subscribed yet. Your changes stay on this phone and go once it is.'**
+  String get subscriptionBannerNone;
+
+  /// Banner above the navigation bar: the subscription ended or was refunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only: the Family sync subscription ended. Your changes stay on this phone and go once it is renewed.'**
+  String get subscriptionBannerEnded;
+
+  /// Warning, in the banner and on the screen of the subscription, of the day the relay deletes the space; says that the phones keep their data.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay deletes the family space in {days, plural, =0{less than a day} =1{1 day} other{{days} days}}. The data on your phones is never deleted.'**
+  String subscriptionDeleteIn(int days);
+
+  /// Reassurance on the screen of the subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'The data on your phones is never deleted, whatever happens to the subscription.'**
+  String get subscriptionLocalDataKept;
+
+  /// Introduction of the screen of the subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sync keeps the phones of your family up to date through the Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.'**
+  String get subscriptionIntro;
+
+  /// Screen of the subscription on a relay that asks for none.
+  ///
+  /// In en, this message translates to:
+  /// **'This relay asks for no subscription.'**
+  String get subscriptionNotAsked;
+
+  /// Screen of the subscription in the build without Google Play (F-Droid style).
+  ///
+  /// In en, this message translates to:
+  /// **'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a Housecairn server.'**
+  String get subscriptionNoStore;
+
+  /// Screen of the subscription when the store does not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'The store is not available on this phone right now.'**
+  String get subscriptionStoreUnavailable;
+
+  /// Screen of the subscription when the store lists no product.
+  ///
+  /// In en, this message translates to:
+  /// **'The store offers no subscription right now.'**
+  String get subscriptionNoOffers;
+
+  /// Screen of the subscription while the offers load.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the offers of the store…'**
+  String get subscriptionLoading;
+
+  /// One offer: the price the store gives and the length of a period.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per {period}'**
+  String subscriptionPer(String price, String period);
+
+  /// One offer: the free trial the store gives this person, with its length.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes a free trial of {length}.'**
+  String subscriptionTrial(String length);
+
+  /// A day, or several, after "per": "per day", "per 3 days".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{{count} days}}'**
+  String periodUnitDay(int count);
+
+  /// A week, or several, after "per".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{week} other{{count} weeks}}'**
+  String periodUnitWeek(int count);
+
+  /// A month, or several, after "per".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{month} other{{count} months}}'**
+  String periodUnitMonth(int count);
+
+  /// A year, or several, after "per".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{year} other{{count} years}}'**
+  String periodUnitYear(int count);
+
+  /// A length of days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String periodLengthDay(int count);
+
+  /// A length of weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String periodLengthWeek(int count);
+
+  /// A length of months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String periodLengthMonth(int count);
+
+  /// A length of years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String periodLengthYear(int count);
+
+  /// Button: buy this offer in the store.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get subscriptionBuy;
+
+  /// Spoken label of the subscribe button of an offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe, {offer}'**
+  String subscriptionBuyLabel(String offer);
+
+  /// Button: ask the store for the purchases of this account again.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get subscriptionRestore;
+
+  /// Help under the restore button.
+  ///
+  /// In en, this message translates to:
+  /// **'Already subscribed with this store account, on another phone or after a reinstall? Restore the purchase: it is attached to this family space again.'**
+  String get subscriptionRestoreHelp;
+
+  /// Button: opens the page of the store where the subscription is managed or cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage the subscription in the store'**
+  String get subscriptionManage;
+
+  /// Result of a purchase the relay accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Family sync is on for this family space.'**
+  String get subscriptionMessageSubscribed;
+
+  /// Result of a purchase the store holds (approval, slow payment).
+  ///
+  /// In en, this message translates to:
+  /// **'The store is still confirming the purchase. Family sync turns on once it does.'**
+  String get subscriptionMessagePending;
+
+  /// Result of a purchase the person cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cancelled.'**
+  String get subscriptionMessageCanceled;
+
+  /// Result of a restore that found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase to restore on this store account.'**
+  String get subscriptionMessageNothingToRestore;
+
+  /// Result when the relay answers 409: the purchase belongs to another space.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase is already attached to another family space, so it cannot pay for this one. Nothing is broken: this space stays as it was.'**
+  String get subscriptionMessageConflict;
+
+  /// Result when the relay answers 400: the proof of purchase is not valid.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay did not accept this purchase. Try again later, or contact the person who runs the relay.'**
+  String get subscriptionMessageRejected;
+
+  /// Result when the relay did not answer: the purchase waits.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay cannot be reached. The store keeps the purchase, and it is sent again when the app opens.'**
+  String get subscriptionMessageOffline;
+
+  /// Result of a purchase that failed at the store.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase did not go through.'**
+  String get subscriptionMessageFailed;
+
+  /// Result when the phone is in no family space yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Start or join a family first: the subscription pays for the space of your family.'**
+  String get subscriptionMessageNeedsFamily;
+
+  /// Title of the notification of the end of a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sync'**
+  String get subscriptionNoticeTitle;
+
+  /// Notification seven days before the deletion of the space.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay deletes your family space in 7 days unless the subscription is renewed. The data on your phones stays.'**
+  String get subscriptionNoticeSevenDays;
+
+  /// Notification one day before the deletion of the space.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay deletes your family space tomorrow unless the subscription is renewed. The data on your phones stays.'**
+  String get subscriptionNoticeOneDay;
+
+  /// State of the sync when the relay refuses what the phone sends for lack of a subscription (402).
+  ///
+  /// In en, this message translates to:
+  /// **'Read only: the family space is not subscribed. Your changes wait on this phone.'**
+  String get familySyncReadOnly;
 }
 
 class _AppLocalizationsDelegate

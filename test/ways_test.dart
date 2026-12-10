@@ -17,6 +17,7 @@ import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/ui/family_setup.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/ui/server_screens.dart';
+import 'package:housecairn_mobile/ui/family_setup.dart' show RelayAddressScreen;
 import 'package:housecairn_mobile/ui/ways.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,7 +89,7 @@ Future<void> openMore(WidgetTester tester, String more) async {
 void main() {
   for (final MapEntry(key: locale, value: w) in _words.entries) {
     group('first start ($locale)', () {
-      testWidgets('shows the three ways, Alone selected, the others disabled', (
+      testWidgets('shows the three ways, Alone selected, all three available', (
         tester,
       ) async {
         // Tall, so that the three cards are built together.
@@ -109,31 +110,37 @@ void main() {
         final cards = tester.widgetList<WayCard>(find.byType(WayCard)).toList();
         expect(cards.map((c) => c.way), SyncMode.values);
         expect(cards.map((c) => c.selected), [true, false, false]);
-        // My Housecairn server is available from lot 4b.
-        expect(cards.map((c) => c.onTap != null), [true, false, true]);
-        expect(find.text(w.later), findsOneWidget);
+        // My Housecairn server is available from lot 4b, Family sync from
+        // lot 7: none says "Coming later" any more.
+        expect(cards.map((c) => c.onTap != null), [true, true, true]);
+        expect(find.text(w.later), findsNothing);
       });
 
-      testWidgets('a tap on a way that is coming later opens nothing', (
-        tester,
-      ) async {
+      testWidgets('Family sync is chosen, and Continue makes the first home '
+          'then asks the address of the relay; nothing of the family is '
+          'stored before one is started, joined or recovered', (tester) async {
         // Tall, so that the three cards are built together.
         await onPhone(tester, height: 1600);
         final state = await pumpApp(tester, locale: locale, firstStart: true);
-        for (final way in ['relay']) {
-          await tester.ensureVisible(find.byKey(Key('way-$way')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.byKey(Key('way-$way')));
-          await tester.pumpAndSettle();
-          expect(find.text(w.title), findsOneWidget);
-          expect(find.byType(WaysScreen), findsOneWidget);
-        }
-        expect(find.byType(Dialog), findsNothing);
-        expect(find.byType(AlertDialog), findsNothing);
-        expect(find.byType(NavigationBar), findsNothing);
-        expect(await state.repository.storedSyncMode(), isNull);
-        expect(state.homes, isEmpty);
-        expect(state.firstStart, isTrue);
+        await tester.ensureVisible(find.byKey(const Key('way-relay')));
+        await tester.tap(find.byKey(const Key('way-relay')));
+        await tester.pumpAndSettle();
+        final cards = tester.widgetList<WayCard>(find.byType(WayCard)).toList();
+        expect(cards.map((c) => c.selected), [false, true, false]);
+        await tester.tap(find.byKey(const Key('ways-continue')));
+        await tester.pumpAndSettle();
+        expect(find.byType(RelayAddressScreen), findsOneWidget);
+        expect(find.byKey(const Key('relay-address')), findsOneWidget);
+        // The first home is there; the way is still "alone" until a family
+        // is entered, and going back leaves the phone as it is.
+        expect(state.homes, hasLength(1));
+        expect(await state.repository.storedSyncMode(), SyncMode.alone);
+        Navigator.of(tester.element(find.byType(RelayAddressScreen))).pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(RelayAddressScreen), findsNothing);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(await state.repository.storedSyncMode(), SyncMode.alone);
+        expect(state.firstStart, isFalse);
       });
 
       testWidgets('My Housecairn server is chosen, and Continue asks the '
@@ -443,10 +450,7 @@ void main() {
         await repository.setSyncMode(SyncMode.relay);
         expect(await repository.storedSyncMode(), SyncMode.relay);
         expect(SyncMode.values.where(wayAvailable), SyncMode.values);
-        expect(SyncMode.values.where(wayAtFirstStart), [
-          SyncMode.alone,
-          SyncMode.server,
-        ]);
+        expect(SyncMode.values.where(wayAtFirstStart), SyncMode.values);
         expect(SyncMode.parse('mesh'), isNull, reason: 'unknown value');
       },
     );

@@ -14,7 +14,8 @@ import '../server_transport.dart' show ServerTransport;
 import '../transport.dart';
 import 'blob_keys.dart';
 import 'family_space.dart';
-import 'relay_transport.dart' show RelayRateLimited, RelaySnapshotNeeded;
+import 'relay_transport.dart'
+    show RelayPaymentRequired, RelayRateLimited, RelaySnapshotNeeded;
 import 'sending_store.dart';
 import 'space_relay.dart';
 
@@ -79,6 +80,7 @@ class SealedRelayTransport implements SyncTransport {
   @override
   Future<PushResult> push(List<SyncOperation> operations) async {
     await _check();
+    paymentRequired = false;
     // The writer and its schema are in the signed header, not in each
     // operation (section 2.3).
     final schema = operations.isEmpty
@@ -97,9 +99,23 @@ class SealedRelayTransport implements SyncTransport {
     // Without the key of the current epoch nothing can be sealed: the
     // operations wait in op_log, and the round goes on with the pull.
     if (waitingForKey) return const PushResult(held: true);
-    await _sendAll(ops, schema);
+    try {
+      await _sendAll(ops, schema);
+    } on RelayPaymentRequired {
+      // The space is not paid (docs/protocol.md section 3.5, lot 7): the
+      // relay refuses what this phone sends and still gives what it holds.
+      // Nothing is lost and nothing is set aside: the operations stay in
+      // op_log, their sealed batches in [sending], and the round goes on
+      // with the pull. They go, the same bytes, once the space is paid.
+      paymentRequired = true;
+      return const PushResult(held: true);
+    }
     return const PushResult();
   }
+
+  /// Whether the relay answered `402` to what this phone sent in the last
+  /// push or file upload: the space is read only for it. Reset by each push.
+  bool paymentRequired = false;
 
   /// Whether the last push or pull stopped for lack of an epoch key that an
   /// admin phone has not sealed for this one yet (docs/protocol.md section
@@ -176,8 +192,10 @@ class SealedRelayTransport implements SyncTransport {
       } on RelayRefused catch (e) {
         // Refused for good (another epoch now, a conflict): sealed again
         // next round, under the next numbers. Busy or out of reach: the
-        // same bytes again.
-        if (e is! RelayRateLimited && e.code != 'unavailable') {
+        // same bytes again; so is a space not paid yet (`402`).
+        if (e is! RelayRateLimited &&
+            e is! RelayPaymentRequired &&
+            e.code != 'unavailable') {
           await _keep(const [], const []);
         }
         rethrow;
@@ -478,7 +496,14 @@ class SealedRelayTransport implements SyncTransport {
       // It goes up as it is, and the photo stays `waiting` for the next
       // round (`FileSyncer.upload`); a `failed` photo is not tried again
       // without a gesture of the person.
-      if (e is RelayRateLimited || e.code == 'unavailable') rethrow;
+      // A space not paid (`402`) is the same: the photo waits, and goes
+      // once the space is paid.
+      if (e is RelayRateLimited ||
+          e is RelayPaymentRequired ||
+          e.code == 'unavailable') {
+        if (e is RelayPaymentRequired) paymentRequired = true;
+        rethrow;
+      }
       throw switch (e.code) {
         'too_large' => const FileRefused('quota_exceeded'),
         'conflict' => const FileRefused('file_conflict'),

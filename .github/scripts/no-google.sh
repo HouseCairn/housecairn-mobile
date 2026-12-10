@@ -8,16 +8,19 @@
 # (the Gradle wrapper is there then). Three proofs, each failing the run:
 #
 # 1. the resolved runtime dependencies of `fossRelease` name no artifact of
-#    `com.google.firebase` nor `com.google.android.gms`;
+#    `com.google.firebase`, `com.google.android.gms` nor Google Play Billing
+#    (`com.android.billingclient`, which the subscription of
+#    docs/adr/0006-subscription.md brings to `play` only);
 # 2. the dex files of the foss APK name no class of those packages
-#    (`Lcom/google/firebase/`, `Lcom/google/android/gms/`, as type
-#    descriptors are written in a dex file);
+#    (`Lcom/google/firebase/`, `Lcom/google/android/gms/`,
+#    `Lcom/android/billingclient/`, as type descriptors are written in a dex
+#    file);
 # 3. no file of the foss APK is one those libraries leave (their
 #    `*.properties`/`*.version` files under META-INF or the root, the
 #    `google-services` values).
 #
-# The same searches on the play APK and its dependencies must find Firebase:
-# a search that finds nothing anywhere proves nothing.
+# The same searches on the play APK and its dependencies must find Firebase
+# and Play Billing: a search that finds nothing anywhere proves nothing.
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
@@ -30,9 +33,9 @@ work=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/no-google.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 
-DEPS='com\.google\.(firebase|android\.gms)'
+DEPS='com\.google\.(firebase|android\.gms)|com\.android\.billingclient'
 # A class of those packages as a dex file writes it: Lcom/google/firebase/...;
-DEX='Lcom/google/(firebase|android/gms)/[A-Za-z0-9_/$]*'
+DEX='Lcom/(google/(firebase|android/gms)|android/billingclient)/[A-Za-z0-9_/$]*'
 FILES='(firebase|play-services|play_services|google-services|com\.google\.android\.gms)'
 
 fail() {
@@ -58,6 +61,7 @@ if [ "$foss_deps" -ne 0 ]; then
 fi
 [ "$play_deps" -gt 0 ] || fail "the search found no Firebase in the play dependencies"
 grep -E 'firebase-messaging' "$work/play-deps.txt" | head -n 3
+grep -q 'com\.android\.billingclient' "$work/play-deps.txt" || fail "the search found no Play Billing in the play dependencies"
 
 # 2. Dex files, 3. files of the APK.
 count() {
@@ -83,10 +87,11 @@ if [ "$foss_files" -ne 0 ]; then
   fail "the foss APK holds files of Firebase or Play services"
 fi
 [ "$play_dex" -gt 0 ] || fail "the search found no Firebase class in the play dex files"
+grep -a -q 'Lcom/android/billingclient/' "$work"/play/classes*.dex || fail "the search found no Play Billing class in the play dex files"
 
 {
-  echo "- dependencies (fossReleaseRuntimeClasspath): 0 lines of \`com.google.firebase\` or \`com.google.android.gms\` (play: $play_deps)"
-  echo "- dex files of the foss APK: 0 classes of \`Lcom/google/firebase/\` or \`Lcom/google/android/gms/\` (play: $play_dex)"
+  echo "- dependencies (fossReleaseRuntimeClasspath): 0 lines of \`com.google.firebase\`, \`com.google.android.gms\` or \`com.android.billingclient\` (play: $play_deps)"
+  echo "- dex files of the foss APK: 0 classes of \`Lcom/google/firebase/\`, \`Lcom/google/android/gms/\` or \`Lcom/android/billingclient/\` (play: $play_dex)"
   echo "- files of the foss APK: 0 of Firebase or Play services (play: $play_files)"
 } >>"$summary"
 echo "PASS: the foss APK holds no code of Google (play: $play_deps dependency lines, $play_dex classes, $play_files files)"

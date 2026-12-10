@@ -1,7 +1,8 @@
 # 0006. Subscription: purchases checked by the relay, minimal data, no link to content
 
-- Status: proposed
-- Date: 2026-11-14
+- Status: accepted. The price, the free trial and the end of a subscription are the maintainer's
+  decisions of 2026-12-07 and 2026-12-09; amended by 0008
+- Date: 2026-11-14, accepted with lot 7
 
 ## Context
 
@@ -41,13 +42,51 @@ amount. The app sets neither `appAccountToken` (Apple) nor `obfuscatedAccountId`
 the stores never learn the space id. The one link that exists, transaction to space, is held by
 the relay only, as a hash. Unlinkable tokens (blind signatures) would remove it too; not in v1.
 
-**End of a subscription** (proposal, **not decided**: see the open questions of the
-[plan](../plan.md#open-questions)): the space stays readable 30 days (phones can download, not
-upload), then the relay deletes it, after a notice in the app at 7 days and at 1 day. Local data
-on the phones is never touched, whatever is decided.
+**Products** (created by the maintainer in the stores, written as they are in the code):
 
-**Self-hosted relay**: no entitlement check; the app lets the person type a relay address in
-Settings at no cost, and the hosted relay is the default.
+| Store | Group or product | Plans |
+| --- | --- | --- |
+| Apple | subscription group "Family sync" | `app.housecairn.mobile.familysync.monthly`, `app.housecairn.mobile.familysync.yearly` |
+| Google Play | subscription `familysync` | base plans `monthly` and `yearly` |
+
+**Price and trial** (decided by the maintainer, 2026-12-07): 0.99 € a month or 9.99 € a year, and
+a free trial of 14 days, which is the introductory offer of the stores. These figures live in the
+stores and in these documents, never in the code of the app: the app shows the price, the
+period and the trial **as the store returns them** (in the currency and the language of the
+person), and the relay knows none of them. A change of price is made in the stores, with no
+release of the app.
+
+**End of a subscription** (decided by the maintainer, 2026-12-09). When a subscription ends
+(expiry, or a refund), the space stays **readable for 30 days**: the phones can download, they
+cannot upload (`402`, see below). The app tells the person, in a banner that stays on screen and
+in a local notification, **at 7 days and at 1 day before the deletion**; then the relay deletes
+the space. A space that never was paid for, on a relay that asks for payment, has the same 30
+days from its creation, which is the time to subscribe. **The data on the phones is never
+touched, whatever the state of the subscription**: the app says so in the banner and on the
+screen of the subscription, and what a phone could not send waits in its queue and goes once the
+space is paid again.
+
+**In the app** (lot 7):
+
+- The relay decides. After a purchase or a restore the phone sends the proof (Apple: the signed
+  transaction; Google: the purchase token with the product) to
+  `POST /v1/spaces/{s}/entitlement`, and shows the state the relay answers. A transaction is
+  finished at the store **only after the relay's `200`**; until then the store gives it again at
+  each opening, which is how a purchase the relay did not confirm is taken up again. Restoring
+  sends the same proof again: the relay answers `200` for the same space (idempotent). A
+  purchase attached to another space is answered `409`: the app says so and changes nothing.
+- The head of the space (`entitlement` of `GET …/head`) is read at each round of the sync.
+  `required` false: no screen of purchase and no banner. `active` and `grace`: nothing to tell.
+  `expired`, `refunded` or `none`: the banner "read only". A `402` on what the phone sends is not
+  an error of the sync: the queue is kept as it is (batches, photos), reading goes on.
+- The `foss` Android build has **no store**: no Play Billing is in it (the CI proves it from the
+  APK), and a family there uses a relay it hosts itself, or a Housecairn server. The `play`
+  build and iOS buy through `in_app_purchase`.
+
+**Self-hosted relay**: no entitlement check (`RELAY_REQUIRE_ENTITLEMENT=false`, the relay's
+default); the app lets the person type a relay address in Settings at no cost. The hosted
+relay is the default: its address is a build setting of the maintainer (`HC_HOSTED_RELAY`), not
+written in the code.
 
 ## Consequences
 
@@ -55,8 +94,24 @@ Settings at no cost, and the hosted relay is the default.
   hosted relay only; they are not in either repository.
 - Restoring a purchase on a new phone re-sends the transaction; the relay recognises the hash
   and attaches the same space.
-- Whether pointing a free app at a self-hosted relay meets the App Store rules on unlocking
-  features is not verified; it is checked before lot 7.
-- Price, trial and the end of a subscription are open questions of the maintainer
-  ([plan](../plan.md#open-questions)); no price is set in these documents.
-- The products are created by the maintainer before lot 7 ([plan](../plan.md)).
+- The products are created by the maintainer in App Store Connect and Google Play Console
+  ([plan](../plan.md#lot-7-subscription)); the app buys nothing until they exist.
+- **Pointing a free app at a self-hosted relay and the App Store rules** (checked on 2026-12-10
+  against the App Review Guidelines, last updated 2026-10-16). Rule 3.1.1: "If you want to unlock
+  features or functionality within your app, (by way of example: subscriptions, in-game
+  currencies, game levels, access to premium content, or unlocking a full version), you must use
+  in-app purchase. Apps may not use their own mechanisms to unlock content or functionality, such
+  as license keys, augmented reality markers, QR codes, cryptocurrencies and cryptocurrency
+  wallets, etc." What the app sells on the hosted relay is sold by in-app purchase, as the rule
+  asks, with a restore (3.1.1) and the subscription conditions of 3.1.2 (ongoing value, at least
+  seven days, every device of the person). The self-hosted relay unlocks nothing: the app holds no
+  licence key, no code and no switch that a payment turns on, and the person pays nobody
+  through the app; the address field is a setting of a client, as for any app that talks to a
+  server its owner runs. The text of 3.1.1 therefore does not forbid it, and the app has no
+  purchase outside the in-app purchase and no call to action for one (3.1.3 and 3.1.1(a): the
+  "manage the subscription" link goes to the page of the store itself). **Not settled by the
+  text alone**: a reviewer may still read the address field as a way around the in-app purchase.
+  The App Review notes say it plainly, with a relay to test; it is confirmed by the first review
+  (TestFlight external beta, lot 8). Rule 3.1.2(c) also asks the subscription screen to describe
+  what the person gets for the price, and the Apple developer licence asks for links to the
+  terms of use and the privacy policy on that screen: the links come with the policy of lot 8.

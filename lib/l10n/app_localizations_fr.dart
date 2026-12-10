@@ -1287,7 +1287,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wayFamilyText =>
-      'Partagez vos logements avec les téléphones de votre famille. Tout est chiffré sur vos téléphones avant d\'en sortir : notre serveur ne peut pas le lire. Nécessite un abonnement.';
+      'Partagez vos logements avec les téléphones de votre famille. Tout est chiffré sur vos téléphones avant d\'en sortir : notre serveur ne peut pas le lire. Le relais hébergé se paie par abonnement ; un relais que vous hébergez vous-même est gratuit.';
 
   @override
   String get wayServerTitle => 'Mon serveur Housecairn';
@@ -3981,4 +3981,254 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pushChooseDistributor => 'Choisir le distributeur';
+
+  @override
+  String get subscriptionTitle => 'Abonnement à la synchronisation en famille';
+
+  @override
+  String get subscriptionRowNone => 'Pas encore abonné.';
+
+  @override
+  String get subscriptionRowActive =>
+      'Abonné. La synchronisation en famille est active.';
+
+  @override
+  String get subscriptionRowReadOnly =>
+      'Lecture seule : vos modifications attendent sur ce téléphone.';
+
+  @override
+  String subscriptionStateActive(String date) {
+    return 'Abonné. La synchronisation en famille est active jusqu’au $date.';
+  }
+
+  @override
+  String get subscriptionStateActiveNoDate =>
+      'Abonné. La synchronisation en famille est active.';
+
+  @override
+  String get subscriptionStateGrace =>
+      'Le magasin n’a pas pu prélever le paiement. La synchronisation en famille continue quelques jours : mettez à jour le moyen de paiement dans le magasin.';
+
+  @override
+  String get subscriptionStateExpired =>
+      'L’abonnement est terminé. La synchronisation en famille est en lecture seule.';
+
+  @override
+  String get subscriptionStateRefunded =>
+      'L’abonnement a été remboursé. La synchronisation en famille est en lecture seule.';
+
+  @override
+  String get subscriptionStateNone =>
+      'Cet espace familial n’est pas encore abonné à la synchronisation en famille. Il est en lecture seule.';
+
+  @override
+  String get subscriptionBannerNone =>
+      'Lecture seule : cet espace familial n’est pas encore abonné. Vos modifications restent sur ce téléphone et partent dès qu’il l’est.';
+
+  @override
+  String get subscriptionBannerEnded =>
+      'Lecture seule : l’abonnement à la synchronisation en famille est terminé. Vos modifications restent sur ce téléphone et partent dès qu’il est renouvelé.';
+
+  @override
+  String subscriptionDeleteIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+      zero: 'moins d’un jour',
+    );
+    return 'Le relais supprime l’espace familial dans $_temp0. Les données de vos téléphones ne sont jamais supprimées.';
+  }
+
+  @override
+  String get subscriptionLocalDataKept =>
+      'Les données de vos téléphones ne sont jamais supprimées, quoi qu’il arrive à l’abonnement.';
+
+  @override
+  String get subscriptionIntro =>
+      'La synchronisation en famille garde à jour les téléphones de votre famille par le relais Housecairn. Tout est chiffré sur vos téléphones avant de les quitter : le relais ne peut pas le lire. Un relais que vous hébergez vous-même ne demande aucun abonnement.';
+
+  @override
+  String get subscriptionNotAsked => 'Ce relais ne demande aucun abonnement.';
+
+  @override
+  String get subscriptionNoStore =>
+      'Cette version de l’application n’a pas de magasin pour acheter. La synchronisation en famille y fonctionne avec un relais que vous hébergez vous-même, ou avec un serveur Housecairn.';
+
+  @override
+  String get subscriptionStoreUnavailable =>
+      'Le magasin n’est pas disponible sur ce téléphone pour le moment.';
+
+  @override
+  String get subscriptionNoOffers =>
+      'Le magasin ne propose aucun abonnement pour le moment.';
+
+  @override
+  String get subscriptionLoading => 'Lecture des offres du magasin…';
+
+  @override
+  String subscriptionPer(String price, String period) {
+    return '$price par $period';
+  }
+
+  @override
+  String subscriptionTrial(String length) {
+    return 'Comprend un essai gratuit de $length.';
+  }
+
+  @override
+  String periodUnitDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: 'jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodUnitWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semaines',
+      one: 'semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodUnitMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mois',
+      one: 'mois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodUnitYear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ans',
+      one: 'an',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semaines',
+      one: '1 semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mois',
+      one: '1 mois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthYear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ans',
+      one: '1 an',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subscriptionBuy => 'S’abonner';
+
+  @override
+  String subscriptionBuyLabel(String offer) {
+    return 'S’abonner, $offer';
+  }
+
+  @override
+  String get subscriptionRestore => 'Restaurer les achats';
+
+  @override
+  String get subscriptionRestoreHelp =>
+      'Déjà abonné avec ce compte du magasin, sur un autre téléphone ou après une réinstallation ? Restaurez l’achat : il est rattaché de nouveau à cet espace familial.';
+
+  @override
+  String get subscriptionManage => 'Gérer l’abonnement dans le magasin';
+
+  @override
+  String get subscriptionMessageSubscribed =>
+      'Merci. La synchronisation en famille est active pour cet espace familial.';
+
+  @override
+  String get subscriptionMessagePending =>
+      'Le magasin confirme encore l’achat. La synchronisation en famille s’active dès qu’il l’a fait.';
+
+  @override
+  String get subscriptionMessageCanceled => 'Achat annulé.';
+
+  @override
+  String get subscriptionMessageNothingToRestore =>
+      'Aucun achat à restaurer sur ce compte du magasin.';
+
+  @override
+  String get subscriptionMessageConflict =>
+      'Cet achat est déjà rattaché à un autre espace familial : il ne peut pas payer celui-ci. Rien n’est cassé : cet espace reste tel qu’il était.';
+
+  @override
+  String get subscriptionMessageRejected =>
+      'Le relais n’a pas accepté cet achat. Réessayez plus tard, ou contactez la personne qui gère le relais.';
+
+  @override
+  String get subscriptionMessageOffline =>
+      'Le relais est injoignable. Le magasin garde l’achat, et il est renvoyé à l’ouverture de l’application.';
+
+  @override
+  String get subscriptionMessageFailed => 'L’achat n’a pas abouti.';
+
+  @override
+  String get subscriptionMessageNeedsFamily =>
+      'Créez ou rejoignez d’abord une famille : l’abonnement paie l’espace de votre famille.';
+
+  @override
+  String get subscriptionNoticeTitle => 'Synchronisation en famille';
+
+  @override
+  String get subscriptionNoticeSevenDays =>
+      'Le relais supprime votre espace familial dans 7 jours si l’abonnement n’est pas renouvelé. Les données de vos téléphones restent.';
+
+  @override
+  String get subscriptionNoticeOneDay =>
+      'Le relais supprime votre espace familial demain si l’abonnement n’est pas renouvelé. Les données de vos téléphones restent.';
+
+  @override
+  String get familySyncReadOnly =>
+      'Lecture seule : l’espace familial n’est pas abonné. Vos modifications attendent sur ce téléphone.';
 }

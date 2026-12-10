@@ -744,6 +744,27 @@ before it forgets its keys. A wake-up starts one round of the sync and nothing e
 When `entitlement_required` is true and the space has no active entitlement, uploads answer
 402; downloads stay open 30 days after expiry, then the space is deleted.
 
+**Entitlement** (lot 7, [ADR 0006](adr/0006-subscription.md)). `entitlement` of
+`GET /v1/spaces/{s}/head` is `{"required": bool, "state": "active" | "grace" | "expired" |
+"refunded" | "none", "expires": iso | null, "delete_after": iso | null}`, dates in ISO 8601 UTC.
+`delete_after` is the end of the read-only period, 30 days after the expiry or the refund (30
+days after the creation for a space never paid for, on a relay that asks for payment), and `null`
+while the state is `active` or `grace` or when `required` is false. A relay that asks for no
+payment (`required` false, the default of a self-hosted one) makes no call to a store, says
+`none`, answers no `402` and deletes nothing. `POST /v1/spaces/{s}/entitlement` takes
+`{"store": "apple", "jws"}` (the `signedTransactionInfo` of StoreKit 2) or `{"store": "google",
+"product": "familysync", "token"}`, and answers `200 {"state", "expires"}` with `state` one of
+`active`, `grace`, `expired`, `refunded`; `400 bad_request` for a purchase that is not valid
+(signature, bundle `app.housecairn.mobile`, environment, unknown product); `409 conflict` when the
+same transaction (same hash) is already attached to **another** space; the same transaction again
+for the same space answers `200` (a restore is idempotent). The phone finishes the transaction at
+the store only after that `200`. The phone sets neither `appAccountToken` nor
+`obfuscatedAccountId`: the stores never learn the space.
+
+What a phone does with a `402`: the batches, files and snapshots it could not send stay in its
+queue, unchanged, and go once the space is paid; it goes on reading (`GET` routes stay open).
+A `402` is not an error of the sync, and nothing the phone holds is deleted.
+
 ### 3.6 Errors and limits
 
 Errors: `{"error": code, "detail": text}`, with `limit` and `retry_after` when they apply.

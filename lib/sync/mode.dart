@@ -27,7 +27,7 @@ enum SyncMode {
 /// is put in use.
 bool wayAvailable(SyncMode way) => true;
 
-/// The ways the first-start screen offers: family sync stays shown,
-/// disabled, with "Coming later" until the subscription of lot 7 turns the
-/// choice on (docs/plan.md, lot 7); Settings offers it from lot 6e3.
-bool wayAtFirstStart(SyncMode way) => way != SyncMode.relay;
+/// The ways the first-start screen offers: all three since lot 7, which
+/// turned Family sync on with its subscription (docs/adr/0006-subscription.md);
+/// Settings offers it from lot 6e3.
+bool wayAtFirstStart(SyncMode way) => true;

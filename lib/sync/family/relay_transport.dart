@@ -11,6 +11,7 @@ import '../crypto/wire.dart';
 import '../server_address.dart';
 import '../server_http.dart';
 import '../push/push_wake.dart';
+import 'entitlement.dart';
 import 'membership.dart';
 import 'relay_http_rule.dart';
 import 'space_relay.dart';
@@ -43,7 +44,7 @@ export 'space_relay.dart' show RelayBlob, RelayHead;
 /// Made by the app through `HttpRelayClients` (`family_link.dart`, lot
 /// 6e3): one per relay and identity, for the screens of the family and the
 /// foreground sync. The background sync comes with lot 6e4.
-class RelayTransport implements SpaceRelay, PushRelay {
+class RelayTransport implements SpaceRelay, PushRelay, EntitlementRelay {
   RelayTransport(
     this.crypto,
     this.http,
@@ -506,6 +507,26 @@ class RelayTransport implements SpaceRelay, PushRelay {
   @override
   Future<void> clearPush(Uint8List space) => clearPushToken(space);
 
+  // --- Entitlement (3.5) ----------------------------------------------------
+
+  /// `POST /v1/spaces/{s}/entitlement`: the proof of a purchase of the store,
+  /// to attach to [space]. The relay checks it with the store; the app never
+  /// decides by itself that a space is paid. `400` is `bad_request`, `409`
+  /// (a purchase attached to another space) is `conflict`.
+  @override
+  Future<EntitlementAnswer> sendEntitlement(
+    Uint8List space,
+    EntitlementProof proof,
+  ) async {
+    final reply = await _space(
+      'POST',
+      space,
+      '/entitlement',
+      json: proof.toJson(),
+    );
+    return EntitlementAnswer.fromJson(_json(reply));
+  }
+
   // --- Requests -------------------------------------------------------------
 
   Future<ServerReply> _space(
@@ -697,9 +718,10 @@ class RelaySnapshotNeeded extends RelayRefused {
   String toString() => 'RelaySnapshotNeeded';
 }
 
-/// `402`: the relay asks for an entitlement (docs/protocol.md section 3.5).
-/// Read only; what the app does with it comes with the lot of the
-/// subscription.
+/// `402`: the relay asks for an entitlement (docs/protocol.md section 3.5):
+/// what this phone sends is refused, what it reads is not. Not an error of
+/// the sync: the changes stay in the queue and go once the space is paid
+/// (lot 7, `FamilySync`).
 class RelayPaymentRequired extends RelayRefused {
   const RelayPaymentRequired() : super('payment_required');
 

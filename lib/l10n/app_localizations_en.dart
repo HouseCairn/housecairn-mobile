@@ -1276,7 +1276,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wayFamilyText =>
-      'Share your homes with the phones of your family. Everything is encrypted on your phones before it leaves them: our server cannot read it. Needs a subscription.';
+      'Share your homes with the phones of your family. Everything is encrypted on your phones before it leaves them: our server cannot read it. The hosted relay is paid by a subscription; a relay you run yourself is free.';
 
   @override
   String get wayServerTitle => 'My Housecairn server';
@@ -3950,4 +3950,252 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushChooseDistributor => 'Choose the distributor';
+
+  @override
+  String get subscriptionTitle => 'Family sync subscription';
+
+  @override
+  String get subscriptionRowNone => 'Not subscribed yet.';
+
+  @override
+  String get subscriptionRowActive => 'Subscribed. Family sync is on.';
+
+  @override
+  String get subscriptionRowReadOnly =>
+      'Read only: your changes wait on this phone.';
+
+  @override
+  String subscriptionStateActive(String date) {
+    return 'Subscribed. Family sync is on until $date.';
+  }
+
+  @override
+  String get subscriptionStateActiveNoDate => 'Subscribed. Family sync is on.';
+
+  @override
+  String get subscriptionStateGrace =>
+      'The store could not take the payment. Family sync goes on for a few days: update the payment method in the store.';
+
+  @override
+  String get subscriptionStateExpired =>
+      'The subscription ended. Family sync is read only.';
+
+  @override
+  String get subscriptionStateRefunded =>
+      'The subscription was refunded. Family sync is read only.';
+
+  @override
+  String get subscriptionStateNone =>
+      'This family space is not subscribed to Family sync yet. It is read only.';
+
+  @override
+  String get subscriptionBannerNone =>
+      'Read only: this family space is not subscribed yet. Your changes stay on this phone and go once it is.';
+
+  @override
+  String get subscriptionBannerEnded =>
+      'Read only: the Family sync subscription ended. Your changes stay on this phone and go once it is renewed.';
+
+  @override
+  String subscriptionDeleteIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: 'less than a day',
+    );
+    return 'The relay deletes the family space in $_temp0. The data on your phones is never deleted.';
+  }
+
+  @override
+  String get subscriptionLocalDataKept =>
+      'The data on your phones is never deleted, whatever happens to the subscription.';
+
+  @override
+  String get subscriptionIntro =>
+      'Family sync keeps the phones of your family up to date through the Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.';
+
+  @override
+  String get subscriptionNotAsked => 'This relay asks for no subscription.';
+
+  @override
+  String get subscriptionNoStore =>
+      'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a Housecairn server.';
+
+  @override
+  String get subscriptionStoreUnavailable =>
+      'The store is not available on this phone right now.';
+
+  @override
+  String get subscriptionNoOffers =>
+      'The store offers no subscription right now.';
+
+  @override
+  String get subscriptionLoading => 'Reading the offers of the store…';
+
+  @override
+  String subscriptionPer(String price, String period) {
+    return '$price per $period';
+  }
+
+  @override
+  String subscriptionTrial(String length) {
+    return 'Includes a free trial of $length.';
+  }
+
+  @override
+  String periodUnitDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodUnitWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: 'week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodUnitMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: 'month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodUnitYear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: 'year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodLengthYear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subscriptionBuy => 'Subscribe';
+
+  @override
+  String subscriptionBuyLabel(String offer) {
+    return 'Subscribe, $offer';
+  }
+
+  @override
+  String get subscriptionRestore => 'Restore purchases';
+
+  @override
+  String get subscriptionRestoreHelp =>
+      'Already subscribed with this store account, on another phone or after a reinstall? Restore the purchase: it is attached to this family space again.';
+
+  @override
+  String get subscriptionManage => 'Manage the subscription in the store';
+
+  @override
+  String get subscriptionMessageSubscribed =>
+      'Thank you. Family sync is on for this family space.';
+
+  @override
+  String get subscriptionMessagePending =>
+      'The store is still confirming the purchase. Family sync turns on once it does.';
+
+  @override
+  String get subscriptionMessageCanceled => 'Purchase cancelled.';
+
+  @override
+  String get subscriptionMessageNothingToRestore =>
+      'No purchase to restore on this store account.';
+
+  @override
+  String get subscriptionMessageConflict =>
+      'This purchase is already attached to another family space, so it cannot pay for this one. Nothing is broken: this space stays as it was.';
+
+  @override
+  String get subscriptionMessageRejected =>
+      'The relay did not accept this purchase. Try again later, or contact the person who runs the relay.';
+
+  @override
+  String get subscriptionMessageOffline =>
+      'The relay cannot be reached. The store keeps the purchase, and it is sent again when the app opens.';
+
+  @override
+  String get subscriptionMessageFailed => 'The purchase did not go through.';
+
+  @override
+  String get subscriptionMessageNeedsFamily =>
+      'Start or join a family first: the subscription pays for the space of your family.';
+
+  @override
+  String get subscriptionNoticeTitle => 'Family sync';
+
+  @override
+  String get subscriptionNoticeSevenDays =>
+      'The relay deletes your family space in 7 days unless the subscription is renewed. The data on your phones stays.';
+
+  @override
+  String get subscriptionNoticeOneDay =>
+      'The relay deletes your family space tomorrow unless the subscription is renewed. The data on your phones stays.';
+
+  @override
+  String get familySyncReadOnly =>
+      'Read only: the family space is not subscribed. Your changes wait on this phone.';
 }

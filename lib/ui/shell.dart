@@ -10,6 +10,7 @@ import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
 import 'sections.dart';
 import 'server_sync.dart';
+import 'subscription_screen.dart';
 
 /// The five sections of the design guide of Housecairn, in this order, in a
 /// bar at the bottom: Today, Rooms, Projects, Budget, More
@@ -88,6 +89,8 @@ class _ShellState extends State<Shell> {
               // In the third way, what the sync needs from the person
               // (lot 4b); nothing otherwise.
               const ServerSyncBanner(),
+              // In the second way, a space the relay holds read only (lot 7).
+              const SubscriptionBanner(),
               MediaQuery.withNoTextScaling(
                 child: LayoutBuilder(
                   builder: (context, constraints) {

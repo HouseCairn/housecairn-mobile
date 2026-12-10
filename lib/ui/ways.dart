@@ -58,9 +58,19 @@ class _WaysScreenState extends State<WaysScreen> {
       );
       return;
     }
+    // The family on a relay (lot 7): the phone first starts as it does alone,
+    // with its first home, which is never lost whatever the person does next;
+    // the address of the relay is then asked over the app, and the way is
+    // taken only when a family is started, joined or recovered. Going back
+    // from there leaves the phone alone, as Settings does.
+    final navigator = Navigator.of(context);
+    final family = _selected == SyncMode.relay;
     setState(() => _starting = true);
     try {
       await state.startAlone(firstHomeName);
+      if (family) {
+        unawaited(navigator.push(hcRouteOf<void>(const RelayAddressScreen())));
+      }
     } finally {
       if (mounted) setState(() => _starting = false);
     }
