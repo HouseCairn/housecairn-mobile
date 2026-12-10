@@ -26,3 +26,4 @@ repository (`docs/adr/` there).
 | [0017](0017-export-compliance.md) | Export compliance of the app's own cryptography | proposed, answers 0009 |
 | [0018](0018-background-sync.md) | Sync with the family in the background, through `workmanager` | proposed, amends 0001 |
 | [0019](0019-wake-up-push.md) | The wake-up push: UnifiedPush first, FCM otherwise, APNs on iOS | proposed, amends 0001 and 0018 |
+| [0020](0020-app-lock.md) | The optional lock of the app (the system's biometrics or code), and the recovery code step | proposed, amends 0001 |

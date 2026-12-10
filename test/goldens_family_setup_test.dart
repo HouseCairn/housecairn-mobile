@@ -35,8 +35,9 @@ void main() {
       Widget screen,
       String name, {
       Future<void> Function(WidgetTester tester, AppState state)? before,
+      double height = 760,
     }) async {
-      await onPhone(tester);
+      await onPhone(tester, height: height);
       final repository = await openRepository();
       addTearDown(repository.db.close);
       await repository.setFamily(
@@ -105,6 +106,8 @@ void main() {
           tester,
           const Scaffold(body: SafeArea(child: FamilySettingsRows())),
           'settings_$name',
+          // The rows of the recovery code and of what the relay sees (lot 8).
+          height: 1100,
           before: (tester, state) async {
             set(state.familySync);
             state.revision++;

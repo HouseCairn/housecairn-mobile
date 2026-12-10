@@ -17,6 +17,7 @@ import '../sync/server_address.dart';
 import '../sync/server_http.dart';
 import '../version.dart' show hostedRelayAddress;
 import 'family_screens.dart';
+import 'relay_sees.dart';
 import 'scanner.dart';
 import 'state.dart';
 import 'subscription_screen.dart';
@@ -226,6 +227,20 @@ class _RelayAddressScreenState extends State<RelayAddressScreen> {
           padding: const EdgeInsets.all(HcSpace.s4),
           children: [
             Text(l10n.relayAddressHelp, style: HcText.body),
+            const SizedBox(height: HcSpace.s3),
+            // What the relay sees, before the person chooses (lot 8).
+            HcCardList(
+              children: [
+                HcRow(
+                  key: const Key('relay-sees-link'),
+                  title: l10n.relaySeesTitle,
+                  text: l10n.relaySeesRowText,
+                  onTap: () =>
+                      Navigator.of(context)
+                          .push(hcRouteOf<void>(const RelaySeesScreen())),
+                ),
+              ],
+            ),
             const SizedBox(height: HcSpace.s4),
             HcField(
               label: l10n.relayAddressLabel,
@@ -394,6 +409,85 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
     }
   }
 
+  /// A new recovery code, from Settings (lot 8): the one written down at
+  /// the start is not kept on the phone, so it cannot be shown again; this
+  /// makes another (ADR 0004: an admin phone, the old code stops working),
+  /// behind the check of the system when the app lock is on, and shows it
+  /// with the same step as the first, which cannot be left before it is
+  /// written down.
+  Future<void> _newRecoveryCode() async {
+    final state = AppScope.of(context);
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String text) => messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+    try {
+      final link = await state.familyLink();
+      if (link == null) return;
+      final device = await link.device();
+      if (!device.isAdmin) {
+        say(l10n.recoveryCodeAdminOnly);
+        return;
+      }
+      if (!mounted) return;
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.recoveryCodeNewTitle),
+          content: Text(l10n.recoveryCodeNewText),
+          actions: [
+            TextButton(
+              key: const Key('recovery-new-cancel'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: const Key('recovery-new-go'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.recoveryCodeNewAction),
+            ),
+          ],
+        ),
+      );
+      if (go != true) return;
+      // The lock of the system, when the app lock is on.
+      if (!await (state.appLock?.confirm(l10n.recoveryCodeReason) ??
+          Future.value(true))) {
+        say(l10n.recoveryCodeNotConfirmed);
+        return;
+      }
+      final code = await device.newRecoveryCode();
+      final text = code.text(device.crypto);
+      // In the secure store before it is shown, as at the start of a space:
+      // closing the app before it is written down must not lose it.
+      await state.keepRecoveryCode(text);
+      await navigator.push(
+        hcRouteOf<void>(
+          RecoveryCodeScreen(
+            text: text,
+            onWritten: () async {
+              try {
+                await state.confirmRecoveryCode();
+              } on Object {
+                // Shown again at the next opening.
+              }
+              navigator.pop();
+              unawaited(state.syncWithFamily());
+            },
+          ),
+        ),
+      );
+    } on Object catch (e) {
+      say(
+        e is ServerHttpException
+            ? l10n.familySyncUnreachable
+            : familyProblem(l10n, e),
+      );
+    }
+  }
+
   /// The UnifiedPush distributors installed: the one chosen is registered
   /// with the relay's key and replaces the target of this phone (lot 6e4b).
   Future<void> _chooseDistributor(AppState state) async {
@@ -508,6 +602,20 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
                   onTap: _whoAreYou,
                 )
               : const SizedBox.shrink(),
+        ),
+        HcRow(
+          key: const Key('family-recovery-row'),
+          title: l10n.recoveryCodeTitle,
+          text: l10n.recoveryCodeRowText,
+          onTap: _newRecoveryCode,
+        ),
+        HcRow(
+          key: const Key('family-relay-sees-row'),
+          title: l10n.relaySeesTitle,
+          text: l10n.relaySeesRowText,
+          onTap: () =>
+              Navigator.of(context)
+                  .push(hcRouteOf<void>(const RelaySeesScreen())),
         ),
         HcRow(
           key: const Key('family-leave-row'),

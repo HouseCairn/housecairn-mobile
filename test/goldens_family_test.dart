@@ -94,7 +94,7 @@ void main() {
     ) async {
       await shoot(
         tester,
-        RecoveryCodeScreen(text: codeText, onWritten: () {}),
+        RecoveryCodeScreen(text: codeText, check: (3, 6), onWritten: () {}),
         'recovery_code',
       );
     });

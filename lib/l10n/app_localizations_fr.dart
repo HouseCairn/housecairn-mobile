@@ -4231,4 +4231,164 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get familySyncReadOnly =>
       'Lecture seule : l’espace familial n’est pas abonné. Vos modifications attendent sur ce téléphone.';
+
+  @override
+  String recoveryCodeCheckHelp(int first, int second) {
+    return 'Pour continuer, saisissez les groupes $first et $second du code, tels que vous les avez notés.';
+  }
+
+  @override
+  String recoveryCodeGroupLabel(int number) {
+    return 'Groupe $number';
+  }
+
+  @override
+  String get recoveryCodeCheckWrong =>
+      'Ces groupes ne correspondent pas au code. Vérifiez ce que vous avez noté.';
+
+  @override
+  String get recoveryCodeLost =>
+      'Si vous perdez tous vos téléphones et ce code, personne ne pourra relire les données de la famille.';
+
+  @override
+  String get recoveryCodeRowText =>
+      'Créer un nouveau code et l’afficher. L’ancien cesse de fonctionner.';
+
+  @override
+  String get recoveryCodeNewTitle => 'Créer un nouveau code de récupération ?';
+
+  @override
+  String get recoveryCodeNewText =>
+      'Le code actuel cesse de fonctionner et les clés de la famille changent. Le nouveau code est affiché une seule fois : notez-le avant de quitter l’écran.';
+
+  @override
+  String get recoveryCodeNewAction => 'Créer un nouveau code';
+
+  @override
+  String get recoveryCodeAdminOnly =>
+      'Seul un téléphone administrateur peut créer un nouveau code de récupération.';
+
+  @override
+  String get recoveryCodeReason =>
+      'Confirmez que c’est bien vous pour créer un nouveau code de récupération';
+
+  @override
+  String get recoveryCodeNotConfirmed =>
+      'Le téléphone n’a pas confirmé que c’est vous.';
+
+  @override
+  String get relaySeesTitle => 'Ce que voit le relais';
+
+  @override
+  String get relaySeesRowText =>
+      'Ce que le relais peut ou ne peut pas savoir de votre famille.';
+
+  @override
+  String get relaySeesIntro =>
+      'Le relais est le serveur qui fait passer les modifications de votre famille d’un téléphone à l’autre. Tout est chiffré sur vos téléphones avant de les quitter, et le relais n’a jamais les clés.';
+
+  @override
+  String get relaySeesCannotHeading => 'Il ne peut pas lire';
+
+  @override
+  String get relaySeesCannotContent =>
+      'Vos logements : leur nombre et leurs noms, les pièces, les équipements, les tâches, les notes, le budget, les artisans et les photos.';
+
+  @override
+  String get relaySeesCannotNames => 'Les noms des membres de votre famille.';
+
+  @override
+  String get relaySeesCannotForge =>
+      'Il ne peut ni modifier vos données ni ajouter un téléphone à votre famille : chaque modification est signée par un téléphone et chaque téléphone la vérifie.';
+
+  @override
+  String get relaySeesSeesHeading => 'Il voit en revanche';
+
+  @override
+  String get relaySeesSeesSpace =>
+      'Que votre espace familial existe, combien de téléphones il compte, et quand un téléphone est ajouté ou retiré.';
+
+  @override
+  String get relaySeesSeesRhythm =>
+      'Quand chaque téléphone envoie ou récupère quelque chose, et quelle taille cela fait (les tailles sont arrondies au-dessus). Il peut en déduire l’activité de votre foyer et, à peu près, le nombre de photos.';
+
+  @override
+  String get relaySeesSeesAddress =>
+      'L’adresse internet de chaque téléphone, et le jeton qui sert à le réveiller.';
+
+  @override
+  String get relaySeesSeesDeleted =>
+      'Qu’un logement a été supprimé, et quand, mais pas combien il en reste.';
+
+  @override
+  String get relaySeesSeesSubscription =>
+      'Sur le relais Housecairn : si votre famille a un abonnement, par quel magasin, et jusqu’à quand. Apple ou Google sait que votre compte l’a acheté ; ils ne reçoivent jamais l’identifiant de votre famille.';
+
+  @override
+  String get relaySeesCanHeading => 'Il peut quand même';
+
+  @override
+  String get relaySeesCanHarm =>
+      'Ne plus répondre, supprimer l’espace familial, ou retenir des modifications de sorte que deux téléphones diffèrent un temps. Il ne supprime jamais les données de vos téléphones.';
+
+  @override
+  String get relaySeesSelfHosted =>
+      'Si vous hébergez le relais vous-même, tout cela est connu de celui qui l’exploite, et aucun abonnement n’est demandé.';
+
+  @override
+  String get appLockTitle => 'Verrou de l’application';
+
+  @override
+  String get appLockRowText =>
+      'Demander votre empreinte, votre visage ou le code du téléphone pour ouvrir l’application.';
+
+  @override
+  String get appLockSwitch => 'Verrouiller l’application';
+
+  @override
+  String get appLockExplain =>
+      'Quand il est activé, Housecairn demande au téléphone de vous vérifier quand vous revenez dans l’application après le délai ci-dessous, et masque son contenu dans la liste des applications récentes. L’application n’a pas de code à elle : c’est l’empreinte, le visage ou le code de votre téléphone.';
+
+  @override
+  String get appLockUnavailable =>
+      'Ce téléphone n’a ni empreinte, ni visage, ni code à vérifier. Définissez-en un dans les réglages du téléphone pour activer le verrou.';
+
+  @override
+  String get appLockDelayHeading => 'Redemander après';
+
+  @override
+  String get appLockDelayImmediately => 'Tout de suite';
+
+  @override
+  String get appLockDelayOneMinute => '1 minute';
+
+  @override
+  String get appLockDelayFiveMinutes => '5 minutes';
+
+  @override
+  String get appLockDelayText =>
+      'Combien de temps l’application peut rester en arrière-plan avant de redemander.';
+
+  @override
+  String get appLockOnReason => 'Activer le verrou de Housecairn';
+
+  @override
+  String get appLockOffReason => 'Désactiver le verrou de Housecairn';
+
+  @override
+  String get appLockUnlockReason => 'Déverrouiller Housecairn';
+
+  @override
+  String get appLockLocked => 'Housecairn est verrouillé';
+
+  @override
+  String get appLockUnlock => 'Déverrouiller';
+
+  @override
+  String get appLockRefused =>
+      'Le téléphone n’a pas confirmé que c’est vous. Réessayez.';
+
+  @override
+  String get appLockNotTurnedOn =>
+      'Le verrou reste désactivé : le téléphone n’a pas confirmé que c’est vous.';
 }

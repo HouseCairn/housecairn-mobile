@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'design/theme.dart';
 import 'l10n/app_localizations.dart';
 import 'sync/mode.dart' show SyncMode;
+import 'ui/app_lock_screens.dart' show AppLockGate;
 import 'ui/family_screens.dart' show RecoveryCodeScreen;
 import 'ui/family_setup.dart' show offerWhoAreYou;
 import 'ui/shell.dart';
@@ -42,6 +43,10 @@ class HousecairnApp extends StatelessWidget {
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
+        // Over every route: the lock screen and the cover of the list of
+        // recent apps (lot 8).
+        builder: (context, child) =>
+            AppLockGate(lock: state.appLock, child: child!),
         home: const _FirstStart(child: Shell()),
       ),
     );

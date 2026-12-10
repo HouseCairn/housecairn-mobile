@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/app_lock.dart';
 import '../core/document_source.dart';
 import '../core/notifier.dart';
 import '../core/open_facts.dart';
@@ -161,10 +162,15 @@ class AppState extends ChangeNotifier {
     this.pushSource,
     this.billing,
     this.subscriptionSettle = const Duration(seconds: 3),
+    this.appLock,
   }) : _cryptoOf = crypto ?? SodiumCrypto.new,
        installMark = installMark ?? MemoryInstallMark();
 
   final Repository repository;
+
+  /// The optional lock of the app (lot 8, docs/adr/0020-app-lock.md); `null`
+  /// where the app has none (the background engine, tests that do not lock).
+  final AppLock? appLock;
 
   // ---------- the subscription of Family sync (lot 7) ----------
 

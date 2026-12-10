@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import 'dart:math' show Random;
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -675,17 +676,88 @@ class _FamilyDevicesScreenState extends State<FamilyDevicesScreen> {
 }
 
 /// The recovery code, shown once when the space starts or a new code is
-/// made: the person writes it down. Nothing keeps it on this phone.
-class RecoveryCodeScreen extends StatelessWidget {
+/// made: the person writes it down, then types two groups of it to show it
+/// is written. The step cannot be left before: no back, no skip (lot 8).
+/// Nothing keeps the code on this phone once it is confirmed.
+class RecoveryCodeScreen extends StatefulWidget {
   const RecoveryCodeScreen({
     super.key,
     required this.text,
     required this.onWritten,
+    this.check,
   });
 
   /// The 56 characters of the code, in groups.
   final String text;
   final VoidCallback onWritten;
+
+  /// The two groups (1 to 8, first before second) the person types back;
+  /// two random ones when `null`.
+  final (int, int)? check;
+
+  @override
+  State<RecoveryCodeScreen> createState() => _RecoveryCodeScreenState();
+}
+
+class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
+  late final List<String> _groups = widget.text.split('-');
+  late final (int, int) _asked = widget.check ?? _pick();
+  final _first = TextEditingController();
+  final _second = TextEditingController();
+  bool _wrong = false;
+
+  /// Two different groups, drawn at random.
+  static (int, int) _pick() {
+    final random = Random.secure();
+    final a = 1 + random.nextInt(8);
+    var b = 1 + random.nextInt(7);
+    if (b >= a) b++;
+    return a < b ? (a, b) : (b, a);
+  }
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _second.dispose();
+    super.dispose();
+  }
+
+  static String _clean(String text) =>
+      text.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
+
+  void _confirm() {
+    final ok =
+        _clean(_first.text) == _groups[_asked.$1 - 1] &&
+        _clean(_second.text) == _groups[_asked.$2 - 1];
+    if (!ok) {
+      setState(() => _wrong = true);
+      return;
+    }
+    widget.onWritten();
+  }
+
+  Widget _group(
+    AppLocalizations l10n,
+    Key key,
+    int number,
+    TextEditingController c,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: HcSpace.s3),
+    child: HcField(
+      label: l10n.recoveryCodeGroupLabel(number),
+      child: TextField(
+        key: key,
+        controller: c,
+        autocorrect: false,
+        enableSuggestions: false,
+        textCapitalization: TextCapitalization.characters,
+        textInputAction: TextInputAction.next,
+        onChanged: (_) {
+          if (_wrong) setState(() => _wrong = false);
+        },
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -707,11 +779,17 @@ class RecoveryCodeScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(HcSpace.s4),
                   child: SelectableText(
-                    text,
+                    widget.text,
                     key: const Key('recovery-code'),
                     style: HcText.cardTitle,
                   ),
                 ),
+              ),
+              const SizedBox(height: HcSpace.s3),
+              Text(
+                l10n.recoveryCodeLost,
+                key: const Key('recovery-code-lost'),
+                style: HcText.body,
               ),
               const SizedBox(height: HcSpace.s3),
               // The code may still be selected and copied (a password
@@ -722,9 +800,26 @@ class RecoveryCodeScreen extends StatelessWidget {
                 style: HcText.body.copyWith(color: HcColors.danger),
               ),
               const SizedBox(height: HcSpace.s4),
+              Text(
+                l10n.recoveryCodeCheckHelp(_asked.$1, _asked.$2),
+                key: const Key('recovery-code-check-help'),
+                style: HcText.body,
+              ),
+              const SizedBox(height: HcSpace.s3),
+              _group(l10n, const Key('recovery-check-1'), _asked.$1, _first),
+              _group(l10n, const Key('recovery-check-2'), _asked.$2, _second),
+              if (_wrong)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: HcSpace.s3),
+                  child: Text(
+                    l10n.recoveryCodeCheckWrong,
+                    key: const Key('recovery-code-wrong'),
+                    style: HcText.body.copyWith(color: HcColors.danger),
+                  ),
+                ),
               FilledButton(
                 key: const Key('recovery-code-written'),
-                onPressed: onWritten,
+                onPressed: _confirm,
                 child: Text(l10n.recoveryCodeWritten),
               ),
             ],

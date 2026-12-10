@@ -6763,6 +6763,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read only: the family space is not subscribed. Your changes wait on this phone.'**
   String get familySyncReadOnly;
+
+  /// Under the recovery code: the person types two groups of it, to show it was written down.
+  ///
+  /// In en, this message translates to:
+  /// **'To continue, type groups {first} and {second} of the code, as you wrote them down.'**
+  String recoveryCodeCheckHelp(int first, int second);
+
+  /// Label of the field where one group of the recovery code is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Group {number}'**
+  String recoveryCodeGroupLabel(int number);
+
+  /// Error when the groups typed do not match the recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'These groups do not match the code. Check what you wrote down.'**
+  String get recoveryCodeCheckWrong;
+
+  /// Warning on the recovery code screen: what losing everything means.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose every phone and this code, nobody can read the data of the family again.'**
+  String get recoveryCodeLost;
+
+  /// Row of Settings that makes a new recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new code and show it. The old one stops working.'**
+  String get recoveryCodeRowText;
+
+  /// Title of the dialog that asks before a new recovery code is made.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new recovery code?'**
+  String get recoveryCodeNewTitle;
+
+  /// Body of the dialog that asks before a new recovery code is made.
+  ///
+  /// In en, this message translates to:
+  /// **'The current code stops working and the keys of the family change. The new code is shown once: write it down before you leave the screen.'**
+  String get recoveryCodeNewText;
+
+  /// Button of the dialog that makes a new recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new code'**
+  String get recoveryCodeNewAction;
+
+  /// Message when a phone that is not an admin asks for a new recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an admin phone can make a new recovery code.'**
+  String get recoveryCodeAdminOnly;
+
+  /// The reason the system shows when it asks for the fingerprint, the face or the code of the phone before a new recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it is you to make a new recovery code'**
+  String get recoveryCodeReason;
+
+  /// Message when the system check before a new recovery code failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone did not confirm it is you.'**
+  String get recoveryCodeNotConfirmed;
+
+  /// Title of the screen that says what the relay can and cannot know, and of the rows that open it.
+  ///
+  /// In en, this message translates to:
+  /// **'What the relay sees'**
+  String get relaySeesTitle;
+
+  /// Text of the row that opens the screen of what the relay sees.
+  ///
+  /// In en, this message translates to:
+  /// **'What the relay can and cannot know about your family.'**
+  String get relaySeesRowText;
+
+  /// Introduction of the screen of what the relay sees.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay is the server that passes your family’s changes from phone to phone. Everything is encrypted on your phones before it leaves them, and the relay never has the keys.'**
+  String get relaySeesIntro;
+
+  /// Heading of what the relay cannot read.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot read'**
+  String get relaySeesCannotHeading;
+
+  /// What the relay cannot read: the content, and the homes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your homes: how many there are and their names, the rooms, items, tasks, notes, budget, contractors and photos.'**
+  String get relaySeesCannotContent;
+
+  /// What the relay cannot read: the names of the members.
+  ///
+  /// In en, this message translates to:
+  /// **'The names of the people of your family.'**
+  String get relaySeesCannotNames;
+
+  /// What the relay cannot do: forge a change or add a phone.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot change your data or add a phone to your family: each change is signed by a phone and every phone checks it.'**
+  String get relaySeesCannotForge;
+
+  /// Heading of what the relay sees.
+  ///
+  /// In en, this message translates to:
+  /// **'It does see'**
+  String get relaySeesSeesHeading;
+
+  /// What the relay sees: the space, the number of phones, the membership changes.
+  ///
+  /// In en, this message translates to:
+  /// **'That your family space exists, how many phones it has, and when a phone is added or removed.'**
+  String get relaySeesSeesSpace;
+
+  /// What the relay sees: times and sizes.
+  ///
+  /// In en, this message translates to:
+  /// **'When each phone sends or fetches something, and how big it is (sizes are rounded up). From this it can tell how active your household is, and roughly how many photos it holds.'**
+  String get relaySeesSeesRhythm;
+
+  /// What the relay sees: the IP address and the push token.
+  ///
+  /// In en, this message translates to:
+  /// **'The internet address of each phone, and the token used to wake it up.'**
+  String get relaySeesSeesAddress;
+
+  /// What the relay sees: the deletion of a home.
+  ///
+  /// In en, this message translates to:
+  /// **'That a home was deleted, and when, but not how many homes remain.'**
+  String get relaySeesSeesDeleted;
+
+  /// What the relay sees: the subscription of the hosted relay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the Housecairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.'**
+  String get relaySeesSeesSubscription;
+
+  /// Heading of what a relay can still do.
+  ///
+  /// In en, this message translates to:
+  /// **'It can still'**
+  String get relaySeesCanHeading;
+
+  /// What a relay can still do.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop answering, delete the family space, or hold back changes so that two phones differ for a while. The data on your phones is never deleted by it.'**
+  String get relaySeesCanHarm;
+
+  /// Closing line of the screen of what the relay sees: a relay run by the person.
+  ///
+  /// In en, this message translates to:
+  /// **'If you run the relay yourself, all of this is known to whoever runs it, and no subscription is asked.'**
+  String get relaySeesSelfHosted;
+
+  /// Title of the screen of the app lock, and of its row in More.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockTitle;
+
+  /// Text of the row of More that opens the app lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your fingerprint, your face or the code of the phone to open the app.'**
+  String get appLockRowText;
+
+  /// Label of the switch of the app lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the app'**
+  String get appLockSwitch;
+
+  /// What the app lock does, on its screen.
+  ///
+  /// In en, this message translates to:
+  /// **'When it is on, Housecairn asks the phone to check you when you come back to the app after the delay below, and hides its content in the list of recent apps. The app has no code of its own: it is the fingerprint, the face or the code of your phone.'**
+  String get appLockExplain;
+
+  /// Why the switch of the app lock is greyed: the phone has no biometric and no code.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no fingerprint, face or code to check. Set one in the settings of the phone to turn the lock on.'**
+  String get appLockUnavailable;
+
+  /// Heading of the choice of the delay of the app lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again after'**
+  String get appLockDelayHeading;
+
+  /// Delay of the app lock: every time the app comes back.
+  ///
+  /// In en, this message translates to:
+  /// **'Right away'**
+  String get appLockDelayImmediately;
+
+  /// Delay of the app lock: one minute away.
+  ///
+  /// In en, this message translates to:
+  /// **'1 minute'**
+  String get appLockDelayOneMinute;
+
+  /// Delay of the app lock: five minutes away.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes'**
+  String get appLockDelayFiveMinutes;
+
+  /// Explains the delay of the app lock.
+  ///
+  /// In en, this message translates to:
+  /// **'How long the app may be away before it asks again.'**
+  String get appLockDelayText;
+
+  /// The reason the system shows when it checks the person to turn the app lock on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the lock of Housecairn'**
+  String get appLockOnReason;
+
+  /// The reason the system shows when it checks the person to turn the app lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the lock of Housecairn'**
+  String get appLockOffReason;
+
+  /// The reason the system shows when it checks the person to open the locked app.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Housecairn'**
+  String get appLockUnlockReason;
+
+  /// Title of the lock screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Housecairn is locked'**
+  String get appLockLocked;
+
+  /// Button of the lock screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// Message under the lock screen after a refused check.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone did not confirm it is you. Try again.'**
+  String get appLockRefused;
+
+  /// Message when turning the lock on or off failed the system check.
+  ///
+  /// In en, this message translates to:
+  /// **'The lock stays off: the phone did not confirm it is you.'**
+  String get appLockNotTurnedOn;
 }
 
 class _AppLocalizationsDelegate

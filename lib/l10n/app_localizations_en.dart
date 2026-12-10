@@ -4198,4 +4198,163 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get familySyncReadOnly =>
       'Read only: the family space is not subscribed. Your changes wait on this phone.';
+
+  @override
+  String recoveryCodeCheckHelp(int first, int second) {
+    return 'To continue, type groups $first and $second of the code, as you wrote them down.';
+  }
+
+  @override
+  String recoveryCodeGroupLabel(int number) {
+    return 'Group $number';
+  }
+
+  @override
+  String get recoveryCodeCheckWrong =>
+      'These groups do not match the code. Check what you wrote down.';
+
+  @override
+  String get recoveryCodeLost =>
+      'If you lose every phone and this code, nobody can read the data of the family again.';
+
+  @override
+  String get recoveryCodeRowText =>
+      'Make a new code and show it. The old one stops working.';
+
+  @override
+  String get recoveryCodeNewTitle => 'Make a new recovery code?';
+
+  @override
+  String get recoveryCodeNewText =>
+      'The current code stops working and the keys of the family change. The new code is shown once: write it down before you leave the screen.';
+
+  @override
+  String get recoveryCodeNewAction => 'Make a new code';
+
+  @override
+  String get recoveryCodeAdminOnly =>
+      'Only an admin phone can make a new recovery code.';
+
+  @override
+  String get recoveryCodeReason =>
+      'Confirm it is you to make a new recovery code';
+
+  @override
+  String get recoveryCodeNotConfirmed => 'The phone did not confirm it is you.';
+
+  @override
+  String get relaySeesTitle => 'What the relay sees';
+
+  @override
+  String get relaySeesRowText =>
+      'What the relay can and cannot know about your family.';
+
+  @override
+  String get relaySeesIntro =>
+      'The relay is the server that passes your family’s changes from phone to phone. Everything is encrypted on your phones before it leaves them, and the relay never has the keys.';
+
+  @override
+  String get relaySeesCannotHeading => 'It cannot read';
+
+  @override
+  String get relaySeesCannotContent =>
+      'Your homes: how many there are and their names, the rooms, items, tasks, notes, budget, contractors and photos.';
+
+  @override
+  String get relaySeesCannotNames => 'The names of the people of your family.';
+
+  @override
+  String get relaySeesCannotForge =>
+      'It cannot change your data or add a phone to your family: each change is signed by a phone and every phone checks it.';
+
+  @override
+  String get relaySeesSeesHeading => 'It does see';
+
+  @override
+  String get relaySeesSeesSpace =>
+      'That your family space exists, how many phones it has, and when a phone is added or removed.';
+
+  @override
+  String get relaySeesSeesRhythm =>
+      'When each phone sends or fetches something, and how big it is (sizes are rounded up). From this it can tell how active your household is, and roughly how many photos it holds.';
+
+  @override
+  String get relaySeesSeesAddress =>
+      'The internet address of each phone, and the token used to wake it up.';
+
+  @override
+  String get relaySeesSeesDeleted =>
+      'That a home was deleted, and when, but not how many homes remain.';
+
+  @override
+  String get relaySeesSeesSubscription =>
+      'On the Housecairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.';
+
+  @override
+  String get relaySeesCanHeading => 'It can still';
+
+  @override
+  String get relaySeesCanHarm =>
+      'Stop answering, delete the family space, or hold back changes so that two phones differ for a while. The data on your phones is never deleted by it.';
+
+  @override
+  String get relaySeesSelfHosted =>
+      'If you run the relay yourself, all of this is known to whoever runs it, and no subscription is asked.';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockRowText =>
+      'Ask for your fingerprint, your face or the code of the phone to open the app.';
+
+  @override
+  String get appLockSwitch => 'Lock the app';
+
+  @override
+  String get appLockExplain =>
+      'When it is on, Housecairn asks the phone to check you when you come back to the app after the delay below, and hides its content in the list of recent apps. The app has no code of its own: it is the fingerprint, the face or the code of your phone.';
+
+  @override
+  String get appLockUnavailable =>
+      'This phone has no fingerprint, face or code to check. Set one in the settings of the phone to turn the lock on.';
+
+  @override
+  String get appLockDelayHeading => 'Ask again after';
+
+  @override
+  String get appLockDelayImmediately => 'Right away';
+
+  @override
+  String get appLockDelayOneMinute => '1 minute';
+
+  @override
+  String get appLockDelayFiveMinutes => '5 minutes';
+
+  @override
+  String get appLockDelayText =>
+      'How long the app may be away before it asks again.';
+
+  @override
+  String get appLockOnReason => 'Turn on the lock of Housecairn';
+
+  @override
+  String get appLockOffReason => 'Turn off the lock of Housecairn';
+
+  @override
+  String get appLockUnlockReason => 'Unlock Housecairn';
+
+  @override
+  String get appLockLocked => 'Housecairn is locked';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockRefused =>
+      'The phone did not confirm it is you. Try again.';
+
+  @override
+  String get appLockNotTurnedOn =>
+      'The lock stays off: the phone did not confirm it is you.';
 }

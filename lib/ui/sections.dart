@@ -8,6 +8,7 @@ import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../l10n/app_localizations.dart';
 import 'about.dart';
+import 'app_lock_screens.dart';
 import 'budget_screens.dart';
 import 'contractor_screens.dart';
 import 'guide_screens.dart';
@@ -96,6 +97,15 @@ class MoreScreen extends StatelessWidget {
                 text: l10n.moreNotificationsText,
                 onTap: () => open(const NotificationsScreen()),
               ),
+              // The optional lock of the app (lot 8), where the app has one.
+              if (AppScope.of(context).appLock case final lock?)
+                HcRow(
+                  key: const Key('more-app-lock'),
+                  leading: const HcIcon(HcIcons.lock, color: HcColors.primary),
+                  title: l10n.appLockTitle,
+                  text: l10n.appLockRowText,
+                  onTap: () => open(AppLockScreen(lock: lock)),
+                ),
             ],
           ),
           HcSectionHeading(l10n.moreHelpGroup),

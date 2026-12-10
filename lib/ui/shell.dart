@@ -51,7 +51,10 @@ class _ShellState extends State<Shell> {
         if (didPop) return;
         final navigator = _navigators[_current]!.currentState;
         if (navigator != null && navigator.canPop()) {
-          navigator.pop();
+          // `maybePop`, not `pop`: a screen that cannot be left (the
+          // recovery code, until it is written down) says so with a
+          // `PopScope`, which `pop` would walk through.
+          await navigator.maybePop();
         } else if (_current != Section.today) {
           setState(() => _current = Section.today);
         } else {
