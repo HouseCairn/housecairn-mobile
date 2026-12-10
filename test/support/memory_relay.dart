@@ -13,9 +13,14 @@ import 'package:housecairn_mobile/sync/crypto/batch.dart';
 import 'package:housecairn_mobile/sync/crypto/envelope.dart';
 import 'package:housecairn_mobile/sync/crypto/snapshot.dart';
 import 'package:housecairn_mobile/sync/crypto/wire.dart';
+import 'package:housecairn_mobile/sync/family/entitlement.dart';
 import 'package:housecairn_mobile/sync/family/membership.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart'
-    show RelayQuotaExceeded, RelayRateLimited, RelaySnapshotNeeded;
+    show
+        RelayPaymentRequired,
+        RelayQuotaExceeded,
+        RelayRateLimited,
+        RelaySnapshotNeeded;
 import 'package:housecairn_mobile/sync/family/space_relay.dart';
 import 'package:housecairn_mobile/sync/push/push_wake.dart';
 
@@ -57,7 +62,7 @@ class RelayDown implements Exception {
   String toString() => 'RelayDown($call)';
 }
 
-class MemoryRelay implements SpaceRelay, PushRelay {
+class MemoryRelay implements SpaceRelay, PushRelay, EntitlementRelay {
   MemoryRelay(this.crypto, {DateTime Function()? now})
     : now = now ?? DateTime.now;
 
@@ -87,6 +92,60 @@ class MemoryRelay implements SpaceRelay, PushRelay {
     _gate();
     calls.add('clearPush');
     pushTargets.remove(b64(space));
+  }
+
+  /// What the head of every space says of the subscription (lot 7). While
+  /// the relay asks for payment ([Entitlement.required]) and the state is
+  /// not paid, it answers `402` to what a phone sends (batches, blobs,
+  /// snapshots), as the relay of the contract does.
+  Entitlement entitlement = Entitlement.notRequired;
+
+  void _gatePayment() {
+    if (entitlement.readOnly) throw const RelayPaymentRequired();
+  }
+
+  /// The proofs the relay took, by the text that stands for them, with the
+  /// space each is attached to (`409` for another one).
+  final proofSpaces = <String, String>{};
+
+  /// What `POST …/entitlement` answers next, one per call, before it checks
+  /// anything: a refusal (`400`, `409`) or an answer.
+  final entitlementAnswers = <Object>[];
+
+  /// The state a purchase makes, and its end, for the next accepted proof.
+  EntitlementState purchaseState = EntitlementState.active;
+  DateTime? purchaseEnds;
+
+  @override
+  Future<EntitlementAnswer> sendEntitlement(
+    Uint8List space,
+    EntitlementProof proof,
+  ) async {
+    _space(space);
+    calls.add('entitlement');
+    if (entitlementAnswers.isNotEmpty) {
+      final next = entitlementAnswers.removeAt(0);
+      if (next is Exception) throw next;
+      return next as EntitlementAnswer;
+    }
+    final key = switch (proof) {
+      AppleProof(:final jws) => 'apple:$jws',
+      GoogleProof(:final token) => 'google:$token',
+    };
+    if (key.contains('.bad.') || key.endsWith(':bad')) {
+      throw const RelayRefused('bad_request');
+    }
+    final held = proofSpaces[key];
+    if (held != null && held != b64(space)) {
+      throw const RelayRefused('conflict');
+    }
+    proofSpaces[key] = b64(space);
+    entitlement = Entitlement(
+      required: true,
+      state: purchaseState,
+      expires: purchaseEnds,
+    );
+    return EntitlementAnswer(state: purchaseState, expires: purchaseEnds);
   }
 
   final _spaces = <String, _Space>{};
@@ -219,6 +278,7 @@ class MemoryRelay implements SpaceRelay, PushRelay {
   @override
   Future<int> postBatch(Uint8List space, Uint8List batch) async {
     final s = _space(space);
+    _gatePayment();
     final header = Batch.peek(batch);
     final d = s.state.device(header.device);
     if (d == null || d.removed) throw const RelayRefused('forbidden');
@@ -295,6 +355,7 @@ class MemoryRelay implements SpaceRelay, PushRelay {
       usedBytes: s.usedBytes,
       limitBytes: limitBytes,
       time: sendsDate ? now() : null,
+      entitlement: entitlement,
     );
   }
 
@@ -309,6 +370,7 @@ class MemoryRelay implements SpaceRelay, PushRelay {
   @override
   Future<void> putSnapshot(Uint8List space, Uint8List snapshot) async {
     final s = _space(space);
+    _gatePayment();
     final header = Snapshot.peek(snapshot);
     final d = s.state.device(header.device);
     if (d == null || d.removed) throw const RelayRefused('forbidden');
@@ -367,6 +429,7 @@ class MemoryRelay implements SpaceRelay, PushRelay {
 
   @override
   Future<void> putBlob(Uint8List space, Uint8List id, Uint8List blob) async {
+    _gatePayment();
     final s = _space(space);
     if (putBlobErrors.isNotEmpty) throw putBlobErrors.removeAt(0);
     // The relay checks the magic and the size, never the content.

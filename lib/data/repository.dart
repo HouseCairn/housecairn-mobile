@@ -31,6 +31,7 @@ import '../domain/warranty.dart' as warranty;
 import '../core/crypto.dart' show Crypto;
 import '../sync/crypto/backup.dart' show Backup;
 import '../sync/crypto/wire.dart' show FormatRejected;
+import '../sync/family/entitlement.dart';
 import '../sync/family/sending_store.dart';
 import '../sync/mode.dart';
 import '../sync/operation.dart';

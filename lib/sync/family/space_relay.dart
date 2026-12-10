@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../crypto/envelope.dart';
 import '../crypto/wire.dart';
+import 'entitlement.dart';
 import 'membership.dart';
 
 /// The routes of a relay (docs/protocol.md section 3) that the family uses,
@@ -106,6 +107,7 @@ class RelayHead {
     required this.usedBytes,
     required this.limitBytes,
     this.time,
+    this.entitlement = Entitlement.notRequired,
   });
 
   final int pos;
@@ -122,6 +124,11 @@ class RelayHead {
   /// section 2.9, "Orphans").
   final DateTime? time;
 
+  /// What the relay asks of the space (docs/protocol.md section 3.5);
+  /// [Entitlement.notRequired] when the head has none: a relay that asks for
+  /// no payment.
+  final Entitlement entitlement;
+
   factory RelayHead.fromJson(Map<String, Object?> json, {DateTime? time}) {
     int field(Object? v) =>
         v is int ? v : throw const RelayRefused('bad_answer');
@@ -136,6 +143,7 @@ class RelayHead {
       usedBytes: field(usage['bytes']),
       limitBytes: field(usage['limit']),
       time: time,
+      entitlement: Entitlement.fromJson(json['entitlement']),
     );
   }
 }

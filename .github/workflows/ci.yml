@@ -538,11 +538,12 @@ jobs:
           # 65534 is the "any density" entry: the adaptive icon is an XML resource
           # (its path is obfuscated by resource shrinking, hence not matched by name).
       - name: The foss APK holds no code of Google (dependencies and dex)
-        # Fails when Firebase or Play services reach the `foss` build, even
-        # through another library: the resolved dependencies of the build,
-        # then the class names in its dex files and the files of the APK.
-        # The same search on the `play` APK must find Firebase, which shows
-        # that the search sees what it looks for.
+        # Fails when Firebase, Play services or Play Billing (the purchase of
+        # docs/adr/0006-subscription.md) reach the `foss` build, even through
+        # another library: the resolved dependencies of the build, then the
+        # class names in its dex files and the files of the APK. The same
+        # search on the `play` APK must find Firebase and Play Billing, which
+        # shows that the search sees what it looks for.
         run: .github/scripts/no-google.sh build/app/outputs/flutter-apk/app-foss-release.apk build/app/outputs/flutter-apk/app-play-release.apk
       - name: Keep the foss APK (14 days)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

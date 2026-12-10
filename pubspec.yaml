@@ -63,6 +63,13 @@ dependencies:
   # on Android; APNs on iOS through the app delegate. No Firebase.
   unifiedpush_android: 3.5.1
   unifiedpush_platform_interface: 4.1.0
+  # Family sync, the subscription (docs/adr/0006-subscription.md, lot 7): the
+  # app-facing package and the two platform halves whose types the product
+  # lists need (the prices, the free trial). Android's half is not in the
+  # `foss` build (android/stubs/in_app_purchase_android).
+  in_app_purchase: 3.3.1
+  in_app_purchase_android: 0.5.5
+  in_app_purchase_storekit: 0.4.17
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +79,9 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The platform interface of the store, to put a fake store under
+  # `in_app_purchase` in test/subscription_test.dart.
+  in_app_purchase_platform_interface: 1.4.1
   drift_dev: ^2.35.0
   build_runner: ^2.4.0
 

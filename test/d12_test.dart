@@ -11,9 +11,12 @@ import 'package:housecairn_mobile/design/icons.dart';
 import 'package:housecairn_mobile/design/theme.dart';
 import 'package:housecairn_mobile/design/tokens.dart';
 import 'package:housecairn_mobile/design/widgets.dart';
+import 'package:housecairn_mobile/l10n/app_localizations.dart';
+import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/sync/server_transport.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/ui/templates_screen.dart';
+import 'package:housecairn_mobile/ui/ways.dart' show WayCard;
 import 'package:housecairn_mobile/version.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -383,11 +386,40 @@ void main() {
       expect(tester.widget<Text>(title).textAlign, TextAlign.center);
     });
 
-    testWidgets('D2: a way coming later is muted, its mark too', (
+    testWidgets('D2: a way that cannot be chosen is muted, its mark too', (
       tester,
     ) async {
+      // Every way can be chosen at the first start since lot 7: the card of
+      // a way that cannot (`onTap` null) is shown on its own.
       await onPhone(tester, width: 390, height: 844);
-      await pumpApp(tester, firstStart: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: housecairnTheme(),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: Scaffold(
+            body: Column(
+              children: [
+                const WayCard(
+                  key: Key('way-relay'),
+                  way: SyncMode.relay,
+                  selected: false,
+                  onTap: null,
+                ),
+                WayCard(
+                  key: const Key('way-alone'),
+                  way: SyncMode.alone,
+                  selected: true,
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
       final family = find.byKey(const Key('way-relay'));
       final title = find.descendant(
         of: family,

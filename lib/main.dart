@@ -9,6 +9,7 @@ import 'core/code_camera.dart';
 import 'core/photo_source.dart';
 import 'design/fonts.dart';
 import 'phone.dart';
+import 'subscription/in_app_billing.dart';
 import 'sync/background_sync.dart';
 import 'sync/background_task.dart';
 import 'sync/push/push_wake.dart';
@@ -51,6 +52,8 @@ Future<void> main(List<String> args) async {
     store: phone.secrets,
     installMark: phone.installMark,
     background: background,
+    // The store of the phone; none in the `foss` Android build.
+    billing: systemStoreBilling(),
     pushSource: await _pushSource(
       onRenewed: (target) => state.pushRenewed(target),
       onWake: () => state.onPushWake(),

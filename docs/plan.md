@@ -882,6 +882,35 @@ and restore in the app; `entitlement` route, Apple JWS verification, Google
 states active, grace, expired, refunded; read-only period and deletion; relay address field for
 self-hosting; the choice **Family sync** of the first-start screen (lot 2c) turned on.
 
+**Split**: the relay (the route, the stores' notifications, the states, the deletion) is lot 7a,
+in the relay repository; the app is lot 7b, below. The two share one contract, written in
+[protocol.md](protocol.md) section 3.5 and [ADR 0006](adr/0006-subscription.md).
+
+**Decided by the maintainer** (2026-12-07 and 2026-12-09; they close open questions 1 to 3):
+0.99 € a month or 9.99 € a year, fixed in the stores and never in the code; a free trial of 14
+days (the stores' introductory offer, which the app reads and never computes); at the end of a
+subscription 30 days of read-only (downloads open, uploads refused with `402`), a notice in the
+app at 7 days and at 1 day before the deletion, then the relay deletes the space. The data on the
+phones is never deleted.
+
+**The app (lot 7b)**:
+- Purchase and restore through `in_app_purchase` (StoreKit 2 on iOS, Play Billing in the `play`
+  Android build); the `foss` build has no store and no Play Billing (the CI check "no Google"
+  covers it). No `appAccountToken` and no `obfuscatedAccountId`, with a test.
+- The proof goes to `POST /v1/spaces/{s}/entitlement`; the transaction is finished at the store
+  only after the relay's `200`, and taken up again at the next opening otherwise; `409` and `400`
+  are said clearly and change nothing.
+- `head.entitlement` is read at each round: `required` false, no screen of purchase; `active`
+  and `grace`, nothing to tell; `expired`, `refunded`, `none`: a "read only" banner, the changes
+  waiting in the queue (a `402` is not an error), the notices at 7 days and 1 day (banner and
+  local notification), and the sentence that the data of the phones is never deleted.
+- The screen of the subscription: price, period and trial as the store returns them, restore,
+  the page of the store where it is managed; English and French, goldens at 360 px and text size
+  1 and 2.
+- The relay address field of Settings (lot 6e3) is the way to self-host, at no cost; the hosted
+  relay is the default when the build names one (`--dart-define=HC_HOSTED_RELAY=<https address>`).
+- The choice **Family sync** of the first-start screen is turned on.
+
 **Acceptance**:
 - Unit tests with Apple's and Google's sample payloads: valid, wrong bundle, expired, refunded,
   replayed.
@@ -894,7 +923,14 @@ self-hosting; the choice **Family sync** of the first-start screen (lot 2c) turn
 Google Play licence tester; refund seen by the relay.
 
 **Depends on**: lot 6; products created by the maintainer in App Store Connect and Google
-Play Console; price and trial decided ([open questions](#open-questions)).
+Play Console (the list is in [ADR 0006](adr/0006-subscription.md): the subscription group "Family
+sync" with `app.housecairn.mobile.familysync.monthly` and `.yearly`, a 14-day introductory offer,
+the notification URL `https://<relay>/v1/stores/apple` for App Store Server Notifications V2; the
+subscription `familysync` with base plans `monthly` and `yearly`, a 14-day free trial offer, a
+Pub/Sub topic for the Real-time developer notifications that pushes to
+`https://<relay>/v1/stores/google`); price and trial decided ([open questions](#open-questions)).
+Before the first App Review: the links to the terms of use and the privacy policy on the
+subscription screen, which come with the policy of lot 8.
 
 ## Lot 8. Beta
 
@@ -949,15 +985,18 @@ means something else: the server reads the data, where the relay never can.
 
 ## Open questions
 
-Choices of the maintainer, still open. Nothing in these documents sets a price. The questions
-raised by [ADR 0010](adr/0010-three-ways-to-use-the-app.md) (numbered 4 to 14) were answered on
-2026-11-14 and are written in that record, in the lots above and in the section After v1.
+Choices of the maintainer. The questions raised by
+[ADR 0010](adr/0010-three-ways-to-use-the-app.md) (numbered 4 to 14) were answered on 2026-11-14
+and are written in that record, in the lots above and in the section After v1. Questions 1 to 3
+were answered on 2026-12-07 and 2026-12-09 (lot 7); the price is set in the stores, not in the code.
 
-1. **Price** of the hosted family sync, monthly and yearly.
-2. **Free trial**: whether there is one, and how long.
-3. **End of a subscription**: proposed in [ADR 0006](adr/0006-subscription.md), 30 days during
-   which the space is read only, then deletion, with notices at 7 days and 1 day; to confirm
-   or change.
+1. **Price** of the hosted family sync, monthly and yearly. **Decided**: 0.99 € a month or
+   9.99 € a year.
+2. **Free trial**: whether there is one, and how long. **Decided**: yes, 14 days, as the
+   introductory offer of the stores.
+3. **End of a subscription**. **Decided** ([ADR 0006](adr/0006-subscription.md)): 30 days during
+   which the space is read only, then deletion, with notices at 7 days and 1 day; the data of the
+   phones is never deleted.
 4. **A licence exception for `dbus`** (lot 2b), **accepted on 2026-11-15**: the Linux part of `flutter_local_notifications`
    pulls `dbus` (MPL-2.0, a file-level weak copyleft) into `pubspec.lock`; no iOS or Android
    build contains it and the app changes none of its files. The check reads the GNU licences

@@ -126,6 +126,17 @@ dependencies {
     "playImplementation"("androidx.work:work-runtime:2.11.2")
 }
 
+// Google Play Billing, in the `play` build only (docs/adr/0006-subscription.md).
+// The `in_app_purchase_android` plugin brings it (and Play services with it) to
+// every build the Flutter tool lists it for; the `foss` build leaves the plugin
+// out of its classpath, and src/foss holds a class of the same name that does
+// nothing, for the plugin registrant the tool generates. The CI proves it
+// (.github/scripts/no-google.sh): no Google code in the foss APK.
+configurations.matching { it.name.startsWith("foss") }.configureEach {
+    exclude(group = "io.flutter.plugins.inapppurchase")
+    exclude(group = "com.android.billingclient")
+}
+
 // The UnifiedPush connector (docs/adr/0019) depends on Tink for Java
 // (`com.google.crypto.tink:tink`), the secure store on Tink for Android
 // (`tink-android`): the same classes twice. One Tink, the Android one, at

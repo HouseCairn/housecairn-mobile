@@ -34,8 +34,12 @@ import '../sync/background_sync.dart';
 import '../sync/engine.dart';
 import '../sync/family/family_link.dart';
 import '../sync/family/family_space.dart';
+import '../subscription/billing.dart';
+import '../subscription/subscription.dart';
+import '../sync/family/entitlement.dart';
 import '../sync/family/family_sync.dart';
-import '../sync/family/relay_transport.dart' show RelayQuotaExceeded;
+import '../sync/family/relay_transport.dart'
+    show RelayPaymentRequired, RelayQuotaExceeded;
 import '../sync/family/space_relay.dart' show RelayRefused;
 import '../sync/files.dart';
 import '../sync/push/push_store.dart';
@@ -155,10 +159,46 @@ class AppState extends ChangeNotifier {
     InstallMark? installMark,
     this.background,
     this.pushSource,
+    this.billing,
+    this.subscriptionSettle = const Duration(seconds: 3),
   }) : _cryptoOf = crypto ?? SodiumCrypto.new,
        installMark = installMark ?? MemoryInstallMark();
 
   final Repository repository;
+
+  // ---------- the subscription of Family sync (lot 7) ----------
+
+  /// The store of the phone: the App Store, Google Play; `null` on the
+  /// `foss` build and in tests that buy nothing (docs/adr/0006).
+  final StoreBilling? billing;
+
+  /// How long a restoring waits for the store before it says there was
+  /// nothing to restore.
+  final Duration subscriptionSettle;
+
+  /// What the relay says of the family space, the purchase and the restoring
+  /// (`lib/subscription/subscription.dart`). Read at the opening
+  /// ([open]); updated after each round of the family sync.
+  late final SubscriptionController subscription = SubscriptionController(
+    repository: repository,
+    billing: billing,
+    notifier: notifier,
+    words: () => l10n,
+    settle: subscriptionSettle,
+    now: () => repository.clock.now(),
+    syncNow: () async {
+      await syncWithFamily();
+    },
+    target: _subscriptionTarget,
+  );
+
+  Future<SubscriptionTarget?> _subscriptionTarget() async {
+    final link = await familyLink();
+    if (link == null) return null;
+    final relay = link.relay;
+    if (relay is! EntitlementRelay) return null;
+    return (space: link.space, relay: relay as EntitlementRelay);
+  }
 
   // ---------- the second way: a family on a relay (lot 6e3) ----------
 
@@ -221,7 +261,12 @@ class AppState extends ChangeNotifier {
         await repository.releaseSyncLease(backgroundHolder);
         return true;
       }
-      await (await link.sync()).syncNow().timeout(budget);
+      final result = await (await link.sync()).syncNow().timeout(budget);
+      // What the relay says of the subscription is kept for the banner of
+      // the next opening (the notices are scheduled by the app on screen).
+      if (result.entitlement case final seen?) {
+        await repository.setEntitlementSeen(seen);
+      }
       await repository.releaseSyncLease(backgroundHolder);
       return true;
     } on TimeoutException {
@@ -397,6 +442,7 @@ class AppState extends ChangeNotifier {
     await refresh();
     unawaited(_tellBackground(true));
     unawaited(refreshPush());
+    unawaited(subscription.load());
     unawaited(syncWithFamily());
   }
 
@@ -579,6 +625,7 @@ class AppState extends ChangeNotifier {
     await repository.doneLeavingFamily();
     recoveryCodeToShow = null;
     familySync.reset();
+    unawaited(subscription.forget());
   }
 
   /// Ends a leave of the family that an earlier run of the app started and
@@ -651,6 +698,7 @@ class AppState extends ChangeNotifier {
       ..quotaFull = false
       ..removed = false
       ..failed = false
+      ..paymentRequired = false
       ..pausedFor = null;
     notifyListeners();
     try {
@@ -677,10 +725,18 @@ class AppState extends ChangeNotifier {
       // A round stopped because the phone left its family synced nothing.
       if (result.pausedFor == null && !result.aborted) {
         status.lastSync = repository.clock.now();
+        await subscription.noteRound(result);
       }
+      status.paymentRequired = result.paymentRequired;
       return result;
     } on RelayQuotaExceeded {
       status.quotaFull = true;
+      return null;
+    } on RelayPaymentRequired {
+      // The relay refused a write of the round itself (a key an admin phone
+      // seals, a record): the space is not paid. Nothing is lost; the banner
+      // and the subscription screen say it (lot 7).
+      status.paymentRequired = true;
       return null;
     } on RelayRefused catch (e) {
       // A relay down for a moment (`503`) is out of reach as no network is.
@@ -1182,7 +1238,12 @@ class AppState extends ChangeNotifier {
     unawaited(_tellBackground(syncMode == SyncMode.relay));
     // The target of the wake-up push, at each opening (lot 6e4b): sent
     // again only when it changed.
-    if (syncMode == SyncMode.relay) unawaited(refreshPush());
+    if (syncMode == SyncMode.relay) {
+      unawaited(refreshPush());
+      // The subscription of the space: what was last seen, the store's
+      // purchases the relay has not confirmed yet (lot 7).
+      unawaited(subscription.load());
+    }
     await openLaunchReminder();
     if (syncMode == SyncMode.server) await syncWithServer();
     if (syncMode == SyncMode.relay) await syncWithFamily();
@@ -1345,6 +1406,7 @@ class AppState extends ChangeNotifier {
     if (!on) await n?.cancelAll();
     notifyListeners();
     await reschedule();
+    await subscription.rescheduleNotices();
     return true;
   }
 
@@ -1388,6 +1450,8 @@ class AppState extends ChangeNotifier {
     } finally {
       _planning = false;
     }
+    // `cancelAll` above took the notices of the end of a subscription too.
+    await subscription.rescheduleNotices();
   }
 
   /// Opens the home of a reminder the person tapped: it becomes the current
@@ -1472,6 +1536,10 @@ class FamilySyncStatus {
   /// This phone is no longer in the family (another phone removed it).
   bool removed = false;
 
+  /// The relay refused with `402` what this phone sends: the space is not
+  /// paid. Nothing is lost: the changes wait in the queue (lot 7).
+  bool paymentRequired = false;
+
   /// The last round failed for another reason.
   bool failed = false;
 
@@ -1482,6 +1550,7 @@ class FamilySyncStatus {
     quotaFull = false;
     pausedFor = null;
     removed = false;
+    paymentRequired = false;
     failed = false;
   }
 }

@@ -15,9 +15,11 @@ import '../sync/family/relay_transport.dart' show RelayAddressRefused;
 import '../sync/push/push_wake.dart';
 import '../sync/server_address.dart';
 import '../sync/server_http.dart';
+import '../version.dart' show hostedRelayAddress;
 import 'family_screens.dart';
 import 'scanner.dart';
 import 'state.dart';
+import 'subscription_screen.dart';
 import 'ways.dart' show FilesRow, WaysRows;
 
 // The way into the family from Settings (lot 6e3): the address of a relay,
@@ -46,7 +48,9 @@ class RelayAddressScreen extends StatefulWidget {
 }
 
 class _RelayAddressScreenState extends State<RelayAddressScreen> {
-  final _text = TextEditingController();
+  // The hosted relay when the build names one (lot 7); the person may
+  // replace it by the address of their own.
+  final _text = TextEditingController(text: hostedRelayAddress);
   String? _error;
   bool _busy = false;
   ServerAddress? _address;
@@ -313,6 +317,7 @@ String familySyncText(
 }) {
   if (status.running) return l10n.syncRunning;
   if (status.removed) return l10n.familySyncRemoved;
+  if (status.paymentRequired) return l10n.familySyncReadOnly;
   if (status.quotaFull) return l10n.familySyncQuotaFull;
   if (status.unreachable) return l10n.familySyncUnreachable;
   if (status.pausedFor != null) return l10n.familySyncPaused;
@@ -416,6 +421,21 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
     final l10n = AppLocalizations.of(context);
     final state = AppScope.of(context);
     final status = state.familySync;
+    // The row of the subscription comes and goes with what the relay says
+    // of the space: a list in a card puts a line between its rows, so the row
+    // is left out, not hidden, when the relay asks for no subscription.
+    return ListenableBuilder(
+      listenable: state.subscription,
+      builder: (context, _) => _rows(context, l10n, state, status),
+    );
+  }
+
+  Widget _rows(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppState state,
+    FamilySyncStatus status,
+  ) {
     return HcCardList(
       children: [
         FutureBuilder<String?>(
@@ -459,6 +479,8 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
               : () => _chooseDistributor(state),
         ),
         const FilesRow(),
+        // The subscription, on a relay that asks for one (lot 7).
+        if (state.subscription.asked) const SubscriptionRow(),
         HcRow(
           key: const Key('family-invite-row'),
           title: l10n.familyInviteTitle,

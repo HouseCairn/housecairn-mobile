@@ -5,8 +5,9 @@ import '../crypto/wire.dart';
 import '../engine.dart';
 import '../files.dart' show Thumbnailer;
 import '../transport.dart' show RoundAborted, RoundGuard;
+import 'entitlement.dart';
 import 'family_space.dart';
-import 'relay_transport.dart' show RelayRateLimited;
+import 'relay_transport.dart' show RelayPaymentRequired, RelayRateLimited;
 import 'sealed_transport.dart';
 import 'space_relay.dart' show RelayRefused;
 
@@ -19,7 +20,19 @@ class FamilySyncResult {
     this.pausedFor,
     this.snapshotRefused,
     this.aborted = false,
+    this.entitlement,
+    this.paymentRequired = false,
   });
+
+  /// What the head of the space said of the subscription at the end of the
+  /// round (docs/protocol.md section 3.5); `null` when the head could not be
+  /// read (the round itself went through).
+  final Entitlement? entitlement;
+
+  /// The relay refused with `402` what this phone sent in this round: the
+  /// space is read only for it. The changes stay in the queue; the round was
+  /// not an error.
+  final bool paymentRequired;
 
   /// The round of the engine; `null` when none ran (a pause asked by the
   /// relay), or when it stopped part way ([aborted]).
@@ -167,17 +180,30 @@ class FamilySync {
         await repository.setSyncPausedUntil(null);
       }
       final report = await _engine.sync(guard: guard, entry: entry);
+      // The subscription of the space, read on the head at each round
+      // (lot 7). A space the relay holds read only takes no write more: no
+      // sweep of the orphans, no snapshot.
+      final entitlement = await _readEntitlement();
+      final paymentRequired =
+          transport.paymentRequired || (entitlement?.readOnly ?? false);
       // The orphans first: what they free may be what the snapshot needs.
       var orphans = 0;
       final swept = _sweptAt;
-      if (swept == null || _now().difference(swept) >= sweepEvery) {
-        orphans = await sweepOrphans(guard: guard);
-        _sweptAt = _now();
+      if (!paymentRequired &&
+          (swept == null || _now().difference(swept) >= sweepEvery)) {
+        try {
+          orphans = await sweepOrphans(guard: guard);
+          _sweptAt = _now();
+        } on RelayPaymentRequired {
+          // Paid for no more since the head was read: nothing more to do.
+        }
       }
       var snapshotSent = false;
       String? refused;
       try {
-        snapshotSent = await sendSnapshotIfDue(guard: guard);
+        if (!paymentRequired) {
+          snapshotSent = await sendSnapshotIfDue(guard: guard);
+        }
       } on RelayRateLimited {
         rethrow;
       } on RelayRefused catch (e) {
@@ -194,6 +220,8 @@ class FamilySync {
         snapshotSent: snapshotSent,
         orphansDeleted: orphans,
         snapshotRefused: refused,
+        entitlement: entitlement,
+        paymentRequired: paymentRequired,
       );
     } on RoundAborted {
       return const FamilySyncResult(aborted: true);
@@ -206,6 +234,19 @@ class FamilySync {
       return FamilySyncResult(pausedFor: wait);
     } finally {
       transport.guard = null;
+    }
+  }
+
+  /// `entitlement` of the head of the space, or `null` when the relay does
+  /// not answer it (the round is not an error for that). A busy relay
+  /// (`429`) still pauses the sync as everywhere else.
+  Future<Entitlement?> _readEntitlement() async {
+    try {
+      return (await phone.relay.head(phone.space)).entitlement;
+    } on RelayRateLimited {
+      rethrow;
+    } on RelayRefused {
+      return null;
     }
   }
 

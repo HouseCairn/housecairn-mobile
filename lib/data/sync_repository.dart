@@ -1585,6 +1585,7 @@ extension SyncRepository on Repository {
     await db.customStatement('DELETE FROM op_log');
     await forgetFamilySending();
     await setSyncPausedUntil(null);
+    await setEntitlementSeen(null);
     await setSyncCursor(null);
     await forgetFileSync();
     await _setSetting(_pushKey, null);
@@ -1644,6 +1645,31 @@ extension SyncRepository on Repository {
   Future<void> setSyncPausedUntil(DateTime? until) => _setSetting(
     _pausedKey,
     until == null ? null : '${until.millisecondsSinceEpoch}',
+  );
+
+  // ---------- the subscription of the family space (lot 7) ----------
+
+  static const _entitlementKey = 'family_entitlement';
+
+  /// What the relay last said of the subscription of this phone's family
+  /// space (`entitlement` of the head), kept on this phone only so that the
+  /// banner and the notices are there at the next opening, before the first
+  /// round. `null` before any round, after leaving the family, and for a
+  /// text this version cannot read (an older or newer build).
+  Future<Entitlement?> entitlementSeen() async {
+    final text = await _setting(_entitlementKey);
+    if (text == null) return null;
+    try {
+      final json = jsonDecode(text);
+      return json is Map ? Entitlement.fromJson(json) : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> setEntitlementSeen(Entitlement? entitlement) => _setSetting(
+    _entitlementKey,
+    entitlement == null ? null : jsonEncode(entitlement.toJson()),
   );
 
   Future<void> _rejoinedHomes(Set<String> homes) async {

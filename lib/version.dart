@@ -20,3 +20,11 @@ const webSourceAddress = 'https://github.com/HouseCairn/housecairn';
 const addonAddress = 'https://github.com/HouseCairn/home-assistant-addons';
 const integrationAddress =
     'https://github.com/HouseCairn/home-assistant-housecairn';
+
+/// The address of the relay the maintainer hosts, given to the build
+/// (`--dart-define=HC_HOSTED_RELAY=https://…`), never written in the
+/// repository: the hosted relay is the default of the way "Family sync"
+/// (docs/adr/0006-subscription.md). Empty in a build that names none; the
+/// person then types the address of a relay, hosted by themselves at no
+/// cost.
+const hostedRelayAddress = String.fromEnvironment('HC_HOSTED_RELAY');
