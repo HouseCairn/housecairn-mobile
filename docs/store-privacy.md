@@ -7,8 +7,9 @@ or in the published privacy policy. A case the store guidance does not settle is
 **Ambiguous** and listed at the end with the options: the maintainer chooses, the document
 does not.
 
-- Checked against: this repository at `c397c68`, the relay at `ffc9074`, the website at
-  `3ee177b` (the privacy policy and the terms of use as published on 2026-12-11).
+- Checked against: this repository at `c397c68`, the relay at `ffc9074` (and its
+  `docs/self-hosting.md` at `e274e1f` for the push gateway), the website at `3ee177b` (the
+  privacy policy and the terms of use as published on 2026-12-11).
 - Store guidance read on 2026-12-11:
   - Apple, [App privacy details on the App Store](https://developer.apple.com/app-store/app-privacy-details/)
     (definitions of "collect", data types, purposes, "linked", tracking, privacy links);
@@ -16,7 +17,10 @@ does not.
     last updated 2026-10-16 (3.1.2 and 5.1.1(v));
   - Google, [Provide information for Google Play's Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469)
     (collection, sharing, ephemeral processing, end-to-end encryption, data types, purposes,
-    the steps of the form, the FAQ);
+    the steps of the form, the FAQ). Most of this page sits in sections folded by default:
+    each quote below names its section ("What developers need to declare across data types",
+    then "Data collection", "Data sharing" or "Data handling"; "Data types and purposes",
+    then "Data types"; or the title of the FAQ entry);
   - Google, [Understanding Google Play's app account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111);
   - Firebase, [Data disclosure for Google Play's Data safety section](https://firebase.google.com/docs/android/play-data-disclosure)
     (what `firebase-messaging` and `firebase-installations` collect).
@@ -48,13 +52,13 @@ The facts both forms are built from.
 | Telemetry, analytics, crash reports, remote configuration, advertising, trackers | Never: none in the app | | [threat model](threat-model.md#what-the-project-commits-to); `android/app/src/play/AndroidManifest.xml` (`firebase_analytics_collection_deactivated`); `.github/scripts/no-google.sh` (no Google code in `foss`) |
 | The homes, alone on the phone | No | | [ADR 0010](adr/0010-three-ways-to-use-the-app.md); privacy policy, "The three ways" |
 | Content with Family sync: rooms, items, tasks, notes, budgets, photos, names of homes and members | Yes, **encrypted end to end** | Hosted relay; it holds no key and cannot read it | [protocol](protocol.md) sections 2.3, 2.4, 2.9; [ADR 0004](adr/0004-encryption-and-family-keys.md); [threat model](threat-model.md#compromised-or-curious-relay-the-operator-an-intruder-a-court-order) |
-| Device id (16 random bytes per install) and the public keys of each phone; membership log | Yes, readable | Relay, as long as the space exists | [protocol](protocol.md) section 1 and 2.5; relay `src/housecairn_relay/models.py` (`Record`, `Token`) |
+| Space id (16 random bytes per family space), device id (16 random bytes per install) and the public keys of each phone; membership log | Yes, readable | Relay, as long as the space exists | [protocol](protocol.md) section 1 and 2.5; relay `src/housecairn_relay/models.py` (`Space`, `Record`, `Token`) |
 | Push token (APNs, FCM) or UnifiedPush endpoint | Yes, readable | Relay, until the phone leaves, the push service rejects it, or the space is deleted; never logged | relay `models.py` `PushToken`, `src/housecairn_relay/push.py`; [ADR 0019](adr/0019-wake-up-push.md) |
 | Firebase installation ID (FID), app version, Firebase user agent | Yes, by the Firebase SDK, **`play` Android build only**, when FCM is used | Google (FCM) | `android/app/build.gradle.kts` (`playImplementation` `firebase-messaging`); Firebase data disclosure, "Cloud Messaging" and "Installations" |
 | Subscription: store, SHA-256 of the purchase id, product, expiry, state, time of the latest store information | Yes; the proof of purchase is checked with the store then dropped | Relay, as long as the space exists | relay `docs/subscription.md` "What the relay keeps", `src/housecairn_relay/entitlement/models.py`; [ADR 0006](adr/0006-subscription.md) |
 | Payment, store account, price, currency, country | No: handled by the store; never reaches the app's code or the relay | Apple, Google | [ADR 0006](adr/0006-subscription.md); relay `docs/subscription.md` |
 | Sizes (padded) and times of uploads and downloads, total volume | Yes, as metadata of what is stored | Relay | [threat model](threat-model.md#compromised-or-curious-relay-the-operator-an-intruder-a-court-order); relay `models.py` (`Batch`, `Blob`: `size`, `created_at`) |
-| IP address | Yes, with every request | Relay: hourly request counts per address, deleted by the daily clean-up once the hour is over. Reverse proxy of the hosted service: request log, 90 days | relay `src/housecairn_relay/throttling.py`, `retention.py`, `models.py` `Hits`; privacy policy, "How long" |
+| IP address | Yes, with every request | Relay: hourly request counts per address, deleted by the daily clean-up once the hour is over. Reverse proxy of the hosted service: request log, 90 days. Alongside, not by address: the relay also counts requests per hour per device (key `d:<space>:<device>`), and the push gateway keeps hourly counts under a SHA-256 hash of the platform and push token and under the address of the calling relay. These keys are the space id, the device id and the push token, already declared as Device ID, or the address of a relay, not of a phone; kept as long (the hour, then the daily clean-up) | relay `src/housecairn_relay/throttling.py` (`AddressThrottle`, `DeviceThrottle`, `GatewayRelayThrottle`), `push_routes.py` `WakeView`, `retention.py`, `models.py` `Hits`, `docs/self-hosting.md` "What a gateway receives and keeps"; privacy policy, "How long" |
 | A scanned barcode | Only after the person allowed it at their first scan; from the phone straight to Open Products Facts, then Open Food Facts | Those projects, not the maintainer | [ADR 0015](adr/0015-barcode-lookup.md); [threat model](threat-model.md#the-open-databases-of-products) |
 | Android system backup of the app's database | Only if the person turned on the backup of their phone | Their own Google account | [threat model](threat-model.md#lost-or-stolen-phone), "Backups by the OS" |
 | With a relay or a Housecairn server the person runs or chose | Yes | That server, not the maintainer | [ADR 0010](adr/0010-three-ways-to-use-the-app.md); privacy policy, "The three ways" |
@@ -83,7 +87,7 @@ and the state of the subscription for as long as the space exists.
 | Financial Info, Payment Info | No | Apple: a payment service whose payment information is entered outside the app and that the developer never sees "is not collected". | Apple, "Types of data", Payment Info |
 | User Content: Photos or Videos, Other User Content | No (**Ambiguous, A1**) | Sent only encrypted end to end; the relay cannot read them | [threat model](threat-model.md#compromised-or-curious-relay-the-operator-an-intruder-a-court-order) |
 | Identifiers, **Device ID** | **Yes** | The device id of each install and its push token, kept by the relay | relay `models.py` `Record`, `Token`, `PushToken` |
-| Identifiers, User ID | No | There is no user or account id; the space id names a family space, not a person. | [protocol](protocol.md) section 1 |
+| Identifiers, User ID | **Ambiguous, A7** | No user or account id of a person; but the space id is the unit of the subscription, of deletion and of identity on the relay. Proposal: **Yes**. | [protocol](protocol.md) section 1; relay `models.py` `Space`, `entitlement/models.py` |
 | Purchases, **Purchase History** | **Yes** | The relay keeps which product a space bought, its expiry and state | relay `entitlement/models.py` |
 | Search History | No (**Ambiguous, A5**) | Barcode lookups go from the phone to Open Products Facts, not to the developer | [ADR 0015](adr/0015-barcode-lookup.md) |
 | Usage Data (all) | No (**Ambiguous, A4**) | No analytics; the relay only keeps the times and sizes of what it stores | [threat model](threat-model.md#what-the-project-commits-to) |
@@ -93,12 +97,12 @@ and the state of the subscription for as long as the space exists.
 
 ### For each selected type
 
-The same answers for **Device ID** and **Purchase History** (and for Other Diagnostic Data if
-the maintainer selects it, A3):
+The same answers for **Device ID** and **Purchase History** (and for User ID and Other
+Diagnostic Data if the maintainer selects them, A7 and A3):
 
 | Question | Answer | Source |
 | --- | --- | --- |
-| How is this data used? | **App Functionality** only. Not Third-Party Advertising, Developer's Advertising or Marketing, Analytics, Product Personalization, Other Purposes. | Device id and push token: authenticate the phone to its space and wake it ([protocol](protocol.md) 3.1, 3.5). Purchase: decide whether the space may upload ([ADR 0006](adr/0006-subscription.md)). |
+| How is this data used? | **App Functionality** only. Not Third-Party Advertising, Developer's Advertising or Marketing, Analytics, Product Personalization, Other Purposes. | Device id and push token: authenticate the phone to its space and wake it ([protocol](protocol.md) 3.1, 3.5). Space id: address the family's data and subscription. Purchase: decide whether the space may upload ([ADR 0006](adr/0006-subscription.md)). |
 | Is this data linked to the user's identity? | **Yes** (**Ambiguous, A2**) | Apple: "'Personal Information' and 'Personal Data', as defined under relevant privacy laws, are considered linked to the user." The privacy policy treats these data as personal data under the GDPR. |
 | Do you or your third-party partners use this data for tracking purposes? | **No** | No data is combined with third-party data for advertising, none goes to a data broker; the stores never learn the space (no `appAccountToken`, no `obfuscatedAccountId`). [ADR 0006](adr/0006-subscription.md); [threat model](threat-model.md#store-apple-google-and-push-services) |
 
@@ -128,7 +132,7 @@ every build Google Play distributes (the `play` Android build; `foss` is not on 
 
 | Question | Answer | Source |
 | --- | --- | --- |
-| Does your app allow users to create an account? | **No** (**Ambiguous, A6**) | No username, e-mail, password or sign-in with the developer; a phone joins a family space with its own keys. Google defines an app account as "a unique user identity that developers provide as a user-facing feature to serve the user across applications and/or devices". |
+| Does your app allow users to create an account? | **No** (**Ambiguous, A6**) | No username, e-mail, password or sign-in with the developer; a phone joins a family space with its own keys. Google (deletion requirements, FAQ "What is an app account?") defines an app account as "a unique user identity that developers provide as a user-facing feature to serve the user across applications and/or devices". |
 | Delete account URL | Not asked if the answer above is No. If A6 is answered Yes: `https://housecairn.app/privacy/` (see A6). | |
 
 ### Data types
@@ -136,16 +140,16 @@ every build Google Play distributes (the `play` Android build; `foss` is not on 
 Everything below is collected only when the person turns on Family sync on the hosted relay
 (or, for the FID, when the `play` build falls back to FCM): **optional** for every type, since
 the app works alone and with a self-hosted relay ([ADR 0010](adr/0010-three-ways-to-use-the-app.md)).
-Google: "You can declare that your app collects certain data optionally only if all users ...
-can either optionally provide information, opt-out, or opt-in".
+Google ("Data handling"): "You can declare that your app collects certain data optionally only
+if all users ... can either optionally provide information, opt-out, or opt-in".
 
 | Category, data type | Collected | Shared | Processed ephemerally | Required or optional | Purposes | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| Device or other IDs, **Device or other IDs** | **Yes** | **No** | No | Optional | **App functionality** | Device id, push token, UnifiedPush endpoint: relay `models.py`. FID: Firebase data disclosure, "Installations". Google receives the FCM token and FID as the push service, a service provider: Google lists "service providers" among the transfers that are not "sharing". |
+| Device or other IDs, **Device or other IDs** | **Yes** | **No** | No | Optional | **App functionality** | Device id, push token, UnifiedPush endpoint, and the space id that goes with them: relay `models.py`. FID: Firebase data disclosure, "Installations". Google receives the FCM token and FID as the push service, a service provider: Google lists "service providers" among the transfers that are not "sharing" ("Data sharing"; FAQ "What kinds of activities can 'service providers' perform?"). |
 | Financial info, **Purchase history** | **Yes** | **No** | No | Optional | **App functionality** | relay `entitlement/models.py`, `docs/subscription.md` |
-| Financial info, User payment info | No | No | | | | Google: no need to declare what Google Play's billing system collects when the app never accesses it (FAQ, "external payment service"). |
-| Personal info (all) | No | No | | | | No account, no name, e-mail, address or phone number |
-| Photos and videos, Files and docs, App activity, Messages | No (end to end) | No | | | | Google: "User data that is sent off device, but that is unreadable by you or anyone other than the sender and recipient as a result of end-to-end encryption does not need to be disclosed." [protocol](protocol.md) 2.3, 2.9; [ADR 0004](adr/0004-encryption-and-family-keys.md) |
+| Financial info, User payment info | No | No | | | | Google: no need to declare what Google Play's billing system collects when the app never accesses it (FAQ "My app uses an external payment service to enable financial transactions. Does my app need to disclose financial information like credit card info in its Data safety section?"). |
+| Personal info (all, User IDs included) | No | No | | | | No account, no name, e-mail, address or phone number. The space id is not a User ID: Google's "User IDs" are "Identifiers that relate to an identifiable person" ("Data types"), and its FAQ "How should I disclose the collection and sharing of other kinds of identifiers?" gives "an account name associated with an identifiable person" as the example of a "Personal identifier" (the former name of User IDs). See A7. |
+| Photos and videos, Files and docs, App activity, Messages | No (end to end) | No | | | | Google ("Data collection"): "User data that is sent off device, but that is unreadable by you or anyone other than the sender and recipient as a result of end-to-end encryption does not need to be disclosed." [protocol](protocol.md) 2.3, 2.9; [ADR 0004](adr/0004-encryption-and-family-keys.md) |
 | App activity, In-app search history | **Ambiguous, A5** | | | | | Barcode lookups, [ADR 0015](adr/0015-barcode-lookup.md) |
 | App activity, Other actions; App interactions | No (**Ambiguous, A4**) | | | | | Times and sizes kept by the relay |
 | App info and performance: Crash logs, Other app performance data | No | | | | | No crash reporting, no performance data |
@@ -168,12 +172,12 @@ the app never accesses it, "your app does not need to declare the collection of 
 
 ## Ambiguous cases
 
-Each with the options and a proposal; the maintainer decides, then this file records the
-decision.
+Seven cases, each with the options and a proposal; the maintainer decides, then this file
+records the decision.
 
 **A1. End-to-end encrypted content on Apple.** Google exempts end-to-end encrypted data
-explicitly. Apple has no such sentence: its definition of collecting speaks of data the
-developer can "access", and of "storing it in a readable form". The relay stores the
+explicitly ("Data collection"). Apple has no such sentence: its definition of collecting
+speaks of data the developer can "access", and of "storing it in a readable form". The relay stores the
 ciphertext and cannot read it ([threat model](threat-model.md#compromised-or-curious-relay-the-operator-an-intruder-a-court-order)).
 Options: (a) declare nothing, on Apple's "readable form"; (b) declare Photos or Videos and
 Other User Content, App Functionality, not linked. Proposal: (a), with one line in the App
@@ -189,10 +193,17 @@ cannot be wrong against Apple's note.
 by the daily clean-up once the hour is over (relay `src/housecairn_relay/throttling.py`,
 `retention.py`); the reverse proxy of the hosted
 service logs every request with the address for 90 days (privacy policy). Neither use is
-location. Apple: "Declare the relevant data types based on how you use IP address, such as
-precise location, coarse location, device ID, or diagnostics." Google has no IP data type and
-asks to declare by use. Options: (a) Apple, Diagnostics, Other Diagnostic Data; Google, App
-info and performance, Diagnostics; purposes App Functionality (Apple) and Fraud prevention,
+location. The relay also counts requests per hour per device, under the key
+`d:<space>:<device>` (`throttling.py` `DeviceThrottle`), and the push gateway keeps hourly
+counts under a SHA-256 hash of the platform and push token and under the address of the
+calling relay (`push_routes.py` `WakeView`, `GatewayRelayThrottle`; relay
+`docs/self-hosting.md` "What a gateway receives and keeps"). Those keys are data already
+declared as Device ID (space id, device id, push token) or the address of a relay, not of a
+phone, and they go the same way (the hour over, the daily clean-up). Apple: "Declare the
+relevant data types based on how you use IP address, such as precise location, coarse
+location, device ID, or diagnostics." Google has no IP data type and asks to declare by use
+(FAQ "How should I treat the collection and use of IP addresses?"). Options: (a) Apple,
+Diagnostics, Other Diagnostic Data; Google, App info and performance, Diagnostics; purposes App Functionality (Apple) and Fraud prevention,
 security, and compliance (Google); (b) declare nothing, the address being used for neither
 location, identification nor performance. Proposal: (a), since the proxy log is kept 90 days,
 far beyond the real-time handling of a request.
@@ -209,9 +220,9 @@ these times for anything but storage and retention.
 straight to Open Products Facts, then Open Food Facts ([ADR 0015](adr/0015-barcode-lookup.md)).
 They are not the developer, and not a third-party SDK in the app. Apple counts only the
 developer and its "third-party partners" (code added to the app). Google counts any data
-"transmitting ... off a user's device", and does not count as sharing a transfer made on "a
-prominent in-app disclosure and consent". Options: (a) declare nothing on either store;
-(b) Google only, App activity, In-app search history, collected, not shared, optional, App
+"transmitting ... off a user's device" ("Data collection"), and does not count as sharing a
+transfer made on "a prominent in-app disclosure and consent" ("Data sharing"). Options:
+(a) declare nothing on either store; (b) Google only, App activity, In-app search history, collected, not shared, optional, App
 functionality. Proposal: (b) on Google, (a) on Apple.
 
 **A6. Account, and a way to delete everything.** Neither store sees a family space as an
@@ -226,6 +237,31 @@ account". Two gaps remain, whichever the answer:
   policy has no anchor for its "Your rights" section to link to.
 Proposal: answer "no account" now, and add a "Delete the family space" action for an admin
 phone before the public release.
+
+**A7. The identifier of the family space as a User ID on Apple.** Every phone of a family
+sends the space id (`Space.id`, 16 random bytes, [protocol](protocol.md) section 1) with its
+requests. It is the unit of the subscription (relay `entitlement/models.py`, one entitlement
+per space), of deletion (`DELETE /v1/spaces/{s}`, relay `views.py` `SpaceView`, and the purge
+30 days after the subscription ends) and of identity on the relay (every record, batch, file
+and device hangs from it). Apple defines User ID as "screen name, handle, account ID,
+assigned user ID, customer number, or other user- or account-level ID that can be used to
+identify a particular user or account" ([App privacy details](https://developer.apple.com/app-store/app-privacy-details/),
+"Types of data"). Options:
+- (a) **No**: a random id of a group of phones, with no person, name, e-mail or credential
+  behind it, and no account (A6);
+- (b) **Yes**, Identifiers, User ID: App Functionality, linked, not used for tracking. The
+  resulting label: **Data Linked to You**: Identifiers, Purchases (unchanged: Identifiers is
+  already there for Device ID).
+
+Proposal: **(b)**. The space id does for the relay what a customer number does: the
+subscription, the data and the deletion all hang from it, which is an "account-level ID"
+in Apple's words even without a person behind it. Selecting it leaves the summary of the
+product page as it is (Identifiers is already linked) and adds one line to its details,
+while leaving it out is the reading that can be wrong. It does not
+decide A6: Apple's data types describe what is collected, not whether the app creates
+accounts (5.1.1(v)). On Google, the space id stays out of Personal info, User IDs, which
+covers only identifiers of an identifiable person; it is declared with the device ids it
+travels with, under Device or other IDs.
 
 ## Not covered here
 
