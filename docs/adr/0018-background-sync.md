@@ -80,11 +80,18 @@ other package of the app does background work.
   `local_settings` (`family_sync_paused_until`), not in memory: a pause received by the app also
   stops the task, and the other way round. Leaving the family clears it.
 - iOS: `fetch` in `UIBackgroundModes`, the identifier in `BGTaskSchedulerPermittedIdentifiers`,
-  and in `AppDelegate` `WorkmanagerPlugin.registerLaunchHandlers()` (the handler must be
-  registered before the launch ends, which the UIScene lifecycle of the app requires) and the
-  plugin registrant of the background engine. The keys of the family are kept with
-  `first_unlock_this_device`, so the task reads them while the phone is locked, after its first
-  unlock since a restart.
+  and in `AppDelegate`, before `didFinishLaunchingWithOptions` returns, at every launch:
+  `WorkmanagerPlugin.registerPeriodicTask(withIdentifier:earliestBeginInSeconds:)` for each
+  identifier of that list (15 minutes as the earliest next run), then
+  `WorkmanagerPlugin.registerLaunchHandlers()`, and the plugin registrant of the background
+  engine. Apple requires every permitted identifier to have its handler before the launch ends.
+  `workmanager_apple` 0.9.11 would otherwise register it when Dart first schedules the task,
+  after the launch; iOS raises an Objective-C exception for that, which ends the app (the
+  TestFlight build of `ac3f074` closed when a phone joined a family, then at every opening).
+  `.github/scripts/check_background_tasks.py`, run by CI, fails if an identifier of the list is
+  not registered there or if `familySyncTask` is not in the list. The keys of the family are
+  kept with `first_unlock_this_device`, so the task reads them while the phone is locked, after
+  its first unlock since a restart.
 
 ## What each system grants (sources read on 2026-12-01)
 
