@@ -332,9 +332,7 @@ void main() {
     relayClients: MemoryRelayClients(relay),
   );
 
-  String shownCode(WidgetTester tester) => tester
-      .widget<SelectableText>(find.byKey(const Key('recovery-code')))
-      .data!;
+  String shownCode(WidgetTester tester) => shownRecoveryCode(tester);
 
   testWidgets('the recovery code of a new family is shown again at each '
       'opening until it is written down, then it is gone', (tester) async {

@@ -778,10 +778,26 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
               HcCard(
                 child: Padding(
                   padding: const EdgeInsets.all(HcSpace.s4),
-                  child: SelectableText(
-                    widget.text,
-                    key: const Key('recovery-code'),
-                    style: HcText.cardTitle,
+                  // A group is never cut in two: each one is a unit of a
+                  // Wrap, which breaks between groups only (a line of text
+                  // would break inside a group on a narrow phone or at a
+                  // large text size). The code stays selectable and copied
+                  // by the system; the field that takes it back ignores
+                  // spaces, line breaks and hyphens.
+                  child: SelectionArea(
+                    child: Wrap(
+                      key: const Key('recovery-code'),
+                      spacing: HcSpace.s2,
+                      runSpacing: HcSpace.s1,
+                      children: [
+                        for (final (i, group) in _groups.indexed)
+                          Text(
+                            i < _groups.length - 1 ? '$group-' : group,
+                            key: Key('recovery-code-group-${i + 1}'),
+                            style: HcText.cardTitle,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
