@@ -936,7 +936,8 @@ subscription screen, which come with the policy of lot 8.
 
 **Scope**: the wider beta, several households for a month, on the TestFlight builds of lot 1b
 and on Google Play closed testing; hosted relay and push gateway in production, in the European
-Union; privacy policy and store data declarations (App Privacy, Data safety); onboarding of sync
+Union; privacy policy and store data declarations (App Privacy, Data safety:
+[store-privacy.md](store-privacy.md)); onboarding of sync
 with the recovery code step; in-app explanation of what the relay can see; an optional app
 lock (biometrics or the phone's code); the findings of the external review fixed.
 

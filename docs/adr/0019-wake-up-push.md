@@ -107,7 +107,8 @@ cleared otherwise. No secret of Apple is in the repository: the APNs key is the 
 - No new data collected: the app sends the relay a push token or an endpoint and its public
   keys, which the relay already received for APNs and FCM; the relay keeps them per device
   and never logs them. The App Privacy and Data safety declarations are unchanged by this
-  lot (they are due with the store release, plan lot 7); the distributor the person installed
+  lot (they are due with the store release, plan lot 7, and written in
+  [store-privacy.md](../store-privacy.md)); the distributor the person installed
   is a service they chose, and the endpoint goes only to the relay of their family.
 - **A real wake-up through ntfy in the CI** (job "Two Android phones against the relay
   (e2e)", docs/two-phones-e2e.md): the `foss` app on an emulator registers with the ntfy

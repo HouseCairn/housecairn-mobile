@@ -182,6 +182,18 @@ abstract class AppLocalizations {
   /// **'Open source licences'**
   String get aboutLicences;
 
+  /// Link that opens the privacy policy of the app and of the hosted relay on the project site, in the browser. Same words as the title of the page.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get legalPrivacy;
+
+  /// Link that opens the terms of use of the app and of family sync on the project site, in the browser. Same words as the title of the page.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get legalTerms;
+
   /// Heading of the links of the About screen. Web catalogue (core): Liens.
   ///
   /// In en, this message translates to:
@@ -6685,6 +6697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage the subscription in the store'**
   String get subscriptionManage;
+
+  /// Under the offers, before the purchase: that the subscription renews automatically, and how it stops. Asked by App Review Guideline 3.1.2.
+  ///
+  /// In en, this message translates to:
+  /// **'The store takes the payment. The subscription renews automatically at the end of each period unless you cancel it in the store before then; the period already paid runs to its end.'**
+  String get subscriptionRenewal;
 
   /// Result of a purchase the relay accepted.
   ///

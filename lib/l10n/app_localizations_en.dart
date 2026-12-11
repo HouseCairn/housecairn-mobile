@@ -54,6 +54,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLicences => 'Open source licences';
 
   @override
+  String get legalPrivacy => 'Privacy policy';
+
+  @override
+  String get legalTerms => 'Terms of use';
+
+  @override
   String get aboutLinks => 'Links';
 
   @override
@@ -4149,6 +4155,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionManage => 'Manage the subscription in the store';
+
+  @override
+  String get subscriptionRenewal =>
+      'The store takes the payment. The subscription renews automatically at the end of each period unless you cancel it in the store before then; the period already paid runs to its end.';
 
   @override
   String get subscriptionMessageSubscribed =>

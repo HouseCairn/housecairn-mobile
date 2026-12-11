@@ -11,6 +11,7 @@ import '../design/widgets.dart';
 import 'help_button.dart';
 import '../l10n/app_localizations.dart';
 import '../version.dart';
+import 'legal_links.dart';
 import 'state.dart';
 
 /// About, as the web's `core/about.html`: a centred card with the cairn, the
@@ -118,6 +119,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   key: const Key('about-licences'),
                   onTap: () => _licences(context),
                 ),
+                const LegalLinks(prefix: 'about'),
               ],
             ),
           ),
