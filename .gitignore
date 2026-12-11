@@ -60,3 +60,4 @@ GoogleService-Info.plist
 # The Firebase project of the `play` Android build (docs/adr/0019): a secret
 # of the maintainer, never committed.
 /android/firebase.properties
+/android/build/

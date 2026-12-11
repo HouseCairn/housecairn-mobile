@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'core/app_lock.dart';
 import 'core/document_source.dart';
 import 'core/local_notifier.dart';
 import 'core/code_camera.dart';
@@ -54,6 +55,8 @@ Future<void> main(List<String> args) async {
     background: background,
     // The store of the phone; none in the `foss` Android build.
     billing: systemStoreBilling(),
+    // The optional lock of the app, in the secure store of the phone.
+    appLock: AppLock(store: phone.secrets, auth: LocalAuthSystemAuth()),
     pushSource: await _pushSource(
       onRenewed: (target) => state.pushRenewed(target),
       onWake: () => state.onPushWake(),

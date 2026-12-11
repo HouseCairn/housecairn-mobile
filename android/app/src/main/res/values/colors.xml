@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation bar color of the platform themes replaced by Theme.AppCompat
+         (Theme.Light/Black.NoTitleBar): black up to API 33, see values-v34. -->
+    <color name="system_navigation_bar">#FF000000</color>
+</resources>

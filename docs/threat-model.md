@@ -12,7 +12,7 @@
 | The list of a family's homes: how many, their names, which is archived | phone database; inside the ciphertext of the space | Says where a family owns or rents, and when a home is sold. |
 | Photos, including "behind the walls" (`rooms/models.py:193`, `:199-202`) | phone files; ciphertext on the relay | Shows the inside of a home and where its pipes and cables run. |
 | Device private keys, epoch keys | Keychain or Keystore | Read or forge everything of the space. |
-| Recovery code | paper, password manager | Same, without a phone. |
+| Recovery code | paper, password manager; on the phone only until it is written down (the app then deletes it) | Same, without a phone. |
 | Export file and its passphrase | wherever the person put it | A full copy of every home of the phone. |
 | Membership of the space (which phones, which members) | log on the relay (public keys only), names inside ciphertext | Who lives together. |
 | Subscription | relay (hash of transaction), store | Links a store account to a space, through the relay. |
@@ -55,7 +55,12 @@ relay that shows different logs to different phones (a fork) is not in v1.
 
 - **Locked**: the database is protected by the OS file encryption, keys by the Keychain or
   Keystore. The app adds neither its own lock nor its own database encryption in v1
-  (maintainer's decision); an optional app lock may come in lot 8.
+  (maintainer's decision). An optional app lock (lot 8,
+  [ADR 0020](adr/0020-app-lock.md)) asks the system for a biometric or the code of the phone when
+  the app opens and when it comes back to the front after a delay (right away, 1 or 5 minutes), and
+  hides the content from the list of recent apps (and from screenshots on Android) while it is on.
+  It is off by default and has no code of its own; it protects an unlocked phone handed to someone,
+  not the files of the app, which stay under the OS encryption only.
 - **Backups by the OS** (maintainer's decision of 2026-11-16, lot 4b): an Android backup or a
   transfer to a new phone carries the database and the files of the homes, so a person alone on
   the phone gets their homes back; it never carries the secure store (the two files of

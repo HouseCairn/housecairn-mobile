@@ -115,7 +115,12 @@ enum HcIcons {
 
   /// The magnifier of a search field (`components/icon.html`, `search`).
   search([_C(11, 11, 6.5), _P('m16 16 4.5 4.5')]),
-  clear([_P('M7 7l10 10'), _P('M17 7L7 17')]);
+  clear([_P('M7 7l10 10'), _P('M17 7L7 17')]),
+
+  /// Not in the web set, which has no app lock: a padlock, and the tick of
+  /// the choice that is on, in the same stroke (lot 8).
+  lock([_R(5, 11, 14, 9, 2), _P('M8 11V8a4 4 0 0 1 8 0v3')]),
+  check([_P('M4 12.5l5 5L20 6.5')]);
 
   const HcIcons(this.shapes);
 

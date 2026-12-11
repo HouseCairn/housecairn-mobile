@@ -118,6 +118,9 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // The themes of the app inherit from Theme.AppCompat, which the prompt of
+    // local_auth_android needs (docs/adr/0020-app-lock.md). No Google code.
+    implementation("androidx.appcompat:appcompat:1.7.1")
     // FCM, in the `play` build only (docs/adr/0019): never on the classpath
     // of `foss`, which the CI checks.
     "playImplementation"("com.google.firebase:firebase-messaging:26.0.2")

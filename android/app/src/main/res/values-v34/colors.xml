@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From API 34 the replaced themes used navigation_bar_default (translucent gray). -->
+    <color name="system_navigation_bar">#00808080</color>
+</resources>

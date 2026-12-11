@@ -16,6 +16,7 @@ import 'package:housecairn_mobile/sync/operation.dart';
 import 'package:housecairn_mobile/ui/family_screens.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/app.dart' show shownRecoveryCode;
 import 'support/family_fixture.dart';
 import 'support/memory_relay.dart';
 
@@ -248,14 +249,46 @@ void main() {
       final (device, code) = await contextOf(a, relay).start();
       final text = code.text(crypto);
       var written = false;
+      tester.view.physicalSize = const Size(1080, 4200);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        app(RecoveryCodeScreen(text: text, onWritten: () => written = true)),
+        app(
+          RecoveryCodeScreen(
+            text: text,
+            check: (3, 6),
+            onWritten: () => written = true,
+          ),
+        ),
       );
-      expect(find.text(text), findsOneWidget);
+      expect(shownRecoveryCode(tester), text);
       // It can still be selected and copied, under a warning.
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(SelectionArea), findsOneWidget);
       final l10n0 = await AppLocalizations.delegate.load(const Locale('en'));
       expect(find.text(l10n0.recoveryCodeWarning), findsOneWidget);
+      // The step cannot be left on its button alone: two groups of the code
+      // are typed back first.
+      await tester.tap(find.byKey(const Key('recovery-code-written')));
+      await tester.pump();
+      expect(written, isFalse);
+      final groups = text.split('-');
+      await tester.enterText(
+        find.byKey(const Key('recovery-check-1')),
+        groups[2],
+      );
+      await tester.enterText(
+        find.byKey(const Key('recovery-check-2')),
+        groups[0],
+      );
+      await tester.tap(find.byKey(const Key('recovery-code-written')));
+      await tester.pump();
+      expect(written, isFalse);
+      expect(find.byKey(const Key('recovery-code-wrong')), findsOneWidget);
+      // As written down: lower case, spaces and dashes do not matter.
+      await tester.enterText(
+        find.byKey(const Key('recovery-check-2')),
+        ' ${groups[5].toLowerCase()}',
+      );
       await tester.tap(find.byKey(const Key('recovery-code-written')));
       expect(written, isTrue);
 

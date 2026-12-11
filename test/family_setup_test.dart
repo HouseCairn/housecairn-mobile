@@ -25,7 +25,10 @@ import 'package:housecairn_mobile/sync/family/family_sync.dart';
 import 'package:housecairn_mobile/sync/family/sealed_transport.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
+import 'package:housecairn_mobile/core/app_lock.dart';
+import 'package:housecairn_mobile/l10n/app_localizations.dart';
 import 'package:housecairn_mobile/ui/family_screens.dart';
+import 'package:housecairn_mobile/ui/relay_sees.dart';
 import 'package:housecairn_mobile/ui/family_setup.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/l10n/app_localizations_en.dart';
@@ -34,6 +37,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import 'support/app.dart';
+import 'support/app_lock_fakes.dart';
 import 'support/family_fixture.dart';
 import 'support/fakes.dart';
 import 'support/fixture.dart';
@@ -156,8 +160,7 @@ void main() {
     expect(find.byKey(const Key('recovery-code')), findsOneWidget);
     // The way is stored once the space exists: the code is shown after.
     expect(state.syncMode, SyncMode.relay);
-    await tester.tap(find.byKey(const Key('recovery-code-written')));
-    await tester.pumpAndSettle();
+    await writeCodeDown(tester);
     await iAm(tester, 'Robin');
     expect(find.byType(RelayAddressScreen), findsNothing);
     expect(find.byType(WhoAreYouScreen), findsNothing);
@@ -329,9 +332,7 @@ void main() {
     relayClients: MemoryRelayClients(relay),
   );
 
-  String shownCode(WidgetTester tester) => tester
-      .widget<SelectableText>(find.byKey(const Key('recovery-code')))
-      .data!;
+  String shownCode(WidgetTester tester) => shownRecoveryCode(tester);
 
   testWidgets('the recovery code of a new family is shown again at each '
       'opening until it is written down, then it is gone', (tester) async {
@@ -358,8 +359,7 @@ void main() {
       expect(shownCode(tester), code);
       expect(find.byType(NavigationBar), findsNothing);
     }
-    await tester.tap(find.byKey(const Key('recovery-code-written')));
-    await tester.pumpAndSettle();
+    await writeCodeDown(tester);
     expect(store.values.keys, isNot(contains(SyncKeyStore.recoveryCodeKey)));
     expect(find.byKey(const Key('recovery-code')), findsNothing);
     // The phone has no member yet: "Who are you?" follows the code.
@@ -1713,6 +1713,212 @@ void main() {
       await second.syncWithFamily();
       expect(second.familySync.failed, isFalse);
       expect(second.familySync.lastSync, isNotNull);
+    });
+  });
+
+  group('the recovery code step and what the relay sees (lot 8)', () {
+    testWidgets('the step cannot be left: no way back, not on its button '
+        'alone, not with a wrong group, only with the code written down', (
+      tester,
+    ) async {
+      await onPhone(tester, height: 1400);
+      final relay = MemoryRelay(crypto);
+      final store = MemoryStore();
+      await pumpApp(
+        tester,
+        store: store,
+        relayClients: MemoryRelayClients(relay),
+      );
+      await openFamily(tester);
+      await typeAddress(tester, address);
+      await tester.tap(find.byKey(const Key('family-start')));
+      await tester.pumpAndSettle();
+      final screen = find.byType(RecoveryCodeScreen);
+      expect(screen, findsOneWidget);
+      // No back arrow, and the system's back does nothing.
+      expect(find.byType(BackButton), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(screen, findsOneWidget);
+      // The button alone does not end the step.
+      await tester.ensureVisible(
+        find.byKey(const Key('recovery-code-written')),
+      );
+      await tester.tap(find.byKey(const Key('recovery-code-written')));
+      await tester.pumpAndSettle();
+      expect(screen, findsOneWidget);
+      expect(find.byKey(const Key('recovery-code-wrong')), findsOneWidget);
+      // Two groups of another code do not end it either.
+      await tester.enterText(
+        find.byKey(const Key('recovery-check-1')),
+        'AAAAAAA',
+      );
+      await tester.enterText(
+        find.byKey(const Key('recovery-check-2')),
+        'BBBBBBB',
+      );
+      await tester.tap(find.byKey(const Key('recovery-code-written')));
+      await tester.pumpAndSettle();
+      expect(screen, findsOneWidget);
+      // The code is still on the phone: closing the app does not lose it.
+      expect(store.values.keys, contains(SyncKeyStore.recoveryCodeKey));
+      await writeCodeDown(tester);
+      expect(screen, findsNothing);
+      expect(store.values.keys, isNot(contains(SyncKeyStore.recoveryCodeKey)));
+      await iAm(tester, 'Robin');
+      await settle(tester);
+    });
+
+    testWidgets('the groups asked are two different ones, drawn each time', (
+      tester,
+    ) async {
+      final seen = <String>{};
+      for (var i = 0; i < 12; i++) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            home: RecoveryCodeScreen(
+              key: ValueKey(i),
+              text: 'AAAAAAA-BBBBBBB-CCCCCCC-DDDDDDD-EEEEEEE-FFFFFFF-GGGGGGG-HHHHHHH',
+              onWritten: () {},
+            ),
+          ),
+        );
+        final help = tester
+            .widget<Text>(find.byKey(const Key('recovery-code-check-help')))
+            .data!;
+        final numbers = RegExp(r'\d')
+            .allMatches(help)
+            .map((m) => int.parse(m.group(0)!))
+            .toList();
+        expect(numbers, hasLength(2));
+        expect(numbers[0], lessThan(numbers[1]));
+        expect(numbers, everyElement(inInclusiveRange(1, 8)));
+        seen.add(numbers.join());
+      }
+      expect(seen.length, greaterThan(1));
+    });
+
+    testWidgets('Settings: a new recovery code, behind the check of the '
+        'system when the app lock is on; the old code stops working', (
+      tester,
+    ) async {
+      await onPhone(tester, height: 1600);
+      final relay = MemoryRelay(crypto);
+      final store = MemoryStore();
+      final auth = FakeAuth();
+      final lock = AppLock(store: store, auth: auth, privacy: FakePrivacy());
+      final state = await pumpApp(
+        tester,
+        store: store,
+        relayClients: MemoryRelayClients(relay),
+        appLock: lock,
+      );
+      await openFamily(tester);
+      await typeAddress(tester, address);
+      await tester.tap(find.byKey(const Key('family-start')));
+      await tester.pumpAndSettle();
+      final first = shownCode(tester);
+      await writeCodeDown(tester);
+      await iAm(tester, 'Robin');
+      await settle(tester);
+      await lock.setEnabled(true, 'on');
+      auth.asked.clear();
+
+      Future<void> openNew() async {
+        await tester.tap(destination('More'));
+        await tester.pumpAndSettle();
+        final row = find.byKey(const Key('family-recovery-row'));
+        await tester.scrollUntilVisible(row, 100);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('recovery-new-go')));
+        await tester.pumpAndSettle();
+      }
+
+      // The system says no: no new code, the old one still stands.
+      auth.accepts = false;
+      await openNew();
+      expect(find.byType(RecoveryCodeScreen), findsNothing);
+      expect(auth.asked, [l10n.recoveryCodeReason]);
+      expect(find.text(l10n.recoveryCodeNotConfirmed), findsOneWidget);
+      var device = (await state.familyDevice())!;
+      expect(
+        sameBytes(
+          device.state.recovery.id,
+          RecoveryCode.parse(crypto, first).member(crypto).id,
+        ),
+        isTrue,
+      );
+      // The dialog may be cancelled too.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.tap(find.byKey(const Key('family-recovery-row')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('recovery-new-cancel')));
+      await tester.pumpAndSettle();
+      expect(auth.asked, hasLength(1));
+
+      // The system says yes: a new code, the same step as at the start.
+      auth.accepts = true;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.tap(find.byKey(const Key('family-recovery-row')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('recovery-new-go')));
+      await tester.pumpAndSettle();
+      expect(find.byType(RecoveryCodeScreen), findsOneWidget);
+      final second = shownCode(tester);
+      expect(second, isNot(first));
+      expect(store.values.keys, contains(SyncKeyStore.recoveryCodeKey));
+      device = (await state.familyDevice())!;
+      expect(
+        sameBytes(
+          device.state.recovery.id,
+          RecoveryCode.parse(crypto, second).member(crypto).id,
+        ),
+        isTrue,
+        reason: 'the relay now holds the recovery key of the new code',
+      );
+      await writeCodeDown(tester);
+      expect(find.byType(RecoveryCodeScreen), findsNothing);
+      expect(store.values.keys, isNot(contains(SyncKeyStore.recoveryCodeKey)));
+      await settle(tester);
+    });
+
+    testWidgets('what the relay sees: from the start of a family and from '
+        'Settings', (tester) async {
+      await onPhone(tester, height: 1400);
+      final relay = MemoryRelay(crypto);
+      await pumpApp(
+        tester,
+        store: MemoryStore(),
+        relayClients: MemoryRelayClients(relay),
+      );
+      await openFamily(tester);
+      // On the way in, before the address is even typed.
+      await tester.tap(find.byKey(const Key('relay-sees-link')));
+      await tester.pumpAndSettle();
+      expect(find.byType(RelaySeesScreen), findsOneWidget);
+      expect(find.text(l10n.relaySeesCannotContent), findsOneWidget);
+      await back(tester);
+      await typeAddress(tester, address);
+      await tester.tap(find.byKey(const Key('family-start')));
+      await tester.pumpAndSettle();
+      await writeCodeDown(tester);
+      await iAm(tester, 'Robin');
+      await settle(tester);
+      await tester.tap(destination('More'));
+      await tester.pumpAndSettle();
+      final row = find.byKey(const Key('family-relay-sees-row'));
+      await tester.scrollUntilVisible(row, 100);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(RelaySeesScreen), findsOneWidget);
+      expect(find.text(l10n.relaySeesTitle), findsWidgets);
     });
   });
 }

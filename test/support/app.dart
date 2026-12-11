@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/app.dart';
+import 'package:housecairn_mobile/core/app_lock.dart';
 import 'package:housecairn_mobile/core/document_source.dart';
 import 'package:housecairn_mobile/core/notifier.dart';
 import 'package:housecairn_mobile/core/open_facts.dart';
@@ -62,6 +63,7 @@ Future<AppState> pumpApp(
   Store? store,
   RelayClients? relayClients,
   InstallMark? installMark,
+  AppLock? appLock,
   Repository? again,
 }) async {
   // [again]: the app opened a second time over the same phone (its
@@ -93,6 +95,7 @@ Future<AppState> pumpApp(
     store: store,
     relayClients: relayClients,
     installMark: installMark,
+    appLock: appLock,
   );
   // The app closed and opened again is a new tree: nothing of the first
   // run (its opening, its screens) is kept.
@@ -218,5 +221,35 @@ Future<void> scrollMoreTo(WidgetTester tester, Finder target) async {
     await tester.pumpAndSettle();
   }
   await tester.ensureVisible(target.first);
+  await tester.pumpAndSettle();
+}
+
+/// The recovery code on screen, its eight groups joined by hyphens (each group
+/// is a text of its own, so that none is cut in two).
+String shownRecoveryCode(WidgetTester tester) => [
+  for (var i = 1; i <= 8; i++)
+    tester
+        .widget<Text>(find.byKey(Key('recovery-code-group-$i')))
+        .data!
+        .replaceAll('-', ''),
+].join('-');
+
+/// The step of the recovery code, done as a person does: the code is read on
+/// screen, and the two groups asked are typed back as written down. Leaves
+/// the screen by the button "I wrote it down".
+Future<void> writeCodeDown(WidgetTester tester) async {
+  final code = shownRecoveryCode(tester);
+  final groups = code.split('-');
+  for (final i in [1, 2]) {
+    final field = find.byKey(Key('recovery-check-$i'));
+    final label = tester
+        .widget<HcField>(
+          find.ancestor(of: field, matching: find.byType(HcField)),
+        )
+        .label;
+    final number = int.parse(RegExp(r'\d+').firstMatch(label)!.group(0)!);
+    await tester.enterText(field, groups[number - 1]);
+  }
+  await tester.tap(find.byKey(const Key('recovery-code-written')));
   await tester.pumpAndSettle();
 }
