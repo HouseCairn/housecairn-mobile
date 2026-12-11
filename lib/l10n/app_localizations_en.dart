@@ -4251,7 +4251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesIntro =>
-      'The relay is the server that passes your family’s changes from phone to phone. Everything is encrypted on your phones before it leaves them, and the relay never has the keys.';
+      'The relay is the server that passes your family’s changes from phone to phone. Your content is encrypted on your phones before it leaves them, and the relay never has the keys.';
 
   @override
   String get relaySeesCannotHeading => 'It cannot read';
@@ -4295,7 +4295,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesCanHarm =>
-      'Stop answering, delete the family space, or hold back changes so that two phones differ for a while. The data on your phones is never deleted by it.';
+      'Stop answering, delete the family space, or hold back changes so that two phones differ for a while.';
 
   @override
   String get relaySeesSelfHosted =>

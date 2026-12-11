@@ -4285,7 +4285,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesIntro =>
-      'Le relais est le serveur qui fait passer les modifications de votre famille d’un téléphone à l’autre. Tout est chiffré sur vos téléphones avant de les quitter, et le relais n’a jamais les clés.';
+      'Le relais est le serveur qui fait passer les modifications de votre famille d’un téléphone à l’autre. Votre contenu est chiffré sur vos téléphones avant de les quitter, et le relais n’a jamais les clés.';
 
   @override
   String get relaySeesCannotHeading => 'Il ne peut pas lire';
@@ -4329,7 +4329,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesCanHarm =>
-      'Ne plus répondre, supprimer l’espace familial, ou retenir des modifications de sorte que deux téléphones diffèrent un temps. Il ne supprime jamais les données de vos téléphones.';
+      'Ne plus répondre, supprimer l’espace familial, ou retenir des modifications de sorte que deux téléphones diffèrent un temps.';
 
   @override
   String get relaySeesSelfHosted =>

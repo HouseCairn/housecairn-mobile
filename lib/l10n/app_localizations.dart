@@ -6845,7 +6845,7 @@ abstract class AppLocalizations {
   /// Introduction of the screen of what the relay sees.
   ///
   /// In en, this message translates to:
-  /// **'The relay is the server that passes your family’s changes from phone to phone. Everything is encrypted on your phones before it leaves them, and the relay never has the keys.'**
+  /// **'The relay is the server that passes your family’s changes from phone to phone. Your content is encrypted on your phones before it leaves them, and the relay never has the keys.'**
   String get relaySeesIntro;
 
   /// Heading of what the relay cannot read.
@@ -6917,7 +6917,7 @@ abstract class AppLocalizations {
   /// What a relay can still do.
   ///
   /// In en, this message translates to:
-  /// **'Stop answering, delete the family space, or hold back changes so that two phones differ for a while. The data on your phones is never deleted by it.'**
+  /// **'Stop answering, delete the family space, or hold back changes so that two phones differ for a while.'**
   String get relaySeesCanHarm;
 
   /// Closing line of the screen of what the relay sees: a relay run by the person.
