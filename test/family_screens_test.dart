@@ -16,6 +16,7 @@ import 'package:housecairn_mobile/sync/operation.dart';
 import 'package:housecairn_mobile/ui/family_screens.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/app.dart' show shownRecoveryCode;
 import 'support/family_fixture.dart';
 import 'support/memory_relay.dart';
 
@@ -260,9 +261,9 @@ void main() {
           ),
         ),
       );
-      expect(find.text(text), findsOneWidget);
+      expect(shownRecoveryCode(tester), text);
       // It can still be selected and copied, under a warning.
-      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.byType(SelectionArea), findsOneWidget);
       final l10n0 = await AppLocalizations.delegate.load(const Locale('en'));
       expect(find.text(l10n0.recoveryCodeWarning), findsOneWidget);
       // The step cannot be left on its button alone: two groups of the code
