@@ -18,11 +18,29 @@ import workmanager_apple
   ) -> Bool {
     // Reminders (lot 2b): shown even while the app is open.
     UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
-    // The family sync in the background (lot 6e4, docs/adr/0018): the
-    // handler of the app refresh task is registered before the launch ends,
-    // as BGTaskScheduler requires, and the engine of the task gets the
-    // plugins (the database, the secure store, libsodium).
+    // The family sync in the background (lot 6e4, docs/adr/0018): every
+    // identifier of BGTaskSchedulerPermittedIdentifiers (Info.plist, the one
+    // list of them) gets its handler here, before the launch ends, as
+    // BGTaskScheduler requires, at every launch, in a family or not.
+    // Without it, workmanager_apple registers the handler when Dart first
+    // schedules the task, after the launch: iOS raises an Objective-C
+    // exception for it, which no Swift or Dart code catches, and the app
+    // ends. `registerLaunchHandlers` then adds the identifiers the plugin
+    // kept from earlier sessions; both skip one already registered.
+    // .github/scripts/check_background_tasks.py checks this registration
+    // and that `familySyncTask` (lib/sync/background_sync.dart) is listed.
+    let permitted =
+      Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers")
+      as? [String] ?? []
+    for identifier in permitted {
+      // 15 minutes, the period the Dart side asks: on iOS, the earliest
+      // date of the next run, which the system may push back.
+      WorkmanagerPlugin.registerPeriodicTask(
+        withIdentifier: identifier, earliestBeginInSeconds: NSNumber(value: 15 * 60))
+    }
     WorkmanagerPlugin.registerLaunchHandlers()
+    // The engine of the task gets the plugins (the database, the secure
+    // store, libsodium).
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
     }

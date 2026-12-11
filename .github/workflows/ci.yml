@@ -134,6 +134,12 @@ jobs:
         run: .github/scripts/test-app-changed.sh
       - name: Hosted relay address check tests (shell, no network)
         run: .github/scripts/test-check-hosted-relay.sh
+      - name: iOS background tasks registered at launch (check and its tests)
+        # A BGTaskScheduler identifier without its handler at launch ends the
+        # app on iOS (docs/adr/0018-background-sync.md).
+        run: |
+          python3 .github/scripts/check_background_tasks.py
+          python3 .github/scripts/test_check_background_tasks.py
 
   web-alignment:
     # The rules the app carries from the web application are those of the web

@@ -28,8 +28,10 @@ class WorkmanagerScheduler implements BackgroundScheduler {
     await Workmanager().registerPeriodicTask(
       familySyncTask,
       familySyncTask,
-      // The shortest period WorkManager takes; iOS takes it as the earliest
-      // time of the next run, and decides itself (docs/adr/0018).
+      // The shortest period WorkManager takes. iOS does not read it: the
+      // handler registered at launch by ios/Runner/AppDelegate.swift asks
+      // the same 15 minutes as the earliest time of the next run, and the
+      // system decides (docs/adr/0018).
       frequency: const Duration(minutes: 15),
       constraints: Constraints(networkType: NetworkType.connected),
       // Scheduled again at each opening: the one waiting is kept.
