@@ -13,6 +13,7 @@ for p in lib/main.dart ios/Runner/Info.plist android/app/build.gradle.kts assets
   pubspec.yaml pubspec.lock l10n.yaml lib/l10n/app_fr.arb build.yaml fonts/a.ttf \
   "lib/écran.dart" 'lib/a"b.dart' \
   .github/scripts/app-changed.sh .github/scripts/check_testflight_config.py \
+  .github/scripts/check-hosted-relay.sh \
   .github/scripts/install-flutter.sh .github/workflows/ci.yml .github/workflows/ios-testflight.yml; do
   expect "app: $p" app "$(echo "$p" | "$script" classify)"
 done

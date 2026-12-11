@@ -92,6 +92,28 @@ Connect asked for the compliance information on each uploaded build
 only. Before lot 6 there is no relay, and the app makes no network call. A TestFlight build
 never points at a hosted relay before lot 8 puts one in production.
 
+**The hosted relay as default** (lot 8): the upload builds with
+`--dart-define=HC_HOSTED_RELAY=<address>` (`lib/version.dart`), so that "Family sync" offers the
+hosted relay ([ADR 0006](0006-subscription.md)). The address comes from the **repository
+variable** `HC_HOSTED_RELAY` (Settings, Secrets and variables, Actions, Variables), never from a
+file of the repository: a public address such as `https://relay.example.com`, with `https://`, an
+optional port, no path (not even a trailing `/`), no space. It is a variable rather than a secret
+because it is in every build and shown in the app. `.github/scripts/check-hosted-relay.sh`
+checks it, with its tests in CI. When a run uploads, the plan job fails on an empty or malformed
+value, before any macOS minute: no build is distributed without a default relay. The upload job
+checks it again, then checks that `ios/Flutter/Generated.xcconfig` carries it in `DART_DEFINES`
+before archiving. When a run does not upload, a malformed value is only a warning. Pull request
+builds, the CI builds (Android APKs, unsigned iOS build) and the tests carry no address: there
+the relay field starts empty.
+
+**Variables and secrets of an upload**, all set by the maintainer:
+
+| Name | Kind | Where | Value |
+| --- | --- | --- | --- |
+| `TESTFLIGHT_UPLOAD` | variable | repository | `true` to upload from `main` |
+| `HC_HOSTED_RELAY` | variable | repository | `https://relay.example.com` (the hosted relay) |
+| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID` | secrets | `testflight` environment | App Store Connect API key and team |
+
 ## Consequences
 
 - Every merge on `main` costs one macOS run once uploads are enabled; pull requests cost one

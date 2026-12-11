@@ -23,6 +23,15 @@
 # Secrets of the `testflight` environment: ASC_KEY_ID, ASC_ISSUER_ID,
 # ASC_KEY_P8 (text of the .p8 file), APPLE_TEAM_ID.
 #
+# Repository variable HC_HOSTED_RELAY: the address of the hosted relay
+# (https://host[:port], no path), the default relay of a distributed build
+# (lib/version.dart, docs/adr/0006-subscription.md). Only the upload builds
+# with it (`--dart-define=HC_HOSTED_RELAY=…`); pull request builds and tests
+# carry none. When this run uploads, an empty or malformed value fails the
+# plan job, so that no build is sent without a default relay
+# (.github/scripts/check-hosted-relay.sh). It is never written in the
+# repository.
+#
 # No third-party action and no cache in the upload job: Flutter comes from its
 # official archive (.github/scripts/install-flutter.sh, SHA-256 checked), the
 # rest is xcodebuild, xcrun and plutil of Xcode. Every action is pinned to a
@@ -50,6 +59,7 @@ on:
       - .github/scripts/install-flutter.sh
       - .github/scripts/app-changed.sh
       - .github/scripts/check_testflight_config.py
+      - .github/scripts/check-hosted-relay.sh
       - .github/workflows/ios-testflight.yml
   workflow_dispatch:
 
@@ -108,6 +118,25 @@ jobs:
               echo "Upload: **skipped**, $reason. The \`TestFlight upload\` job is skipped, not failed."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Address of the hosted relay (required when this run uploads)
+        # A distributed build carries the hosted relay as its default: when
+        # this run uploads, an empty or malformed HC_HOSTED_RELAY fails here,
+        # before any macOS minute. Otherwise a malformed value is only a
+        # warning, so that it is seen before an upload needs it.
+        env:
+          UPLOAD: ${{ steps.decide.outputs.upload }}
+          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
+        run: |
+          if [ "$UPLOAD" = "true" ]; then
+            .github/scripts/check-hosted-relay.sh
+            echo "Default relay of the build: \`$HC_HOSTED_RELAY\`." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -z "$HC_HOSTED_RELAY" ]; then
+            echo "HC_HOSTED_RELAY is not set; this run uploads nothing, so it is not needed."
+          elif ! .github/scripts/check-hosted-relay.sh > "$RUNNER_TEMP/hosted-relay.txt"; then
+            echo "::warning::HC_HOSTED_RELAY is malformed: an upload would fail. $(sed 's/^::error:://' "$RUNNER_TEMP/hosted-relay.txt")"
+          else
+            cat "$RUNNER_TEMP/hosted-relay.txt"
+          fi
 
   upload:
     name: TestFlight upload
@@ -157,8 +186,35 @@ jobs:
         run: .github/scripts/install-flutter.sh "$RUNNER_TEMP/flutter-archives"
       - name: Get the locked packages
         run: flutter pub get --enforce-lockfile
-      - name: Configure the Xcode project (build number from the run number)
-        run: flutter build ios --release --config-only --no-codesign --build-number "$BUILD_NUMBER"
+      - name: Configure the Xcode project (build number, default relay)
+        # HC_HOSTED_RELAY is checked again in the job that builds (the plan
+        # job already refused an empty or malformed value). Flutter writes the
+        # define into ios/Flutter/Generated.xcconfig (DART_DEFINES), which the
+        # archive below compiles with.
+        env:
+          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
+        run: |
+          .github/scripts/check-hosted-relay.sh
+          flutter build ios --release --config-only --no-codesign \
+            --build-number "$BUILD_NUMBER" \
+            --dart-define=HC_HOSTED_RELAY="$HC_HOSTED_RELAY"
+      - name: The project builds with the hosted relay as default (DART_DEFINES)
+        env:
+          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
+        run: |
+          python3 - <<'EOF'
+          import base64, os, re, sys
+          text = open("ios/Flutter/Generated.xcconfig", encoding="utf-8").read()
+          found = re.search(r"^DART_DEFINES=(.*)$", text, re.M)
+          items = found.group(1).split(",") if found else []
+          defines = [base64.b64decode(item).decode() for item in items if item]
+          relay = [d for d in defines if d.startswith("HC_HOSTED_RELAY=")]
+          expected = "HC_HOSTED_RELAY=" + os.environ["HC_HOSTED_RELAY"]
+          if relay != [expected]:
+              print(f"::error::Generated.xcconfig does not define HC_HOSTED_RELAY once, with the checked address: {relay}")
+              sys.exit(1)
+          print("DART_DEFINES holds " + expected)
+          EOF
       - name: Archive, unsigned (signing happens at export)
         run: |
           xcodebuild archive \
