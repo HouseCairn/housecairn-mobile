@@ -2309,5 +2309,7 @@
   "appLockRefused": "The phone did not confirm it is you. Try again.",
   "@appLockRefused": {"description": "Message under the lock screen after a refused check."},
   "appLockNotTurnedOn": "The lock stays off: the phone did not confirm it is you.",
-  "@appLockNotTurnedOn": {"description": "Message when turning the lock on or off failed the system check."}
+  "@appLockNotTurnedOn": {"description": "Message when turning the lock on failed the system check."},
+  "appLockNotTurnedOff": "The lock stays on: the phone did not confirm it is you.",
+  "@appLockNotTurnedOff": {"description": "Message when turning the lock off failed the system check."}
 }

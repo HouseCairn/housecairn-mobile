@@ -4391,4 +4391,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appLockNotTurnedOn =>
       'Le verrou reste désactivé : le téléphone n’a pas confirmé que c’est vous.';
+
+  @override
+  String get appLockNotTurnedOff =>
+      'Le verrou reste activé : le téléphone n’a pas confirmé que c’est vous.';
 }

@@ -7022,11 +7022,17 @@ abstract class AppLocalizations {
   /// **'The phone did not confirm it is you. Try again.'**
   String get appLockRefused;
 
-  /// Message when turning the lock on or off failed the system check.
+  /// Message when turning the lock on failed the system check.
   ///
   /// In en, this message translates to:
   /// **'The lock stays off: the phone did not confirm it is you.'**
   String get appLockNotTurnedOn;
+
+  /// Message when turning the lock off failed the system check.
+  ///
+  /// In en, this message translates to:
+  /// **'The lock stays on: the phone did not confirm it is you.'**
+  String get appLockNotTurnedOff;
 }
 
 class _AppLocalizationsDelegate

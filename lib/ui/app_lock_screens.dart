@@ -50,7 +50,13 @@ class _AppLockScreenState extends State<AppLockScreen> {
     if (!ok && mounted) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.appLockNotTurnedOn)));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              on ? l10n.appLockNotTurnedOn : l10n.appLockNotTurnedOff,
+            ),
+          ),
+        );
     }
   }
 

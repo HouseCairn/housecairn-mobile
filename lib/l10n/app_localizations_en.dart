@@ -4357,4 +4357,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appLockNotTurnedOn =>
       'The lock stays off: the phone did not confirm it is you.';
+
+  @override
+  String get appLockNotTurnedOff =>
+      'The lock stays on: the phone did not confirm it is you.';
 }

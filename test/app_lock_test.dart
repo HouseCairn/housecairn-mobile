@@ -491,6 +491,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(lock.delay, LockDelay.fiveMinutes);
       expect(utf8.decode(store.values[AppLock.storeKey]!), '1;fiveMinutes');
+      // A refused turning off says the lock stays ON, not off.
+      auth.accepts = false;
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(lock.enabled, isTrue);
+      expect(find.text(l10n.appLockNotTurnedOff), findsOneWidget);
+      expect(find.text(l10n.appLockNotTurnedOn), findsNothing);
+      auth.accepts = true;
+      await tester.pump(const Duration(seconds: 5));
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
       expect(lock.enabled, isFalse);
