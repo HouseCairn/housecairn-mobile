@@ -5,6 +5,7 @@
 // a biometric or a code, the content of the app hidden from the list of recent
 // apps only while the lock is on, and an update from a build that had no lock.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -195,6 +196,54 @@ void main() {
       expect(lock.locked, isFalse);
       // The same for a check made for the recovery code.
       expect(await lock.confirm('see the code'), isTrue);
+      expect(lock.locked, isFalse);
+    });
+
+    test('leaving the app during the prompt, which the system then cancels, '
+        'still locks it after the delay', () async {
+      final slow = _SlowAuth();
+      final lock = AppLock(
+        store: store,
+        auth: slow,
+        privacy: privacy,
+        now: clock.call,
+      );
+      await lock.load();
+      await lock.setEnabled(true, 'on');
+      slow.pending = Completer<bool>();
+      final asked = lock.confirm('see the code');
+      await Future<void>.delayed(Duration.zero);
+      lock.lifecycle(AppLifecycleState.inactive);
+      lock.lifecycle(AppLifecycleState.hidden);
+      lock.lifecycle(_paused);
+      // The system cancels the prompt: the app is still in the background.
+      slow.pending!.complete(false);
+      expect(await asked, isFalse);
+      clock.advance(const Duration(hours: 2));
+      lock.lifecycle(_resumed);
+      expect(lock.locked, isTrue, reason: 'two hours away is not a prompt');
+    });
+
+    test('a prompt that ends with the app in front forgets its own '
+        'trip to the background', () async {
+      final slow = _SlowAuth();
+      final lock = AppLock(
+        store: store,
+        auth: slow,
+        privacy: privacy,
+        now: clock.call,
+      );
+      await lock.load();
+      await lock.setEnabled(true, 'on');
+      await lock.setDelay(LockDelay.immediately);
+      slow.pending = Completer<bool>();
+      final asked = lock.confirm('see the code');
+      await Future<void>.delayed(Duration.zero);
+      lock.lifecycle(_paused);
+      lock.lifecycle(_resumed);
+      slow.pending!.complete(true);
+      expect(await asked, isTrue);
+      lock.lifecycle(_resumed);
       expect(lock.locked, isFalse);
     });
 
@@ -514,4 +563,16 @@ class _BackgroundingAuth implements SystemAuth {
     lock.lifecycle(AppLifecycleState.resumed);
     return true;
   }
+}
+
+/// A system prompt the test ends by hand.
+class _SlowAuth implements SystemAuth {
+  Completer<bool>? pending;
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<bool> authenticate(String reason) =>
+      pending?.future ?? Future.value(true);
 }

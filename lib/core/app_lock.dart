@@ -121,6 +121,7 @@ class AppLock extends ChangeNotifier {
   bool _locked = false;
   bool _covered = false;
   bool _asking = false;
+  bool _inFront = true;
   DateTime? _leftAt;
 
   /// Whether the setting is read.
@@ -220,7 +221,10 @@ class AppLock extends ChangeNotifier {
   }
 
   /// Asks the system, once at a time: the prompt itself sends the app to the
-  /// background on some phones, which must not count as leaving it.
+  /// background on some phones, which must not count as leaving it. But the
+  /// person may really leave while the prompt is up, and the system then
+  /// cancels it: the app is still away when the prompt ends, and the time of
+  /// that departure is kept, not forgotten.
   Future<bool> _ask(String reason) async {
     if (_asking) return false;
     _asking = true;
@@ -228,7 +232,11 @@ class AppLock extends ChangeNotifier {
       return await auth.authenticate(reason);
     } finally {
       _asking = false;
-      _leftAt = null;
+      if (_inFront) {
+        _leftAt = null;
+      } else {
+        _leftAt ??= _now();
+      }
     }
   }
 
@@ -256,6 +264,7 @@ class AppLock extends ChangeNotifier {
   void lifecycle(AppLifecycleState state) {
     if (!_loaded) return;
     final front = state == AppLifecycleState.resumed;
+    _inFront = front;
     final covered = !front;
     var changed = covered != _covered;
     _covered = covered;

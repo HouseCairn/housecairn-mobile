@@ -32,7 +32,11 @@ it asks the system, which checks a fingerprint, a face or the code of the phone.
   front after the delay chosen in More: **right away, 1 minute or 5 minutes, 1 minute by
   default**. The time is counted from the moment the app goes to the background (paused or
   hidden); a look at the list of recent apps does not count. While the system prompt is shown
-  the app does not count its own leaving (some phones send the app to the background for it).
+  the app does not count its own leaving (some phones send the app to the background for it),
+  **but it keeps the last state of the app**: when the prompt ends with the app still not in
+  front (the person left during the prompt and the system cancelled it), the time of the end of
+  the prompt counts as the time of leaving, so the delay runs and the app is locked on the way
+  back. The time is never erased while the app is away.
 - **What is hidden**: while the lock is on, the content of the app is replaced by a cover as soon
   as the app is no longer in front (iOS: a view drawn over the app, from Dart; Android too), and
   on Android the window carries `FLAG_SECURE`, **set only while the lock is on** (it also blocks
