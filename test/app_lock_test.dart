@@ -247,6 +247,39 @@ void main() {
       expect(lock.locked, isFalse);
     });
 
+    for (final kind in ['unlock', 'confirm']) {
+      test('a prompt that ends while the app is inactive, then resumed, '
+          'with no delay: $kind does not lock it again', () async {
+        final slow = _SlowAuth();
+        final lock = AppLock(
+          store: store,
+          auth: slow,
+          privacy: privacy,
+          now: clock.call,
+        );
+        await lock.load();
+        await lock.setEnabled(true, 'on');
+        await lock.setDelay(LockDelay.immediately);
+        if (kind == 'unlock') {
+          lock.lifecycle(_paused);
+          lock.lifecycle(_resumed);
+          expect(lock.locked, isTrue);
+        }
+        slow.pending = Completer<bool>();
+        final asked = kind == 'unlock'
+            ? lock.unlock('open')
+            : lock.confirm('see the code');
+        await Future<void>.delayed(Duration.zero);
+        // Face ID on iOS: inactive while the prompt is up, the answer comes,
+        // then the app is resumed.
+        lock.lifecycle(AppLifecycleState.inactive);
+        slow.pending!.complete(true);
+        expect(await asked, isTrue);
+        lock.lifecycle(_resumed);
+        expect(lock.locked, isFalse, reason: 'inactive alone is not leaving');
+      });
+    }
+
     test('a cold start with the lock on is locked', () async {
       store.values[AppLock.storeKey] = _stored('1;fiveMinutes');
       final lock = await _lock(store, auth, privacy, clock);

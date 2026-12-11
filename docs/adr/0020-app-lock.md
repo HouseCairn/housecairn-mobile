@@ -39,7 +39,7 @@ it asks the system, which checks a fingerprint, a face or the code of the phone.
 - **When it asks**: at the opening of the app when it is on, and when the app comes back to the
   front after the delay chosen in More: **right away, 1 minute or 5 minutes, 1 minute by
   default**. The time is counted from the moment the app goes to the background (paused or
-  hidden); a look at the list of recent apps does not count. While the system prompt is shown
+  hidden); inactive alone does not count, nor does a look at the list of recent apps. While the system prompt is shown
   the app does not count its own leaving (some phones send the app to the background for it),
   **but it keeps the last state of the app**: when the prompt ends with the app still not in
   front (the person left during the prompt and the system cancelled it), the time of the end of
@@ -81,8 +81,8 @@ stops signing at once) and put in the secure store right after (`keepRecoveryCod
 screen shows it. If the app is killed between the two, the new code exists nowhere on the phone:
 the old code no longer works and the new one was never shown. No data is lost, since the phones
 of the family keep their keys and keep syncing; the family only has no usable recovery code until
-an admin phone makes another one from Settings, which is the same action. The window is a few
-milliseconds wide, a second try costs one tap, and closing it would need the relay to accept the
+an admin phone makes another one from Settings, which is the same action. The window is a short
+window (two calls in a row), a second try costs one tap, and closing it would need the relay to accept the
 new code only once the phone confirmed the store (a protocol change, out of the scope of this
 lot), so the code does not change.
 

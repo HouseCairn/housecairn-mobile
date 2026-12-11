@@ -121,7 +121,7 @@ class AppLock extends ChangeNotifier {
   bool _locked = false;
   bool _covered = false;
   bool _asking = false;
-  bool _inFront = true;
+  bool _away = false;
   DateTime? _leftAt;
 
   /// Whether the setting is read.
@@ -232,7 +232,7 @@ class AppLock extends ChangeNotifier {
       return await auth.authenticate(reason);
     } finally {
       _asking = false;
-      if (_inFront) {
+      if (!_away) {
         _leftAt = null;
       } else {
         _leftAt ??= _now();
@@ -264,7 +264,14 @@ class AppLock extends ChangeNotifier {
   void lifecycle(AppLifecycleState state) {
     if (!_loaded) return;
     final front = state == AppLifecycleState.resumed;
-    _inFront = front;
+    // Away is the background (paused or hidden). Inactive alone is not: the
+    // system prompt (Face ID) passes through it, then the app resumes.
+    if (front) {
+      _away = false;
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _away = true;
+    }
     final covered = !front;
     var changed = covered != _covered;
     _covered = covered;
