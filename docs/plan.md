@@ -908,7 +908,9 @@ phones is never deleted.
   the page of the store where it is managed; English and French, goldens at 360 px and text size
   1 and 2.
 - The relay address field of Settings (lot 6e3) is the way to self-host, at no cost; the hosted
-  relay is the default when the build names one (`--dart-define=HC_HOSTED_RELAY=<https address>`).
+  relay is the default when the build names one (`--dart-define=HC_HOSTED_RELAY=<https address>`);
+  the TestFlight upload names it from the repository variable `HC_HOSTED_RELAY`
+  ([ADR 0009](adr/0009-early-testflight-builds.md)).
 - The choice **Family sync** of the first-start screen is turned on.
 
 **Acceptance**:

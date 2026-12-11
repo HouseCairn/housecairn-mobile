@@ -132,6 +132,8 @@ jobs:
         run: node --test .github/scripts/cla.test.js
       - name: Change detection tests (shell, throwaway repository)
         run: .github/scripts/test-app-changed.sh
+      - name: Hosted relay address check tests (shell, no network)
+        run: .github/scripts/test-check-hosted-relay.sh
 
   web-alignment:
     # The rules the app carries from the web application are those of the web

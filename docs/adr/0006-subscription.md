@@ -86,7 +86,10 @@ space is paid again.
 **Self-hosted relay**: no entitlement check (`RELAY_REQUIRE_ENTITLEMENT=false`, the relay's
 default); the app lets the person type a relay address in Settings at no cost. The hosted
 relay is the default: its address is a build setting of the maintainer (`HC_HOSTED_RELAY`), not
-written in the code.
+written in the code. It comes from the repository variable `HC_HOSTED_RELAY` of GitHub Actions,
+given to the distributed builds only (the TestFlight upload,
+[ADR 0009](0009-early-testflight-builds.md)), which fail when it is empty or not a plain
+`https://` address; pull request builds and tests carry none.
 
 ## Consequences
 

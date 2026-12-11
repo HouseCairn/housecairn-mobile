@@ -15,8 +15,9 @@
 # Keep the list in step with `on.push.paths` of
 # .github/workflows/ios-testflight.yml (same list, plus android/ and ci.yml here
 # because the Android build is checked too). test-app-changed.sh fails when the
-# two lists diverge. This script and check_testflight_config.py are in the list
-# because a change to either changes what is built or uploaded.
+# two lists diverge. This script, check_testflight_config.py and
+# check-hosted-relay.sh are in the list because a change to any of them changes
+# what is built or uploaded.
 set -euo pipefail
 
 is_app_path() {
@@ -25,6 +26,7 @@ is_app_path() {
       pubspec.yaml | pubspec.lock | l10n.yaml | build.yaml | \
       .github/scripts/install-flutter.sh | .github/scripts/app-changed.sh | \
       .github/scripts/check_testflight_config.py | \
+      .github/scripts/check-hosted-relay.sh | \
       .github/workflows/ci.yml | .github/workflows/ios-testflight.yml)
       return 0 ;;
     *) return 1 ;;
