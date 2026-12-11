@@ -76,6 +76,16 @@ of the family settings makes **a new code** (`FamilyDevice.newRecoveryCode`, an 
 old code stops signing, the epoch rotates, ADR 0004), after a confirmation and **after the check
 of the system when the app lock is on**, then shows it with the same step.
 
+**A known window.** The new code is made on the relay first (`newRecoveryCode`: the old code
+stops signing at once) and put in the secure store right after (`keepRecoveryCode`), before the
+screen shows it. If the app is killed between the two, the new code exists nowhere on the phone:
+the old code no longer works and the new one was never shown. No data is lost, since the phones
+of the family keep their keys and keep syncing; the family only has no usable recovery code until
+an admin phone makes another one from Settings, which is the same action. The window is a few
+milliseconds wide, a second try costs one tap, and closing it would need the relay to accept the
+new code only once the phone confirmed the store (a protocol change, out of the scope of this
+lot), so the code does not change.
+
 **What the relay sees**: a short screen from the start of the family way and from Settings. Each
 claim is tied to a sentence of the threat model or of the protocol, which
 `test/relay_sees_test.dart` reads.
@@ -84,7 +94,8 @@ claim is tied to a sentence of the threat model or of the protocol, which
 
 - A dependency (`local_auth`) and two native changes (the activity, a usage string) enter the
   app, and the list of [ADR 0001](0001-flutter-stack-and-packages.md) gets a row.
-- `FLAG_SECURE` blocks screenshots on Android while the lock is on: said on the screen of the
-  lock? No; it follows from "hides its content in the list of recent apps", and is written here.
+- `FLAG_SECURE` blocks screenshots on Android while the lock is on. The screen of the lock does
+  not say so, because it follows from "hides its content in the list of recent apps"; it is
+  written here.
 - The lock is no encryption: a stolen phone that is unlocked, or whose code is known, is still
   open, and the database stays under the OS encryption only ([threat model](../threat-model.md)).
