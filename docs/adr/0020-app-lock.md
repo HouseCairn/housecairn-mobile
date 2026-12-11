@@ -23,6 +23,14 @@ it asks the system, which checks a fingerprint, a face or the code of the phone.
   `androidx.biometric`, `androidx.core` and `androidx.fragment`: **no Google Play services**, so
   the `foss` build stays clean (the CI check "no Google" proves it). `MainActivity` becomes a
   `FlutterFragmentActivity`, which the prompt requires. iOS asks for `NSFaceIDUsageDescription`.
+  The README of `local_auth_android` 2.3.2 also requires a `LaunchTheme` that inherits from
+  `Theme.AppCompat` (the prompt crashes on Android 8 and before otherwise), and the app supports
+  Android 7 (minSdk 24). The two themes of the app (`LaunchTheme` and `NormalTheme`, in
+  `values` and `values-night`) therefore inherit from `Theme.AppCompat.Light.NoActionBar` and
+  `Theme.AppCompat.NoActionBar` (no title bar, as before), `android:colorBackground` is set to
+  white and black as the platform themes they replace had it, so the launch screen does not
+  change, and `androidx.appcompat` 1.7.1 is declared in the app (no Google code: the CI check
+  "no Google" still applies).
 - **Where it is kept**: in the secure store (`Store`, key `app_lock`: on or off, the delay), not
   in the database. A backup or a move to another phone carries the database and never the secure
   store ([threat model](../threat-model.md)): a lock turned on on one phone must not arrive on
