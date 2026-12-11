@@ -29,8 +29,11 @@ it asks the system, which checks a fingerprint, a face or the code of the phone.
   `values` and `values-night`) therefore inherit from `Theme.AppCompat.Light.NoActionBar` and
   `Theme.AppCompat.NoActionBar` (no title bar, as before), `android:colorBackground` is set to
   white and black as the platform themes they replace had it, so the launch screen does not
-  change, and `androidx.appcompat` 1.7.1 is declared in the app (no Google code: the CI check
-  "no Google" still applies).
+  change, the status bar stays black and the navigation bar keeps the color of those themes
+  by API level (black up to API 33, `navigation_bar_default` from API 34, through the color
+  resource `system_navigation_bar`), `android:windowDrawsSystemBarBackgrounds` stays false as
+  they had it (`Theme.Material` sets it to true), and `androidx.appcompat` 1.7.1 is declared in
+  the app (no Google code: the CI check "no Google" still applies).
 - **Where it is kept**: in the secure store (`Store`, key `app_lock`: on or off, the delay), not
   in the database. A backup or a move to another phone carries the database and never the secure
   store ([threat model](../threat-model.md)): a lock turned on on one phone must not arrive on
@@ -39,12 +42,12 @@ it asks the system, which checks a fingerprint, a face or the code of the phone.
 - **When it asks**: at the opening of the app when it is on, and when the app comes back to the
   front after the delay chosen in More: **right away, 1 minute or 5 minutes, 1 minute by
   default**. The time is counted from the moment the app goes to the background (paused or
-  hidden); inactive alone does not count, nor does a look at the list of recent apps. While the system prompt is shown
-  the app does not count its own leaving (some phones send the app to the background for it),
-  **but it keeps the last state of the app**: when the prompt ends with the app still not in
-  front (the person left during the prompt and the system cancelled it), the time of the end of
-  the prompt counts as the time of leaving, so the delay runs and the app is locked on the way
-  back. The time is never erased while the app is away.
+  hidden); inactive alone does not count, nor does a look at the list of recent apps. While the
+  system prompt is shown the app does not count its own leaving (some phones send the app to
+  the background for it), **but it keeps the last state of the app**: when the prompt ends with
+  the app still not in front (the person left during the prompt and the system cancelled it),
+  the time of the end of the prompt counts as the time of leaving, so the delay runs and the
+  app is locked on the way back. The time is never erased while the app is away.
 - **What is hidden**: while the lock is on, the content of the app is replaced by a cover as soon
   as the app is no longer in front (iOS: a view drawn over the app, from Dart; Android too), and
   on Android the window carries `FLAG_SECURE`, **set only while the lock is on** (it also blocks
@@ -81,10 +84,10 @@ stops signing at once) and put in the secure store right after (`keepRecoveryCod
 screen shows it. If the app is killed between the two, the new code exists nowhere on the phone:
 the old code no longer works and the new one was never shown. No data is lost, since the phones
 of the family keep their keys and keep syncing; the family only has no usable recovery code until
-an admin phone makes another one from Settings, which is the same action. The window is a short
-window (two calls in a row), a second try costs one tap, and closing it would need the relay to accept the
-new code only once the phone confirmed the store (a protocol change, out of the scope of this
-lot), so the code does not change.
+an admin phone makes another one from Settings, which is the same action. It is two calls in a
+row, a second try costs one tap, and closing it would need the relay to accept the new code only
+once the phone confirmed the store (a protocol change, out of the scope of this lot), so the
+code does not change.
 
 **What the relay sees**: a short screen from the start of the family way and from Settings. Each
 claim is tied to a sentence of the threat model or of the protocol, which
