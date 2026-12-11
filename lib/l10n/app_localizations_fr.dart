@@ -55,6 +55,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutLicences => 'Licences open source';
 
   @override
+  String get legalPrivacy => 'Politique de confidentialité';
+
+  @override
+  String get legalTerms => 'Conditions d’utilisation';
+
+  @override
   String get aboutLinks => 'Liens';
 
   @override
@@ -4182,6 +4188,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionManage => 'Gérer l’abonnement dans le magasin';
+
+  @override
+  String get subscriptionRenewal =>
+      'Le paiement passe par le magasin. L’abonnement se renouvelle automatiquement à la fin de chaque période, sauf si vous le résiliez dans le magasin avant ; la période déjà payée court jusqu’à son terme.';
 
   @override
   String get subscriptionMessageSubscribed =>

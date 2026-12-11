@@ -115,3 +115,6 @@ written in the code.
   (TestFlight external beta, lot 8). Rule 3.1.2(c) also asks the subscription screen to describe
   what the person gets for the price, and the Apple developer licence asks for links to the
   terms of use and the privacy policy on that screen: the links come with the policy of lot 8.
+  They are there since lot 8, under the offers with the sentence on the automatic renewal
+  (`lib/ui/legal_links.dart`); the store declarations are in
+  [store-privacy.md](../store-privacy.md).

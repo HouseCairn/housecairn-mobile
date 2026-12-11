@@ -21,6 +21,18 @@ const addonAddress = 'https://github.com/HouseCairn/home-assistant-addons';
 const integrationAddress =
     'https://github.com/HouseCairn/home-assistant-housecairn';
 
+/// The two legal pages of the app and of the hosted relay, published on the
+/// project site (`src/pages/privacy` and `src/pages/terms` of
+/// HouseCairn/website).
+enum LegalPage { privacy, terms }
+
+/// The address of [page] in the language of the app: the site publishes
+/// English, its source language, at the root and French under `/fr/`; any
+/// other language gets the English page. Shown on the subscription screen,
+/// before the purchase (App Review Guideline 3.1.2), and in About.
+Uri legalAddress(LegalPage page, String languageCode) =>
+    Uri.parse('$siteAddress/${languageCode == 'fr' ? 'fr/' : ''}${page.name}/');
+
 /// The address of the relay the maintainer hosts, given to the build
 /// (`--dart-define=HC_HOSTED_RELAY=https://…`), never written in the
 /// repository: the hosted relay is the default of the way "Family sync"

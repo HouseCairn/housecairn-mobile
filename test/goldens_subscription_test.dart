@@ -29,8 +29,10 @@ void main() {
     (
       'offers',
       const Entitlement(required: true, state: EntitlementState.none),
-      1000,
-      2000,
+      // Tall enough for the renewal, the legal links, restoring and the
+      // store page under the offers (lot 8).
+      1200,
+      3200,
       false,
     ),
     (

@@ -13,6 +13,7 @@ import '../subscription/billing.dart';
 import '../subscription/subscription.dart';
 import '../sync/family/entitlement.dart';
 import '../sync/mode.dart';
+import 'legal_links.dart';
 import 'state.dart';
 
 // The subscription to Family sync in the app (lot 7,
@@ -235,13 +236,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               children: [
                 Text(l10n.subscriptionIntro, style: HcText.body),
                 const SizedBox(height: HcSpace.s4),
-                if (!sub.asked || seen == null)
+                if (!sub.asked || seen == null) ...[
                   Text(
                     l10n.subscriptionNotAsked,
                     key: const Key('subscription-not-asked'),
                     style: HcText.body,
-                  )
-                else ...[
+                  ),
+                  const SizedBox(height: HcSpace.s3),
+                  const LegalLinks(prefix: 'subscription'),
+                ] else ...[
                   HcCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,13 +296,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     ),
                   ],
                   const SizedBox(height: HcSpace.s4),
-                  if (!sub.canBuy)
+                  if (!sub.canBuy) ...[
                     Text(
                       l10n.subscriptionNoStore,
                       key: const Key('subscription-no-store'),
                       style: HcText.body,
-                    )
-                  else
+                    ),
+                    const SizedBox(height: HcSpace.s3),
+                    const LegalLinks(prefix: 'subscription'),
+                  ] else
                     ..._store(context, l10n, state, sub, seen),
                 ],
               ],
@@ -318,8 +323,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     Entitlement seen,
   ) {
     if (sub.loadingOffers) {
-      return [Text(l10n.subscriptionLoading, style: HcText.body)];
+      return [
+        Text(l10n.subscriptionLoading, style: HcText.body),
+        const SizedBox(height: HcSpace.s3),
+        const LegalLinks(prefix: 'subscription'),
+      ];
     }
+    final offered = sub.storeAvailable && sub.offers.isNotEmpty && !seen.paid;
     return [
       if (!sub.storeAvailable)
         Text(
@@ -338,6 +348,18 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           _OfferCard(offer: offer, busy: sub.busy, onBuy: () => sub.buy(offer)),
           const SizedBox(height: HcSpace.s3),
         ],
+      // What App Review Guideline 3.1.2 asks next to the offers, before the
+      // purchase: that the subscription renews by itself until it is
+      // cancelled in the store, and the privacy policy and the terms of use.
+      if (offered) ...[
+        Text(
+          l10n.subscriptionRenewal,
+          key: const Key('subscription-renewal'),
+          style: HcText.body,
+        ),
+        const SizedBox(height: HcSpace.s2),
+      ],
+      const LegalLinks(prefix: 'subscription'),
       const SizedBox(height: HcSpace.s2),
       Text(l10n.subscriptionRestoreHelp, style: HcText.body),
       const SizedBox(height: HcSpace.s2),
