@@ -105,13 +105,13 @@ void main() {
     (
       'en',
       'More',
-      ['Home', 'Me', 'Help', 'How you use Housecairn'],
+      ['Home', 'Me', 'Help', 'Sync'],
       ['Reports', 'Contractors', 'QR labels', 'My homes'],
     ),
     (
       'fr',
       'Plus',
-      ['Logement', 'Moi', 'Aide', 'Utilisation de Housecairn'],
+      ['Logement', 'Moi', 'Aide', 'Synchronisation'],
       ['Signalements', 'Intervenants', 'Étiquettes QR', 'Mes logements'],
     ),
   ]) {
@@ -119,7 +119,7 @@ void main() {
       tester,
     ) async {
       await onPhone(tester, height: 1600);
-      await pumpApp(tester, locale: locale);
+      final state = await pumpApp(tester, locale: locale);
       await openMore(tester, more);
       final headings = tester
           .widgetList<HcSectionHeading>(find.byType(HcSectionHeading))
@@ -132,16 +132,17 @@ void main() {
           .take(home.length)
           .toList();
       expect(rows, home);
-      // Every entry of Home and Me has its subtitle, as on the web.
-      for (final key in [
-        'more-reports',
-        'more-contractors',
-        'more-homes',
-        'more-notifications',
-      ]) {
-        final row = tester.widget<HcRow>(find.byKey(Key(key)));
-        expect(row.text, isNotNull, reason: key);
+      // The line under an entry shows a state or nothing, never a definition
+      // of its name (docs/writing.md, principle 2).
+      HcRow row(String key) => tester.widget<HcRow>(find.byKey(Key(key)));
+      for (final key in ['more-reports', 'more-contractors', 'more-guide']) {
+        expect(row(key).text, isNull, reason: key);
       }
+      expect(row('more-homes').text, state.current!.name);
+      expect(
+        row('more-notifications').text,
+        locale == 'en' ? 'Off' : 'Désactivées',
+      );
       // An action of a list is not an entry of More.
       expect(
         find.text(

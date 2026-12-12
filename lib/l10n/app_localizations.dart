@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Name of the app, shown by the system and on the About screen. A name, not translated.
   ///
   /// In en, this message translates to:
-  /// **'Housecairn'**
+  /// **'HouseCairn'**
   String get appTitle;
 
   /// Section of the bottom bar: what to do, and when. Web catalogue: Aujourd'hui.
@@ -290,35 +290,23 @@ abstract class AppLocalizations {
   /// **'Me'**
   String get moreMeGroup;
 
-  /// Subtitle of Reports in More (web: core/more.py).
-  ///
-  /// In en, this message translates to:
-  /// **'Problems reported in this home'**
-  String get moreReportsText;
-
-  /// Subtitle of Contractors in More (web: core/more.py).
-  ///
-  /// In en, this message translates to:
-  /// **'The people and companies who work on the home'**
-  String get moreContractorsText;
-
-  /// Subtitle of My homes in More (web: core/more.py).
-  ///
-  /// In en, this message translates to:
-  /// **'Add a home or open another one'**
-  String get moreHomesText;
-
   /// Entry of Me in More, and title of its screen (web: core/more.py).
   ///
   /// In en, this message translates to:
   /// **'Notifications'**
   String get notifications;
 
-  /// Subtitle of Notifications in More. The web says where and when reminders go; the phone has only its own alarms.
+  /// State of Notifications in More: reminders are on. French: feminine plural (les notifications).
   ///
   /// In en, this message translates to:
-  /// **'When the phone reminds you of a task'**
-  String get moreNotificationsText;
+  /// **'On'**
+  String get notificationsOn;
+
+  /// State of Notifications in More: reminders are off. French: feminine plural.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get notificationsOff;
 
   /// Entry of More and title of the Homes screen. Web catalogue: Mes logements.
   ///
@@ -337,6 +325,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help for this page'**
   String get helpTooltip;
+
+  /// Label for screen readers and tooltip of the ⓘ button, which opens a short help sheet about {subject}.
+  ///
+  /// In en, this message translates to:
+  /// **'{subject}: more information'**
+  String infoButton(Object subject);
+
+  /// Button that closes a help sheet (ⓘ).
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get infoClose;
 
   /// Tooltip of the home selector of the app bar.
   ///
@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// Message when the person refused the camera or the gallery.
   ///
   /// In en, this message translates to:
-  /// **'Housecairn is not allowed to use the camera or the photos. You can allow it in the settings of your phone.'**
+  /// **'HouseCairn is not allowed to use the camera or the photos. You can allow it in the settings of your phone.'**
   String get photoDenied;
 
   /// Message when the phone has no camera.
@@ -1604,10 +1604,10 @@ abstract class AppLocalizations {
   /// **'Reminders'**
   String get reminders;
 
-  /// Explains reminders on the Reminders row.
+  /// When reminders come, under the switch of reminders.
   ///
   /// In en, this message translates to:
-  /// **'The phone reminds you the day before a task is due, at 8:00, and again until it is done. Nothing is sent from the phone.'**
+  /// **'At 8:00 the day before a task is due, until it’s done.'**
   String get remindersExplain;
 
   /// Message when the person refused notifications.
@@ -2147,7 +2147,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): Le prix est en %(currency)s, la devise du logement. Le lien est seulement enregistré : HouseCairn ne l'ouvre jamais.
   ///
   /// In en, this message translates to:
-  /// **'The price is in {currency}, the currency of the home. The link is only stored: Housecairn never opens it.'**
+  /// **'The price is in {currency}, the currency of the home. The link is only stored: HouseCairn never opens it.'**
   String supplierHelp(String currency);
 
   /// Web catalogue (stock or tasks): Fournitures.
@@ -2219,7 +2219,7 @@ abstract class AppLocalizations {
   /// Title of the first-start screen, above the three ways to use the app.
   ///
   /// In en, this message translates to:
-  /// **'How do you want to use Housecairn?'**
+  /// **'How do you want to use HouseCairn?'**
   String get waysTitle;
 
   /// Button of the first-start screen: starts with the selected way.
@@ -2231,7 +2231,7 @@ abstract class AppLocalizations {
   /// Heading of the group of More that shows the way the app is used, and the two others.
   ///
   /// In en, this message translates to:
-  /// **'How you use Housecairn'**
+  /// **'Sync'**
   String get waysGroup;
 
   /// First way to use the app: everything stays on the phone.
@@ -2240,11 +2240,17 @@ abstract class AppLocalizations {
   /// **'Alone on this phone'**
   String get wayAloneTitle;
 
-  /// Explains the first way (alone on this phone).
+  /// The first way (alone on this phone), in one line. The detail is in wayAloneInfo.
   ///
   /// In en, this message translates to:
-  /// **'Your homes stay on this phone. Nothing leaves the phone, except a product\'s barcode to open product databases when you allow it. You can turn on sharing later.'**
+  /// **'Everything stays on this phone.'**
   String get wayAloneText;
+
+  /// Help sheet (ⓘ) of the first way, opened on demand: what leaves the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing leaves the phone, except a product’s barcode when you allow the lookup. You can start sharing later.'**
+  String get wayAloneInfo;
 
   /// Second way to use the app: sync through the end-to-end encrypted relay.
   ///
@@ -2252,23 +2258,35 @@ abstract class AppLocalizations {
   /// **'Family sync'**
   String get wayFamilyTitle;
 
-  /// Explains the second way (family sync through the relay). The relay cannot read the data.
+  /// The second way (family sync through the relay), in one line. The detail is in wayFamilyInfo.
   ///
   /// In en, this message translates to:
-  /// **'Share your homes with the phones of your family. Everything is encrypted on your phones before it leaves them: our server cannot read it. The hosted relay is paid by a subscription; a relay you run yourself is free.'**
+  /// **'Share with your household’s phones. End-to-end encrypted, by subscription.'**
   String get wayFamilyText;
+
+  /// Help sheet (ⓘ) of the second way, opened on demand. Must say that the relay cannot read the data.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is encrypted on your phones before it leaves them. The relay that passes it from phone to phone cannot read it.'**
+  String get wayFamilyInfo;
 
   /// Third way to use the app: the person's own Housecairn server, web application or Home Assistant add-on.
   ///
   /// In en, this message translates to:
-  /// **'My Housecairn server'**
+  /// **'My HouseCairn server'**
   String get wayServerTitle;
 
-  /// Explains the third way (my Housecairn server). Must say that the server stores and can read the homes, that all the homes of the phone are kept on it, and that a one-time purchase unlocks the way. Never a price.
+  /// The third way (my HouseCairn server), in one line. Never a price. The detail is in wayServerInfo.
   ///
   /// In en, this message translates to:
-  /// **'Use the homes of your own Housecairn, the web application or the Home Assistant add-on. Your server stores your homes and can read them, like its web pages do. Everything of this phone is kept on the server; a one-time purchase unlocks it.'**
+  /// **'Connect your own HouseCairn (web app or Home Assistant). One-time purchase.'**
   String get wayServerText;
+
+  /// Help sheet (ⓘ) of the third way, opened on demand. Must say that the server stores and can read the homes, that all the homes of the phone are kept on it, and that a one-time purchase unlocks the way. Never a price.
+  ///
+  /// In en, this message translates to:
+  /// **'Your server stores your homes and can read them, like its web pages do. Everything on this phone is kept on the server; a one-time purchase unlocks it.'**
+  String get wayServerInfo;
 
   /// Label of a way to use the app that is not available yet.
   ///
@@ -4319,7 +4337,7 @@ abstract class AppLocalizations {
   /// Help text of the screen where the person types the address of their Housecairn server.
   ///
   /// In en, this message translates to:
-  /// **'Type the address of your Housecairn: the web application, or the port of the Home Assistant add-on. You then sign in on your server\'s own page, in the browser.'**
+  /// **'Type the address of your HouseCairn: the web application, or the port of the Home Assistant add-on. You then sign in on your server\'s own page, in the browser.'**
   String get serverAddressHelp;
 
   /// Label of the field of the server's address.
@@ -4415,7 +4433,7 @@ abstract class AppLocalizations {
   /// Error: the server has no sync API. {version} is the first version with it.
   ///
   /// In en, this message translates to:
-  /// **'This server is too old for the app. Update it to Housecairn {version} or later.'**
+  /// **'This server is too old for the app. Update it to HouseCairn {version} or later.'**
   String serverTooOld(String version);
 
   /// Error: the instance turned the mobile app off.
@@ -4475,7 +4493,7 @@ abstract class AppLocalizations {
   /// Name the phone gives itself on the server's consent page.
   ///
   /// In en, this message translates to:
-  /// **'Housecairn mobile app'**
+  /// **'HouseCairn mobile app'**
   String get serverDeviceName;
 
   /// Error: the signed-in account is a read-only member of this home of the server (lot 4b).
@@ -4505,7 +4523,7 @@ abstract class AppLocalizations {
   /// Shown when the person picks My Housecairn server while the phone has homes of its own (docs/plan.md, lot 4c).
   ///
   /// In en, this message translates to:
-  /// **'Keeping this phone\'s homes on a Housecairn server comes with a later version of the app. Nothing on this phone has changed.'**
+  /// **'Coming in a later version. Nothing has changed.'**
   String get wayMoveToServerLater;
 
   /// Title of the confirmation before the phone leaves the third way for Alone on this phone.
@@ -5042,12 +5060,6 @@ abstract class AppLocalizations {
   /// **'Guide'**
   String get guide;
 
-  /// Subtitle of the entry Guide of More. Web catalogue (core): (same).
-  ///
-  /// In en, this message translates to:
-  /// **'Five scenarios to try on an example home'**
-  String get moreGuideText;
-
   /// Sentence under the title of the guide. Web catalogue (guide): (same).
   ///
   /// In en, this message translates to:
@@ -5150,10 +5162,10 @@ abstract class AppLocalizations {
   /// **'Example home'**
   String get exampleHome;
 
-  /// Banner of every screen of the example home. Web catalogue (guide): the same, with "on this instance" for "on this phone" (the example home never leaves the phone).
+  /// Banner of every screen of the example home, after "Example home ·". Web catalogue (guide): differs until the web's writing lot.
   ///
   /// In en, this message translates to:
-  /// **'Fictional values, to try Housecairn for real. It stays on this phone.'**
+  /// **'Fictional values.'**
   String get exampleBannerText;
 
   /// Button of the guide and of the banner of the example home: one press, one confirmation, no name to type. Web catalogue (guide): (same).
@@ -5192,10 +5204,10 @@ abstract class AppLocalizations {
   /// **'This is the example home of the guide: its values are fictional, and you delete it in one press when you are done.'**
   String get exampleNewHomeNotice;
 
-  /// Card of an empty Today. Web catalogue (tasks): (same).
+  /// Card of an empty Today. Web catalogue (tasks): differs until the web's writing lot.
   ///
   /// In en, this message translates to:
-  /// **'Not sure where to start? Try Housecairn on an example home, in five short scenarios.'**
+  /// **'New here? Try the guide on an example home.'**
   String get todayGuideText;
 
   /// Button of the card Guide of an empty Today. Web catalogue (tasks): (same).
@@ -5227,12 +5239,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR label'**
   String get qrLabel;
-
-  /// Subtitle of QR labels in More. Web catalogue (core, More): Stickers that open a room, an item or an article.
-  ///
-  /// In en, this message translates to:
-  /// **'Stickers that open a room, an item or an article'**
-  String get moreLabelsText;
 
   /// Title of the scanner of QR labels, and its button on QR labels.
   ///
@@ -5453,7 +5459,7 @@ abstract class AppLocalizations {
   /// The person refused the camera to the scanner.
   ///
   /// In en, this message translates to:
-  /// **'Housecairn needs the camera to read a code. Allow it in the settings of the phone, then try again.'**
+  /// **'HouseCairn needs the camera to read a code. Allow it in the settings of the phone, then try again.'**
   String get scanDenied;
 
   /// No camera for the scanner.
@@ -5465,7 +5471,7 @@ abstract class AppLocalizations {
   /// A scanned QR code that holds no label code.
   ///
   /// In en, this message translates to:
-  /// **'This QR code is not a Housecairn label.'**
+  /// **'This QR code is not a HouseCairn label.'**
   String get scanNotLabel;
 
   /// A scanned label code that no label of this phone has (docs/adr/0014-qr-labels.md).
@@ -5546,10 +5552,10 @@ abstract class AppLocalizations {
   /// **'Barcode (EAN)'**
   String get barcodeField;
 
-  /// Help under the barcode field. Web catalogue (barcodes), same.
+  /// Help under the barcode field.
   ///
   /// In en, this message translates to:
-  /// **'The 8 to 14 digits under the bars. Scan it, or type it.'**
+  /// **'The 8 to 14 digits under the bars.'**
   String get barcodeHelp;
 
   /// Button next to the barcode field that opens the camera. Web catalogue (barcodes): Scan.
@@ -5594,10 +5600,10 @@ abstract class AppLocalizations {
   /// **'The lookup is taking long. Scan the code again in a moment.'**
   String get barcodeTakingLong;
 
-  /// Above what a lookup found. Web catalogue (barcodes), same.
+  /// Above what a lookup found. Web catalogue (barcodes): differs until the web's writing lot.
   ///
   /// In en, this message translates to:
-  /// **'Found in {source}. Check before you use it: only the empty fields are filled, nothing is saved until you save the form.'**
+  /// **'Found in {source}. Only empty fields are filled: check, then save.'**
   String barcodeFound(String source);
 
   /// Name of the category a lookup found (it goes in the notes). Web catalogue (barcodes): Category.
@@ -5651,25 +5657,25 @@ abstract class AppLocalizations {
   /// A lookup that got no answer (offline). Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'No connection: the code is kept with the sheet. Fill it by hand, or scan again later.'**
+  /// **'Offline: code kept. Scan again later.'**
   String get barcodeOffline;
 
   /// The person refused the lookup, alone. Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'The code is kept with the sheet. Looking it up in the open databases is off on this phone (Settings, in More).'**
+  /// **'Code kept. Online lookup is off (More).'**
   String get barcodeOffAlone;
 
   /// The server's lookup is off. Web catalogue (barcodes), same.
   ///
   /// In en, this message translates to:
-  /// **'The code is kept with the sheet. Looking it up in the open databases is off on this server.'**
+  /// **'Code kept. Lookup is off on this server.'**
   String get barcodeOffServer;
 
   /// The server refused the app on its lookup (web v0.5.1). Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'The code is kept with the sheet. This server does not look codes up for the app yet.'**
+  /// **'Code kept. This server can’t look codes up yet.'**
   String get barcodeServerUnavailable;
 
   /// Credit of a photo from an open database. Web catalogue (barcodes): Photo by %(author)s.
@@ -5687,7 +5693,7 @@ abstract class AppLocalizations {
   /// First paragraph of the question of the first scan. Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'The phone can ask open databases what a scanned code is, to fill the name, the brand and a photo for you.'**
+  /// **'Fill in the name, brand and photo from open databases?'**
   String get barcodeConsentIntro;
 
   /// Heading of the question of the first scan. Not a web string.
@@ -5699,7 +5705,7 @@ abstract class AppLocalizations {
   /// What the lookup sends. Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'The code you scan, and nothing else: no name, no home, no account. Only when you scan.'**
+  /// **'Only the scanned code, when you scan.'**
   String get barcodeConsentWhat;
 
   /// Heading of the question of the first scan. Not a web string.
@@ -5711,7 +5717,7 @@ abstract class AppLocalizations {
   /// Who receives the code. Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'Open Products Facts, then Open Food Facts, two open databases of the Open Food Facts project. Like any website, they see the address of your connection.'**
+  /// **'Open Products Facts and Open Food Facts. Like any website, they see your IP address.'**
   String get barcodeConsentWho;
 
   /// Heading of the question of the first scan. Not a web string.
@@ -5723,13 +5729,13 @@ abstract class AppLocalizations {
   /// Licences of the data and photos. Web About page names the same licences.
   ///
   /// In en, this message translates to:
-  /// **'Their data is under the ODbL and their photos under CC BY-SA 3.0: a photo kept shows its author and its source under it.'**
+  /// **'Photos under CC BY-SA, credited under each photo.'**
   String get barcodeConsentLicence;
 
   /// Last line of the question of the first scan. Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'You can change this at any time in Settings, in More. Without it, a scan only fills the code.'**
+  /// **'Change it anytime in More.'**
   String get barcodeConsentChange;
 
   /// Button of the question of the first scan. Not a web string.
@@ -5750,16 +5756,16 @@ abstract class AppLocalizations {
   /// **'Online lookup of barcodes'**
   String get barcodeLookupSetting;
 
-  /// Text of the switch in Settings. Web catalogue (barcodes), same.
+  /// Text of the switch in Settings. Web catalogue (barcodes): differs until the web's writing lot.
   ///
   /// In en, this message translates to:
-  /// **'Ask Open Products Facts, then Open Food Facts, what a scanned code is. Only the code is sent, nothing else. Off: a code is only kept.'**
+  /// **'Fill in products from open databases. Only the code is sent.'**
   String get barcodeLookupSettingText;
 
-  /// Error of the barcode field. Web catalogue (barcodes), same.
+  /// Error of the barcode field. Web catalogue (barcodes): differs until the web's writing lot.
   ///
   /// In en, this message translates to:
-  /// **'Not a valid barcode: type the 8, 12, 13 or 14 digits under the bars (EAN-8, UPC-A, EAN-13 or GTIN-14).'**
+  /// **'Not a valid barcode: check the 8 to 14 digits.'**
   String get errEanInvalid;
 
   /// Last choice of the stock items of a materials line: a new stock item. Web catalogue (tasks): Ajouter un article….
@@ -5885,7 +5891,7 @@ abstract class AppLocalizations {
   /// Help of the invite screen, above the QR code.
   ///
   /// In en, this message translates to:
-  /// **'On the other phone, open Housecairn, choose Join a family and scan this code. It works for 15 minutes.'**
+  /// **'On the other phone, open HouseCairn, choose Join a family and scan this code. It works for 15 minutes.'**
   String get familyInviteHelp;
 
   /// What a screen reader says of the QR code of the invitation.
@@ -6203,7 +6209,7 @@ abstract class AppLocalizations {
   /// Help of the import screen.
   ///
   /// In en, this message translates to:
-  /// **'Choose an export file of Housecairn, then type its passphrase.'**
+  /// **'Choose an export file of HouseCairn, then type its passphrase.'**
   String get backupImportHelp;
 
   /// Button that opens the file picker.
@@ -6263,7 +6269,7 @@ abstract class AppLocalizations {
   /// Error when the file was made by a newer version of the app.
   ///
   /// In en, this message translates to:
-  /// **'This file comes from a newer version of Housecairn. Update the app, then import it.'**
+  /// **'This file comes from a newer version of HouseCairn. Update the app, then import it.'**
   String get backupTooNew;
 
   /// Error when a restore finds homes of the file on this phone.
@@ -6275,7 +6281,7 @@ abstract class AppLocalizations {
   /// Error when the file cannot be read.
   ///
   /// In en, this message translates to:
-  /// **'This file is damaged or is not an export of Housecairn.'**
+  /// **'This file is damaged or is not an export of HouseCairn.'**
   String get backupDamaged;
 
   /// Error of the import for any other reason.
@@ -6299,7 +6305,7 @@ abstract class AppLocalizations {
   /// Help of the screen where the address of a relay is typed.
   ///
   /// In en, this message translates to:
-  /// **'Type the address of a Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.'**
+  /// **'Type the address of a HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.'**
   String get relayAddressHelp;
 
   /// Label of the address of a relay.
@@ -6323,7 +6329,7 @@ abstract class AppLocalizations {
   /// Error when the address typed is not a relay this app speaks to.
   ///
   /// In en, this message translates to:
-  /// **'This address does not answer as a Housecairn relay. Check it and try again.'**
+  /// **'This address does not answer as a HouseCairn relay. Check it and try again.'**
   String get relayNotARelay;
 
   /// Error when the address of a relay is not https.
@@ -6575,7 +6581,7 @@ abstract class AppLocalizations {
   /// Introduction of the screen of the subscription.
   ///
   /// In en, this message translates to:
-  /// **'Family sync keeps the phones of your family up to date through the Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.'**
+  /// **'Family sync keeps the phones of your family up to date through the HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.'**
   String get subscriptionIntro;
 
   /// Screen of the subscription on a relay that asks for none.
@@ -6587,7 +6593,7 @@ abstract class AppLocalizations {
   /// Screen of the subscription in the build without Google Play (F-Droid style).
   ///
   /// In en, this message translates to:
-  /// **'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a Housecairn server.'**
+  /// **'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a HouseCairn server.'**
   String get subscriptionNoStore;
 
   /// Screen of the subscription when the store does not answer.
@@ -6923,7 +6929,7 @@ abstract class AppLocalizations {
   /// What the relay sees: the subscription of the hosted relay.
   ///
   /// In en, this message translates to:
-  /// **'On the Housecairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.'**
+  /// **'On the HouseCairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.'**
   String get relaySeesSeesSubscription;
 
   /// Heading of what a relay can still do.
@@ -6950,28 +6956,40 @@ abstract class AppLocalizations {
   /// **'App lock'**
   String get appLockTitle;
 
-  /// Text of the row of More that opens the app lock.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask for your fingerprint, your face or the code of the phone to open the app.'**
-  String get appLockRowText;
-
   /// Label of the switch of the app lock.
   ///
   /// In en, this message translates to:
   /// **'Lock the app'**
   String get appLockSwitch;
 
-  /// What the app lock does, on its screen.
+  /// State of App lock in More: the lock is on. French: masculine (le verrou).
   ///
   /// In en, this message translates to:
-  /// **'When it is on, Housecairn asks the phone to check you when you come back to the app after the delay below, and hides its content in the list of recent apps. The app has no code of its own: it is the fingerprint, the face or the code of your phone.'**
+  /// **'On'**
+  String get appLockOn;
+
+  /// State of App lock in More: the lock is off. French: masculine.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get appLockOff;
+
+  /// What the app lock does, on its screen, in one line. The detail is in appLockInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your fingerprint, face or phone code.'**
   String get appLockExplain;
+
+  /// Help sheet (ⓘ) of the app lock, opened on demand: when it asks, the cover in recent apps, no code of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'After the delay you choose, the app asks for your fingerprint, face or phone code. It also hides its content in the list of recent apps. The app has no code of its own.'**
+  String get appLockInfo;
 
   /// Why the switch of the app lock is greyed: the phone has no biometric and no code.
   ///
   /// In en, this message translates to:
-  /// **'This phone has no fingerprint, face or code to check. Set one in the settings of the phone to turn the lock on.'**
+  /// **'Set a fingerprint, face or code on your phone first.'**
   String get appLockUnavailable;
 
   /// Heading of the choice of the delay of the app lock.
@@ -6998,34 +7016,28 @@ abstract class AppLocalizations {
   /// **'5 minutes'**
   String get appLockDelayFiveMinutes;
 
-  /// Explains the delay of the app lock.
-  ///
-  /// In en, this message translates to:
-  /// **'How long the app may be away before it asks again.'**
-  String get appLockDelayText;
-
   /// The reason the system shows when it checks the person to turn the app lock on.
   ///
   /// In en, this message translates to:
-  /// **'Turn on the lock of Housecairn'**
+  /// **'Turn on the lock of HouseCairn'**
   String get appLockOnReason;
 
   /// The reason the system shows when it checks the person to turn the app lock off.
   ///
   /// In en, this message translates to:
-  /// **'Turn off the lock of Housecairn'**
+  /// **'Turn off the lock of HouseCairn'**
   String get appLockOffReason;
 
   /// The reason the system shows when it checks the person to open the locked app.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Housecairn'**
+  /// **'Unlock HouseCairn'**
   String get appLockUnlockReason;
 
   /// Title of the lock screen.
   ///
   /// In en, this message translates to:
-  /// **'Housecairn is locked'**
+  /// **'HouseCairn is locked'**
   String get appLockLocked;
 
   /// Button of the lock screen.

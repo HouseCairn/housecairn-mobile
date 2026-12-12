@@ -182,6 +182,21 @@ void main() {
       },
     );
 
+    // Each card keeps its words whole with its ⓘ beside the line, the
+    // longest title included ("Synchronisation en famille").
+    testWidgets('the three ways at the first start, 320 px x2 ($locale)', (
+      tester,
+    ) async {
+      await onPhone(tester, width: 320, textScale: 2);
+      await pumpApp(tester, locale: locale, firstStart: true);
+      for (final way in ['alone', 'relay', 'server']) {
+        final card = find.byKey(Key('way-$way'));
+        await tester.ensureVisible(card);
+        await tester.pumpAndSettle();
+        expectWholeWords(tester, card, 'first start, $way, $locale');
+      }
+    });
+
     testWidgets('the text of the first way in More, 320 px x2 ($locale)', (
       tester,
     ) async {

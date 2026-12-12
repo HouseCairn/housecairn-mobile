@@ -1,0 +1,78 @@
+# Writing for the screens
+
+The rules of every text the app shows, in English and in French. They are the same for the web
+application and the mobile app; the maintainer approved them on 2026-12-12, after a content
+audit found that 56 % of the words of the app were paragraphs explaining how it works, on the
+screens people see first. Where a screen and these rules disagree, the screen is
+wrong. Visual rules are in [ADR 0011](adr/0011-design-from-the-web-app.md).
+
+## Principles
+
+1. **A screen shows the action and the state.** The title is enough; one line of introduction at
+   most (12 words), and only when the title does not say what the screen is for.
+2. **A label does not explain itself.** The line under an item of a list or a menu shows a state
+   (the current home, *On*, *2 waiting*) or nothing. Subtitles of More: 5 words at most.
+3. **Explanations open on demand.** The **?** of the bar opens the documentation of the screen;
+   an **ⓘ** opens a short sheet (`HcInfoButton`, below), for example "How it is calculated".
+4. **Speak of what the person does, not of the machinery** of the app. Encryption, the relay,
+   the store and the rules of a calculation belong in the help.
+5. **Privacy is said once, when it matters, in one short sentence.** "What the relay sees"
+   stays, on demand.
+6. **An empty state** is one sentence that says what to do, and the button that does it.
+7. **A form field** has a help of 12 words at most, only when an example is not enough; an
+   example in the field replaces an explanation; the unit and the currency are in the field.
+8. **An error or a message** says what happened, then what to do: two short sentences at most,
+   no technical cause on the screen.
+9. **One state, one wording**, everywhere, web and mobile. Nothing announces a feature that does
+   not exist yet.
+10. **Legal and safety texts stay**, as short as they can be: the renewal of a subscription, the
+    links to the privacy policy and the terms, the recovery code, the confirmation before a
+    deletion.
+11. **The same rules in English and French.** French at most 20 % longer; a title fits on one
+    line at 320 px. A test refuses any text of more than 25 words, except a list of exceptions
+    (legal, help sheets).
+
+The name shown everywhere is **HouseCairn**. Technical identifiers keep their case
+(`housecairn_mobile`, `app.housecairn.mobile`), and so does the attribution that `NOTICE`
+imposes ("Housecairn, by Robvred"), which is the licence's text.
+
+## The help sheet (ⓘ)
+
+`HcInfoButton(subject: …, text: …)` (`lib/design/info.dart`) is the ⓘ to put beside a figure, a
+field or a choice. It is a 48 px target, read by screen readers as "*subject*: more
+information", and opens the sheet of the platform (the sheet of iOS on an iPhone, the bottom
+sheet of Material on Android) with *subject* as its title, *text*, and a Close button. The sheet
+holds three sentences at most. Its text is an ARB message listed in `helpSheets` of
+`test/writing_rules_test.dart`, which may be longer than 25 words.
+
+What leaves a screen and is still useful goes into a sheet or the documentation, not away:
+the details of the three ways to use the app are in the sheets of their ⓘ, and what the app lock
+does beyond its line is in the sheet of its own.
+
+## The test
+
+`test/writing_rules_test.dart` measures every message of the ARB files by its longest form (a
+plural counts its longest branch, a placeholder one word) and fails on:
+
+- a message of more than 25 words, unless it is in `legal` (with its reason), in `helpSheets`,
+  or still waiting for its lot in `pendingLength`;
+- a French message of 8 English words or more that is more than 20 % longer than its English,
+  in words **and** in characters (a French that takes more words but no more room, as
+  *de bout en bout* for *end-to-end*, does not read longer), unless it waits in `pendingRatio`;
+- a help sheet of more than three sentences;
+- a key of these lists that is no longer a message, or a waiting message that already meets the
+  rule: it must then leave its list.
+
+## The lots
+
+The audit rewrote 156 messages; they ship by screen, most seen first, one pull request each.
+The waiting lists of the test empty lot by lot.
+
+| Lot | Screens |
+| --- | --- |
+| T0 | These rules, the ⓘ, the test |
+| T1 | First start (the three ways), Today, More, settings (app lock, reminders, barcodes) |
+| T2 | Family sync, subscription, what the relay sees |
+| T3 | Budget: its rules move to ⓘ sheets beside the figures |
+| T4 | Done task, lists and forms |
+| T5 | Personal server, backup, then the remaining error messages |

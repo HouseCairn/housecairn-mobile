@@ -1,4 +1,4 @@
-"NSCameraUsageDescription" = "Housecairn uses the camera to photograph a room or an item, and to read the QR code of a label or the barcode of a product. The photo stays on this phone.";
-"NSPhotoLibraryUsageDescription" = "Housecairn lets you pick a photo of a room or an item. The photo stays on this phone.";
-"NSPhotoLibraryAddUsageDescription" = "Housecairn saves a photo attached to a task to your photos when you ask it to.";
-"NSFaceIDUsageDescription" = "Housecairn uses Face ID to unlock the app when you turn on the app lock. Nothing of your face leaves the phone.";
+"NSCameraUsageDescription" = "HouseCairn uses the camera to photograph a room or an item, and to read the QR code of a label or the barcode of a product. The photo stays on this phone.";
+"NSPhotoLibraryUsageDescription" = "HouseCairn lets you pick a photo of a room or an item. The photo stays on this phone.";
+"NSPhotoLibraryAddUsageDescription" = "HouseCairn saves a photo attached to a task to your photos when you ask it to.";
+"NSFaceIDUsageDescription" = "HouseCairn uses Face ID to unlock the app when you turn on the app lock. Nothing of your face leaves the phone.";

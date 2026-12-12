@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/core/app_lock.dart';
+import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/l10n/app_localizations_en.dart';
 import 'package:housecairn_mobile/ui/app_lock_screens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -499,9 +500,23 @@ void main() {
       await pumpApp(tester, store: store, appLock: lock);
       await tester.tap(destination('More'));
       await tester.pumpAndSettle();
+      // The row of More shows the state of the lock, nothing else.
+      String? rowText() => tester
+          .widget<HcRow>(
+            find.byKey(const Key('more-app-lock'), skipOffstage: false),
+          )
+          .text;
+      expect(rowText(), l10n.appLockOff);
       await tester.tap(find.byKey(const Key('more-app-lock')));
       await tester.pumpAndSettle();
       expect(find.byType(AppLockScreen), findsOneWidget);
+      // One line on the screen; the rest in the sheet of its ⓘ.
+      expect(find.text(l10n.appLockExplain), findsOneWidget);
+      await tester.tap(find.byKey(const Key('app-lock-info')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.appLockInfo), findsOneWidget);
+      await tester.tap(find.byKey(const Key('info-sheet-close')));
+      await tester.pumpAndSettle();
       Switch? theSwitch() =>
           tester.widgetList<Switch>(find.byType(Switch)).first;
       expect(theSwitch()!.value, isFalse);
@@ -520,6 +535,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(lock.enabled, isTrue);
       expect(privacy.hidden, isTrue);
+      expect(rowText(), l10n.appLockOn);
       await tester.tap(find.byKey(const Key('app-lock-delay-fiveMinutes')));
       await tester.pumpAndSettle();
       expect(lock.delay, LockDelay.fiveMinutes);

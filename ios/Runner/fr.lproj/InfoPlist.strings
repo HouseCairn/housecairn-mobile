@@ -1,4 +1,4 @@
-"NSCameraUsageDescription" = "Housecairn utilise l'appareil photo pour photographier une pièce ou un équipement, et pour lire le code QR d'une étiquette ou le code-barres d'un produit. La photo reste sur ce téléphone.";
-"NSPhotoLibraryUsageDescription" = "Housecairn vous laisse choisir une photo d'une pièce ou d'un équipement. La photo reste sur ce téléphone.";
-"NSPhotoLibraryAddUsageDescription" = "Housecairn enregistre dans vos photos une photo jointe à une tâche quand vous le demandez.";
-"NSFaceIDUsageDescription" = "Housecairn utilise Face ID pour déverrouiller l'application quand vous activez le verrou. Rien de votre visage ne quitte le téléphone.";
+"NSCameraUsageDescription" = "HouseCairn utilise l'appareil photo pour photographier une pièce ou un équipement, et pour lire le code QR d'une étiquette ou le code-barres d'un produit. La photo reste sur ce téléphone.";
+"NSPhotoLibraryUsageDescription" = "HouseCairn vous laisse choisir une photo d'une pièce ou d'un équipement. La photo reste sur ce téléphone.";
+"NSPhotoLibraryAddUsageDescription" = "HouseCairn enregistre dans vos photos une photo jointe à une tâche quand vous le demandez.";
+"NSFaceIDUsageDescription" = "HouseCairn utilise Face ID pour déverrouiller l'application quand vous activez le verrou. Rien de votre visage ne quitte le téléphone.";
