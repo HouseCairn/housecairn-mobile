@@ -72,13 +72,13 @@ typed combine. The currency stays beside an amount (principle 7): *Cost each tim
 
 An error says what happened, then what to do, and keeps its cause off the screen: *The server
 does not recognise this phone. Sign in again.* rather than the id the server knows it by. With
-a server, the sync screen shows its state and its problems, not how the sync works (that is
-[ADR 0018](adr/0018-background-sync.md)). The confirmation before the first sync says, in one
-sentence, that the server, its admins and its backups see everything in these homes
-([ADR 0010](adr/0010-three-ways-to-use-the-app.md) lists what *everything* is). A backup keeps
-what protects the data: the file is encrypted and cannot be opened without its passphrase, a
-restore never writes over a home already on the phone, and a plain http:// address is shown
-as not encrypted before anything is sent.
+a server, the sync screen shows its state and its problems, not when the changes go and come
+([ADR 0010](adr/0010-three-ways-to-use-the-app.md) says it). The confirmation before the first
+sync says, in one sentence, that the server, its admins and its backups see everything in these
+homes (the same ADR lists what *everything* is). A backup keeps what protects the data: the file
+is encrypted and cannot be opened without its passphrase, a restore never writes over a home
+already on the phone, and a plain http:// address is shown as not encrypted before anything is
+sent.
 
 ## The test
 
