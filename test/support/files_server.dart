@@ -181,7 +181,7 @@ class FilesServer implements ServerHttp {
     if (path == '/api/v1/sync/info') {
       return _json(200, {
         'sync': [1],
-        'server': '0.6.0',
+        'server': '0.7.0',
         'limits': {
           'file_max_bytes': fileMaxBytes,
           'pushes_per_minute': 60,

@@ -33,7 +33,7 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'Housecairn',
       packageName: 'app.example',
-      version: '0.6.0',
+      version: '0.7.0',
       buildNumber: '1',
       buildSignature: '',
     );
