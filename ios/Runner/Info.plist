@@ -23,13 +23,13 @@
 		</dict>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Housecairn uses the camera to photograph a room or an item, and to read the QR code of a label or the barcode of a product. The photo stays on this phone.</string>
+	<string>HouseCairn uses the camera to photograph a room or an item, and to read the QR code of a label or the barcode of a product. The photo stays on this phone.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Housecairn uses Face ID to unlock the app when you turn on the app lock. Nothing of your face leaves the phone.</string>
+	<string>HouseCairn uses Face ID to unlock the app when you turn on the app lock. Nothing of your face leaves the phone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Housecairn lets you pick a photo of a room or an item. The photo stays on this phone.</string>
+	<string>HouseCairn lets you pick a photo of a room or an item. The photo stays on this phone.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Housecairn saves a photo attached to a task to your photos when you ask it to.</string>
+	<string>HouseCairn saves a photo attached to a task to your photos when you ask it to.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -40,7 +40,7 @@
 		<string>fr</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Housecairn</string>
+	<string>HouseCairn</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -48,7 +48,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Housecairn</string>
+	<string>HouseCairn</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

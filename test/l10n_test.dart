@@ -106,7 +106,7 @@ void main() {
         const Directionality(
           textDirection: TextDirection.ltr,
           child: Column(
-            children: [Text('Housecairn'), Text('Hard-coded text')],
+            children: [Text('HouseCairn'), Text('Hard-coded text')],
           ),
         ),
       );

@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Housecairn';
+  String get appTitle => 'HouseCairn';
 
   @override
   String get navToday => 'Today';
@@ -108,20 +108,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreMeGroup => 'Me';
 
   @override
-  String get moreReportsText => 'Problems reported in this home';
-
-  @override
-  String get moreContractorsText =>
-      'The people and companies who work on the home';
-
-  @override
-  String get moreHomesText => 'Add a home or open another one';
-
-  @override
   String get notifications => 'Notifications';
 
   @override
-  String get moreNotificationsText => 'When the phone reminds you of a task';
+  String get notificationsOn => 'On';
+
+  @override
+  String get notificationsOff => 'Off';
 
   @override
   String get homes => 'My homes';
@@ -131,6 +124,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpTooltip => 'Help for this page';
+
+  @override
+  String infoButton(Object subject) {
+    return '$subject: more information';
+  }
+
+  @override
+  String get infoClose => 'Close';
 
   @override
   String get homeSelectorTooltip => 'Choose a home';
@@ -696,7 +697,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoDenied =>
-      'Housecairn is not allowed to use the camera or the photos. You can allow it in the settings of your phone.';
+      'HouseCairn is not allowed to use the camera or the photos. You can allow it in the settings of your phone.';
 
   @override
   String get photoNoCamera =>
@@ -855,7 +856,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersExplain =>
-      'The phone reminds you the day before a task is due, at 8:00, and again until it is done. Nothing is sent from the phone.';
+      'At 8:00 the day before a task is due, until it’s done.';
 
   @override
   String get remindersDenied =>
@@ -1217,7 +1218,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String supplierHelp(String currency) {
-    return 'The price is in $currency, the currency of the home. The link is only stored: Housecairn never opens it.';
+    return 'The price is in $currency, the currency of the home. The link is only stored: HouseCairn never opens it.';
   }
 
   @override
@@ -1262,34 +1263,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
-  String get waysTitle => 'How do you want to use Housecairn?';
+  String get waysTitle => 'How do you want to use HouseCairn?';
 
   @override
   String get waysContinue => 'Continue';
 
   @override
-  String get waysGroup => 'How you use Housecairn';
+  String get waysGroup => 'Sync';
 
   @override
   String get wayAloneTitle => 'Alone on this phone';
 
   @override
-  String get wayAloneText =>
-      'Your homes stay on this phone. Nothing leaves the phone, except a product\'s barcode to open product databases when you allow it. You can turn on sharing later.';
+  String get wayAloneText => 'Everything stays on this phone.';
+
+  @override
+  String get wayAloneInfo =>
+      'Nothing leaves the phone, except a product’s barcode when you allow the lookup. You can start sharing later.';
 
   @override
   String get wayFamilyTitle => 'Family sync';
 
   @override
   String get wayFamilyText =>
-      'Share your homes with the phones of your family. Everything is encrypted on your phones before it leaves them: our server cannot read it. The hosted relay is paid by a subscription; a relay you run yourself is free.';
+      'Share with your household’s phones. End-to-end encrypted, by subscription.';
 
   @override
-  String get wayServerTitle => 'My Housecairn server';
+  String get wayFamilyInfo =>
+      'Everything is encrypted on your phones before it leaves them. The relay that passes it from phone to phone cannot read it.';
+
+  @override
+  String get wayServerTitle => 'My HouseCairn server';
 
   @override
   String get wayServerText =>
-      'Use the homes of your own Housecairn, the web application or the Home Assistant add-on. Your server stores your homes and can read them, like its web pages do. Everything of this phone is kept on the server; a one-time purchase unlocks it.';
+      'Connect your own HouseCairn (web app or Home Assistant). One-time purchase.';
+
+  @override
+  String get wayServerInfo =>
+      'Your server stores your homes and can read them, like its web pages do. Everything on this phone is kept on the server; a one-time purchase unlocks it.';
 
   @override
   String get wayComingLater => 'Coming later';
@@ -2633,7 +2645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverAddressHelp =>
-      'Type the address of your Housecairn: the web application, or the port of the Home Assistant add-on. You then sign in on your server\'s own page, in the browser.';
+      'Type the address of your HouseCairn: the web application, or the port of the Home Assistant add-on. You then sign in on your server\'s own page, in the browser.';
 
   @override
   String get serverAddressLabel => 'Address of the server';
@@ -2688,7 +2700,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serverTooOld(String version) {
-    return 'This server is too old for the app. Update it to Housecairn $version or later.';
+    return 'This server is too old for the app. Update it to HouseCairn $version or later.';
   }
 
   @override
@@ -2727,7 +2739,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server cannot be reached. Check the address and the network.';
 
   @override
-  String get serverDeviceName => 'Housecairn mobile app';
+  String get serverDeviceName => 'HouseCairn mobile app';
 
   @override
   String get errReadOnlyHome =>
@@ -2747,7 +2759,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wayMoveToServerLater =>
-      'Keeping this phone\'s homes on a Housecairn server comes with a later version of the app. Nothing on this phone has changed.';
+      'Coming in a later version. Nothing has changed.';
 
   @override
   String get wayLeaveServerTitle => 'Stop syncing with the server?';
@@ -3108,9 +3120,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guide => 'Guide';
 
   @override
-  String get moreGuideText => 'Five scenarios to try on an example home';
-
-  @override
   String get guideLead =>
       'Five short scenarios, done for real on an example home with fictional values. You delete the example home in one press when you are done.';
 
@@ -3173,8 +3182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exampleHome => 'Example home';
 
   @override
-  String get exampleBannerText =>
-      'Fictional values, to try Housecairn for real. It stays on this phone.';
+  String get exampleBannerText => 'Fictional values.';
 
   @override
   String get exampleDelete => 'Delete the example home';
@@ -3197,8 +3205,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is the example home of the guide: its values are fictional, and you delete it in one press when you are done.';
 
   @override
-  String get todayGuideText =>
-      'Not sure where to start? Try Housecairn on an example home, in five short scenarios.';
+  String get todayGuideText => 'New here? Try the guide on an example home.';
 
   @override
   String get todayGuideOpen => 'Open the guide';
@@ -3218,10 +3225,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrLabel => 'QR label';
-
-  @override
-  String get moreLabelsText =>
-      'Stickers that open a room, an item or an article';
 
   @override
   String get scanLabel => 'Scan a label';
@@ -3349,13 +3352,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanDenied =>
-      'Housecairn needs the camera to read a code. Allow it in the settings of the phone, then try again.';
+      'HouseCairn needs the camera to read a code. Allow it in the settings of the phone, then try again.';
 
   @override
   String get scanUnavailable => 'This phone has no camera to read a code.';
 
   @override
-  String get scanNotLabel => 'This QR code is not a Housecairn label.';
+  String get scanNotLabel => 'This QR code is not a HouseCairn label.';
 
   @override
   String get scanUnknown =>
@@ -3400,8 +3403,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get barcodeField => 'Barcode (EAN)';
 
   @override
-  String get barcodeHelp =>
-      'The 8 to 14 digits under the bars. Scan it, or type it.';
+  String get barcodeHelp => 'The 8 to 14 digits under the bars.';
 
   @override
   String get barcodeScan => 'Scan';
@@ -3428,7 +3430,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String barcodeFound(String source) {
-    return 'Found in $source. Check before you use it: only the empty fields are filled, nothing is saved until you save the form.';
+    return 'Found in $source. Only empty fields are filled: check, then save.';
   }
 
   @override
@@ -3460,20 +3462,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many codes looked up in a short time. Try again in a minute.';
 
   @override
-  String get barcodeOffline =>
-      'No connection: the code is kept with the sheet. Fill it by hand, or scan again later.';
+  String get barcodeOffline => 'Offline: code kept. Scan again later.';
 
   @override
-  String get barcodeOffAlone =>
-      'The code is kept with the sheet. Looking it up in the open databases is off on this phone (Settings, in More).';
+  String get barcodeOffAlone => 'Code kept. Online lookup is off (More).';
 
   @override
-  String get barcodeOffServer =>
-      'The code is kept with the sheet. Looking it up in the open databases is off on this server.';
+  String get barcodeOffServer => 'Code kept. Lookup is off on this server.';
 
   @override
   String get barcodeServerUnavailable =>
-      'The code is kept with the sheet. This server does not look codes up for the app yet.';
+      'Code kept. This server can’t look codes up yet.';
 
   @override
   String photoBy(String author) {
@@ -3485,32 +3484,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barcodeConsentIntro =>
-      'The phone can ask open databases what a scanned code is, to fill the name, the brand and a photo for you.';
+      'Fill in the name, brand and photo from open databases?';
 
   @override
   String get barcodeConsentWhatTitle => 'What leaves the phone';
 
   @override
-  String get barcodeConsentWhat =>
-      'The code you scan, and nothing else: no name, no home, no account. Only when you scan.';
+  String get barcodeConsentWhat => 'Only the scanned code, when you scan.';
 
   @override
   String get barcodeConsentWhoTitle => 'To whom';
 
   @override
   String get barcodeConsentWho =>
-      'Open Products Facts, then Open Food Facts, two open databases of the Open Food Facts project. Like any website, they see the address of your connection.';
+      'Open Products Facts and Open Food Facts. Like any website, they see your IP address.';
 
   @override
   String get barcodeConsentLicenceTitle => 'Licences';
 
   @override
   String get barcodeConsentLicence =>
-      'Their data is under the ODbL and their photos under CC BY-SA 3.0: a photo kept shows its author and its source under it.';
+      'Photos under CC BY-SA, credited under each photo.';
 
   @override
-  String get barcodeConsentChange =>
-      'You can change this at any time in Settings, in More. Without it, a scan only fills the code.';
+  String get barcodeConsentChange => 'Change it anytime in More.';
 
   @override
   String get barcodeConsentAllow => 'Allow the lookup';
@@ -3523,11 +3520,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barcodeLookupSettingText =>
-      'Ask Open Products Facts, then Open Food Facts, what a scanned code is. Only the code is sent, nothing else. Off: a code is only kept.';
+      'Fill in products from open databases. Only the code is sent.';
 
   @override
-  String get errEanInvalid =>
-      'Not a valid barcode: type the 8, 12, 13 or 14 digits under the bars (EAN-8, UPC-A, EAN-13 or GTIN-14).';
+  String get errEanInvalid => 'Not a valid barcode: check the 8 to 14 digits.';
 
   @override
   String get materialAddArticle => 'Add a stock item…';
@@ -3602,7 +3598,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyInviteHelp =>
-      'On the other phone, open Housecairn, choose Join a family and scan this code. It works for 15 minutes.';
+      'On the other phone, open HouseCairn, choose Join a family and scan this code. It works for 15 minutes.';
 
   @override
   String get familyInviteQrLabel => 'QR code of the invitation';
@@ -3780,7 +3776,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupImportHelp =>
-      'Choose an export file of Housecairn, then type its passphrase.';
+      'Choose an export file of HouseCairn, then type its passphrase.';
 
   @override
   String get backupImportPick => 'Choose the file';
@@ -3812,7 +3808,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupTooNew =>
-      'This file comes from a newer version of Housecairn. Update the app, then import it.';
+      'This file comes from a newer version of HouseCairn. Update the app, then import it.';
 
   @override
   String get backupHomesAlreadyHere =>
@@ -3820,7 +3816,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupDamaged =>
-      'This file is damaged or is not an export of Housecairn.';
+      'This file is damaged or is not an export of HouseCairn.';
 
   @override
   String get backupImportFailed =>
@@ -3834,7 +3830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relayAddressHelp =>
-      'Type the address of a Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.';
+      'Type the address of a HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.';
 
   @override
   String get relayAddressLabel => 'Address of the relay';
@@ -3847,7 +3843,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relayNotARelay =>
-      'This address does not answer as a Housecairn relay. Check it and try again.';
+      'This address does not answer as a HouseCairn relay. Check it and try again.';
 
   @override
   String get relayNeedsHttps => 'The address of a relay starts with https://.';
@@ -4020,14 +4016,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionIntro =>
-      'Family sync keeps the phones of your family up to date through the Housecairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.';
+      'Family sync keeps the phones of your family up to date through the HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.';
 
   @override
   String get subscriptionNotAsked => 'This relay asks for no subscription.';
 
   @override
   String get subscriptionNoStore =>
-      'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a Housecairn server.';
+      'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a HouseCairn server.';
 
   @override
   String get subscriptionStoreUnavailable =>
@@ -4298,7 +4294,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesSeesSubscription =>
-      'On the Housecairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.';
+      'On the HouseCairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.';
 
   @override
   String get relaySeesCanHeading => 'It can still';
@@ -4315,19 +4311,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockTitle => 'App lock';
 
   @override
-  String get appLockRowText =>
-      'Ask for your fingerprint, your face or the code of the phone to open the app.';
-
-  @override
   String get appLockSwitch => 'Lock the app';
 
   @override
+  String get appLockOn => 'On';
+
+  @override
+  String get appLockOff => 'Off';
+
+  @override
   String get appLockExplain =>
-      'When it is on, Housecairn asks the phone to check you when you come back to the app after the delay below, and hides its content in the list of recent apps. The app has no code of its own: it is the fingerprint, the face or the code of your phone.';
+      'Unlock with your fingerprint, face or phone code.';
+
+  @override
+  String get appLockInfo =>
+      'After the delay you choose, the app asks for your fingerprint, face or phone code. It also hides its content in the list of recent apps. The app has no code of its own.';
 
   @override
   String get appLockUnavailable =>
-      'This phone has no fingerprint, face or code to check. Set one in the settings of the phone to turn the lock on.';
+      'Set a fingerprint, face or code on your phone first.';
 
   @override
   String get appLockDelayHeading => 'Ask again after';
@@ -4342,20 +4344,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockDelayFiveMinutes => '5 minutes';
 
   @override
-  String get appLockDelayText =>
-      'How long the app may be away before it asks again.';
+  String get appLockOnReason => 'Turn on the lock of HouseCairn';
 
   @override
-  String get appLockOnReason => 'Turn on the lock of Housecairn';
+  String get appLockOffReason => 'Turn off the lock of HouseCairn';
 
   @override
-  String get appLockOffReason => 'Turn off the lock of Housecairn';
+  String get appLockUnlockReason => 'Unlock HouseCairn';
 
   @override
-  String get appLockUnlockReason => 'Unlock Housecairn';
-
-  @override
-  String get appLockLocked => 'Housecairn is locked';
+  String get appLockLocked => 'HouseCairn is locked';
 
   @override
   String get appLockUnlock => 'Unlock';

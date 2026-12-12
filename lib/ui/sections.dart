@@ -35,14 +35,17 @@ Widget sectionRoot(Section section) => switch (section) {
 
 /// More, in the groups of the web and in their order (design/patterns.md of
 /// the web, More): Home, Me, Help, then the group of the app, last. An entry
-/// has its icon and the subtitle of the web (`core/more.py`); an entry the
-/// app does not have yet is left out, never moved to another group.
+/// has its icon and its name; the line under it shows a state (the current
+/// home, on or off) or nothing, never a definition of the name
+/// (docs/writing.md, principle 2). An entry the app does not have yet is left
+/// out, never moved to another group.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final state = AppScope.of(context);
     void open(Widget screen) => Navigator.of(context).push(hcRoute(screen));
     return HcScaffold(
       title: l10n.navMore,
@@ -62,7 +65,6 @@ class MoreScreen extends StatelessWidget {
                 key: const Key('more-contractors'),
                 leading: const HcIcon(HcIcons.hardhat, color: HcColors.primary),
                 title: l10n.contractors,
-                text: l10n.moreContractorsText,
                 onTap: () => open(const ContractorsScreen()),
               ),
               if (AppScope.of(context).current case final home?
@@ -71,7 +73,6 @@ class MoreScreen extends StatelessWidget {
                   key: const Key('more-labels'),
                   leading: const HcIcon(HcIcons.qr, color: HcColors.primary),
                   title: l10n.qrLabels,
-                  text: l10n.moreLabelsText,
                   onTap: () => open(LabelsScreen(homeId: home.id)),
                 ),
               ],
@@ -79,7 +80,7 @@ class MoreScreen extends StatelessWidget {
                 key: const Key('more-homes'),
                 leading: const HcIcon(HcIcons.homes, color: HcColors.primary),
                 title: l10n.homes,
-                text: l10n.moreHomesText,
+                text: state.current?.name,
                 onTap: () => open(const HomesScreen()),
               ),
             ],
@@ -94,17 +95,25 @@ class MoreScreen extends StatelessWidget {
                   color: HcColors.primary,
                 ),
                 title: l10n.notifications,
-                text: l10n.moreNotificationsText,
+                text: state.remindersOn
+                    ? l10n.notificationsOn
+                    : l10n.notificationsOff,
                 onTap: () => open(const NotificationsScreen()),
               ),
               // The optional lock of the app (lot 8), where the app has one.
-              if (AppScope.of(context).appLock case final lock?)
-                HcRow(
-                  key: const Key('more-app-lock'),
-                  leading: const HcIcon(HcIcons.lock, color: HcColors.primary),
-                  title: l10n.appLockTitle,
-                  text: l10n.appLockRowText,
-                  onTap: () => open(AppLockScreen(lock: lock)),
+              if (state.appLock case final lock?)
+                ListenableBuilder(
+                  listenable: lock,
+                  builder: (context, _) => HcRow(
+                    key: const Key('more-app-lock'),
+                    leading: const HcIcon(
+                      HcIcons.lock,
+                      color: HcColors.primary,
+                    ),
+                    title: l10n.appLockTitle,
+                    text: lock.enabled ? l10n.appLockOn : l10n.appLockOff,
+                    onTap: () => open(AppLockScreen(lock: lock)),
+                  ),
                 ),
             ],
           ),
@@ -117,7 +126,6 @@ class MoreScreen extends StatelessWidget {
                 key: const Key('more-guide'),
                 leading: const HcIcon(HcIcons.book, color: HcColors.primary),
                 title: l10n.guide,
-                text: l10n.moreGuideText,
                 onTap: () => openGuide(context),
               ),
               HcRow(
@@ -184,7 +192,6 @@ class _ReportsRowState extends State<_ReportsRow> {
           key: const Key('more-reports'),
           leading: const HcIcon(HcIcons.flag, color: HcColors.primary),
           title: waiting > 0 ? '${l10n.reports} ($waiting)' : l10n.reports,
-          text: l10n.moreReportsText,
           onTap: widget.onTap,
         );
       },

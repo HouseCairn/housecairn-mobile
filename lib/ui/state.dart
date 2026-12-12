@@ -983,7 +983,7 @@ class AppState extends ChangeNotifier {
     http: serverHttp,
     store: _store,
     openBrowser: openUrl,
-    deviceName: l10n?.serverDeviceName ?? 'Housecairn',
+    deviceName: l10n?.serverDeviceName ?? 'HouseCairn',
     callbacks: signInCallbacks,
   ).signIn(address);
 
@@ -1037,7 +1037,7 @@ class AppState extends ChangeNotifier {
         http: serverHttp,
         store: held,
         openBrowser: openUrl,
-        deviceName: l10n?.serverDeviceName ?? 'Housecairn',
+        deviceName: l10n?.serverDeviceName ?? 'HouseCairn',
         callbacks: signInCallbacks,
       ).signIn(address);
       final transport = _transport(address, store: held);

@@ -13,6 +13,7 @@ import 'package:housecairn_mobile/app.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/domain/templates.dart';
+import 'package:housecairn_mobile/l10n/app_localizations.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/ui/family_setup.dart';
 import 'package:housecairn_mobile/ui/state.dart';
@@ -29,10 +30,10 @@ import 'support/sync_fixture.dart';
 
 const _words = {
   'en': (
-    title: 'How do you want to use Housecairn?',
+    title: 'How do you want to use HouseCairn?',
     alone: 'Alone on this phone',
     family: 'Family sync',
-    server: 'My Housecairn server',
+    server: 'My HouseCairn server',
     later: 'Coming later',
     inUse: 'In use',
     go: 'Continue',
@@ -40,10 +41,10 @@ const _words = {
     firstHome: 'My home',
   ),
   'fr': (
-    title: 'Comment voulez-vous utiliser Housecairn ?',
+    title: 'Comment voulez-vous utiliser HouseCairn\u00a0?',
     alone: 'Seul sur ce téléphone',
     family: 'Synchronisation en famille',
-    server: 'Mon serveur Housecairn',
+    server: 'Mon serveur HouseCairn',
     later: 'Prévu plus tard',
     inUse: 'Utilisé',
     go: 'Continuer',
@@ -114,6 +115,35 @@ void main() {
         // lot 7: none says "Coming later" any more.
         expect(cards.map((c) => c.onTap != null), [true, true, true]);
         expect(find.text(w.later), findsNothing);
+      });
+
+      testWidgets('the ⓘ of a way opens its help, a button of its own that '
+          'does not choose the way', (tester) async {
+        await onPhone(tester, height: 1600);
+        await pumpApp(tester, locale: locale, firstStart: true);
+        final l10n = await AppLocalizations.delegate.load(Locale(locale));
+        final info = find.byKey(const Key('way-server-info'));
+        expect(tester.getSize(info), const Size(48, 48));
+        // Read as a button of its own, named after the way.
+        final handle = tester.ensureSemantics();
+        expect(find.byTooltip(l10n.infoButton(w.server)), findsOneWidget);
+        handle.dispose();
+        await tester.tap(info);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('info-sheet')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('info-sheet')),
+            matching: find.text(w.server),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.wayServerInfo), findsOneWidget);
+        await tester.tap(find.byKey(const Key('info-sheet-close')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('info-sheet')), findsNothing);
+        final cards = tester.widgetList<WayCard>(find.byType(WayCard)).toList();
+        expect(cards.map((c) => c.selected), [true, false, false]);
       });
 
       testWidgets('Family sync is chosen, and Continue makes the first home '
@@ -485,6 +515,9 @@ void main() {
       'wayFamilyText',
       'wayServerTitle',
       'wayServerText',
+      'wayAloneInfo',
+      'wayFamilyInfo',
+      'wayServerInfo',
       'wayComingLater',
       'wayInUse',
     ];
@@ -510,15 +543,17 @@ void main() {
       });
     }
 
-    test('the server text says what it stores, reads and unlocks (en)', () {
-      final text = arbMessages('en')['wayServerText']!;
+    // The line of each way is short (docs/writing.md); what it stores, who
+    // can read it and what unlocks it are in the help sheet of its ⓘ.
+    test('the server help says what it stores, reads and unlocks (en)', () {
+      final text = arbMessages('en')['wayServerInfo']!;
       expect(text, contains('Your server stores your homes and can read them'));
-      expect(text, contains('Everything of this phone is kept on the server'));
+      expect(text, contains('Everything on this phone is kept on the server'));
       expect(text, contains('a one-time purchase unlocks it'));
     });
 
-    test('the server text says what it stores, reads and unlocks (fr)', () {
-      final text = arbMessages('fr')['wayServerText']!;
+    test('the server help says what it stores, reads and unlocks (fr)', () {
+      final text = arbMessages('fr')['wayServerInfo']!;
       expect(text, contains('enregistre vos logements et peut les lire'));
       expect(
         text,
@@ -529,12 +564,17 @@ void main() {
       expect(text, contains('un achat unique le débloque'));
     });
 
-    test('the family text says the relay cannot read (en, fr)', () {
-      expect(arbMessages('en')['wayFamilyText'], contains('cannot read it'));
+    test('the family help says the relay cannot read (en, fr)', () {
+      expect(arbMessages('en')['wayFamilyInfo'], contains('cannot read it'));
       expect(
-        arbMessages('fr')['wayFamilyText'],
+        arbMessages('fr')['wayFamilyInfo'],
         contains('ne peut pas le lire'),
       );
+    });
+
+    test('the family line says end-to-end encrypted (en, fr)', () {
+      expect(arbMessages('en')['wayFamilyText'], contains('End-to-end'));
+      expect(arbMessages('fr')['wayFamilyText'], contains('de bout en bout'));
     });
   });
 

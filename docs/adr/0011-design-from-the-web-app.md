@@ -154,6 +154,9 @@ the themed Material widgets, and writes no colour, text style or size of its own
 background the components draw against WCAG 2.2 AA (4.5:1). Golden files of each screen at
 360 px, in English and French, at text scale 1 and 2 (`test/goldens/`), drawn with the bundled
 font, make every change of look visible in review; they hold the data of the test fixture only.
+The words of a screen follow [docs/writing.md](../writing.md) (action and state on the screen,
+explanations behind an ⓘ or the **?**, 25 words at most), which `test/writing_rules_test.dart`
+checks.
 
 **Screen patterns, shared with the web** (change of 2026-11-15). This record aligns the atoms
 (tokens, font, type, components); the anatomy of a screen (the record page that opens to read,

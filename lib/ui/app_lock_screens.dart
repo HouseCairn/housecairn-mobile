@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_lock.dart';
 import '../design/adaptive.dart';
 import '../design/icons.dart';
+import '../design/info.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -95,9 +96,22 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   ),
                 ],
               ),
+              // One line; when it asks, the cover in the recent apps and
+              // the absence of a code of its own are in the ⓘ.
               Padding(
-                padding: const EdgeInsets.only(top: HcSpace.s3),
-                child: Text(l10n.appLockExplain, style: HcText.body),
+                padding: const EdgeInsets.only(top: HcSpace.s2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(l10n.appLockExplain, style: HcText.body),
+                    ),
+                    HcInfoButton(
+                      key: const Key('app-lock-info'),
+                      subject: l10n.appLockTitle,
+                      text: l10n.appLockInfo,
+                    ),
+                  ],
+                ),
               ),
               if (!lock.available)
                 Padding(
@@ -121,13 +135,6 @@ class _AppLockScreenState extends State<AppLockScreen> {
                       onTap: lock.active ? () => lock.setDelay(delay) : null,
                     ),
                 ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: HcSpace.s3),
-                child: Text(
-                  l10n.appLockDelayText,
-                  style: HcText.body.copyWith(color: HcColors.textMuted),
-                ),
               ),
             ],
           ),

@@ -186,6 +186,9 @@ void main() {
       find.byKey(const Key('family-invite-row')),
       100,
     );
+    // Whole, not only its top edge: the rows of More are shorter.
+    await tester.ensureVisible(find.byKey(const Key('family-invite-row')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('family-invite-row')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('family-invite-qr')), findsOneWidget);
@@ -1835,6 +1838,8 @@ void main() {
         await tester.pumpAndSettle();
         final row = find.byKey(const Key('family-recovery-row'));
         await tester.scrollUntilVisible(row, 100);
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
         await tester.tap(row);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('recovery-new-go')));
@@ -1915,6 +1920,8 @@ void main() {
       await tester.pumpAndSettle();
       final row = find.byKey(const Key('family-relay-sees-row'));
       await tester.scrollUntilVisible(row, 100);
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
       expect(find.byType(RelaySeesScreen), findsOneWidget);

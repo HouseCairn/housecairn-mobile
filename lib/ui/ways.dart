@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
 import '../design/brand.dart';
+import '../design/info.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -21,13 +22,28 @@ import 'barcode_field.dart' show BarcodeLookupRow;
 import 'family_setup.dart';
 import 'state.dart';
 
-/// The words of one way to use the app (docs/adr/0010), from the ARB files.
-({String title, String text}) wayWords(AppLocalizations l10n, SyncMode way) =>
-    switch (way) {
-      SyncMode.alone => (title: l10n.wayAloneTitle, text: l10n.wayAloneText),
-      SyncMode.relay => (title: l10n.wayFamilyTitle, text: l10n.wayFamilyText),
-      SyncMode.server => (title: l10n.wayServerTitle, text: l10n.wayServerText),
-    };
+/// The words of one way to use the app (docs/adr/0010), from the ARB files:
+/// its title, its line, and the help sheet of its ⓘ (docs/writing.md).
+({String title, String text, String info}) wayWords(
+  AppLocalizations l10n,
+  SyncMode way,
+) => switch (way) {
+  SyncMode.alone => (
+    title: l10n.wayAloneTitle,
+    text: l10n.wayAloneText,
+    info: l10n.wayAloneInfo,
+  ),
+  SyncMode.relay => (
+    title: l10n.wayFamilyTitle,
+    text: l10n.wayFamilyText,
+    info: l10n.wayFamilyInfo,
+  ),
+  SyncMode.server => (
+    title: l10n.wayServerTitle,
+    text: l10n.wayServerText,
+    info: l10n.wayServerInfo,
+  ),
+};
 
 /// The first-start screen: the three ways to use the app as three choices of
 /// equal weight, "Alone on this phone" selected and the only one active
@@ -142,8 +158,9 @@ class _WaysScreenState extends State<WaysScreen> {
 }
 
 /// One way as a choice (a radio of a group): a card, selected with the
-/// border of the primary colour. A way that is not available has no action,
-/// says "Coming later", and opens nothing.
+/// border of the primary colour, and the ⓘ of its help sheet beside it. A way
+/// that is not available has no action and says "Coming later"; its ⓘ still
+/// opens.
 class WayCard extends StatelessWidget {
   const WayCard({
     super.key,
@@ -163,74 +180,96 @@ class WayCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final words = wayWords(l10n, way);
     final enabled = onTap != null;
+    TextStyle muted(TextStyle style) =>
+        enabled ? style : style.copyWith(color: HcColors.textMuted);
+    // One node for the radio, read as its title and its line; the ⓘ inside
+    // is a button of its own, which does not choose the way
+    // (docs/writing.md, principle 3).
     return Semantics(
       container: true,
       inMutuallyExclusiveGroup: true,
       checked: selected,
       enabled: enabled,
-      child: MergeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: enabled ? HcColors.surface : HcColors.background,
-            border: Border.all(
-              color: selected ? HcColors.primary : HcColors.border,
-              width: selected
-                  ? HcComponent.borderWidth * 2
-                  : HcComponent.borderWidth,
-            ),
-            borderRadius: BorderRadius.circular(HcRadius.lg),
+      label: [
+        words.title,
+        words.text,
+        if (!enabled) l10n.wayComingLater,
+      ].join('\n'),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: enabled ? HcColors.surface : HcColors.background,
+          border: Border.all(
+            color: selected ? HcColors.primary : HcColors.border,
+            width: selected
+                ? HcComponent.borderWidth * 2
+                : HcComponent.borderWidth,
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(HcRadius.lg),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: HcLayout.touchTargetLg,
+          borderRadius: BorderRadius.circular(HcRadius.lg),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(HcRadius.lg),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: HcLayout.touchTargetLg,
+              ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  HcSpace.s4,
+                  HcSpace.s4,
+                  HcSpace.s2,
+                  HcSpace.s4,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(HcSpace.s4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _Indicator(selected: selected, enabled: enabled),
-                      const SizedBox(width: HcSpace.s3),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Muted when it cannot be chosen, as a disabled
-                            // choice of the web.
-                            Text(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Indicator(selected: selected, enabled: enabled),
+                    const SizedBox(width: HcSpace.s3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Muted when it cannot be chosen, as a disabled
+                          // choice of the web. The title keeps the whole
+                          // width, the ⓘ is beside the line under it, and
+                          // both come down in size before a word is cut
+                          // ("Synchronisation" at 320 px, text x2).
+                          ExcludeSemantics(
+                            child: HcWholeWords(
                               words.title,
-                              style: enabled
-                                  ? HcText.cardTitle
-                                  : HcText.cardTitle.copyWith(
-                                      color: HcColors.textMuted,
-                                    ),
+                              style: muted(HcText.cardTitle),
                             ),
-                            const SizedBox(height: HcSpace.s1),
-                            Text(
-                              words.text,
-                              style: enabled
-                                  ? HcText.body
-                                  : HcText.body.copyWith(
-                                      color: HcColors.textMuted,
-                                    ),
-                            ),
-                            if (!enabled) ...[
-                              const SizedBox(height: HcSpace.s2),
-                              HcPill(
+                          ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ExcludeSemantics(
+                                  child: HcWholeWords(
+                                    words.text,
+                                    style: muted(HcText.body),
+                                  ),
+                                ),
+                              ),
+                              HcInfoButton(
+                                key: Key('way-${way.name}-info'),
+                                subject: words.title,
+                                text: words.info,
+                              ),
+                            ],
+                          ),
+                          if (!enabled)
+                            ExcludeSemantics(
+                              child: HcPill(
                                 l10n.wayComingLater,
                                 tone: HcPillTone.ghost,
                               ),
-                            ],
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
