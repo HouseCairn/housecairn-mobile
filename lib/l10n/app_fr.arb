@@ -911,7 +911,7 @@
   "syncFailed": "Échec de la dernière synchro. Nouvel essai automatique.",
   "syncRefusedTitle": "Modifications refusées par le serveur",
   "syncRefusedCount": "{count, plural, one{1 modification refusée par le serveur} other{{count} modifications refusées par le serveur}}",
-  "syncRefusedHelp": "Refusées par le serveur. Corrigez la cause et renvoyez, ou abandonnez pour garder la version du serveur.",
+  "syncRefusedHelp": "Refusées par le serveur. Corrigez la cause puis touchez Renvoyer, ou touchez Ne plus envoyer pour garder la version du serveur.",
   "syncSendAgain": "Renvoyer",
   "syncStopSending": "Ne plus envoyer",
   "syncRefusedUnnamed": "Une modification sans nom",

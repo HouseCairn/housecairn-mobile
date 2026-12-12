@@ -2815,7 +2815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncRefusedHelp =>
-      'Not accepted by the server. Fix the cause and resend, or drop to keep the server’s version.';
+      'Not accepted by the server. Fix the cause and tap Send again, or tap Stop sending to keep the server’s version.';
 
   @override
   String get syncSendAgain => 'Send again';

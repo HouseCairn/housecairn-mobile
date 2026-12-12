@@ -1512,7 +1512,7 @@
   "@syncRefusedTitle": {"description": "Heading of the changes the server refused for good (decision A of lot 4b)."},
   "syncRefusedCount": "{count, plural, =1{1 change refused by the server} other{{count} changes refused by the server}}",
   "@syncRefusedCount": {"description": "Line of the sync banner: how many changes the server refused.", "placeholders": {"count": {"type": "int"}}},
-  "syncRefusedHelp": "Not accepted by the server. Fix the cause and resend, or drop to keep the server’s version.",
+  "syncRefusedHelp": "Not accepted by the server. Fix the cause and tap Send again, or tap Stop sending to keep the server’s version.",
   "@syncRefusedHelp": {"description": "Text above the refused changes."},
   "syncSendAgain": "Send again",
   "@syncSendAgain": {"description": "Button of a refused change: put it back to be sent."},
