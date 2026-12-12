@@ -177,6 +177,10 @@ gets:
 > photos. So can the people who run it, the people who are members of these homes on it, and
 > its backups. Continue only with a server you trust.
 
+Since lot T5 of [the writing rules](../writing.md), the screen says it in fewer words: "This
+server, its admins and its backups see everything in these homes. Continue only if you trust
+it." The list above stays the meaning of *everything*.
+
 The same sentence is shown in Settings for as long as the phone is connected, next to the
 server's address. A phone that was started before the screen existed (TestFlight builds of
 lot 2) is in the first way, and never sees the first-start screen; Settings offers the same

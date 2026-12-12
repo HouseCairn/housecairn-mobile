@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// Message when the person refused the camera or the gallery.
   ///
   /// In en, this message translates to:
-  /// **'HouseCairn is not allowed to use the camera or the photos. You can allow it in the settings of your phone.'**
+  /// **'HouseCairn cannot use the camera or the photos. Allow it in your phone’s settings.'**
   String get photoDenied;
 
   /// Message when the phone has no camera.
@@ -4313,7 +4313,7 @@ abstract class AppLocalizations {
   /// Help text of the screen where the person types the address of their Housecairn server.
   ///
   /// In en, this message translates to:
-  /// **'Type the address of your HouseCairn: the web application, or the port of the Home Assistant add-on. You then sign in on your server\'s own page, in the browser.'**
+  /// **'Your HouseCairn address (web app or Home Assistant add-on). You sign in in the browser.'**
   String get serverAddressHelp;
 
   /// Label of the field of the server's address.
@@ -4331,13 +4331,13 @@ abstract class AppLocalizations {
   /// Error: http:// was typed with a name or a public address (docs/protocol.md section 2.10).
   ///
   /// In en, this message translates to:
-  /// **'Use https://. Plain http:// works only with the IP address of a server on your own network, never with a name, not even one ending in .local.'**
+  /// **'Use https://. http:// only works with a local IP address.'**
   String get serverHttpNeedsLocalIp;
 
   /// Warning shown before connecting by plain http:// to a local IP address.
   ///
   /// In en, this message translates to:
-  /// **'This connection is not encrypted: anyone on this network can read what the phone sends, and the access to your server. Use it only on your own network.'**
+  /// **'Not encrypted: anyone on this network can read it. Use only on your own network.'**
   String get serverHttpWarning;
 
   /// Button after the warning: connect by plain http:// all the same.
@@ -4364,10 +4364,10 @@ abstract class AppLocalizations {
   /// **'Connect to this server'**
   String get serverConfirmTitle;
 
-  /// The sentence of ADR 0010 shown before connecting to a server. Must keep every point.
+  /// Shown before the first sync with a server, and in Settings next to its address: the server, the people who run it and its backups see all of these homes (ADR 0010).
   ///
   /// In en, this message translates to:
-  /// **'This server will see everything in these homes: tasks, rooms, notes, amounts and photos. So can the people who run it, the people who are members of these homes on it, and its backups. Continue only with a server you trust.'**
+  /// **'This server, its admins and its backups see everything in these homes. Continue only if you trust it.'**
   String get serverSeesEverything;
 
   /// Heading of the list of the homes the access chosen in the browser covers.
@@ -4439,13 +4439,13 @@ abstract class AppLocalizations {
   /// Error: the access was revoked on the server or expired.
   ///
   /// In en, this message translates to:
-  /// **'This phone was disconnected from the server. Sign in again to go on syncing; your homes stay on this phone.'**
+  /// **'This phone was disconnected from the server. Sign in again; your homes stay on this phone.'**
   String get serverDisconnected;
 
   /// Error: the server answered sync_version.
   ///
   /// In en, this message translates to:
-  /// **'The server asks for a newer version of the app before this phone can send changes.'**
+  /// **'The server needs a newer version of the app. Update it to send your changes.'**
   String get serverUpdateApp;
 
   /// Error: the TLS certificate was refused by the system; there is no way to skip it.
@@ -4475,19 +4475,19 @@ abstract class AppLocalizations {
   /// Error: the signed-in account is a read-only member of this home of the server (lot 4b).
   ///
   /// In en, this message translates to:
-  /// **'You are a read-only member of this home on your server: nothing can be changed in it from this phone.'**
+  /// **'Read only: you can’t change this home.'**
   String get errReadOnlyHome;
 
   /// Error: archiving a home of a server is for its owners (web ADR 0077).
   ///
   /// In en, this message translates to:
-  /// **'Only an owner of this home on your server can archive it or bring it back.'**
+  /// **'Only an owner can archive or restore this home.'**
   String get errOwnersOnly;
 
   /// Error: a home of a server cannot be deleted from the phone.
   ///
   /// In en, this message translates to:
-  /// **'A home of your server is deleted on the server\'s web page, by an owner. It then goes from this phone too.'**
+  /// **'Delete it on your server’s web page.'**
   String get errDeleteOnServer;
 
   /// Error: one example home of the guide per phone (web ADR 0084); the web's message.
@@ -4511,7 +4511,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation before leaving the server (docs/adr/0010, My server to alone).
   ///
   /// In en, this message translates to:
-  /// **'This phone keeps a copy of its homes as they were at the last sync. They will no longer sync, and the access of this phone is revoked on the server.'**
+  /// **'This phone keeps a copy but stops syncing; its access is revoked.'**
   String get wayLeaveServerText;
 
   /// Line of the confirmation before leaving the server: how many changes wait to be sent.
@@ -4529,7 +4529,7 @@ abstract class AppLocalizations {
   /// Second confirmation when the server does not answer: the unsent changes are named after it.
   ///
   /// In en, this message translates to:
-  /// **'The server cannot be reached, so these changes cannot be sent. If you stop now, they stay on this phone only:'**
+  /// **'The server cannot be reached. If you stop now, these changes stay on this phone only:'**
   String get wayLeaveServerUnreachable;
 
   /// Button: leave the server without sending the changes listed.
@@ -4586,12 +4586,6 @@ abstract class AppLocalizations {
   /// **'Sync with the server'**
   String get syncTitle;
 
-  /// Text of the sync screen: when the phone syncs (ADR 0010).
-  ///
-  /// In en, this message translates to:
-  /// **'The changes of this phone go to the server a moment after you make them; the server\'s come when the app opens or comes back.'**
-  String get syncText;
-
   /// Button: one round of sync with the server at once.
   ///
   /// In en, this message translates to:
@@ -4619,7 +4613,7 @@ abstract class AppLocalizations {
   /// State of the sync when the server did not answer, or was too busy (429, 5xx).
   ///
   /// In en, this message translates to:
-  /// **'The server cannot be reached for now. Your changes stay on this phone and go with the next sync.'**
+  /// **'The server cannot be reached. Your changes stay on this phone until the next sync.'**
   String get syncUnreachable;
 
   /// State of the sync after another failure.
@@ -4643,7 +4637,7 @@ abstract class AppLocalizations {
   /// Text above the refused changes.
   ///
   /// In en, this message translates to:
-  /// **'The server did not take these changes; they are still on this phone. Send one again once its cause is fixed, or stop sending it: the phone then takes back the value the server has.'**
+  /// **'Not accepted by the server. Fix the cause and resend, or drop to keep the server’s version.'**
   String get syncRefusedHelp;
 
   /// Button of a refused change: put it back to be sent.
@@ -4667,7 +4661,7 @@ abstract class AppLocalizations {
   /// Reason of a refused change: forbidden.
   ///
   /// In en, this message translates to:
-  /// **'Your role in this home on the server does not allow this change.'**
+  /// **'Your role in this home does not allow this change.'**
   String get syncRefusedForbidden;
 
   /// Reason of a refused change: invalid_reference or wrong_home.
@@ -4691,7 +4685,7 @@ abstract class AppLocalizations {
   /// Reason of a refused change: malformed (400: the server refused a value of the change, and wrote nothing).
   ///
   /// In en, this message translates to:
-  /// **'The server could not read this change. It stays on this phone: an update of the app that fixes it sends it again by itself.'**
+  /// **'The server could not read this change. It is sent again after an app update.'**
   String get syncRefusedMalformed;
 
   /// Line of a refused change: what kind of thing it is about (an equipment, a room...), its name being the title of the line.
@@ -4715,19 +4709,19 @@ abstract class AppLocalizations {
   /// Reason of a refused change: wrong_device.
   ///
   /// In en, this message translates to:
-  /// **'The server knows this phone under another id. Sign in again on this phone.'**
+  /// **'The server does not recognise this phone. Sign in again.'**
   String get syncRefusedDevice;
 
   /// Reason of a refused change: sso_required (the home requires a single sign-on provider the connection was not made with).
   ///
   /// In en, this message translates to:
-  /// **'This home asks for a sign-in with its own sign-in service. Sign in again on this phone with that service, then send it again.'**
+  /// **'This home needs its own sign-in. Sign in again with it, then resend.'**
   String get syncRefusedSignIn;
 
   /// Reason of a refused change: push_conflict, still refused after one more try under the next number.
   ///
   /// In en, this message translates to:
-  /// **'The server already took other changes under the number of this send. Send it again.'**
+  /// **'This send crossed another one. Send it again.'**
   String get syncRefusedConflict;
 
   /// Reason of a refused change with another code, given as the server says it.
@@ -4751,7 +4745,7 @@ abstract class AppLocalizations {
   /// Notice: an undo of this phone was reverted (ADR 0003).
   ///
   /// In en, this message translates to:
-  /// **'An undo was taken back: the next time of this task was changed on another device meanwhile.'**
+  /// **'An undo was not kept: the task changed on another device.'**
   String get syncNoticeUndoReverted;
 
   /// Notice: a row seen by the server and gone from its snapshot was deleted here (protocol 2.10, rule 2).
@@ -4778,10 +4772,10 @@ abstract class AppLocalizations {
   /// **'Photos and files to send'**
   String get settingsFilesTitle;
 
-  /// Line of the row: how many files wait to go to the server (to send or sent again).
+  /// State under Photos and files to send, in Settings on a server: how many photos and files wait to be sent.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Nothing is waiting to be sent.} =1{1 photo or file is waiting to be sent.} other{{count} photos or files are waiting to be sent.}}'**
+  /// **'{count, plural, =0{Nothing to send.} other{{count} waiting.}}'**
   String settingsFilesCount(int count);
 
   /// Button of the row: send the photos and files that wait, with no further wait, and fetch the ones other devices made.
@@ -4811,13 +4805,13 @@ abstract class AppLocalizations {
   /// Reason the server refused a file: malformed (the digest is not the one of the bytes).
   ///
   /// In en, this message translates to:
-  /// **'A file did not match what this phone sent, so the server did not keep it. It stays on this phone.'**
+  /// **'A file arrived damaged on the server. It stays on this phone.'**
   String get filesRefusedMalformed;
 
   /// Reason the server refused a file: forbidden.
   ///
   /// In en, this message translates to:
-  /// **'Your role in this home on the server does not allow sending files.'**
+  /// **'Your role in this home does not allow sending files.'**
   String get filesRefusedForbidden;
 
   /// Reason the server refused a file: file_conflict.
@@ -5399,7 +5393,7 @@ abstract class AppLocalizations {
   /// The person refused the camera to the scanner.
   ///
   /// In en, this message translates to:
-  /// **'HouseCairn needs the camera to read a code. Allow it in the settings of the phone, then try again.'**
+  /// **'HouseCairn cannot use the camera. Allow it in your phone’s settings, then try again.'**
   String get scanDenied;
 
   /// No camera for the scanner.
@@ -5417,7 +5411,7 @@ abstract class AppLocalizations {
   /// A scanned label code that no label of this phone has (docs/adr/0014-qr-labels.md).
   ///
   /// In en, this message translates to:
-  /// **'This label is not known on this phone. It was made on another phone or on the web, or its home is not on this phone.'**
+  /// **'Unknown label: made elsewhere, or its home isn’t on this phone.'**
   String get scanUnknown;
 
   /// A scanned label that was revoked.
@@ -5579,7 +5573,7 @@ abstract class AppLocalizations {
   /// Web catalogue (barcodes), same.
   ///
   /// In en, this message translates to:
-  /// **'The open databases could not be read. Try again later, or fill the sheet by hand.'**
+  /// **'The search did not work. Try again later, or fill the sheet by hand.'**
   String get barcodeFailed;
 
   /// A scanned code with a wrong check digit. Web catalogue (barcodes), same.
@@ -6089,7 +6083,7 @@ abstract class AppLocalizations {
   /// Help of the export screen.
   ///
   /// In en, this message translates to:
-  /// **'The file holds every home of this phone, with its photos and files, encrypted with a passphrase. Without the passphrase nobody can open it, not even you.'**
+  /// **'All homes, photos and files, encrypted. Without the passphrase, nobody can open it.'**
   String get backupExportHelp;
 
   /// Label of the passphrase field of the export and of the import.
@@ -6173,7 +6167,7 @@ abstract class AppLocalizations {
   /// Help once the file is open.
   ///
   /// In en, this message translates to:
-  /// **'Restore every home of the file, or add one of them as a copy next to the homes of this phone.'**
+  /// **'Restore everything, or add one home as a copy.'**
   String get backupImportChoose;
 
   /// Button that restores every home of the file.

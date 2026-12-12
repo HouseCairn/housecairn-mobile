@@ -70,30 +70,41 @@ the hint of the empty field, rather than six variants of how the plan, the stock
 typed combine. The currency stays beside an amount (principle 7): *Cost each time, in EUR.*,
 *In EUR. Used to estimate task costs.*, *Price in EUR.*
 
+An error says what happened, then what to do, and keeps its cause off the screen: *The server
+does not recognise this phone. Sign in again.* rather than the id the server knows it by. With
+a server, the sync screen shows its state and its problems, not how the sync works (that is
+[ADR 0018](adr/0018-background-sync.md)). The confirmation before the first sync says, in one
+sentence, that the server, its admins and its backups see everything in these homes
+([ADR 0010](adr/0010-three-ways-to-use-the-app.md) lists what *everything* is). A backup keeps
+what protects the data: the file is encrypted and cannot be opened without its passphrase, a
+restore never writes over a home already on the phone, and a plain http:// address is shown
+as not encrypted before anything is sent.
+
 ## The test
 
 `test/writing_rules_test.dart` measures every message of the ARB files by its longest form (a
 plural counts its longest branch, a placeholder one word) and fails on:
 
-- a message of more than 25 words, unless it is in `legal` (with its reason), in `helpSheets`,
-  or still waiting for its lot in `pendingLength`;
+- a message of more than 25 words, unless it is in `legal` (with its reason) or in
+  `helpSheets`;
 - a French message of 8 English words or more that is more than 20 % longer than its English,
   in words **and** in characters (a French that takes more words but no more room, as
-  *de bout en bout* for *end-to-end*, does not read longer), unless it waits in `pendingRatio`;
+  *de bout en bout* for *end-to-end*, does not read longer);
 - a help sheet of more than three sentences;
-- a key of these lists that is no longer a message, or a waiting message that already meets the
-  rule: it must then leave its list.
+- a key of these lists that is no longer a message, or a key in both lists.
+
+There is no waiting list any more: every message meets the rules, and a new one must too.
 
 ## The lots
 
-The audit rewrote 156 messages; they ship by screen, most seen first, one pull request each.
-The waiting lists of the test empty lot by lot.
+The audit rewrote 156 messages; they shipped by screen, most seen first, one pull request each.
+All the lots are done; the test kept a waiting list per lot until lot T5 emptied the last one.
 
-| Lot | Screens |
-| --- | --- |
-| T0 | These rules, the ⓘ, the test |
-| T1 | First start (the three ways), Today, More, settings (app lock, reminders, barcodes) |
-| T2 | Family sync, subscription, what the relay sees |
-| T3 | Budget: its rules move to ⓘ sheets beside the figures |
-| T4 | Done task, lists and forms |
-| T5 | Personal server, backup, then the remaining error messages |
+| Lot | Screens | State |
+| --- | --- | --- |
+| T0 | These rules, the ⓘ, the test | Done |
+| T1 | First start (the three ways), Today, More, settings (app lock, reminders, barcodes) | Done |
+| T2 | Family sync, subscription, what the relay sees | Done |
+| T3 | Budget: its rules move to ⓘ sheets beside the figures | Done |
+| T4 | Done task, lists and forms | Done |
+| T5 | Personal server, backup, then the remaining error messages | Done |

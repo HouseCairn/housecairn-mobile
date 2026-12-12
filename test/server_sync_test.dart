@@ -367,8 +367,8 @@ void main() {
           locale == 'en'
               ? 'What you can see in this home changed. This phone was '
                     'updated.'
-              : 'Ce que vous pouvez voir dans ce logement a changé. Ce '
-                    'téléphone a été mis à jour.',
+              : 'Ce que vous voyez dans ce logement a changé. Ce '
+                    'téléphone est à jour.',
         );
       });
 
