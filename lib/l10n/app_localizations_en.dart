@@ -2835,8 +2835,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server cannot be reached for now. Your changes stay on this phone and go with the next sync.';
 
   @override
-  String get syncFailed =>
-      'The last sync did not finish. It is tried again by itself.';
+  String get syncFailed => 'Last sync failed. Retrying automatically.';
 
   @override
   String get syncRefusedTitle => 'Changes the server refused';
@@ -3598,7 +3597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyInviteHelp =>
-      'On the other phone, open HouseCairn, choose Join a family and scan this code. It works for 15 minutes.';
+      'On the other phone: Join a family, then scan. Valid 15 minutes.';
 
   @override
   String get familyInviteQrLabel => 'QR code of the invitation';
@@ -3612,7 +3611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyInviteTypeCode =>
-      'Type the six-digit code the other phone shows. If it shows no code, or another one, add nothing.';
+      'Type the 6-digit code shown on the other phone. No code there? Add nothing.';
 
   @override
   String get familyCodeLabel => 'Six-digit code';
@@ -3622,7 +3621,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyInviteAdded =>
-      'The phone is added. It gets the homes of the family at its next sync.';
+      'Phone added. It gets your homes at its next sync.';
 
   @override
   String get familyJoinTitle => 'Join a family';
@@ -3693,7 +3692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryCodeHelp =>
-      'Write this code down and keep it safe, away from your phones. With it alone, a new phone gets the family back. It will not be shown again.';
+      'Write this code down and keep it away from your phones. It won’t be shown again.';
 
   @override
   String get recoveryCodeWritten => 'I wrote it down';
@@ -3716,15 +3715,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This code is not valid. Check each character.';
 
   @override
-  String get recoveryCodeWarning =>
-      'Do not keep it in your photos or in the clipboard: a screenshot or a copy can be read by other apps or end up in a cloud backup.';
+  String get recoveryCodeWarning => 'Not in your photos or clipboard.';
+
+  @override
+  String get recoveryCodeInfo =>
+      'With this code alone, a new phone gets the family back. A screenshot or a copy can be read by other apps or end up in an online backup. Keep it on paper or in a password manager.';
 
   @override
   String get whoAreYouTitle => 'Who are you?';
 
   @override
-  String get whoAreYouHelp =>
-      'Choose your name. What you mark done on this phone shows it.';
+  String get whoAreYouHelp => 'Your name shows on what you mark done.';
 
   @override
   String get whoAreYouNewLabel => 'Or add yourself, first name';
@@ -3829,10 +3830,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskAssignedNobody => 'Nobody';
 
   @override
-  String get relayAddressHelp =>
-      'Type the address of a HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.';
-
-  @override
   String get relayAddressLabel => 'Address of the relay';
 
   @override
@@ -3852,46 +3849,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyStartTitle => 'Start a family space';
 
   @override
-  String get familyStartText =>
-      'This phone becomes the first of the family. You write down a recovery code.';
+  String get familyStartText => 'You’ll write down a recovery code.';
 
   @override
   String get familyJoinRowText =>
       'Scan the invitation another phone of the family shows.';
 
   @override
-  String get familyRecoverRowText =>
-      'On a new phone, with the recovery code you wrote down.';
+  String get familyRecoverRowText => 'With your recovery code.';
 
   @override
   String get familySyncTitle => 'Sync with the family';
 
   @override
   String get familySyncRemoved =>
-      'This phone is no longer in the family. Your homes stay on it as they were.';
+      'This phone left the family. Your homes stay here.';
 
   @override
   String get familySyncQuotaFull =>
-      'The family space is full. New changes and photos stay on this phone until there is room.';
+      'Family space full. Changes wait on this phone.';
 
   @override
   String get familySyncUnreachable =>
-      'The relay cannot be reached for now. Your changes stay on this phone and go with the next sync.';
+      'Relay unreachable. Changes will be sent later.';
 
   @override
   String get familySyncPaused =>
-      'The relay asked to wait a little. The sync resumes at the next opening of the app, or when you tap “Sync now”.';
-
-  @override
-  String get familyRelayCannotRead =>
-      'Everything is encrypted on the phones of the family: the relay cannot read it.';
-
-  @override
-  String get familyInviteRowText => 'Add the phone of someone in your home.';
+      'Sync paused for a moment. Tap “Sync now” or reopen the app.';
 
   @override
   String get familyLeaveOtherWayFirst =>
-      'A phone is used in one way at a time. Go back to “Alone on this phone” first.';
+      'Switch back to “Alone on this phone” first.';
 
   @override
   String familySyncWaiting(int count) {
@@ -3912,49 +3900,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyLeaveTitle => 'Leave the family';
 
   @override
-  String get familyLeaveRowText =>
-      'Go back to “Alone on this phone”. Your data stays here.';
-
-  @override
-  String get familyLeaveText =>
-      'This phone keeps everything it holds, and no longer sends or receives anything from the family.';
+  String get familyLeaveText => 'This phone keeps its data but stops syncing.';
 
   @override
   String get familyLeaveKeys =>
-      'The keys of the family are deleted from this phone. To come back, join again with an invitation or the recovery code.';
+      'To come back: an invitation or the recovery code.';
 
   @override
   String get familyLeaveConfirm => 'Leave the family';
 
   @override
-  String get familyWhoRowText =>
-      'Choose which member of the family you are on this phone.';
+  String get pushWakeTitle => 'Instant sync';
 
   @override
-  String get pushWakeTitle => 'Wake-ups';
+  String get pushWakeInfo =>
+      'When another phone of the family syncs, this one is woken at once, through Apple, Google or a UnifiedPush distributor. Without one, it syncs about every 15 minutes and when opened. With several distributors installed, tap the row to choose one.';
 
   @override
   String pushWakeUnifiedPush(String distributor) {
-    return 'Woken through UnifiedPush, by $distributor, as soon as another phone of the family syncs. Tap to choose another distributor.';
+    return 'On, via $distributor.';
   }
 
   @override
-  String get pushWakeFcm =>
-      'Woken through Firebase Cloud Messaging, from Google, as soon as another phone of the family syncs.';
+  String get pushWakeFcm => 'On, via Google.';
 
   @override
-  String get pushWakeApns =>
-      'Woken by Apple\'s push service as soon as another phone of the family syncs.';
+  String get pushWakeApns => 'On, via Apple.';
 
   @override
   String get pushWakeNone =>
-      'Nothing wakes this phone at once: no UnifiedPush distributor is installed, or the relay does not wake this phone. It still syncs in the background, about every 15 minutes when the system allows it, and at each opening.';
+      'Off: syncs about every 15 minutes and when opened.';
 
   @override
   String get pushChooseDistributor => 'Choose the distributor';
 
   @override
-  String get subscriptionTitle => 'Family sync subscription';
+  String get subscriptionTitle => 'Subscription';
 
   @override
   String get subscriptionRowNone => 'Not subscribed yet.';
@@ -3976,27 +3957,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionStateGrace =>
-      'The store could not take the payment. Family sync goes on for a few days: update the payment method in the store.';
+      'Payment failed. Update your payment method in the store.';
 
   @override
-  String get subscriptionStateExpired =>
-      'The subscription ended. Family sync is read only.';
+  String get subscriptionStateExpired => 'Subscription ended: read only.';
 
   @override
-  String get subscriptionStateRefunded =>
-      'The subscription was refunded. Family sync is read only.';
+  String get subscriptionStateRefunded => 'Subscription refunded: read only.';
 
   @override
-  String get subscriptionStateNone =>
-      'This family space is not subscribed to Family sync yet. It is read only.';
+  String get subscriptionStateNone => 'Not subscribed: read only.';
 
   @override
   String get subscriptionBannerNone =>
-      'Read only: this family space is not subscribed yet. Your changes stay on this phone and go once it is.';
+      'Read only: not subscribed. Your changes wait on this phone.';
 
   @override
   String get subscriptionBannerEnded =>
-      'Read only: the Family sync subscription ended. Your changes stay on this phone and go once it is renewed.';
+      'Read only: subscription ended. Your changes wait on this phone.';
 
   @override
   String subscriptionDeleteIn(int days) {
@@ -4007,23 +3985,23 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 day',
       zero: 'less than a day',
     );
-    return 'The relay deletes the family space in $_temp0. The data on your phones is never deleted.';
+    return 'Family space deleted from the relay in $_temp0. Your phones keep their data.';
   }
 
   @override
   String get subscriptionLocalDataKept =>
-      'The data on your phones is never deleted, whatever happens to the subscription.';
+      'Data on your phones is never deleted.';
 
   @override
   String get subscriptionIntro =>
-      'Family sync keeps the phones of your family up to date through the HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.';
+      'Keeps your household’s phones in sync, end-to-end encrypted.';
 
   @override
   String get subscriptionNotAsked => 'This relay asks for no subscription.';
 
   @override
   String get subscriptionNoStore =>
-      'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a HouseCairn server.';
+      'No in-app purchase in this build. Use your own relay or a HouseCairn server.';
 
   @override
   String get subscriptionStoreUnavailable =>
@@ -4146,15 +4124,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionRestore => 'Restore purchases';
 
   @override
-  String get subscriptionRestoreHelp =>
-      'Already subscribed with this store account, on another phone or after a reinstall? Restore the purchase: it is attached to this family space again.';
+  String get subscriptionRestoreHelp => 'Already subscribed on another phone?';
 
   @override
   String get subscriptionManage => 'Manage the subscription in the store';
 
   @override
   String get subscriptionRenewal =>
-      'The store takes the payment. The subscription renews automatically at the end of each period unless you cancel it in the store before then; the period already paid runs to its end.';
+      'Paid through the store. Renews automatically each period unless you cancel it in the store before the period ends.';
 
   @override
   String get subscriptionMessageSubscribed =>
@@ -4173,7 +4150,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionMessageConflict =>
-      'This purchase is already attached to another family space, so it cannot pay for this one. Nothing is broken: this space stays as it was.';
+      'This purchase already pays for another family space. Nothing changed here.';
 
   @override
   String get subscriptionMessageRejected =>
@@ -4181,33 +4158,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionMessageOffline =>
-      'The relay cannot be reached. The store keeps the purchase, and it is sent again when the app opens.';
+      'Relay unreachable. The purchase will be sent again at next opening.';
 
   @override
   String get subscriptionMessageFailed => 'The purchase did not go through.';
 
   @override
-  String get subscriptionMessageNeedsFamily =>
-      'Start or join a family first: the subscription pays for the space of your family.';
+  String get subscriptionMessageNeedsFamily => 'Start or join a family first.';
 
   @override
   String get subscriptionNoticeTitle => 'Family sync';
 
   @override
   String get subscriptionNoticeSevenDays =>
-      'The relay deletes your family space in 7 days unless the subscription is renewed. The data on your phones stays.';
+      'Family space deleted in 7 days unless renewed. Your phones keep their data.';
 
   @override
   String get subscriptionNoticeOneDay =>
-      'The relay deletes your family space tomorrow unless the subscription is renewed. The data on your phones stays.';
+      'Family space deleted tomorrow unless renewed. Your phones keep their data.';
 
   @override
   String get familySyncReadOnly =>
-      'Read only: the family space is not subscribed. Your changes wait on this phone.';
+      'Read only: not subscribed. Your changes wait on this phone.';
 
   @override
   String recoveryCodeCheckHelp(int first, int second) {
-    return 'To continue, type groups $first and $second of the code, as you wrote them down.';
+    return 'Type groups $first and $second to confirm.';
   }
 
   @override
@@ -4221,18 +4197,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryCodeLost =>
-      'If you lose every phone and this code, nobody can read the data of the family again.';
-
-  @override
-  String get recoveryCodeRowText =>
-      'Make a new code and show it. The old one stops working.';
+      'Without it or a phone, your family data is lost.';
 
   @override
   String get recoveryCodeNewTitle => 'Make a new recovery code?';
 
   @override
   String get recoveryCodeNewText =>
-      'The current code stops working and the keys of the family change. The new code is shown once: write it down before you leave the screen.';
+      'The current code stops working. The new one is shown once: write it down.';
 
   @override
   String get recoveryCodeNewAction => 'Make a new code';
@@ -4252,12 +4224,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get relaySeesTitle => 'What the relay sees';
 
   @override
-  String get relaySeesRowText =>
-      'What the relay can and cannot know about your family.';
-
-  @override
   String get relaySeesIntro =>
-      'The relay is the server that passes your family’s changes from phone to phone. Your content is encrypted on your phones before it leaves them, and the relay never has the keys.';
+      'Your content is encrypted on your phones. The relay never has the keys.';
 
   @override
   String get relaySeesCannotHeading => 'It cannot read';
@@ -4271,7 +4239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesCannotForge =>
-      'It cannot change your data or add a phone to your family: each change is signed by a phone and every phone checks it.';
+      'It cannot change your data or add a phone: every change is signed and checked.';
 
   @override
   String get relaySeesSeesHeading => 'It does see';
@@ -4282,7 +4250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesSeesRhythm =>
-      'When each phone sends or fetches something, and how big it is (sizes are rounded up). From this it can tell how active your household is, and roughly how many photos it holds.';
+      'When each phone syncs and how much (rounded sizes): roughly how active you are.';
 
   @override
   String get relaySeesSeesAddress =>
@@ -4294,7 +4262,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesSeesSubscription =>
-      'On the HouseCairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.';
+      'Whether you subscribe, through which store, until when. The store never gets your family’s ID.';
 
   @override
   String get relaySeesCanHeading => 'It can still';

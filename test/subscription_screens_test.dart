@@ -46,17 +46,17 @@ const _words = {
     trial: 'Includes a free trial of 14 days.',
     subscribe: 'Subscribe',
     restore: 'Restore purchases',
-    none: 'This family space is not subscribed to Family sync yet. It is read only.',
-    ended: 'The subscription ended. Family sync is read only.',
-    banner: 'Read only: the Family sync subscription ended.',
-    seven: 'The relay deletes the family space in 7 days.',
-    one: 'The relay deletes the family space in 1 day.',
-    keep: 'The data on your phones is never deleted',
-    noStore: 'This build of the app has no store to buy from.',
+    none: 'Not subscribed: read only.',
+    ended: 'Subscription ended: read only.',
+    banner: 'Read only: subscription ended.',
+    seven: 'Family space deleted from the relay in 7 days.',
+    one: 'Family space deleted from the relay in 1 day.',
+    keep: 'Your phones keep their data',
+    noStore: 'No in-app purchase in this build.',
     notAsked: 'This relay asks for no subscription.',
     conflict: 'This purchase is already attached to another family space',
     nothing: 'No purchase to restore on this store account.',
-    title: 'Family sync subscription',
+    title: 'Subscription',
   ),
   'fr': (
     monthly: '0,99 € par mois',
@@ -64,17 +64,17 @@ const _words = {
     trial: 'Comprend un essai gratuit de 14 jours.',
     subscribe: 'S’abonner',
     restore: 'Restaurer les achats',
-    none: 'Cet espace familial n’est pas encore abonné',
-    ended: 'L’abonnement est terminé.',
-    banner: 'Lecture seule : l’abonnement à la synchronisation en famille est terminé.',
-    seven: 'Le relais supprime l’espace familial dans 7 jours.',
-    one: 'Le relais supprime l’espace familial dans 1 jour.',
-    keep: 'Les données de vos téléphones ne sont jamais supprimées',
-    noStore: 'Cette version de l’application n’a pas de magasin pour acheter.',
+    none: 'Non abonné : lecture seule.',
+    ended: 'Abonnement terminé : lecture seule.',
+    banner: 'Lecture seule : abonnement terminé.',
+    seven: 'Espace familial supprimé du relais dans 7 jours.',
+    one: 'Espace familial supprimé du relais dans 1 jour.',
+    keep: 'Vos téléphones gardent leurs données',
+    noStore: 'Pas d’achat dans cette version.',
     notAsked: 'Ce relais ne demande aucun abonnement.',
     conflict: 'Cet achat est déjà rattaché à un autre espace familial',
     nothing: 'Aucun achat à restaurer sur ce compte du magasin.',
-    title: 'Abonnement à la synchronisation en famille',
+    title: 'Abonnement',
   ),
 };
 
@@ -300,8 +300,8 @@ void main() {
         expect(
           find.textContaining(
             locale == 'en'
-                ? 'this family space is not subscribed yet'
-                : 'cet espace familial n’est pas encore abonné',
+                ? 'Read only: not subscribed.'
+                : 'Lecture seule : non abonné.',
           ),
           findsOneWidget,
         );
@@ -452,11 +452,11 @@ void main() {
       final status = FamilySyncStatus()..paymentRequired = true;
       expect(
         familySyncText(AppLocalizationsEn(), status),
-        startsWith('Read only: the family space is not subscribed.'),
+        startsWith('Read only: not subscribed.'),
       );
       expect(
         familySyncText(AppLocalizationsFr(), status),
-        startsWith('Lecture seule : l’espace familial n’est pas abonné.'),
+        startsWith('Lecture seule : non abonné.'),
       );
       // And a refusal of the relay's `402` reads the same where a family
       // screen shows a problem.

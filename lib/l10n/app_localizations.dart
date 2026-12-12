@@ -4649,7 +4649,7 @@ abstract class AppLocalizations {
   /// State of the sync after another failure.
   ///
   /// In en, this message translates to:
-  /// **'The last sync did not finish. It is tried again by itself.'**
+  /// **'Last sync failed. Retrying automatically.'**
   String get syncFailed;
 
   /// Heading of the changes the server refused for good (decision A of lot 4b).
@@ -5891,7 +5891,7 @@ abstract class AppLocalizations {
   /// Help of the invite screen, above the QR code.
   ///
   /// In en, this message translates to:
-  /// **'On the other phone, open HouseCairn, choose Join a family and scan this code. It works for 15 minutes.'**
+  /// **'On the other phone: Join a family, then scan. Valid 15 minutes.'**
   String get familyInviteHelp;
 
   /// What a screen reader says of the QR code of the invitation.
@@ -5915,7 +5915,7 @@ abstract class AppLocalizations {
   /// Invite screen, before the code is typed.
   ///
   /// In en, this message translates to:
-  /// **'Type the six-digit code the other phone shows. If it shows no code, or another one, add nothing.'**
+  /// **'Type the 6-digit code shown on the other phone. No code there? Add nothing.'**
   String get familyInviteTypeCode;
 
   /// Label of the field of the six-digit code.
@@ -5933,7 +5933,7 @@ abstract class AppLocalizations {
   /// Invite screen, once the phone is added.
   ///
   /// In en, this message translates to:
-  /// **'The phone is added. It gets the homes of the family at its next sync.'**
+  /// **'Phone added. It gets your homes at its next sync.'**
   String get familyInviteAdded;
 
   /// Title of the screen of a phone that joins a family.
@@ -6056,10 +6056,10 @@ abstract class AppLocalizations {
   /// **'Recovery code'**
   String get recoveryCodeTitle;
 
-  /// Help of the screen that shows the recovery code.
+  /// Top of the recovery code screen: write it down, away from the phones; shown once. What the code gives is in recoveryCodeInfo.
   ///
   /// In en, this message translates to:
-  /// **'Write this code down and keep it safe, away from your phones. With it alone, a new phone gets the family back. It will not be shown again.'**
+  /// **'Write this code down and keep it away from your phones. It won’t be shown again.'**
   String get recoveryCodeHelp;
 
   /// Button that closes the recovery code screen.
@@ -6098,11 +6098,17 @@ abstract class AppLocalizations {
   /// **'This code is not valid. Check each character.'**
   String get recoveryCodeInvalid;
 
-  /// Warning under the recovery code, which can still be copied.
+  /// Where the recovery code must not stay, in one line. The why is in recoveryCodeInfo.
   ///
   /// In en, this message translates to:
-  /// **'Do not keep it in your photos or in the clipboard: a screenshot or a copy can be read by other apps or end up in a cloud backup.'**
+  /// **'Not in your photos or clipboard.'**
   String get recoveryCodeWarning;
+
+  /// Help sheet (ⓘ) of the recovery code screen, opened on demand: what the code gives, why not in photos or the clipboard, where to keep it.
+  ///
+  /// In en, this message translates to:
+  /// **'With this code alone, a new phone gets the family back. A screenshot or a copy can be read by other apps or end up in an online backup. Keep it on paper or in a password manager.'**
+  String get recoveryCodeInfo;
 
   /// Title of the screen where the person picks their member of the family on this phone.
   ///
@@ -6113,7 +6119,7 @@ abstract class AppLocalizations {
   /// Help of the screen Who are you.
   ///
   /// In en, this message translates to:
-  /// **'Choose your name. What you mark done on this phone shows it.'**
+  /// **'Your name shows on what you mark done.'**
   String get whoAreYouHelp;
 
   /// Label of the field of a new member of the family.
@@ -6302,12 +6308,6 @@ abstract class AppLocalizations {
   /// **'Nobody'**
   String get taskAssignedNobody;
 
-  /// Help of the screen where the address of a relay is typed.
-  ///
-  /// In en, this message translates to:
-  /// **'Type the address of a HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read your homes.'**
-  String get relayAddressHelp;
-
   /// Label of the address of a relay.
   ///
   /// In en, this message translates to:
@@ -6347,7 +6347,7 @@ abstract class AppLocalizations {
   /// Text of the row that starts a family space.
   ///
   /// In en, this message translates to:
-  /// **'This phone becomes the first of the family. You write down a recovery code.'**
+  /// **'You’ll write down a recovery code.'**
   String get familyStartText;
 
   /// Text of the row that joins a family.
@@ -6359,7 +6359,7 @@ abstract class AppLocalizations {
   /// Text of the row that recovers a family.
   ///
   /// In en, this message translates to:
-  /// **'On a new phone, with the recovery code you wrote down.'**
+  /// **'With your recovery code.'**
   String get familyRecoverRowText;
 
   /// Title of the row of the sync with the family.
@@ -6371,43 +6371,31 @@ abstract class AppLocalizations {
   /// State of the sync when this phone was removed from the family.
   ///
   /// In en, this message translates to:
-  /// **'This phone is no longer in the family. Your homes stay on it as they were.'**
+  /// **'This phone left the family. Your homes stay here.'**
   String get familySyncRemoved;
 
   /// State of the sync when the relay refused data for its quota.
   ///
   /// In en, this message translates to:
-  /// **'The family space is full. New changes and photos stay on this phone until there is room.'**
+  /// **'Family space full. Changes wait on this phone.'**
   String get familySyncQuotaFull;
 
   /// State of the sync when the relay did not answer.
   ///
   /// In en, this message translates to:
-  /// **'The relay cannot be reached for now. Your changes stay on this phone and go with the next sync.'**
+  /// **'Relay unreachable. Changes will be sent later.'**
   String get familySyncUnreachable;
 
   /// State of the sync when the relay asked to wait (429).
   ///
   /// In en, this message translates to:
-  /// **'The relay asked to wait a little. The sync resumes at the next opening of the app, or when you tap “Sync now”.'**
+  /// **'Sync paused for a moment. Tap “Sync now” or reopen the app.'**
   String get familySyncPaused;
-
-  /// What the relay sees, under its address in Settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything is encrypted on the phones of the family: the relay cannot read it.'**
-  String get familyRelayCannotRead;
-
-  /// Text of the row that invites a phone.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the phone of someone in your home.'**
-  String get familyInviteRowText;
 
   /// Message when moving between family sync and a server directly.
   ///
   /// In en, this message translates to:
-  /// **'A phone is used in one way at a time. Go back to “Alone on this phone” first.'**
+  /// **'Switch back to “Alone on this phone” first.'**
   String get familyLeaveOtherWayFirst;
 
   /// Changes of this phone not sent to the relay yet.
@@ -6428,22 +6416,16 @@ abstract class AppLocalizations {
   /// **'Leave the family'**
   String get familyLeaveTitle;
 
-  /// Text of the row that leaves the family.
-  ///
-  /// In en, this message translates to:
-  /// **'Go back to “Alone on this phone”. Your data stays here.'**
-  String get familyLeaveRowText;
-
   /// First line of the confirmation to leave the family.
   ///
   /// In en, this message translates to:
-  /// **'This phone keeps everything it holds, and no longer sends or receives anything from the family.'**
+  /// **'This phone keeps its data but stops syncing.'**
   String get familyLeaveText;
 
   /// Second line of the confirmation to leave the family.
   ///
   /// In en, this message translates to:
-  /// **'The keys of the family are deleted from this phone. To come back, join again with an invitation or the recovery code.'**
+  /// **'To come back: an invitation or the recovery code.'**
   String get familyLeaveKeys;
 
   /// Button that confirms leaving the family.
@@ -6452,40 +6434,40 @@ abstract class AppLocalizations {
   /// **'Leave the family'**
   String get familyLeaveConfirm;
 
-  /// Text of the Settings row that offers Who are you, while this phone has no member.
+  /// Title of the Settings row that says whether this phone syncs at once when another phone of the family syncs. The detail is in pushWakeInfo.
   ///
   /// In en, this message translates to:
-  /// **'Choose which member of the family you are on this phone.'**
-  String get familyWhoRowText;
-
-  /// Title of the Settings row that says what wakes this phone when another phone of the family syncs.
-  ///
-  /// In en, this message translates to:
-  /// **'Wake-ups'**
+  /// **'Instant sync'**
   String get pushWakeTitle;
 
-  /// Wake-ups row: the UnifiedPush distributor the person chose wakes the phone.
+  /// Help sheet (ⓘ) of the Instant sync row, opened on demand: what wakes the phone, the background sync without it, and how to choose a distributor.
   ///
   /// In en, this message translates to:
-  /// **'Woken through UnifiedPush, by {distributor}, as soon as another phone of the family syncs. Tap to choose another distributor.'**
+  /// **'When another phone of the family syncs, this one is woken at once, through Apple, Google or a UnifiedPush distributor. Without one, it syncs about every 15 minutes and when opened. With several distributors installed, tap the row to choose one.'**
+  String get pushWakeInfo;
+
+  /// Instant sync row when a UnifiedPush distributor wakes the phone. French: feminine (la synchro).
+  ///
+  /// In en, this message translates to:
+  /// **'On, via {distributor}.'**
   String pushWakeUnifiedPush(String distributor);
 
-  /// Wake-ups row: Google's push service wakes the phone.
+  /// Instant sync row when Firebase Cloud Messaging (Google) wakes the phone. French: feminine (la synchro).
   ///
   /// In en, this message translates to:
-  /// **'Woken through Firebase Cloud Messaging, from Google, as soon as another phone of the family syncs.'**
+  /// **'On, via Google.'**
   String get pushWakeFcm;
 
-  /// Wake-ups row on an iPhone.
+  /// Instant sync row when Apple's push service wakes the phone. French: feminine (la synchro).
   ///
   /// In en, this message translates to:
-  /// **'Woken by Apple\'s push service as soon as another phone of the family syncs.'**
+  /// **'On, via Apple.'**
   String get pushWakeApns;
 
-  /// Wake-ups row when no push service wakes the phone.
+  /// Instant sync row when no push service wakes the phone: off, and the background sync that remains. French: feminine (la synchro).
   ///
   /// In en, this message translates to:
-  /// **'Nothing wakes this phone at once: no UnifiedPush distributor is installed, or the relay does not wake this phone. It still syncs in the background, about every 15 minutes when the system allows it, and at each opening.'**
+  /// **'Off: syncs about every 15 minutes and when opened.'**
   String get pushWakeNone;
 
   /// Title of the list of the UnifiedPush distributors installed on the phone.
@@ -6497,7 +6479,7 @@ abstract class AppLocalizations {
   /// Title of the screen of the subscription to Family sync, and of its row in Settings.
   ///
   /// In en, this message translates to:
-  /// **'Family sync subscription'**
+  /// **'Subscription'**
   String get subscriptionTitle;
 
   /// Row of Settings: the space of the family has no subscription yet, on a relay that asks for one.
@@ -6533,55 +6515,55 @@ abstract class AppLocalizations {
   /// State of the subscription: grace period after a failed payment.
   ///
   /// In en, this message translates to:
-  /// **'The store could not take the payment. Family sync goes on for a few days: update the payment method in the store.'**
+  /// **'Payment failed. Update your payment method in the store.'**
   String get subscriptionStateGrace;
 
   /// State of the subscription: ended.
   ///
   /// In en, this message translates to:
-  /// **'The subscription ended. Family sync is read only.'**
+  /// **'Subscription ended: read only.'**
   String get subscriptionStateExpired;
 
   /// State of the subscription: refunded by the store.
   ///
   /// In en, this message translates to:
-  /// **'The subscription was refunded. Family sync is read only.'**
+  /// **'Subscription refunded: read only.'**
   String get subscriptionStateRefunded;
 
   /// State of the subscription: a space that was never paid for, on a relay that asks for payment.
   ///
   /// In en, this message translates to:
-  /// **'This family space is not subscribed to Family sync yet. It is read only.'**
+  /// **'Not subscribed: read only.'**
   String get subscriptionStateNone;
 
-  /// Banner above the navigation bar: the space is not paid, never was.
+  /// Banner of a family space never subscribed, on a relay that asks for payment. Same words as familySyncReadOnly: one state, one wording.
   ///
   /// In en, this message translates to:
-  /// **'Read only: this family space is not subscribed yet. Your changes stay on this phone and go once it is.'**
+  /// **'Read only: not subscribed. Your changes wait on this phone.'**
   String get subscriptionBannerNone;
 
   /// Banner above the navigation bar: the subscription ended or was refunded.
   ///
   /// In en, this message translates to:
-  /// **'Read only: the Family sync subscription ended. Your changes stay on this phone and go once it is renewed.'**
+  /// **'Read only: subscription ended. Your changes wait on this phone.'**
   String get subscriptionBannerEnded;
 
   /// Warning, in the banner and on the screen of the subscription, of the day the relay deletes the space; says that the phones keep their data.
   ///
   /// In en, this message translates to:
-  /// **'The relay deletes the family space in {days, plural, =0{less than a day} =1{1 day} other{{days} days}}. The data on your phones is never deleted.'**
+  /// **'Family space deleted from the relay in {days, plural, =0{less than a day} =1{1 day} other{{days} days}}. Your phones keep their data.'**
   String subscriptionDeleteIn(int days);
 
   /// Reassurance on the screen of the subscription.
   ///
   /// In en, this message translates to:
-  /// **'The data on your phones is never deleted, whatever happens to the subscription.'**
+  /// **'Data on your phones is never deleted.'**
   String get subscriptionLocalDataKept;
 
   /// Introduction of the screen of the subscription.
   ///
   /// In en, this message translates to:
-  /// **'Family sync keeps the phones of your family up to date through the HouseCairn relay. Everything is encrypted on your phones before it leaves them: the relay cannot read it. A relay you run yourself needs no subscription.'**
+  /// **'Keeps your household’s phones in sync, end-to-end encrypted.'**
   String get subscriptionIntro;
 
   /// Screen of the subscription on a relay that asks for none.
@@ -6593,7 +6575,7 @@ abstract class AppLocalizations {
   /// Screen of the subscription in the build without Google Play (F-Droid style).
   ///
   /// In en, this message translates to:
-  /// **'This build of the app has no store to buy from. Family sync here works with a relay you run yourself, or with a HouseCairn server.'**
+  /// **'No in-app purchase in this build. Use your own relay or a HouseCairn server.'**
   String get subscriptionNoStore;
 
   /// Screen of the subscription when the store does not answer.
@@ -6695,7 +6677,7 @@ abstract class AppLocalizations {
   /// Help under the restore button.
   ///
   /// In en, this message translates to:
-  /// **'Already subscribed with this store account, on another phone or after a reinstall? Restore the purchase: it is attached to this family space again.'**
+  /// **'Already subscribed on another phone?'**
   String get subscriptionRestoreHelp;
 
   /// Button: opens the page of the store where the subscription is managed or cancelled.
@@ -6704,10 +6686,10 @@ abstract class AppLocalizations {
   /// **'Manage the subscription in the store'**
   String get subscriptionManage;
 
-  /// Under the offers, before the purchase: that the subscription renews automatically, and how it stops. Asked by App Review Guideline 3.1.2.
+  /// Under the offers, before the purchase: payment through the store, automatic renewal, and how it stops. Asked by App Review Guideline 3.1.2 and the subscription policy of Google Play; keep these three facts.
   ///
   /// In en, this message translates to:
-  /// **'The store takes the payment. The subscription renews automatically at the end of each period unless you cancel it in the store before then; the period already paid runs to its end.'**
+  /// **'Paid through the store. Renews automatically each period unless you cancel it in the store before the period ends.'**
   String get subscriptionRenewal;
 
   /// Result of a purchase the relay accepted.
@@ -6737,7 +6719,7 @@ abstract class AppLocalizations {
   /// Result when the relay answers 409: the purchase belongs to another space.
   ///
   /// In en, this message translates to:
-  /// **'This purchase is already attached to another family space, so it cannot pay for this one. Nothing is broken: this space stays as it was.'**
+  /// **'This purchase already pays for another family space. Nothing changed here.'**
   String get subscriptionMessageConflict;
 
   /// Result when the relay answers 400: the proof of purchase is not valid.
@@ -6749,7 +6731,7 @@ abstract class AppLocalizations {
   /// Result when the relay did not answer: the purchase waits.
   ///
   /// In en, this message translates to:
-  /// **'The relay cannot be reached. The store keeps the purchase, and it is sent again when the app opens.'**
+  /// **'Relay unreachable. The purchase will be sent again at next opening.'**
   String get subscriptionMessageOffline;
 
   /// Result of a purchase that failed at the store.
@@ -6761,7 +6743,7 @@ abstract class AppLocalizations {
   /// Result when the phone is in no family space yet.
   ///
   /// In en, this message translates to:
-  /// **'Start or join a family first: the subscription pays for the space of your family.'**
+  /// **'Start or join a family first.'**
   String get subscriptionMessageNeedsFamily;
 
   /// Title of the notification of the end of a subscription.
@@ -6773,25 +6755,25 @@ abstract class AppLocalizations {
   /// Notification seven days before the deletion of the space.
   ///
   /// In en, this message translates to:
-  /// **'The relay deletes your family space in 7 days unless the subscription is renewed. The data on your phones stays.'**
+  /// **'Family space deleted in 7 days unless renewed. Your phones keep their data.'**
   String get subscriptionNoticeSevenDays;
 
   /// Notification one day before the deletion of the space.
   ///
   /// In en, this message translates to:
-  /// **'The relay deletes your family space tomorrow unless the subscription is renewed. The data on your phones stays.'**
+  /// **'Family space deleted tomorrow unless renewed. Your phones keep their data.'**
   String get subscriptionNoticeOneDay;
 
-  /// State of the sync when the relay refuses what the phone sends for lack of a subscription (402).
+  /// State of the sync when the relay refuses what the phone sends for lack of a subscription (402). Same words as subscriptionBannerNone: one state, one wording.
   ///
   /// In en, this message translates to:
-  /// **'Read only: the family space is not subscribed. Your changes wait on this phone.'**
+  /// **'Read only: not subscribed. Your changes wait on this phone.'**
   String get familySyncReadOnly;
 
   /// Under the recovery code: the person types two groups of it, to show it was written down.
   ///
   /// In en, this message translates to:
-  /// **'To continue, type groups {first} and {second} of the code, as you wrote them down.'**
+  /// **'Type groups {first} and {second} to confirm.'**
   String recoveryCodeCheckHelp(int first, int second);
 
   /// Label of the field where one group of the recovery code is typed.
@@ -6809,14 +6791,8 @@ abstract class AppLocalizations {
   /// Warning on the recovery code screen: what losing everything means.
   ///
   /// In en, this message translates to:
-  /// **'If you lose every phone and this code, nobody can read the data of the family again.'**
+  /// **'Without it or a phone, your family data is lost.'**
   String get recoveryCodeLost;
-
-  /// Row of Settings that makes a new recovery code.
-  ///
-  /// In en, this message translates to:
-  /// **'Make a new code and show it. The old one stops working.'**
-  String get recoveryCodeRowText;
 
   /// Title of the dialog that asks before a new recovery code is made.
   ///
@@ -6827,7 +6803,7 @@ abstract class AppLocalizations {
   /// Body of the dialog that asks before a new recovery code is made.
   ///
   /// In en, this message translates to:
-  /// **'The current code stops working and the keys of the family change. The new code is shown once: write it down before you leave the screen.'**
+  /// **'The current code stops working. The new one is shown once: write it down.'**
   String get recoveryCodeNewText;
 
   /// Button of the dialog that makes a new recovery code.
@@ -6860,16 +6836,10 @@ abstract class AppLocalizations {
   /// **'What the relay sees'**
   String get relaySeesTitle;
 
-  /// Text of the row that opens the screen of what the relay sees.
-  ///
-  /// In en, this message translates to:
-  /// **'What the relay can and cannot know about your family.'**
-  String get relaySeesRowText;
-
   /// Introduction of the screen of what the relay sees.
   ///
   /// In en, this message translates to:
-  /// **'The relay is the server that passes your family’s changes from phone to phone. Your content is encrypted on your phones before it leaves them, and the relay never has the keys.'**
+  /// **'Your content is encrypted on your phones. The relay never has the keys.'**
   String get relaySeesIntro;
 
   /// Heading of what the relay cannot read.
@@ -6893,7 +6863,7 @@ abstract class AppLocalizations {
   /// What the relay cannot do: forge a change or add a phone.
   ///
   /// In en, this message translates to:
-  /// **'It cannot change your data or add a phone to your family: each change is signed by a phone and every phone checks it.'**
+  /// **'It cannot change your data or add a phone: every change is signed and checked.'**
   String get relaySeesCannotForge;
 
   /// Heading of what the relay sees.
@@ -6911,7 +6881,7 @@ abstract class AppLocalizations {
   /// What the relay sees: times and sizes.
   ///
   /// In en, this message translates to:
-  /// **'When each phone sends or fetches something, and how big it is (sizes are rounded up). From this it can tell how active your household is, and roughly how many photos it holds.'**
+  /// **'When each phone syncs and how much (rounded sizes): roughly how active you are.'**
   String get relaySeesSeesRhythm;
 
   /// What the relay sees: the IP address and the push token.
@@ -6929,7 +6899,7 @@ abstract class AppLocalizations {
   /// What the relay sees: the subscription of the hosted relay.
   ///
   /// In en, this message translates to:
-  /// **'On the HouseCairn relay: whether your family has a subscription, through which store, and until when. Apple or Google knows your account bought it; they never receive your family’s identifier.'**
+  /// **'Whether you subscribe, through which store, until when. The store never gets your family’s ID.'**
   String get relaySeesSeesSubscription;
 
   /// Heading of what a relay can still do.

@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../design/icons.dart';
+import '../design/info.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -226,15 +228,13 @@ class _RelayAddressScreenState extends State<RelayAddressScreen> {
         child: ListView(
           padding: const EdgeInsets.all(HcSpace.s4),
           children: [
-            Text(l10n.relayAddressHelp, style: HcText.body),
-            const SizedBox(height: HcSpace.s3),
-            // What the relay sees, before the person chooses (lot 8).
+            // What the relay sees, before the person chooses (lot 8): the
+            // one place of this screen that speaks of privacy, on demand.
             HcCardList(
               children: [
                 HcRow(
                   key: const Key('relay-sees-link'),
                   title: l10n.relaySeesTitle,
-                  text: l10n.relaySeesRowText,
                   onTap: () =>
                       Navigator.of(context)
                           .push(hcRouteOf<void>(const RelaySeesScreen())),
@@ -538,7 +538,6 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
             key: const Key('family-relay-address'),
             title: l10n.relayAddressLabel,
             text: snapshot.data ?? '',
-            moreText: l10n.familyRelayCannotRead,
           ),
         ),
         FutureBuilder<int>(
@@ -568,6 +567,24 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
           key: const Key('family-wake-row'),
           title: l10n.pushWakeTitle,
           text: pushWakeText(l10n, state.pushStatus),
+          // What wakes the phone, and the sync without it, on demand; the
+          // chevron stays when the row opens the choice of a distributor.
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HcInfoButton(
+                key: const Key('family-wake-info'),
+                subject: l10n.pushWakeTitle,
+                text: l10n.pushWakeInfo,
+              ),
+              if (state.pushStatus.distributors.isNotEmpty)
+                const HcIcon(
+                  HcIcons.chevron,
+                  size: HcComponent.chevronSize,
+                  color: HcColors.textMuted,
+                ),
+            ],
+          ),
           onTap: state.pushStatus.distributors.isEmpty
               ? null
               : () => _chooseDistributor(state),
@@ -578,7 +595,6 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
         HcRow(
           key: const Key('family-invite-row'),
           title: l10n.familyInviteTitle,
-          text: l10n.familyInviteRowText,
           onTap: () => _open(
             (family, device) =>
                 FamilyInviteScreen(family: family, device: device),
@@ -598,7 +614,6 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
               ? HcRow(
                   key: const Key('family-who-row'),
                   title: l10n.whoAreYouTitle,
-                  text: l10n.familyWhoRowText,
                   onTap: _whoAreYou,
                 )
               : const SizedBox.shrink(),
@@ -606,13 +621,11 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
         HcRow(
           key: const Key('family-recovery-row'),
           title: l10n.recoveryCodeTitle,
-          text: l10n.recoveryCodeRowText,
           onTap: _newRecoveryCode,
         ),
         HcRow(
           key: const Key('family-relay-sees-row'),
           title: l10n.relaySeesTitle,
-          text: l10n.relaySeesRowText,
           onTap: () =>
               Navigator.of(context)
                   .push(hcRouteOf<void>(const RelaySeesScreen())),
@@ -620,7 +633,6 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
         HcRow(
           key: const Key('family-leave-row'),
           title: l10n.familyLeaveTitle,
-          text: l10n.familyLeaveRowText,
           onTap: () => WaysRows.leaveFamily(context, state),
         ),
       ],
@@ -628,7 +640,7 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
   }
 }
 
-/// What the Wake-ups row says of [status] (lot 6e4b).
+/// What the Instant sync row says of [status] (lot 6e4b).
 String pushWakeText(AppLocalizations l10n, PushStatus status) =>
     switch (status.channel) {
       PushChannel.unifiedPush => l10n.pushWakeUnifiedPush(

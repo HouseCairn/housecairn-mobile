@@ -55,9 +55,10 @@ the Android library `org.unifiedpush.android:connector` 3.3.6 under it, Apache-2
 every platform of the app. The app registers the instance `familySync` with the relay's VAPID
 key (`vapid` of `GET /v1/info`); the connector decrypts the message (RFC 8291), and the
 endpoint with its keys is sent as a Web Push subscription. The person sees the channel in
-**Settings > Sync with the family > Wake-ups** and picks the distributor there when several
-are installed; the one chosen replaces the target. No distributor: the row says so, and that
-the background sync of about every 15 minutes remains.
+**Settings > Sync with the family > Instant sync** (named *Wake-ups* until the writing lot T2,
+docs/writing.md) and picks the distributor there when several are installed; the one chosen
+replaces the target. No distributor: the row says it is off, and that the background sync of
+about every 15 minutes remains; its ⓘ says what wakes the phone.
 
 **Two Android builds** (the maintainer's decision of 2026-12-03), Gradle flavors of one
 package name, `app.housecairn.mobile`:

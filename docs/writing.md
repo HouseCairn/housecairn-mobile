@@ -47,7 +47,11 @@ holds three sentences at most. Its text is an ARB message listed in `helpSheets`
 
 What leaves a screen and is still useful goes into a sheet or the documentation, not away:
 the details of the three ways to use the app are in the sheets of their ⓘ, and what the app lock
-does beyond its line is in the sheet of its own.
+does beyond its line is in the sheet of its own. In the family settings, the sheet of *Instant
+sync* says what wakes the phone and what happens without it; on the recovery code, the sheet
+says what the code alone gives and why it stays out of photos and the clipboard. What the relay
+can and cannot know stays on its own page, opened from the relay address and from Settings: the
+one place where privacy is said in full (principle 5).
 
 ## The test
 
