@@ -266,6 +266,15 @@ void main() {
       expect(find.byType(SelectionArea), findsOneWidget);
       final l10n0 = await AppLocalizations.delegate.load(const Locale('en'));
       expect(find.text(l10n0.recoveryCodeWarning), findsOneWidget);
+      // The data is lost only when the code *and* every phone are lost: the
+      // warning says both, never one or the other.
+      expect(find.text(l10n0.recoveryCodeLost), findsOneWidget);
+      expect(l10n0.recoveryCodeLost, contains('this code and every phone'));
+      final fr0 = await AppLocalizations.delegate.load(const Locale('fr'));
+      expect(fr0.recoveryCodeLost, contains('ce code et tous vos téléphones'));
+      for (final lost in [l10n0.recoveryCodeLost, fr0.recoveryCodeLost]) {
+        expect(lost, isNot(matches(RegExp(r'\b(or|ou|ni)\b'))));
+      }
       // The step cannot be left on its button alone: two groups of the code
       // are typed back first.
       await tester.tap(find.byKey(const Key('recovery-code-written')));

@@ -57,6 +57,7 @@ const _words = {
     conflict: 'This purchase is already attached to another family space',
     nothing: 'No purchase to restore on this store account.',
     title: 'Subscription',
+    service: 'Family sync',
   ),
   'fr': (
     monthly: '0,99 € par mois',
@@ -75,6 +76,7 @@ const _words = {
     conflict: 'Cet achat est déjà rattaché à un autre espace familial',
     nothing: 'Aucun achat à restaurer sur ce compte du magasin.',
     title: 'Abonnement',
+    service: 'Synchronisation en famille',
   ),
 };
 
@@ -94,6 +96,15 @@ void main() {
           seen: const Entitlement(required: true, state: EntitlementState.none),
         );
         expect(find.text(w.title), findsOneWidget);
+        // The screen names the service it sells (App Review Guideline
+        // 3.1.2): the intro opens on its name.
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Text && (widget.data ?? '').startsWith(w.service),
+          ),
+          findsOneWidget,
+        );
         expect(find.textContaining(w.none), findsOneWidget);
         expect(find.text(w.monthly), findsOneWidget);
         expect(find.text(w.yearly), findsOneWidget);

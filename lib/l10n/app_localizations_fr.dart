@@ -3760,8 +3760,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get whoAreYouTitle => 'Qui êtes-vous ?';
 
   @override
-  String get whoAreYouHelp =>
-      'Votre nom s’affiche sur ce que vous marquez fait.';
+  String get whoAreYouHelp => 'Votre nom s’affiche sur ce que vous terminez.';
 
   @override
   String get whoAreYouNewLabel => 'Ou ajoutez-vous, prénom';
@@ -4035,7 +4034,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionIntro =>
-      'Garde les téléphones du foyer synchronisés, chiffré de bout en bout.';
+      'Synchronisation en famille : les téléphones du foyer à jour, chiffrés de bout en bout.';
 
   @override
   String get subscriptionNotAsked => 'Ce relais ne demande aucun abonnement.';
@@ -4239,7 +4238,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recoveryCodeLost =>
-      'Sans lui ni un téléphone, les données de la famille sont perdues.';
+      'Si vous perdez ce code et tous vos téléphones, les données familiales sont perdues.';
 
   @override
   String get recoveryCodeNewTitle => 'Créer un nouveau code de récupération ?';

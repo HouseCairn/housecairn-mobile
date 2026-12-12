@@ -3994,7 +3994,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionIntro =>
-      'Keeps your household’s phones in sync, end-to-end encrypted.';
+      'Family sync keeps your household’s phones up to date, end-to-end encrypted.';
 
   @override
   String get subscriptionNotAsked => 'This relay asks for no subscription.';
@@ -4197,7 +4197,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryCodeLost =>
-      'Without it or a phone, your family data is lost.';
+      'If you lose this code and every phone, your family data is lost.';
 
   @override
   String get recoveryCodeNewTitle => 'Make a new recovery code?';

@@ -6563,7 +6563,7 @@ abstract class AppLocalizations {
   /// Introduction of the screen of the subscription.
   ///
   /// In en, this message translates to:
-  /// **'Keeps your household’s phones in sync, end-to-end encrypted.'**
+  /// **'Family sync keeps your household’s phones up to date, end-to-end encrypted.'**
   String get subscriptionIntro;
 
   /// Screen of the subscription on a relay that asks for none.
@@ -6791,7 +6791,7 @@ abstract class AppLocalizations {
   /// Warning on the recovery code screen: what losing everything means.
   ///
   /// In en, this message translates to:
-  /// **'Without it or a phone, your family data is lost.'**
+  /// **'If you lose this code and every phone, your family data is lost.'**
   String get recoveryCodeLost;
 
   /// Title of the dialog that asks before a new recovery code is made.
