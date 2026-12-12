@@ -48,7 +48,12 @@ void main() {
     if (skip != null) return;
     address = ServerAddress.parse(_url!).$1!;
     home = _env['HC_E2E_HOME']!;
-    web = _Web(address, _env['HC_E2E_API_TOKEN']!);
+    web = _Web(
+      address,
+      _env['HC_E2E_API_TOKEN']!,
+      sessionCookie: _env['HC_E2E_SESSION_COOKIE']!,
+      csrfCookie: _env['HC_E2E_CSRF_COOKIE']!,
+    );
     store = _MemoryStore();
     phone = await Phone.open(1);
     // The real clock of the phone: the server refuses a clock more than a
@@ -957,10 +962,20 @@ class _MemoryStore implements Store {
 /// The web side of the test: the resources of the API with an API token,
 /// and a browser for the consent page.
 class _Web {
-  _Web(this.address, this.apiToken);
+  _Web(
+    this.address,
+    this.apiToken, {
+    required this.sessionCookie,
+    required this.csrfCookie,
+  });
 
   final ServerAddress address;
   final String apiToken;
+
+  /// The names this server gives its session and CSRF cookies, as its own
+  /// settings say (provision.py): they carry a `__Host-` prefix or not.
+  final String sessionCookie;
+  final String csrfCookie;
   final _client = HttpClient();
 
   /// The CSRF cookie the consent page set, for the pages of the browser
@@ -1052,17 +1067,17 @@ class _Web {
     required String session,
     required List<String> homes,
   }) async {
-    var cookies = 'sessionid=$session';
+    var cookies = '$sessionCookie=$session';
     final page = await raw('GET', authorize, headers: {'cookie': cookies});
     if (page.$1 != 200) {
       throw StateError('consent page: ${page.$1} ${page.$2}');
     }
     final csrf = page.$3[HttpHeaders.setCookieHeader]
         ?.map(Cookie.fromSetCookieValue)
-        .where((c) => c.name == 'csrftoken')
+        .where((c) => c.name == csrfCookie)
         .firstOrNull;
     if (csrf != null) {
-      cookies = '$cookies; csrftoken=${csrf.value}';
+      cookies = '$cookies; $csrfCookie=${csrf.value}';
       this.csrf = csrf.value;
     }
     final hidden = <String, String>{
@@ -1104,7 +1119,7 @@ class _Web {
     final page = await raw(
       'GET',
       url,
-      headers: {'cookie': 'sessionid=$session'},
+      headers: {'cookie': '$sessionCookie=$session'},
     );
     if (page.$1 != 200) throw StateError('revoke page: ${page.$1}');
     final token = RegExp(r'name="csrfmiddlewaretoken" value="([^"]+)"')
@@ -1112,13 +1127,13 @@ class _Web {
         .group(1)!;
     final set = page.$3[HttpHeaders.setCookieHeader]
         ?.map(Cookie.fromSetCookieValue)
-        .where((c) => c.name == 'csrftoken')
+        .where((c) => c.name == csrfCookie)
         .firstOrNull;
     final answer = await raw(
       'POST',
       url,
       headers: {
-        'cookie': 'sessionid=$session; csrftoken=${set?.value ?? csrf}',
+        'cookie': '$sessionCookie=$session; $csrfCookie=${set?.value ?? csrf}',
         'content-type': 'application/x-www-form-urlencoded',
       },
       body: 'csrfmiddlewaretoken=$token',
