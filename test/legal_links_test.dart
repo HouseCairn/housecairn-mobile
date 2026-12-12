@@ -24,7 +24,9 @@ const _pages = {
     terms: 'https://housecairn.app/terms/',
     privacyLabel: 'Privacy policy',
     termsLabel: 'Terms of use',
-    renewal: 'The subscription renews automatically at the end of each period',
+    // The facts the stores ask for: automatic renewal, and how it stops.
+    renewal:
+        'Renews automatically each period unless you cancel it in the store',
     more: 'More',
   ),
   'fr': (
@@ -33,7 +35,8 @@ const _pages = {
     privacyLabel: 'Politique de confidentialité',
     termsLabel: 'Conditions d’utilisation',
     renewal:
-        'L’abonnement se renouvelle automatiquement à la fin de chaque période',
+        'Renouvellement automatique à chaque période, sauf résiliation dans le '
+        'magasin',
     more: 'Plus',
   ),
 };

@@ -27,7 +27,8 @@ const maxRatio = 1.2;
 /// reason.
 const legal = <String, String>{
   'subscriptionRenewal':
-      'the auto-renewal notice of the stores, next to the purchase button',
+      'the auto-renewal notice of the stores, next to the purchase button '
+      '(App Review Guideline 3.1.2): change it only against their rules',
 };
 
 /// The help sheets (ⓘ, `HcInfoButton`): on demand, three sentences at most,
@@ -37,25 +38,14 @@ const helpSheets = {
   'wayFamilyInfo',
   'wayServerInfo',
   'appLockInfo',
+  'pushWakeInfo',
+  'recoveryCodeInfo',
 };
 
 /// Messages still too long, by the lot of docs/writing.md that rewrites
 /// them. A lot empties its list; a message that meets the rule again must
 /// leave it, and the test says so.
 const pendingLength = <String, Set<String>>{
-  'T2 family sync and subscription': {
-    'pushWakeNone',
-    'recoveryCodeHelp',
-    'recoveryCodeNewText',
-    'recoveryCodeWarning',
-    'relaySeesCannotForge',
-    'relaySeesIntro',
-    'relaySeesSeesRhythm',
-    'relaySeesSeesSubscription',
-    'subscriptionIntro',
-    'subscriptionNoStore',
-    'subscriptionRestoreHelp',
-  },
   'T3 budget': {
     'costAYearExplained',
     'natureExplained',
@@ -88,11 +78,6 @@ const pendingLength = <String, Set<String>>{
 /// French messages still more than 20 % longer than their English, by lot,
 /// as [pendingLength].
 const pendingRatio = <String, Set<String>>{
-  'T2 family sync and subscription': {
-    'subscriptionStateExpired',
-    'subscriptionStateNone',
-    'subscriptionStateRefunded',
-  },
   'T3 budget': {'spentExplained'},
   'T4 done task, lists and forms': {
     'itemStockLinkNone',

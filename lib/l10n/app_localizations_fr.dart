@@ -2855,7 +2855,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncFailed =>
-      'La dernière synchronisation n\'a pas abouti. Elle sera retentée automatiquement.';
+      'Échec de la dernière synchro. Nouvel essai automatique.';
 
   @override
   String get syncRefusedTitle => 'Modifications refusées par le serveur';
@@ -3631,7 +3631,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyInviteHelp =>
-      'Sur l\'autre téléphone, ouvrez HouseCairn, choisissez Rejoindre une famille et scannez ce code. Il est valable 15 minutes.';
+      'Sur l’autre téléphone : Rejoindre une famille, puis scannez. Valable 15 minutes.';
 
   @override
   String get familyInviteQrLabel => 'QR code de l\'invitation';
@@ -3645,7 +3645,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyInviteTypeCode =>
-      'Saisissez le code à six chiffres affiché par l\'autre téléphone. S\'il n\'affiche aucun code, ou un autre, n\'ajoutez rien.';
+      'Saisissez le code à 6 chiffres de l’autre téléphone. Aucun code affiché ? N’ajoutez rien.';
 
   @override
   String get familyCodeLabel => 'Code à six chiffres';
@@ -3655,7 +3655,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyInviteAdded =>
-      'Le téléphone est ajouté. Il reçoit les logements de la famille à sa prochaine synchronisation.';
+      'Téléphone ajouté. Il reçoit vos logements à sa prochaine synchro.';
 
   @override
   String get familyJoinTitle => 'Rejoindre une famille';
@@ -3726,7 +3726,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recoveryCodeHelp =>
-      'Notez ce code et gardez-le en lieu sûr, loin de vos téléphones. Avec lui seul, un nouveau téléphone retrouve la famille. Il ne sera plus affiché.';
+      'Notez ce code et gardez-le loin de vos téléphones. Il ne sera plus affiché.';
 
   @override
   String get recoveryCodeWritten => 'Je l\'ai noté';
@@ -3750,14 +3750,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recoveryCodeWarning =>
-      'Ne le gardez pas dans vos photos ni dans le presse-papiers : une capture ou une copie peut être lue par d\'autres applications ou partir dans une sauvegarde en ligne.';
+      'Ni dans vos photos, ni dans le presse-papiers.';
+
+  @override
+  String get recoveryCodeInfo =>
+      'Avec ce seul code, un nouveau téléphone retrouve la famille. Une capture ou une copie peut être lue par d’autres applications ou partir dans une sauvegarde en ligne. Gardez-le sur papier ou dans un gestionnaire de mots de passe.';
 
   @override
   String get whoAreYouTitle => 'Qui êtes-vous ?';
 
   @override
-  String get whoAreYouHelp =>
-      'Choisissez votre nom. Ce que vous marquez fait sur ce téléphone l\'affiche.';
+  String get whoAreYouHelp => 'Votre nom s’affiche sur ce que vous terminez.';
 
   @override
   String get whoAreYouNewLabel => 'Ou ajoutez-vous, prénom';
@@ -3863,10 +3866,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskAssignedNobody => 'Personne';
 
   @override
-  String get relayAddressHelp =>
-      'Saisissez l’adresse d’un relais HouseCairn. Tout est chiffré sur vos téléphones avant de les quitter : le relais ne peut pas lire vos maisons.';
-
-  @override
   String get relayAddressLabel => 'Adresse du relais';
 
   @override
@@ -3886,47 +3885,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get familyStartTitle => 'Créer un espace familial';
 
   @override
-  String get familyStartText =>
-      'Ce téléphone devient le premier de la famille. Vous notez un code de récupération.';
+  String get familyStartText => 'Vous noterez un code de récupération.';
 
   @override
   String get familyJoinRowText =>
       'Scannez l’invitation qu’affiche un autre téléphone de la famille.';
 
   @override
-  String get familyRecoverRowText =>
-      'Sur un nouveau téléphone, avec le code de récupération que vous avez noté.';
+  String get familyRecoverRowText => 'Avec votre code de récupération.';
 
   @override
   String get familySyncTitle => 'Synchronisation avec la famille';
 
   @override
   String get familySyncRemoved =>
-      'Ce téléphone ne fait plus partie de la famille. Vos maisons y restent telles quelles.';
+      'Ce téléphone a quitté la famille. Vos logements restent ici.';
 
   @override
   String get familySyncQuotaFull =>
-      'L’espace familial est plein. Les nouvelles modifications et photos restent sur ce téléphone en attendant de la place.';
+      'Espace familial plein. Les modifications attendent sur ce téléphone.';
 
   @override
   String get familySyncUnreachable =>
-      'Le relais est injoignable pour l’instant. Vos modifications restent sur ce téléphone et partiront à la prochaine synchronisation.';
+      'Relais injoignable. Les modifications partiront plus tard.';
 
   @override
   String get familySyncPaused =>
-      'Le relais a demandé de patienter un peu. La synchronisation reprendra à la prochaine ouverture de l’application, ou en touchant « Synchroniser maintenant ».';
-
-  @override
-  String get familyRelayCannotRead =>
-      'Tout est chiffré sur les téléphones de la famille : le relais ne peut pas le lire.';
-
-  @override
-  String get familyInviteRowText =>
-      'Ajouter le téléphone d’une personne de votre foyer.';
+      'Synchro en pause un instant. Touchez « Synchroniser maintenant » ou rouvrez l’application.';
 
   @override
   String get familyLeaveOtherWayFirst =>
-      'Un téléphone s’utilise d’une seule façon à la fois. Revenez d’abord à « Seul sur ce téléphone ».';
+      'Revenez d’abord à « Seul sur ce téléphone ».';
 
   @override
   String familySyncWaiting(int count) {
@@ -3947,49 +3936,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get familyLeaveTitle => 'Quitter la famille';
 
   @override
-  String get familyLeaveRowText =>
-      'Revenir à « Seul sur ce téléphone ». Vos données restent ici.';
-
-  @override
   String get familyLeaveText =>
-      'Ce téléphone garde tout ce qu’il contient, et n’envoie ni ne reçoit plus rien de la famille.';
+      'Ce téléphone garde ses données mais n’est plus synchronisé.';
 
   @override
   String get familyLeaveKeys =>
-      'Les clés de la famille sont supprimées de ce téléphone. Pour revenir, rejoignez à nouveau avec une invitation ou le code de récupération.';
+      'Pour revenir : une invitation ou le code de récupération.';
 
   @override
   String get familyLeaveConfirm => 'Quitter la famille';
 
   @override
-  String get familyWhoRowText =>
-      'Choisissez quel membre de la famille vous êtes sur ce téléphone.';
+  String get pushWakeTitle => 'Synchro immédiate';
 
   @override
-  String get pushWakeTitle => 'Réveils';
+  String get pushWakeInfo =>
+      'Quand un autre téléphone de la famille se synchronise, celui-ci est réveillé aussitôt, par Apple, Google ou un distributeur UnifiedPush. Sans eux, il se synchronise environ toutes les 15 minutes et à l’ouverture. Avec plusieurs distributeurs installés, touchez la ligne pour en choisir un.';
 
   @override
   String pushWakeUnifiedPush(String distributor) {
-    return 'Réveillé par UnifiedPush, avec $distributor, dès qu\'un autre téléphone de la famille se synchronise. Touchez pour choisir un autre distributeur.';
+    return 'Activée, via $distributor.';
   }
 
   @override
-  String get pushWakeFcm =>
-      'Réveillé par Firebase Cloud Messaging, de Google, dès qu\'un autre téléphone de la famille se synchronise.';
+  String get pushWakeFcm => 'Activée, via Google.';
 
   @override
-  String get pushWakeApns =>
-      'Réveillé par le service de notifications d\'Apple dès qu\'un autre téléphone de la famille se synchronise.';
+  String get pushWakeApns => 'Activée, via Apple.';
 
   @override
   String get pushWakeNone =>
-      'Rien ne réveille ce téléphone tout de suite : aucun distributeur UnifiedPush n\'est installé, ou le relais ne réveille pas ce téléphone. Il se synchronise quand même en arrière-plan, environ toutes les 15 minutes quand le système le permet, et à chaque ouverture.';
+      'Désactivée : synchro environ toutes les 15 minutes et à l’ouverture.';
 
   @override
   String get pushChooseDistributor => 'Choisir le distributeur';
 
   @override
-  String get subscriptionTitle => 'Abonnement à la synchronisation en famille';
+  String get subscriptionTitle => 'Abonnement';
 
   @override
   String get subscriptionRowNone => 'Pas encore abonné.';
@@ -4013,27 +3996,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionStateGrace =>
-      'Le magasin n’a pas pu prélever le paiement. La synchronisation en famille continue quelques jours : mettez à jour le moyen de paiement dans le magasin.';
+      'Paiement refusé : mettez à jour votre paiement dans le magasin.';
 
   @override
-  String get subscriptionStateExpired =>
-      'L’abonnement est terminé. La synchronisation en famille est en lecture seule.';
+  String get subscriptionStateExpired => 'Abonnement terminé : lecture seule.';
 
   @override
   String get subscriptionStateRefunded =>
-      'L’abonnement a été remboursé. La synchronisation en famille est en lecture seule.';
+      'Abonnement remboursé : lecture seule.';
 
   @override
-  String get subscriptionStateNone =>
-      'Cet espace familial n’est pas encore abonné à la synchronisation en famille. Il est en lecture seule.';
+  String get subscriptionStateNone => 'Non abonné : lecture seule.';
 
   @override
   String get subscriptionBannerNone =>
-      'Lecture seule : cet espace familial n’est pas encore abonné. Vos modifications restent sur ce téléphone et partent dès qu’il l’est.';
+      'Lecture seule : non abonné. Vos modifications attendent sur ce téléphone.';
 
   @override
   String get subscriptionBannerEnded =>
-      'Lecture seule : l’abonnement à la synchronisation en famille est terminé. Vos modifications restent sur ce téléphone et partent dès qu’il est renouvelé.';
+      'Lecture seule : abonnement terminé. Vos modifications attendent sur ce téléphone.';
 
   @override
   String subscriptionDeleteIn(int days) {
@@ -4044,23 +4025,23 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '1 jour',
       zero: 'moins d’un jour',
     );
-    return 'Le relais supprime l’espace familial dans $_temp0. Les données de vos téléphones ne sont jamais supprimées.';
+    return 'Espace familial supprimé du relais dans $_temp0. Vos téléphones gardent leurs données.';
   }
 
   @override
   String get subscriptionLocalDataKept =>
-      'Les données de vos téléphones ne sont jamais supprimées, quoi qu’il arrive à l’abonnement.';
+      'Les données de vos téléphones ne sont jamais supprimées.';
 
   @override
   String get subscriptionIntro =>
-      'La synchronisation en famille garde à jour les téléphones de votre famille par le relais HouseCairn. Tout est chiffré sur vos téléphones avant de les quitter : le relais ne peut pas le lire. Un relais que vous hébergez vous-même ne demande aucun abonnement.';
+      'Synchronisation en famille : les téléphones du foyer à jour, chiffrés de bout en bout.';
 
   @override
   String get subscriptionNotAsked => 'Ce relais ne demande aucun abonnement.';
 
   @override
   String get subscriptionNoStore =>
-      'Cette version de l’application n’a pas de magasin pour acheter. La synchronisation en famille y fonctionne avec un relais que vous hébergez vous-même, ou avec un serveur HouseCairn.';
+      'Pas d’achat dans cette version. Utilisez votre relais ou un serveur HouseCairn.';
 
   @override
   String get subscriptionStoreUnavailable =>
@@ -4183,15 +4164,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get subscriptionRestore => 'Restaurer les achats';
 
   @override
-  String get subscriptionRestoreHelp =>
-      'Déjà abonné avec ce compte du magasin, sur un autre téléphone ou après une réinstallation ? Restaurez l’achat : il est rattaché de nouveau à cet espace familial.';
+  String get subscriptionRestoreHelp => 'Déjà abonné sur un autre téléphone ?';
 
   @override
   String get subscriptionManage => 'Gérer l’abonnement dans le magasin';
 
   @override
   String get subscriptionRenewal =>
-      'Le paiement passe par le magasin. L’abonnement se renouvelle automatiquement à la fin de chaque période, sauf si vous le résiliez dans le magasin avant ; la période déjà payée court jusqu’à son terme.';
+      'Paiement par le magasin. Renouvellement automatique à chaque période, sauf résiliation dans le magasin avant sa fin.';
 
   @override
   String get subscriptionMessageSubscribed =>
@@ -4210,7 +4190,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionMessageConflict =>
-      'Cet achat est déjà rattaché à un autre espace familial : il ne peut pas payer celui-ci. Rien n’est cassé : cet espace reste tel qu’il était.';
+      'Cet achat paie déjà un autre espace familial. Rien n’a changé ici.';
 
   @override
   String get subscriptionMessageRejected =>
@@ -4218,33 +4198,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionMessageOffline =>
-      'Le relais est injoignable. Le magasin garde l’achat, et il est renvoyé à l’ouverture de l’application.';
+      'Relais injoignable. L’achat sera renvoyé à la prochaine ouverture.';
 
   @override
   String get subscriptionMessageFailed => 'L’achat n’a pas abouti.';
 
   @override
   String get subscriptionMessageNeedsFamily =>
-      'Créez ou rejoignez d’abord une famille : l’abonnement paie l’espace de votre famille.';
+      'Créez ou rejoignez d’abord une famille.';
 
   @override
   String get subscriptionNoticeTitle => 'Synchronisation en famille';
 
   @override
   String get subscriptionNoticeSevenDays =>
-      'Le relais supprime votre espace familial dans 7 jours si l’abonnement n’est pas renouvelé. Les données de vos téléphones restent.';
+      'Espace familial supprimé dans 7 jours sans renouvellement. Vos téléphones gardent leurs données.';
 
   @override
   String get subscriptionNoticeOneDay =>
-      'Le relais supprime votre espace familial demain si l’abonnement n’est pas renouvelé. Les données de vos téléphones restent.';
+      'Espace familial supprimé demain sans renouvellement. Vos téléphones gardent leurs données.';
 
   @override
   String get familySyncReadOnly =>
-      'Lecture seule : l’espace familial n’est pas abonné. Vos modifications attendent sur ce téléphone.';
+      'Lecture seule : non abonné. Vos modifications attendent sur ce téléphone.';
 
   @override
   String recoveryCodeCheckHelp(int first, int second) {
-    return 'Pour continuer, saisissez les groupes $first et $second du code, tels que vous les avez notés.';
+    return 'Saisissez les groupes $first et $second pour confirmer.';
   }
 
   @override
@@ -4258,18 +4238,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recoveryCodeLost =>
-      'Si vous perdez tous vos téléphones et ce code, personne ne pourra relire les données de la famille.';
-
-  @override
-  String get recoveryCodeRowText =>
-      'Créer un nouveau code et l’afficher. L’ancien cesse de fonctionner.';
+      'Si vous perdez ce code et tous vos téléphones, les données familiales sont perdues.';
 
   @override
   String get recoveryCodeNewTitle => 'Créer un nouveau code de récupération ?';
 
   @override
   String get recoveryCodeNewText =>
-      'Le code actuel cesse de fonctionner et les clés de la famille changent. Le nouveau code est affiché une seule fois : notez-le avant de quitter l’écran.';
+      'Le code actuel cesse de fonctionner. Le nouveau s’affiche une fois : notez-le.';
 
   @override
   String get recoveryCodeNewAction => 'Créer un nouveau code';
@@ -4290,12 +4266,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get relaySeesTitle => 'Ce que voit le relais';
 
   @override
-  String get relaySeesRowText =>
-      'Ce que le relais peut ou ne peut pas savoir de votre famille.';
-
-  @override
   String get relaySeesIntro =>
-      'Le relais est le serveur qui fait passer les modifications de votre famille d’un téléphone à l’autre. Votre contenu est chiffré sur vos téléphones avant de les quitter, et le relais n’a jamais les clés.';
+      'Votre contenu est chiffré sur vos téléphones. Le relais n’a jamais les clés.';
 
   @override
   String get relaySeesCannotHeading => 'Il ne peut pas lire';
@@ -4309,7 +4281,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesCannotForge =>
-      'Il ne peut ni modifier vos données ni ajouter un téléphone à votre famille : chaque modification est signée par un téléphone et chaque téléphone la vérifie.';
+      'Il ne peut ni modifier vos données ni ajouter un téléphone : chaque modification est signée et vérifiée.';
 
   @override
   String get relaySeesSeesHeading => 'Il voit en revanche';
@@ -4320,7 +4292,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesSeesRhythm =>
-      'Quand chaque téléphone envoie ou récupère quelque chose, et quelle taille cela fait (les tailles sont arrondies au-dessus). Il peut en déduire l’activité de votre foyer et, à peu près, le nombre de photos.';
+      'Quand chaque téléphone se synchronise et combien (tailles arrondies) : votre activité, à peu près.';
 
   @override
   String get relaySeesSeesAddress =>
@@ -4332,7 +4304,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesSeesSubscription =>
-      'Sur le relais HouseCairn : si votre famille a un abonnement, par quel magasin, et jusqu’à quand. Apple ou Google sait que votre compte l’a acheté ; ils ne reçoivent jamais l’identifiant de votre famille.';
+      'Si vous êtes abonné, par quel magasin, jusqu’à quand. Le magasin ne reçoit jamais l’identifiant de votre famille.';
 
   @override
   String get relaySeesCanHeading => 'Il peut quand même';

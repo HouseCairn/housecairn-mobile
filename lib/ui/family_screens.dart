@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/crypto.dart';
 import '../data/repository.dart';
+import '../design/info.dart';
 import '../design/qr_code.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
@@ -766,7 +767,12 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
       canPop: false,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.recoveryCodeTitle),
+          // On one line, smaller rather than cut, at 320 px with text at
+          // twice the size (docs/writing.md, principle 11).
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(l10n.recoveryCodeTitle),
+          ),
           automaticallyImplyLeading: false,
         ),
         body: SafeArea(
@@ -809,11 +815,23 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
               ),
               const SizedBox(height: HcSpace.s3),
               // The code may still be selected and copied (a password
-              // manager); the warning says where it must not stay.
-              Text(
-                l10n.recoveryCodeWarning,
-                key: const Key('recovery-code-warning'),
-                style: HcText.body.copyWith(color: HcColors.danger),
+              // manager); the warning says where it must not stay, and its
+              // ⓘ why, and what the code alone gives.
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.recoveryCodeWarning,
+                      key: const Key('recovery-code-warning'),
+                      style: HcText.body.copyWith(color: HcColors.danger),
+                    ),
+                  ),
+                  HcInfoButton(
+                    key: const Key('recovery-code-info'),
+                    subject: l10n.recoveryCodeTitle,
+                    text: l10n.recoveryCodeInfo,
+                  ),
+                ],
               ),
               const SizedBox(height: HcSpace.s4),
               Text(
