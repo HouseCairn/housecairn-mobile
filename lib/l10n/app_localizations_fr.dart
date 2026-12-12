@@ -1524,8 +1524,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String get committedExplained =>
-      'L\'engagé est la somme des devis acceptés. L\'écart est le montant prévu moins le plus élevé de l\'engagé et du payé.';
+  String get committedInfo =>
+      'La somme des devis acceptés. L’écart est le prévu moins le plus élevé de l’engagé et du payé.';
 
   @override
   String get addLine => 'Ajouter une ligne de budget';
@@ -1700,7 +1700,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get envelopeHelp =>
-      'Ce que vous voulez dépenser en travaux cette année, dans la devise du logement. Vide : pas d\'enveloppe.';
+      'Ce que vous prévoyez de dépenser en travaux cette année.';
 
   @override
   String get budgetSummary => 'Synthèse';
@@ -1729,8 +1729,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get envelopeNoneSummary =>
-      'Aucune enveloppe fixée pour cette année : les chiffres sont ceux du prévu.';
+  String get envelopeNoneSummary => 'Pas d’enveloppe cette année.';
 
   @override
   String get spent => 'Dépensé';
@@ -1776,8 +1775,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get spentExplained =>
-      'Le dépensé est le plus élevé de l\'engagé et du payé, ligne par ligne.';
+  String get spentInfo =>
+      'Dépensé : le plus élevé de l’engagé et du payé, ligne par ligne.';
 
   @override
   String byNature(int year) {
@@ -1785,8 +1784,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get natureExplained =>
-      'Le coût saisi sur une tâche faite est réparti entre Matériel et Main-d\'œuvre comme son estimation ; une tâche sans estimation n\'a pas cette répartition, et son coût est compté dans Autre.';
+  String get natureInfo =>
+      'Le coût d’une tâche faite se répartit entre Fournitures et Main-d’œuvre comme son estimation. Sans estimation, il compte dans Autre.';
 
   @override
   String get byYear => 'Par année';
@@ -1796,8 +1795,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String rollingExplained(String since, String until) {
-    return 'Du $since au $until, l\'entretien qui a été fait. Les paiements des projets n\'ont pas de date : ils ne sont pas dans ce chiffre.';
+    return 'Entretien fait du $since au $until.';
   }
+
+  @override
+  String get rollingInfo =>
+      'Les paiements des projets n’ont pas de date : ils ne sont pas dans ce chiffre.';
+
+  @override
+  String get howCounted => 'Comment c’est compté';
 
   @override
   String get whereItStands => 'Où en est le budget';
@@ -1807,28 +1813,27 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count tâches ont été faites sans coût : leurs estimations sont comptées, rien n\'est payé.',
-      one: '1 tâche a été faite sans coût : son estimation est comptée, rien n\'est payé.',
+      other: '$count tâches faites sans coût : estimations utilisées.',
+      one: '1 tâche faite sans coût : estimation utilisée.',
     );
     return '$_temp0';
   }
 
   @override
   String get roomsBudgetEmpty =>
-      'Pas encore de budget cette année. Donnez une ligne de budget à un projet, ou une estimation à une tâche.';
+      'Donnez une estimation à une tâche pour commencer.';
 
   @override
   String get noRoom => 'Aucune pièce';
 
   @override
-  String roomsExplained(int year) {
+  String roomsInfo(int year) {
     return 'Projets comptés en $year, répartis également entre leurs pièces, et entretien de $year.';
   }
 
   @override
-  String upkeepExplained(int year) {
-    return 'Les tâches qui ne sont dans aucun projet, avec les occurrences de $year : celles qui sont faites, celle qui est ouverte et celles que la répétition amènera encore avant la fin de l\'année. Une tâche ouverte sans date compte dans l\'année en cours. Une tâche de projet compte dans son projet.';
+  String upkeepInfo(int year) {
+    return 'Les tâches hors projet, avec leurs occurrences de $year : faites, ouverte, et à venir d’ici la fin de l’année. Une tâche ouverte sans date compte cette année.';
   }
 
   @override
@@ -1845,16 +1850,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get projectsCountedExplained =>
-      'Chaque projet est compté dans une seule année, celle où il commence. Un projet abandonné ne prévoit plus rien : ce qui a été payé dessus apparaît comme dépensé sans prévu.';
+  String get projectsInfo =>
+      'Chaque projet compte dans l’année où il commence. Le prévu, ce sont ses lignes de budget, plus ce que ses tâches prévoient au-delà d’une ligne de même nature. Un projet abandonné ne prévoit plus rien : ce qui a été payé apparaît comme dépensé.';
 
   @override
-  String get projectsPlannedExplained =>
-      'Le prévu, ce sont les lignes de budget du projet, et ce que ses tâches prévoient au-delà des lignes de même nature, matériel ou main-d\'œuvre : une estimation qu\'une ligne couvre déjà n\'est pas comptée deux fois.';
-
-  @override
-  String get upkeepEmpty =>
-      'Aucune tâche n\'a encore d\'estimation ni de coût. Donnez un budget de main-d\'œuvre ou de matériel à une tâche.';
+  String get upkeepEmpty => 'Donnez une estimation à une tâche pour commencer.';
 
   @override
   String get estimateEachTime => 'Estimation par fois';
@@ -1873,9 +1873,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count articles n\'ont pas de prix unitaire : ils ne comptent pour rien.',
-      one: '1 article n\'a pas de prix unitaire : il ne compte pour rien.',
+      other: '$count articles sans prix.',
+      one: '1 article sans prix.',
     );
     return '$_temp0';
   }
@@ -1885,15 +1884,15 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tâches sans estimation ni coût ne sont pas listées.',
-      one: '1 tâche sans estimation ni coût n\'est pas listée.',
+      other: '$count tâches sans estimation ne sont pas affichées.',
+      one: '1 tâche sans estimation n’est pas affichée.',
     );
     return '$_temp0';
   }
 
   @override
-  String get costAYearExplained =>
-      'Le coût par an suit la répétition : une tâche tous les 3 ans coûte un tiers de son estimation par an. Une tâche qui ne se répète pas sur le calendrier n\'en a pas.';
+  String get costAYearInfo =>
+      'Il suit la répétition : une tâche tous les 3 ans coûte un tiers de son estimation par an. Une tâche qui ne se répète pas n’en a pas.';
 
   @override
   String get reportOpen => 'Ouvert';

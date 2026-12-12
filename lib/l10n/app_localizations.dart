@@ -2666,11 +2666,11 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get total;
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Help sheet (ⓘ) of Committed, beside the budget lines of a project: what committed and the gap are. Web catalogue: Committed is the sum of the accepted quotes…
   ///
   /// In en, this message translates to:
-  /// **'Committed is the sum of the accepted quotes. The gap is the planned amount less the more of committed and paid.'**
-  String get committedExplained;
+  /// **'The sum of the accepted quotes. The gap is the planned amount less the more of committed and paid.'**
+  String get committedInfo;
 
   /// Web catalogue (projects, budget or reports): Ajouter une ligne de budget.
   ///
@@ -2966,10 +2966,10 @@ abstract class AppLocalizations {
   /// **'Annual envelope'**
   String get annualEnvelope;
 
-  /// Web catalogue (projects, budget or reports): (first sentence).
+  /// Help under the amount of the envelope form. The currency is said by the next help.
   ///
   /// In en, this message translates to:
-  /// **'What you want to spend on work this year, in the currency of the home. Empty: no envelope.'**
+  /// **'What you plan to spend on work this year.'**
   String get envelopeHelp;
 
   /// Web catalogue (projects, budget or reports): Synthèse.
@@ -3020,10 +3020,10 @@ abstract class AppLocalizations {
   /// **'Envelope {year}'**
   String envelopeYear(int year);
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Under the heading Envelope of Budget, when no envelope is set for the year: the figures are then those of the plans.
   ///
   /// In en, this message translates to:
-  /// **'No envelope set for this year: the figures are those of the plans.'**
+  /// **'No envelope this year.'**
   String get envelopeNoneSummary;
 
   /// Web catalogue (projects, budget or reports): Dépensé.
@@ -3092,11 +3092,11 @@ abstract class AppLocalizations {
   /// **'planned {planned}, paid {paid}'**
   String plannedPaid(String planned, String paid);
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Help sheet (ⓘ) of Spent, in the details of the year of Budget. Web catalogue: (same).
   ///
   /// In en, this message translates to:
   /// **'Spent is the more of committed and paid, line by line.'**
-  String get spentExplained;
+  String get spentInfo;
 
   /// Web catalogue (projects, budget or reports): Par nature, %(year)s.
   ///
@@ -3104,11 +3104,11 @@ abstract class AppLocalizations {
   /// **'By nature, {year}'**
   String byNature(int year);
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Help sheet (ⓘ) of By nature, in Budget: how the cost of a done task is shared between the natures. Materials, Labour and Other are the labels of the natures.
   ///
   /// In en, this message translates to:
-  /// **'The cost typed on a done task is shared between Materials and Labour as its estimate is; a task with no estimate has no such share, and its cost is counted under Other.'**
-  String get natureExplained;
+  /// **'The cost of a done task is shared between Materials and Labour as its estimate is. With no estimate, it counts under Other.'**
+  String get natureInfo;
 
   /// Web catalogue (projects, budget or reports): Par année.
   ///
@@ -3122,11 +3122,23 @@ abstract class AppLocalizations {
   /// **'Last 12 months'**
   String get last12Months;
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Text of the card Last 12 months of Budget, beside its ⓘ (rollingInfo).
   ///
   /// In en, this message translates to:
-  /// **'From {since} to {until}, the upkeep that was done. Payments on projects carry no date, so they are not in this figure.'**
+  /// **'Upkeep done from {since} to {until}.'**
   String rollingExplained(String since, String until);
+
+  /// Help sheet (ⓘ) of Last 12 months, in Budget: why the projects are not in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments on projects have no date, so they are not in this figure.'**
+  String get rollingInfo;
+
+  /// Muted line beside the ⓘ that opens the rule of a figure of the budget (its help sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'How it is counted'**
+  String get howCounted;
 
   /// Web catalogue (projects, budget or reports): Où en est le budget.
   ///
@@ -3134,16 +3146,16 @@ abstract class AppLocalizations {
   /// **'Where it stands'**
   String get whereItStands;
 
-  /// Web, plural.
+  /// Web, plural: tasks done without a cost, whose estimate is counted instead.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 task was done without a cost: its estimate is counted, nothing is paid.} other{{count} tasks were done without a cost: their estimates are counted, nothing is paid.}}'**
+  /// **'{count, plural, one{1 task done without a cost: estimate used.} other{{count} tasks done without a cost: estimates used.}}'**
   String missingCosts(int count);
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Empty tab Rooms of Budget, above the button Add a task.
   ///
   /// In en, this message translates to:
-  /// **'No budget yet for this year. Give a project a budget line, or a task an estimate.'**
+  /// **'Give a task an estimate to start.'**
   String get roomsBudgetEmpty;
 
   /// Web catalogue (projects, budget or reports): Aucune pièce.
@@ -3152,17 +3164,17 @@ abstract class AppLocalizations {
   /// **'No room'**
   String get noRoom;
 
-  /// Note at the top of the tab Rooms of Budget. Web catalogue (budget): (same).
+  /// Help sheet (ⓘ) of the tab Rooms of Budget: what it counts. Web catalogue (budget): (same).
   ///
   /// In en, this message translates to:
   /// **'Projects counted in {year}, shared evenly between their rooms, and the upkeep of {year}.'**
-  String roomsExplained(int year);
+  String roomsInfo(int year);
 
-  /// Note at the top of the tab Upkeep of Budget. Web catalogue (budget): (same).
+  /// Help sheet (ⓘ) of the tab Upkeep of Budget: what it counts.
   ///
   /// In en, this message translates to:
-  /// **'The tasks that are in no project, with the occurrences of {year}: those done, the one open, and those the repetition will still bring before the end of the year. An open task with no date counts in the current year. A task of a project counts in its project.'**
-  String upkeepExplained(int year);
+  /// **'Tasks in no project, with their occurrences of {year}: done, open, and still to come before the year ends. An open task with no date counts this year.'**
+  String upkeepInfo(int year);
 
   /// Web catalogue (projects, budget or reports): Aucun projet pour l'instant.
   ///
@@ -3182,22 +3194,16 @@ abstract class AppLocalizations {
   /// **'Planned by its tasks: {amount}'**
   String plannedByTasks(String amount);
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Help sheet (ⓘ) of the tab Projects of Budget: the year a project counts in, what its planned amount is, an abandoned project.
   ///
   /// In en, this message translates to:
-  /// **'Each project is counted in one year, the year it starts. An abandoned project plans nothing any more: what was paid on it shows as spent without a plan.'**
-  String get projectsCountedExplained;
+  /// **'Each project counts in the year it starts. Planned is its budget lines, plus what its tasks plan beyond a line of the same nature. An abandoned project plans nothing: what was paid shows as spent.'**
+  String get projectsInfo;
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Empty tab Upkeep of Budget, above the button Add a task.
   ///
   /// In en, this message translates to:
-  /// **'Planned is the budget lines of the project, and what its tasks plan beyond the lines of the same nature, materials or labour: an estimate a line already holds is not counted twice.'**
-  String get projectsPlannedExplained;
-
-  /// Web catalogue (projects, budget or reports): (same).
-  ///
-  /// In en, this message translates to:
-  /// **'No task has an estimate or a cost yet. Give a task a labour or material budget.'**
+  /// **'Give a task an estimate to start.'**
   String get upkeepEmpty;
 
   /// Web catalogue (projects, budget or reports): Estimation par fois.
@@ -3224,23 +3230,23 @@ abstract class AppLocalizations {
   /// **'Paid in all'**
   String get paidInAll;
 
-  /// Stock items of a task without a unit price (web budget/tasks.html).
+  /// Stock items of a task without a unit price: they count for nothing (web budget/tasks.html).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 stock item has no unit price: it counts for nothing.} other{{count} stock items have no unit price: they count for nothing.}}'**
+  /// **'{count, plural, one{1 stock item has no price.} other{{count} stock items have no price.}}'**
   String unpricedMaterials(int count);
 
-  /// Note of the budget of the upkeep (web budget/tasks.html).
+  /// Note of the budget of the upkeep: tasks with no estimate nor cost (web budget/tasks.html).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 task has no estimate nor cost and is not listed.} other{{count} tasks have no estimate nor cost and are not listed.}}'**
+  /// **'{count, plural, one{1 task without an estimate is not shown.} other{{count} tasks without an estimate are not shown.}}'**
   String unlistedTasks(int count);
 
-  /// Web catalogue (projects, budget or reports): (same).
+  /// Help sheet (ⓘ) of Cost a year, in the tab Upkeep of Budget. It = the cost a year.
   ///
   /// In en, this message translates to:
-  /// **'The cost a year follows the repetition: a task every 3 years costs a third of its estimate a year. A task that does not repeat on the calendar has none.'**
-  String get costAYearExplained;
+  /// **'It follows the repetition: a task every 3 years costs a third of its estimate a year. A task that does not repeat has none.'**
+  String get costAYearInfo;
 
   /// Web catalogue (projects, budget or reports): Ouvert.
   ///

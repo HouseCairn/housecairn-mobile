@@ -1511,8 +1511,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String get committedExplained =>
-      'Committed is the sum of the accepted quotes. The gap is the planned amount less the more of committed and paid.';
+  String get committedInfo =>
+      'The sum of the accepted quotes. The gap is the planned amount less the more of committed and paid.';
 
   @override
   String get addLine => 'Add a budget line';
@@ -1684,8 +1684,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get annualEnvelope => 'Annual envelope';
 
   @override
-  String get envelopeHelp =>
-      'What you want to spend on work this year, in the currency of the home. Empty: no envelope.';
+  String get envelopeHelp => 'What you plan to spend on work this year.';
 
   @override
   String get budgetSummary => 'Summary';
@@ -1714,8 +1713,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get envelopeNoneSummary =>
-      'No envelope set for this year: the figures are those of the plans.';
+  String get envelopeNoneSummary => 'No envelope this year.';
 
   @override
   String get spent => 'Spent';
@@ -1761,7 +1759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spentExplained =>
+  String get spentInfo =>
       'Spent is the more of committed and paid, line by line.';
 
   @override
@@ -1770,8 +1768,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get natureExplained =>
-      'The cost typed on a done task is shared between Materials and Labour as its estimate is; a task with no estimate has no such share, and its cost is counted under Other.';
+  String get natureInfo =>
+      'The cost of a done task is shared between Materials and Labour as its estimate is. With no estimate, it counts under Other.';
 
   @override
   String get byYear => 'By year';
@@ -1781,8 +1779,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rollingExplained(String since, String until) {
-    return 'From $since to $until, the upkeep that was done. Payments on projects carry no date, so they are not in this figure.';
+    return 'Upkeep done from $since to $until.';
   }
+
+  @override
+  String get rollingInfo =>
+      'Payments on projects have no date, so they are not in this figure.';
+
+  @override
+  String get howCounted => 'How it is counted';
 
   @override
   String get whereItStands => 'Where it stands';
@@ -1792,28 +1797,26 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count tasks were done without a cost: their estimates are counted, nothing is paid.',
-      one: '1 task was done without a cost: its estimate is counted, nothing is paid.',
+      other: '$count tasks done without a cost: estimates used.',
+      one: '1 task done without a cost: estimate used.',
     );
     return '$_temp0';
   }
 
   @override
-  String get roomsBudgetEmpty =>
-      'No budget yet for this year. Give a project a budget line, or a task an estimate.';
+  String get roomsBudgetEmpty => 'Give a task an estimate to start.';
 
   @override
   String get noRoom => 'No room';
 
   @override
-  String roomsExplained(int year) {
+  String roomsInfo(int year) {
     return 'Projects counted in $year, shared evenly between their rooms, and the upkeep of $year.';
   }
 
   @override
-  String upkeepExplained(int year) {
-    return 'The tasks that are in no project, with the occurrences of $year: those done, the one open, and those the repetition will still bring before the end of the year. An open task with no date counts in the current year. A task of a project counts in its project.';
+  String upkeepInfo(int year) {
+    return 'Tasks in no project, with their occurrences of $year: done, open, and still to come before the year ends. An open task with no date counts this year.';
   }
 
   @override
@@ -1830,16 +1833,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get projectsCountedExplained =>
-      'Each project is counted in one year, the year it starts. An abandoned project plans nothing any more: what was paid on it shows as spent without a plan.';
+  String get projectsInfo =>
+      'Each project counts in the year it starts. Planned is its budget lines, plus what its tasks plan beyond a line of the same nature. An abandoned project plans nothing: what was paid shows as spent.';
 
   @override
-  String get projectsPlannedExplained =>
-      'Planned is the budget lines of the project, and what its tasks plan beyond the lines of the same nature, materials or labour: an estimate a line already holds is not counted twice.';
-
-  @override
-  String get upkeepEmpty =>
-      'No task has an estimate or a cost yet. Give a task a labour or material budget.';
+  String get upkeepEmpty => 'Give a task an estimate to start.';
 
   @override
   String get estimateEachTime => 'Estimate each time';
@@ -1858,8 +1856,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stock items have no unit price: they count for nothing.',
-      one: '1 stock item has no unit price: it counts for nothing.',
+      other: '$count stock items have no price.',
+      one: '1 stock item has no price.',
     );
     return '$_temp0';
   }
@@ -1869,15 +1867,15 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tasks have no estimate nor cost and are not listed.',
-      one: '1 task has no estimate nor cost and is not listed.',
+      other: '$count tasks without an estimate are not shown.',
+      one: '1 task without an estimate is not shown.',
     );
     return '$_temp0';
   }
 
   @override
-  String get costAYearExplained =>
-      'The cost a year follows the repetition: a task every 3 years costs a third of its estimate a year. A task that does not repeat on the calendar has none.';
+  String get costAYearInfo =>
+      'It follows the repetition: a task every 3 years costs a third of its estimate a year. A task that does not repeat has none.';
 
   @override
   String get reportOpen => 'Open';

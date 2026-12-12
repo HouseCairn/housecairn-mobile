@@ -4,6 +4,7 @@ import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/repository.dart';
+import '../design/info.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -17,6 +18,7 @@ import 'parts.dart';
 import 'project_screens.dart';
 import 'state.dart';
 import 'help_button.dart';
+import 'task_form_screen.dart';
 
 /// Budget (`budget/overview.html`, `rooms.html`, `projects.html`,
 /// `tasks.html`): the tabs Summary, Rooms, Projects and Upkeep of the web,
@@ -173,7 +175,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     ),
                   ],
                 ),
-                smallNote(l10n.spentExplained),
+                BudgetRule(
+                  key: const Key('rule-spent'),
+                  subject: l10n.spent,
+                  text: l10n.spentInfo,
+                ),
               ],
             ),
             if (writable)
@@ -205,7 +211,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
             ),
         ],
       ),
-      smallNote(l10n.natureExplained),
+      BudgetRule(
+        key: const Key('rule-nature'),
+        subject: l10n.byNature(year),
+        text: l10n.natureInfo,
+      ),
       HcSectionHeading(l10n.byYear),
       HcCardList(
         children: [
@@ -226,14 +236,26 @@ class _BudgetScreenState extends State<BudgetScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.rollingExplained(
-                formatDay(context, r.since),
-                formatDay(context, r.until),
-              ),
-              style: HcText.bodySmall,
+            // The period on one line; why the projects are not in it is in
+            // the ⓘ.
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.rollingExplained(
+                      formatDay(context, r.since),
+                      formatDay(context, r.until),
+                    ),
+                    style: HcText.bodySmall,
+                  ),
+                ),
+                HcInfoButton(
+                  key: const Key('rule-rolling'),
+                  subject: l10n.last12Months,
+                  text: l10n.rollingInfo,
+                ),
+              ],
             ),
-            const SizedBox(height: HcSpace.s2),
             HcValueList(
               children: [
                 HcValueRow(l10n.amountPlanned, m(r.upkeep.planned)),
@@ -263,11 +285,16 @@ class _BudgetScreenState extends State<BudgetScreen> {
     final report = budget.byRoom(ledger, year);
     return [
       choice,
-      // What the tab counts, under the year, as the web.
-      smallNote(l10n.roomsExplained(year)),
-      if (report.lines.isEmpty)
-        HcEmpty(l10n.roomsBudgetEmpty)
-      else
+      // What the tab counts, under the year, on demand.
+      BudgetRule(
+        key: const Key('rule-rooms'),
+        subject: l10n.budgetByRoom,
+        text: l10n.roomsInfo(year),
+      ),
+      if (report.lines.isEmpty) ...[
+        HcEmpty(l10n.roomsBudgetEmpty),
+        ..._addTask(context, 'budget-rooms-add-task'),
+      ] else
         HcCardList(
           children: [
             for (final line in report.lines)
@@ -294,11 +321,24 @@ class _BudgetScreenState extends State<BudgetScreen> {
     final report = budget.byProject(ledger);
     final home = AppScope.of(context).current!;
     return [
-      smallNote(l10n.projectsCountedExplained),
-      smallNote(l10n.projectsPlannedExplained),
-      if (report.lines.isEmpty)
-        HcEmpty(l10n.projectsEmptyShort)
-      else
+      BudgetRule(
+        key: const Key('rule-projects'),
+        subject: l10n.budgetByProject,
+        text: l10n.projectsInfo,
+      ),
+      if (report.lines.isEmpty) ...[
+        HcEmpty(l10n.projectsEmptyShort),
+        if (home.archivedAt == null)
+          HcAddButton(
+            key: const Key('budget-projects-add'),
+            label: l10n.addProject,
+            primary: false,
+            gap: HcSpace.s2,
+            onPressed: () =>
+                Navigator.of(context)
+                    .push(hcRoute(ProjectFormScreen(homeId: home.id))),
+          ),
+      ] else
         HcCardList(
           children: [
             for (final line in report.lines)
@@ -348,10 +388,15 @@ class _BudgetScreenState extends State<BudgetScreen> {
     final report = budget.byTask(ledger, year);
     return [
       choice,
-      smallNote(l10n.upkeepExplained(year)),
-      if (report.lines.isEmpty)
-        HcEmpty(l10n.upkeepEmpty)
-      else
+      BudgetRule(
+        key: const Key('rule-upkeep'),
+        subject: l10n.budgetOfUpkeep,
+        text: l10n.upkeepInfo(year),
+      ),
+      if (report.lines.isEmpty) ...[
+        HcEmpty(l10n.upkeepEmpty),
+        ..._addTask(context, 'budget-upkeep-add-task'),
+      ] else
         HcCardList(
           children: [
             for (final line in report.lines)
@@ -388,7 +433,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         ),
                       ],
                     ),
-                    AmountFacts(line.amounts, c),
+                    // No Committed nor Used: a task of the upkeep has no
+                    // accepted quote, so its Used is its Paid.
+                    AmountFacts(line.amounts, c, committed: false),
                     if ((line.extra['missing_costs']! as int) > 0)
                       smallNote(
                         l10n.missingCosts(line.extra['missing_costs']! as int),
@@ -407,12 +454,37 @@ class _BudgetScreenState extends State<BudgetScreen> {
               title: l10n.total,
               amounts: report.total,
               currency: c,
+              committed: false,
             ),
           ],
         ),
       if ((report.note['unlisted'] ?? 0) > 0)
         smallNote(l10n.unlistedTasks(report.note['unlisted']!)),
-      smallNote(l10n.costAYearExplained),
+      if (report.lines.any((line) => line.extra['annual_cost'] != null))
+        BudgetRule(
+          key: const Key('rule-cost-a-year'),
+          subject: l10n.costAYear,
+          label: l10n.costAYear,
+          text: l10n.costAYearInfo,
+        ),
+    ];
+  }
+
+  /// The button of an empty tab of the budget (docs/writing.md, principle
+  /// 6): a new task, to give it an estimate. None in an archived home.
+  List<Widget> _addTask(BuildContext context, String key) {
+    final home = AppScope.of(context).current!;
+    if (home.archivedAt != null) return const [];
+    return [
+      HcAddButton(
+        key: Key(key),
+        label: AppLocalizations.of(context).addTask,
+        primary: false,
+        gap: HcSpace.s2,
+        onPressed: () =>
+            Navigator.of(context)
+                .push(hcRoute(TaskFormScreen(homeId: home.id))),
+      ),
     ];
   }
 }

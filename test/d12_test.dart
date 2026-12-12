@@ -84,55 +84,35 @@ void main() {
     );
   });
 
-  group('N7: each tab of Budget has the title and the note of the web', () {
+  // The note of each tab is now its rule, on demand (docs/writing.md,
+  // principle 3): an ⓘ under the year (or the tabs), above the first card.
+  group('N7: each tab of Budget has the title of the web and its rule', () {
     for (final locale in ['en', 'fr']) {
       testWidgets(locale, (tester) async {
         await startLot3b(tester, locale: locale);
         final l = labels[locale]!;
-        final year = DateTime.now().year;
         final expected = locale == 'en'
             ? [
                 ('Budget', null),
-                (
-                  'Budget by room',
-                  'Projects counted in $year, shared evenly between their '
-                      'rooms, and the upkeep of $year.',
-                ),
-                (
-                  'Budget by project',
-                  'Each project is counted in one year, the year it starts. '
-                      'An abandoned project plans nothing any more: what was '
-                      'paid on it shows as spent without a plan.',
-                ),
-                (
-                  'Budget of the upkeep',
-                  'The tasks that are in no project, with the occurrences of '
-                      '$year: those done, the one open, and those the '
-                      'repetition will still bring before the end of the '
-                      'year. An open task with no date counts in the current '
-                      'year. A task of a project counts in its project.',
-                ),
+                ('Budget by room', 'rule-rooms'),
+                ('Budget by project', 'rule-projects'),
+                ('Budget of the upkeep', 'rule-upkeep'),
               ]
             : [
                 ('Budget', null),
-                (
-                  'Budget par pièce',
-                  'Projets comptés en $year, répartis également entre leurs '
-                      'pièces, et entretien de $year.',
-                ),
-                ('Budget par projet', null),
-                ("Budget de l'entretien", null),
+                ('Budget par pièce', 'rule-rooms'),
+                ('Budget par projet', 'rule-projects'),
+                ("Budget de l'entretien", 'rule-upkeep'),
               ];
-        for (final (tab, (title, note)) in expected.indexed) {
+        for (final (tab, (title, rule)) in expected.indexed) {
           await budgetTab(tester, l, tab);
           expect(pageTitle(tester), title);
-          if (note == null) continue;
-          // Under the year (or the tabs), above the first card, as the web.
-          final noteBox = tester.getRect(find.text(note));
+          if (rule == null) continue;
+          final ruleBox = tester.getRect(find.byKey(Key(rule)));
           final firstCard = find.byType(HcCardList);
           if (firstCard.evaluate().isNotEmpty) {
             expect(
-              noteBox.bottom,
+              ruleBox.bottom,
               lessThanOrEqualTo(tester.getRect(firstCard.first).top),
             );
           }

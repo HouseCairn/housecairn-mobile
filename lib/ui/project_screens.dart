@@ -693,7 +693,11 @@ class ProjectScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-              smallNote(l10n.committedExplained),
+              BudgetRule(
+                key: const Key('rule-committed'),
+                subject: l10n.amountCommitted,
+                text: l10n.committedInfo,
+              ),
               if (writable)
                 HcAddButton(
                   key: const Key('line-add'),

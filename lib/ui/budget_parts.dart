@@ -4,6 +4,7 @@ import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/icons.dart';
+import '../design/info.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -109,6 +110,7 @@ class AmountFacts extends StatelessWidget {
     super.key,
     this.toPay,
     this.lines = false,
+    this.committed = true,
   });
 
   final budget.Amounts amounts;
@@ -116,6 +118,12 @@ class AmountFacts extends StatelessWidget {
 
   /// Shows Still to pay too (the table of the projects).
   final bool? toPay;
+
+  /// Shows Committed and Used. Off for the upkeep: committed is the sum of
+  /// the accepted quotes of a budget line of a project, so a task of the
+  /// upkeep has none, and its Used is then its Paid. Only the rows go; the
+  /// amounts and the gauge are worked out as before.
+  final bool committed;
 
   /// The columns of the budget lines of a project
   /// (`projects/project_detail.html`): Planned, Committed, Paid and Gap,
@@ -149,9 +157,10 @@ class AmountFacts extends StatelessWidget {
       dense: true,
       children: [
         HcValueRow(l10n.amountPlanned, m(a.planned), dense: true),
-        HcValueRow(l10n.amountCommitted, m(a.committed), dense: true),
+        if (committed)
+          HcValueRow(l10n.amountCommitted, m(a.committed), dense: true),
         HcValueRow(l10n.amountPaid, m(a.paid), dense: true),
-        HcValueRow(l10n.amountUsed, m(a.engaged), dense: true),
+        if (committed) HcValueRow(l10n.amountUsed, m(a.engaged), dense: true),
         if (used != null)
           HcProgress(
             key: const Key('amount-gauge'),
@@ -183,6 +192,7 @@ class AmountCard extends StatelessWidget {
     this.subtitle,
     this.toPay = false,
     this.lines = false,
+    this.committed = true,
     this.chevron = false,
     this.onTap,
   });
@@ -195,6 +205,9 @@ class AmountCard extends StatelessWidget {
 
   /// The amounts of a budget line of a project ([AmountFacts.lines]).
   final bool lines;
+
+  /// Shows Committed and Used ([AmountFacts.committed]).
+  final bool committed;
 
   /// Draws the chevron of a row after the title: the card opens something
   /// (the form of a budget line of a project, as the web's `.row-link`).
@@ -229,7 +242,13 @@ class AmountCard extends StatelessWidget {
               child: Text(subtitle!, style: HcText.bodySmall),
             ),
           const SizedBox(height: HcSpace.s2),
-          AmountFacts(amounts, currency, toPay: toPay, lines: lines),
+          AmountFacts(
+            amounts,
+            currency,
+            toPay: toPay,
+            lines: lines,
+            committed: committed,
+          ),
         ],
       ),
     );
@@ -331,6 +350,35 @@ class YearChoice extends StatelessWidget {
       key: const Key('budget-year'),
     );
   }
+}
+
+/// The rule of a figure of the budget, on demand (docs/writing.md,
+/// principle 3): a muted [label] ("How it is counted" by default) and the ⓘ
+/// that opens [text] in a sheet titled [subject].
+class BudgetRule extends StatelessWidget {
+  const BudgetRule({
+    super.key,
+    required this.subject,
+    required this.text,
+    this.label,
+  });
+
+  final String subject;
+  final String text;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Flexible(
+        child: Text(
+          label ?? AppLocalizations.of(context).howCounted,
+          style: HcText.bodySmall.copyWith(color: HcColors.textMuted),
+        ),
+      ),
+      HcInfoButton(subject: subject, text: text),
+    ],
+  );
 }
 
 /// A small line of text under a table.

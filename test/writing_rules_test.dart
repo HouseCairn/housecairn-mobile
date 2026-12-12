@@ -40,19 +40,20 @@ const helpSheets = {
   'appLockInfo',
   'pushWakeInfo',
   'recoveryCodeInfo',
+  'spentInfo',
+  'natureInfo',
+  'rollingInfo',
+  'roomsInfo',
+  'projectsInfo',
+  'upkeepInfo',
+  'costAYearInfo',
+  'committedInfo',
 };
 
 /// Messages still too long, by the lot of docs/writing.md that rewrites
 /// them. A lot empties its list; a message that meets the rule again must
 /// leave it, and the test says so.
 const pendingLength = <String, Set<String>>{
-  'T3 budget': {
-    'costAYearExplained',
-    'natureExplained',
-    'projectsCountedExplained',
-    'projectsPlannedExplained',
-    'upkeepExplained',
-  },
   'T4 done task, lists and forms': {
     'contractorsEmpty',
     'itemStockLinkIntro',
@@ -78,7 +79,6 @@ const pendingLength = <String, Set<String>>{
 /// French messages still more than 20 % longer than their English, by lot,
 /// as [pendingLength].
 const pendingRatio = <String, Set<String>>{
-  'T3 budget': {'spentExplained'},
   'T4 done task, lists and forms': {
     'itemStockLinkNone',
     'labelsEmpty',
