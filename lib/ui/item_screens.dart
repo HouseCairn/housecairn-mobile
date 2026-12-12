@@ -649,7 +649,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
                 : null;
           },
         ),
-        fieldHelp(l10n.warrantyDurationHelp),
         hcChoice<String>(
           l10n.warrantyDurationUnit,
           _warrantyUnit,
@@ -735,7 +734,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
                       (v) => setState(() => _room = v),
                       key: const Key('item-room'),
                     ),
-                    fieldHelp(l10n.itemRoomHelp),
                   ],
                   hcText(
                     l10n.fieldName,

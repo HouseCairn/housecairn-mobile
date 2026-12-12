@@ -82,8 +82,8 @@ void main() {
       expect(
         find.text(
           t(
-            '1 task is hidden until its date gets closer.',
-            '1 tâche est masquée jusqu\'à ce que sa date approche.',
+            '1 task hidden until its date nears.',
+            '1 tâche masquée jusqu’à l’approche de sa date.',
           ),
         ),
         findsOneWidget,
@@ -286,14 +286,21 @@ void main() {
       expect(
         find.text(
           t(
-            'Leave it empty to count the planned amounts shown above; an '
-                'amount typed, 0 included, replaces them.',
-            'Laissez-le vide pour compter les montants prévus affichés plus '
-                'haut ; un montant saisi, 0 compris, les remplace.',
+            'Empty: the planned amount is used.',
+            'Vide : le montant prévu est utilisé.',
           ),
         ),
         findsOneWidget,
       );
+      // The planned amount is the hint of the empty field.
+      final field = tester.widget<TextField>(
+        find.descendant(
+          of: find.byKey(const Key('cost-amount')),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(field.controller!.text, '');
+      expect(field.decoration!.hintText, contains('120'));
     });
 
     testWidgets('the photos of the room of a task are shown, read only, '

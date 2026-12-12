@@ -982,7 +982,6 @@ class _TaskFormScreenState extends State<TaskFormScreen>
     final line = _materials[index];
     return [
       HcSectionHeading(l10n.materialNewArticle),
-      fieldHelp(l10n.materialNewArticleHelp),
       hcText(
         l10n.materialNewArticleName,
         line.newName,

@@ -101,12 +101,14 @@ Widget hcText(
   String? Function(String?)? validator,
   bool sentences = true,
   bool enabled = true,
+  String? hint,
 }) => HcField(
   label: label,
   child: TextFormField(
     key: key,
     controller: controller,
     enabled: enabled,
+    decoration: InputDecoration(hintText: hint),
     minLines: minLines,
     maxLines: maxLines,
     keyboardType: keyboard,

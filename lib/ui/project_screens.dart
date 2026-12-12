@@ -781,7 +781,6 @@ class ProjectScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-              smallNote(l10n.linkNotRead),
               if (writable)
                 HcAddButton(
                   key: const Key('link-add'),

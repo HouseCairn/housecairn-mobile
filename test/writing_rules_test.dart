@@ -54,15 +54,6 @@ const helpSheets = {
 /// them. A lot empties its list; a message that meets the rule again must
 /// leave it, and the test says so.
 const pendingLength = <String, Set<String>>{
-  'T4 done task, lists and forms': {
-    'contractorsEmpty',
-    'itemStockLinkIntro',
-    'materialNewArticleHelp',
-    'otherCostsHelpPlanned',
-    'plannedCountsHelp',
-    'plannedCountsHelpStock',
-    'templatesIntro',
-  },
   'T5 server, backup and errors': {
     'backupExportHelp',
     'scanUnknown',
@@ -79,12 +70,6 @@ const pendingLength = <String, Set<String>>{
 /// French messages still more than 20 % longer than their English, by lot,
 /// as [pendingLength].
 const pendingRatio = <String, Set<String>>{
-  'T4 done task, lists and forms': {
-    'itemStockLinkNone',
-    'labelsEmpty',
-    'linesEmpty',
-    'roomMemoryEmpty',
-  },
   'T5 server, backup and errors': {
     'errQuoteNeedsLine',
     'filesRefusedTooLarge',

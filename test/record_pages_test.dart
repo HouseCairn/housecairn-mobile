@@ -137,8 +137,8 @@ void main() {
           t(
             'Nothing noted yet: paint, floor and wall coverings, and what '
                 'runs behind the walls.',
-            'Rien de noté pour l\'instant : peinture, revêtements de sol et '
-                'de murs, et ce qui passe derrière les murs.',
+            'Rien de noté : peinture, revêtements de sol et de mur, ce qui '
+                'passe derrière les murs.',
           ),
         ),
         findsOneWidget,

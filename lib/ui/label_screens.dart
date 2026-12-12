@@ -205,7 +205,6 @@ class _LabelScreenState extends State<LabelScreen> {
                       ),
                     ),
                     const SizedBox(height: HcSpace.s3),
-                    Text(l10n.labelHolds, style: HcText.bodySmall),
                     SelectableText(
                       labelPayload(label.code),
                       key: const Key('label-code'),
@@ -421,8 +420,10 @@ class _LabelsScreenState extends State<LabelsScreen> {
                   ],
                 const SizedBox(height: HcSpace.s3),
                 Text(
-                  '${l10n.labelsMax(maxLabelsPerSheet)} '
-                  '${written ? l10n.labelsMadeForTicked : l10n.labelsReadOnly}',
+                  written
+                      ? l10n.labelsMax(maxLabelsPerSheet)
+                      : '${l10n.labelsMax(maxLabelsPerSheet)} '
+                            '${l10n.labelsReadOnly}',
                   style: HcText.bodySmall,
                 ),
                 const SizedBox(height: HcSpace.s3),

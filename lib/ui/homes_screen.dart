@@ -271,7 +271,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           : l10n.errCurrencyInvalid,
                     ),
                   ),
-                  fieldHelp(l10n.homeCurrencyHelp),
                   HcField(
                     label: l10n.homeHemisphere,
                     child: HcSelect<String>(

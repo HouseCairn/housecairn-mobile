@@ -116,7 +116,6 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
           style: HcText.body,
           key: const Key('cost-stock-used'),
         ),
-        smallNote(l10n.stockUsedHelp),
         if (stock.unpriced > 0) smallNote(l10n.stockUnpriced(stock.unpriced)),
       ],
       if (planned.known) ...[
@@ -132,9 +131,6 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
             style: HcText.body,
             key: const Key('cost-materials-planned'),
           ),
-        smallNote(
-          stock.any ? l10n.plannedCountsHelpStock : l10n.plannedCountsHelp,
-        ),
       ],
       if (_real.estimated) smallNote(l10n.realCostEstimated),
       if (stock.any || planned.known) const SizedBox(height: HcSpace.s3),
@@ -168,6 +164,14 @@ class _OccurrenceScreenState extends State<OccurrenceScreen> {
                     _real.stock.any ? l10n.otherCostsTitle : l10n.realCostTitle,
                     _cost,
                     key: const Key('cost-amount'),
+                    // The amount that counts when nothing is typed, as a
+                    // hint in the empty field: the help under it says so.
+                    hint: _real.planned.known
+                        ? moneyFieldText(
+                            Localizations.localeOf(context).toLanguageTag(),
+                            _real.planned.amount,
+                          )
+                        : null,
                   ),
                   if (_real.stock.any && _real.planned.known)
                     fieldHelp(l10n.otherCostsHelpPlanned)

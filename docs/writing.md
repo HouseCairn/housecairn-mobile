@@ -60,7 +60,15 @@ on the page of a project. An empty tab
 says what to do and has the button that does it (Add a task, Add a project). The tab Upkeep
 shows no Committed nor Used: committed is the sum of the accepted quotes of a budget line of a
 project, so a task of the upkeep has none, and its Used is its Paid. Only the rows go; every
-figure is worked out as before.
+figure is worked out as before. For the same reason the gauge of the tab Upkeep says
+**x % paid**, in the words of the web, while the projects and the rooms keep **x % used**: the share is
+the same, worked out the same way, and the sheet of the tab says what the gauge shows.
+
+In a form, a field is helped by its example or not at all. The details of a done task say
+one rule under the cost, *Empty: the planned amount is used.*, and show that planned amount as
+the hint of the empty field, rather than six variants of how the plan, the stock and the amount
+typed combine. The currency stays beside an amount (principle 7): *Cost each time, in EUR.*,
+*In EUR. Used to estimate task costs.*, *Price in EUR.*
 
 ## The test
 

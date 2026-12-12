@@ -554,7 +554,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get roomMemoryEmpty =>
-      'Rien de noté pour l\'instant : peinture, revêtements de sol et de murs, et ce qui passe derrière les murs.';
+      'Rien de noté : peinture, revêtements de sol et de mur, ce qui passe derrière les murs.';
 
   @override
   String get editMemory => 'Modifier la mémoire';
@@ -714,7 +714,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get contractorsEmpty =>
-      'Aucun intervenant pour l\'instant. Les personnes et les entreprises qui travaillent dans ce logement, avec leur métier et le moyen de les joindre, sont gardées ici.';
+      'Aucun intervenant. Ajoutez ceux qui travaillent chez vous.';
 
   @override
   String get addContractor => 'Ajouter un intervenant';
@@ -768,7 +768,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get templatesIntro =>
-      'Des tâches courantes d\'un logement, avec un intervalle indicatif et sa source. Cochez celles dont vous avez besoin : chacune devient une tâche du logement courant, que vous pourrez modifier ensuite.';
+      'Cochez les tâches à ajouter. Vous pourrez les modifier.';
 
   @override
   String get templatesRoom => 'Pièce (facultatif)';
@@ -1011,7 +1011,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String articleUnitPriceHelp(String currency) {
-    return 'Ce que coûte une unité, en $currency, pour prévoir le coût des tâches qui l\'utilisent.';
+    return 'En $currency. Sert à estimer le coût des tâches.';
   }
 
   @override
@@ -1040,15 +1040,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get articleCompatible => 'Éléments compatibles';
 
   @override
-  String get articleCompatibleHelp =>
-      'L\'équipement concerné, par exemple la chaudière pour laquelle un filtre est fait.';
+  String get articleCompatibleHelp => 'Ex. : la chaudière d’un filtre.';
 
   @override
   String get articleNoCompatible => 'Aucun élément compatible choisi.';
-
-  @override
-  String get articleRoomsHelp =>
-      'Où il sert, en plus des pièces de l\'équipement auquel il convient.';
 
   @override
   String get articleTasks => 'Demandé par des tâches';
@@ -1166,7 +1161,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get movementHelp =>
-      '« Fixer le compte » indique ce que vous avez compté sur l\'étagère ; le stock est corrigé en conséquence.';
+      'Fixer le compte : le stock devient ce que vous avez compté.';
 
   @override
   String get movementRecorded => 'Mouvement enregistré.';
@@ -1228,7 +1223,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String supplierHelp(String currency) {
-    return 'Le prix est en $currency, la devise du logement. Le lien est seulement enregistré : HouseCairn ne l\'ouvre jamais.';
+    return 'Prix en $currency.';
   }
 
   @override
@@ -1239,7 +1234,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get materialsHelp =>
-      'Marquer la tâche faite prend ces quantités dans le stock ; annuler les remet.';
+      'Pris dans le stock une fois fait, remis si annulé.';
 
   @override
   String materialNeeds(String needed, String stocked) {
@@ -1440,6 +1435,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String percentPaid(int percent) {
+    return '$percent % payé';
+  }
+
+  @override
   String get stillToPay => 'Reste à payer';
 
   @override
@@ -1475,7 +1475,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get projectsEmpty =>
-      'Aucun projet pour l\'instant. Un projet est un chantier qui a une fin, comme refaire la salle de bain.';
+      'Aucun projet. Lancez-en un, comme refaire la salle de bain.';
 
   @override
   String get projectsNoneInTab => 'Aucun projet dans cet onglet.';
@@ -1517,8 +1517,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get budgetHeading => 'Budget';
 
   @override
-  String get linesEmpty =>
-      'Aucune ligne de budget pour l\'instant. Ajoutez-en une pour dire ce que vous prévoyez de dépenser.';
+  String get linesEmpty => 'Aucune ligne de budget.';
 
   @override
   String get total => 'Total';
@@ -1661,10 +1660,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linksEmpty => 'Aucun lien pour l\'instant.';
-
-  @override
-  String get linkNotRead =>
-      'Le lien est gardé tel que vous l\'avez saisi : l\'application ne lit pas les pages. Il s\'ouvre dans le navigateur du téléphone.';
 
   @override
   String get addLinkButton => 'Ajouter le lien';
@@ -1833,7 +1828,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String upkeepInfo(int year) {
-    return 'Les tâches hors projet, avec leurs occurrences de $year : faites, ouverte, et à venir d’ici la fin de l’année. Une tâche ouverte sans date compte cette année.';
+    return 'Les tâches hors projet, avec leurs occurrences de $year : faites, ouverte, et à venir d’ici la fin de l’année. Une tâche ouverte sans date compte cette année. La jauge montre la part du prévu qui est payée.';
   }
 
   @override
@@ -2004,7 +1999,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String taskBudgetHelp(String currency) {
-    return 'Ce qu\'une fois de la tâche doit coûter, en $currency. Vide : pas d\'estimation.';
+    return 'Coût par fois, en $currency.';
   }
 
   @override
@@ -2024,18 +2019,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get stockUsedHelp =>
-      'Le stock pris, aux prix unitaires du jour où il a été pris, est déjà dans le coût réel.';
-
-  @override
   String stockUnpriced(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count articles n\'avaient pas de prix unitaire quand ils ont été pris : ils ne comptent pour rien.',
-      one:
-          '$count article n\'avait pas de prix unitaire quand il a été pris : il ne compte pour rien.',
+      other: '$count articles sans prix.',
+      one: '$count article sans prix.',
     );
     return '$_temp0';
   }
@@ -2051,32 +2040,20 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get plannedCountsHelp =>
-      'Sans montant saisi, les montants prévus comptent comme payés, tels que la tâche les prévoyait quand elle a été marquée faite. Un montant saisi les remplace.';
-
-  @override
-  String get plannedCountsHelpStock =>
-      'Sans montant saisi, les montants prévus comptent comme payés, tels que la tâche les prévoyait quand elle a été marquée faite. Un montant saisi les remplace ; le stock utilisé reste compté.';
-
-  @override
-  String get otherCostsTitle =>
-      'Autres coûts (main-d\'œuvre, achats hors stock)';
+  String get otherCostsTitle => 'Autres coûts';
 
   @override
   String get otherCostsHelpPlanned =>
-      'Laissez-le vide pour compter les montants prévus affichés plus haut ; un montant saisi les remplace et s\'ajoute au stock utilisé. Ne saisissez pas le stock une seconde fois.';
+      'Vide : le montant prévu est utilisé. Le stock est déjà compté.';
 
   @override
-  String get otherCostsHelp =>
-      'S\'ajoute au stock utilisé, affiché plus haut : ne saisissez pas le stock une seconde fois.';
+  String get otherCostsHelp => 'Le stock est déjà compté.';
 
   @override
-  String get costHelpPlanned =>
-      'Laissez-le vide pour compter les montants prévus affichés plus haut ; un montant saisi, 0 compris, les remplace.';
+  String get costHelpPlanned => 'Vide : le montant prévu est utilisé.';
 
   @override
-  String get realCostEstimated =>
-      'Estimé sur ce téléphone jusqu\'à la prochaine synchronisation : le serveur garde les prix et le prévu du jour où la tâche a été marquée faite.';
+  String get realCostEstimated => 'Estimation jusqu’à la prochaine synchro.';
 
   @override
   String get paintArticle => 'Peinture restante en stock';
@@ -2107,8 +2084,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tâches sont masquées jusqu\'à ce que leur date approche.',
-      one: '$count tâche est masquée jusqu\'à ce que sa date approche.',
+      other: '$count tâches masquées jusqu’à l’approche de leur date.',
+      one: '$count tâche masquée jusqu’à l’approche de sa date.',
     );
     return '$_temp0';
   }
@@ -2308,7 +2285,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskAllPhotosOfRoom => 'Toutes les photos de la pièce';
 
   @override
-  String get occurrenceTitle => 'Détails de ce qui a été fait';
+  String get occurrenceTitle => 'Fait';
 
   @override
   String get occurrenceDoneOn => 'Fait le';
@@ -2642,10 +2619,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get warrantyDurationHelp =>
-      'La garantie du fabricant ou du magasin, en mois ou en années.';
-
-  @override
   String get warrantyProviderNameHelp =>
       'Exemple : Acme, ou le magasin où vous l\'avez acheté.';
 
@@ -2653,8 +2626,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warrantyStartsOnHelp => 'Vide : à partir de la date d\'achat.';
 
   @override
-  String get warrantyEndsOnHelp =>
-      'Calculée à partir du départ et de la durée. Ne la saisissez que si vous ne les connaissez pas.';
+  String get warrantyEndsOnHelp => 'Calculée d’après le départ et la durée.';
 
   @override
   String get saved => 'Enregistré';
@@ -3015,24 +2987,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get roomKindHelp =>
-      'Détermine l\'icône et les filtres de la pièce et, plus tard, les modèles de tâches proposés pour elle. Choisissez Autre si aucun ne convient.';
-
-  @override
-  String get roomNameHelp =>
-      'Se remplit tout seul d\'après le type ; modifiez-le pour nommer la pièce.';
-
-  @override
-  String get itemRoomHelp =>
-      'Où se trouve l\'élément. Choisissez une autre pièce pour le déplacer.';
-
-  @override
-  String get homeCurrencyHelp =>
-      'Code ISO 4217 de la devise du budget de ce logement.';
-
-  @override
-  String get homeHemisphereHelp =>
-      'Où se trouve le logement, pour les saisons : le printemps commence en mars dans l\'hémisphère nord, en septembre dans l\'hémisphère sud.';
+  String get homeHemisphereHelp => 'Pour les saisons.';
 
   @override
   String get editHome => 'Modifier le logement';
@@ -3048,12 +3003,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String projectSeasonHemisphereHelp(String hemisphere) {
-    return 'La saison suit l\'hémisphère du logement ($hemisphere) : modifiez-le dans les réglages du logement.';
+    return 'Suit l’hémisphère du logement ($hemisphere).';
   }
 
   @override
   String get materialsFormHelp =>
-      'Articles dont la tâche a besoin, avec la quantité. Marquer la tâche faite prend ces quantités dans le stock.';
+      'Pris dans le stock quand la tâche est faite.';
 
   @override
   String get addMaterialLine => 'Ajouter une ligne';
@@ -3068,7 +3023,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String reportPhotoHelpSize(String max) {
-    return 'La photo est facultative : une image JPEG, PNG ou WebP, $max au plus. Sa localisation et ses autres métadonnées sont supprimées.';
+    return 'Facultative. JPEG, PNG ou WebP, $max max. La localisation est retirée.';
   }
 
   @override
@@ -3143,7 +3098,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guideLead =>
-      'Cinq courts scénarios, faits pour de vrai sur un logement d\'exemple aux valeurs fictives. Vous supprimez le logement d\'exemple d\'un geste quand vous avez fini.';
+      'Cinq courts scénarios sur un logement d’exemple, supprimé d’un geste.';
 
   @override
   String guideNumbered(int number, String title) {
@@ -3223,8 +3178,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exampleMark => 'Exemple';
 
   @override
-  String get exampleNewHomeNotice =>
-      'C\'est le logement d\'exemple du guide : ses valeurs sont fictives, et vous le supprimez d\'un geste quand vous avez fini.';
+  String get exampleNewHomeNotice => 'Logement d’exemple : valeurs fictives.';
 
   @override
   String get todayGuideText =>
@@ -3264,10 +3218,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String labelQrOf(String name) {
     return 'Code QR de $name';
   }
-
-  @override
-  String get labelHolds =>
-      'Le code QR contient ce code et rien d\'autre, aucune adresse :';
 
   @override
   String get labelOpenPage => 'Ouvrir la page';
@@ -3318,8 +3268,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'ancien autocollant n\'ouvre plus rien. Imprimez la nouvelle étiquette.';
 
   @override
-  String get labelsIntro =>
-      'Cochez ce qu\'il faut étiqueter, choisissez une mise en page et imprimez la planche. Scanner un autocollant avec ce téléphone ouvre la page de l\'objet.';
+  String get labelsIntro => 'Cochez, choisissez une mise en page, imprimez.';
 
   @override
   String get labelNoneYet => 'Pas encore d\'étiquette';
@@ -3333,10 +3282,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get labelsMadeForTicked =>
-      'Une étiquette est créée pour chaque objet coché qui n\'en a pas.';
-
-  @override
   String get labelsReadOnly =>
       'Vous pouvez imprimer les étiquettes qui existent ; les membres qui peuvent modifier en créent de nouvelles.';
 
@@ -3345,7 +3290,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get labelsEmpty =>
-      'Rien à étiqueter pour l\'instant : ajoutez d\'abord des pièces, des éléments ou des articles.';
+      'Rien à étiqueter : ajoutez d’abord des pièces, des éléments ou des articles.';
 
   @override
   String get labelsChoose => 'Choisissez les objets dans la liste.';
@@ -3566,10 +3511,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get materialNewArticleName => 'Nom du nouvel article';
 
   @override
-  String get materialNewArticleHelp =>
-      'Utilisé seulement avec « Ajouter un article… » dans la liste ci-dessus. L\'article rejoint le matériel du logement à l\'enregistrement de la tâche ; complétez-le ensuite sur sa fiche.';
-
-  @override
   String get errNewArticleName => 'Indiquez le nom du nouvel article.';
 
   @override
@@ -3613,14 +3554,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get itemStockLinkIntro =>
-      'Les articles du matériel de ce logement qui ne conviennent pas encore à cet élément. Ceux que vous cochez lui conviennent, comme dans leurs Éléments compatibles.';
+      'Cochez les articles qui conviennent à cet élément.';
 
   @override
   String get itemStockLinkAction => 'Lier';
 
   @override
   String get itemStockLinkNone =>
-      'Tous les articles du matériel de ce logement conviennent déjà à cet élément.';
+      'Tous les articles du logement conviennent déjà à cet élément.';
 
   @override
   String get itemStockNoneTicked => 'Cochez au moins un article.';

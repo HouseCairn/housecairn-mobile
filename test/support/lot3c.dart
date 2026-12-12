@@ -7,7 +7,7 @@ import 'package:housecairn_mobile/ui/task_list_screen.dart';
 import 'package:housecairn_mobile/ui/task_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'lot2b.dart' show openScreen;
+import 'lot2b.dart' show openScreen, stateOf;
 import 'lot3b.dart';
 import 'screens_2b.dart';
 
@@ -143,6 +143,29 @@ final screens3c =
             occurrenceId: data.doneOccurrence,
           ),
         ),
+      ),
+      (
+        // Labour planned and nothing typed: the planned amount is the hint
+        // of the empty field, and the help under it says it is used.
+        'occurrence_planned',
+        (tester, data, l) async {
+          final repository = stateOf(tester).repository;
+          await tester.runAsync(() async {
+            await repository.setTaskBudgets(
+              data.doneTask,
+              material: '',
+              labour: '120',
+            );
+            await repository.setActualCost(data.doneOccurrence, '');
+          });
+          await openScreen(
+            tester,
+            OccurrenceScreen(
+              homeId: data.main,
+              occurrenceId: data.doneOccurrence,
+            ),
+          );
+        },
       ),
       (
         'task_page',
