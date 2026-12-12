@@ -12,7 +12,6 @@ import '../domain/choices.dart';
 import '../domain/labels.dart';
 import '../l10n/app_localizations.dart';
 import 'autosave.dart';
-import 'budget_parts.dart';
 import 'choices.dart';
 import 'equipment_screen.dart';
 import 'home_selector.dart';
@@ -705,7 +704,6 @@ class _RoomFormScreenState extends State<RoomFormScreen>
                       _chooseKind,
                       key: const Key('room-kind'),
                     ),
-                    fieldHelp(l10n.roomKindHelp),
                     hcText(
                       l10n.fieldName,
                       _name,
@@ -714,7 +712,6 @@ class _RoomFormScreenState extends State<RoomFormScreen>
                           ? l10n.errTitleRequired
                           : null,
                     ),
-                    fieldHelp(l10n.roomNameHelp),
                     hcText(l10n.fieldNotes, _notes, minLines: 2, maxLines: 6),
                   ],
                 ),

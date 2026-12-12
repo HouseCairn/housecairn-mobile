@@ -572,7 +572,6 @@ void main() {
         () => repo.activeLabel(LabelKind.room, data.kitchen),
       ))!;
       expect(find.text(label.code), findsOneWidget);
-      expect(find.text(l10n.labelHolds), findsOneWidget);
       expect(
         find.bySemanticsLabel(l10n.labelQrOf('Main kitchen')),
         findsOneWidget,

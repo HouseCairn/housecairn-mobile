@@ -59,8 +59,9 @@ void main() {
     final m = arbMessages(locale);
 
     group(locale, () {
-      testWidgets('a room: Type, Name, Notes, with the help of the web, and '
-          'the type fills the name in', (tester) async {
+      testWidgets('a room: Type, Name, Notes, with no help under them', (
+        tester,
+      ) async {
         await onPhone(tester);
         late Lot2b data;
         await pumpApp(
@@ -72,12 +73,10 @@ void main() {
         final kind = top(tester, find.byKey(const Key('room-kind')));
         final name = top(tester, find.byKey(const Key('room-name')));
         expect(kind, lessThan(name));
-        expect(find.text(m['roomKindHelp']!), findsOneWidget);
-        expect(find.text(m['roomNameHelp']!), findsOneWidget);
-        expect(
-          top(tester, find.text(m['roomNameHelp']!)),
-          greaterThan(top(tester, find.text(m['roomKindHelp']!))),
-        );
+        // The labels say it (docs/writing.md, principle 7): the type sets
+        // the icon, and fills the name in, as the next test shows.
+        expect(m.containsKey('roomKindHelp'), isFalse);
+        expect(m.containsKey('roomNameHelp'), isFalse);
       });
 
       testWidgets('a room: choosing the type fills the name in, a typed name '
@@ -114,9 +113,7 @@ void main() {
         );
       });
 
-      testWidgets('an item: the room comes first, with its help', (
-        tester,
-      ) async {
+      testWidgets('an item: the room comes first', (tester) async {
         await onPhone(tester);
         late Lot2b data;
         await pumpApp(
@@ -136,7 +133,6 @@ void main() {
           top(tester, find.byKey(const Key('item-room'))),
           lessThan(top(tester, find.byKey(const Key('item-name')))),
         );
-        expect(find.text(m['itemRoomHelp']!), findsOneWidget);
       });
 
       testWidgets('the home: the title of its form, Archive above Delete, '
@@ -152,8 +148,6 @@ void main() {
         );
         await openScreen(tester, HomeScreen(homeId: data.homes.main));
         expect(find.text(m['editHome']!), findsOneWidget);
-        await see(tester, find.text(m['homeCurrencyHelp']!));
-        expect(find.text(m['homeCurrencyHelp']!), findsOneWidget);
         await see(tester, find.text(m['homeHemisphereHelp']!));
         expect(find.text(m['homeHemisphereHelp']!), findsOneWidget);
         final archive = find.byKey(const Key('home-archive'));
@@ -261,8 +255,8 @@ void main() {
           await see(tester, find.text(m['projectSectionRooms']!));
           await tester.tap(find.text(m['projectSectionRooms']!));
           await tester.pumpAndSettle();
-          // The words of the web, written out: not read back from the file
-          // of messages that the app itself is built from.
+          // The words, written out: not read back from the file of
+          // messages that the app itself is built from.
           final hemisphere = {
             ('en', false): 'northern',
             ('en', true): 'southern',
@@ -270,10 +264,8 @@ void main() {
             ('fr', true): 'sud',
           }[(locale, south)]!;
           final help = locale == 'fr'
-              ? 'La saison suit l\'hémisphère du logement ($hemisphere) : '
-                    'modifiez-le dans les réglages du logement.'
-              : 'The season follows the hemisphere of the home ($hemisphere): '
-                    'change it in the settings of the home.';
+              ? 'Suit l’hémisphère du logement ($hemisphere).'
+              : 'Follows the home’s hemisphere ($hemisphere).';
           await see(tester, find.text(help));
           expect(find.text(help), findsOneWidget);
         });

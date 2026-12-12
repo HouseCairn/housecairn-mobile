@@ -1409,7 +1409,7 @@ abstract class AppLocalizations {
   /// Shown when a home has no contractor. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'No contractor yet. People and companies who work in this home, with their trade and how to reach them, are kept here.'**
+  /// **'No contractor yet. Add the people who work on your home.'**
   String get contractorsEmpty;
 
   /// Button that creates a contractor. Web catalogue: Ajouter un intervenant.
@@ -1508,10 +1508,10 @@ abstract class AppLocalizations {
   /// **'Add from a template'**
   String get addFromTemplate;
 
-  /// Introduction of the screen of task templates.
+  /// Intro of Add from a template, one line.
   ///
   /// In en, this message translates to:
-  /// **'Common tasks of a home, with an indicative interval and its source. Tick those you need: each becomes a task of the current home, which you can change afterwards.'**
+  /// **'Tick the tasks to add. You can edit them later.'**
   String get templatesIntro;
 
   /// Field of the screen of task templates: the room the tasks are attached to.
@@ -1826,10 +1826,10 @@ abstract class AppLocalizations {
   /// **'Unit price'**
   String get articleUnitPrice;
 
-  /// Web catalogue (stock or tasks): Ce que coûte une unité, pour prévoir le coût des tâches qui l'utilisent. The app names the currency of the home.
+  /// Help under the unit price of a stock item: its currency, and what the price is for (planning the cost of the tasks that use it).
   ///
   /// In en, this message translates to:
-  /// **'What one unit costs, in {currency}, to plan the cost of the tasks that use it.'**
+  /// **'In {currency}. Used to estimate task costs.'**
   String articleUnitPriceHelp(String currency);
 
   /// Web catalogue (stock or tasks): Référence fabricant.
@@ -1883,7 +1883,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): L'équipement concerné, par exemple la chaudière pour laquelle un filtre est fait.
   ///
   /// In en, this message translates to:
-  /// **'The equipment this fits, such as the boiler a filter is made for.'**
+  /// **'E.g. the boiler a filter fits.'**
   String get articleCompatibleHelp;
 
   /// Web catalogue (stock or tasks): Aucun élément compatible choisi.
@@ -1891,12 +1891,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No compatible item chosen.'**
   String get articleNoCompatible;
-
-  /// Web catalogue (stock or tasks): Où il sert, en plus des pièces de l'équipement auquel il convient.
-  ///
-  /// In en, this message translates to:
-  /// **'Where it is used, besides the rooms of the equipment it fits.'**
-  String get articleRoomsHelp;
 
   /// Web catalogue (stock or tasks): Demandé par des tâches.
   ///
@@ -2033,7 +2027,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): « Fixer le compte » indique ce que vous avez compté sur l'étagère ; le stock est corrigé en conséquence.
   ///
   /// In en, this message translates to:
-  /// **'Set the count states what you counted on the shelf; the stock is corrected to it.'**
+  /// **'Set the count: the stock becomes what you counted.'**
   String get movementHelp;
 
   /// Web catalogue (stock or tasks): Mouvement enregistré.
@@ -2144,10 +2138,10 @@ abstract class AppLocalizations {
   /// **'Purchase link'**
   String get supplierUrl;
 
-  /// Web catalogue (stock or tasks): Le prix est en %(currency)s, la devise du logement. Le lien est seulement enregistré : HouseCairn ne l'ouvre jamais.
+  /// Help under the last price of a supplier: the currency of the home.
   ///
   /// In en, this message translates to:
-  /// **'The price is in {currency}, the currency of the home. The link is only stored: HouseCairn never opens it.'**
+  /// **'Price in {currency}.'**
   String supplierHelp(String currency);
 
   /// Web catalogue (stock or tasks): Fournitures.
@@ -2165,7 +2159,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): Marquer la tâche faite prend ces quantités dans le stock ; annuler les remet.
   ///
   /// In en, this message translates to:
-  /// **'Marking the task done takes these quantities from the stock; undoing puts them back.'**
+  /// **'Taken from stock when done, put back on undo.'**
   String get materialsHelp;
 
   /// Web catalogue (stock or tasks): demande %(needed)s · %(stocked)s en stock.
@@ -2516,6 +2510,12 @@ abstract class AppLocalizations {
   /// **'{percent} % used'**
   String percentUsed(int percent);
 
+  /// The gauge of a row of the tab Upkeep of Budget: paid against planned (in the upkeep, what a task used is what it paid). Web: %(percent)s %% paid.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % paid'**
+  String percentPaid(int percent);
+
   /// Web catalogue (projects, budget or reports): Reste à payer.
   ///
   /// In en, this message translates to:
@@ -2579,7 +2579,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): (same).
   ///
   /// In en, this message translates to:
-  /// **'No project yet. A project is a piece of work with an end, such as redoing the bathroom.'**
+  /// **'No project yet. Start one, like redoing the bathroom.'**
   String get projectsEmpty;
 
   /// Web catalogue (projects, budget or reports): Aucun projet dans cet onglet.
@@ -2657,7 +2657,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): (same).
   ///
   /// In en, this message translates to:
-  /// **'No budget line yet. Add one to say what you plan to spend.'**
+  /// **'No budget line yet.'**
   String get linesEmpty;
 
   /// Web catalogue (projects, budget or reports): Total.
@@ -2899,12 +2899,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No link yet.'**
   String get linksEmpty;
-
-  /// Adapted from the web ("this instance does not read the pages"): no network in the app.
-  ///
-  /// In en, this message translates to:
-  /// **'The link is kept as you typed it: the app does not read the pages. It opens in the browser of the phone.'**
-  String get linkNotRead;
 
   /// Web catalogue (projects, budget or reports): Ajouter le lien.
   ///
@@ -3170,10 +3164,10 @@ abstract class AppLocalizations {
   /// **'Projects counted in {year}, shared evenly between their rooms, and the upkeep of {year}.'**
   String roomsInfo(int year);
 
-  /// Help sheet (ⓘ) of the tab Upkeep of Budget: what it counts.
+  /// Help sheet (ⓘ) of the tab Upkeep of Budget: what it counts, and what its gauge shows (paid against planned).
   ///
   /// In en, this message translates to:
-  /// **'Tasks in no project, with their occurrences of {year}: done, open, and still to come before the year ends. An open task with no date counts this year.'**
+  /// **'Tasks in no project, with their occurrences of {year}: done, open, and still to come before the year ends. An open task with no date counts this year. The gauge is the share of the planned amount paid.'**
   String upkeepInfo(int year);
 
   /// Web catalogue (projects, budget or reports): Aucun projet pour l'instant.
@@ -3440,10 +3434,10 @@ abstract class AppLocalizations {
   /// **'Labour budget'**
   String get labourBudget;
 
-  /// Help of the budgets of a task.
+  /// Help of the budgets of a task: what one time of the task is planned to cost. Empty: no estimate.
   ///
   /// In en, this message translates to:
-  /// **'What one time of the task is planned to cost, in {currency}. Empty: no estimate.'**
+  /// **'Cost each time, in {currency}.'**
   String taskBudgetHelp(String currency);
 
   /// Web catalogue (projects, budget or reports): Coût réel.
@@ -3470,16 +3464,10 @@ abstract class AppLocalizations {
   /// **'Stock used: {amount}'**
   String stockUsed(String amount);
 
-  /// Web catalogue (budget/_occurrence_cost.html), under Stock used.
+  /// Draws of a done task taken without a unit price: they count for nothing. Web catalogue (budget/_occurrence_cost.html): draws without a unit price.
   ///
   /// In en, this message translates to:
-  /// **'The stock taken, at the unit prices of when it was taken, is in the real cost already.'**
-  String get stockUsedHelp;
-
-  /// Web catalogue (budget/_occurrence_cost.html): draws without a unit price.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} stock item had no unit price when it was taken: it counts for nothing.} other{{count} stock items had no unit price when they were taken: they count for nothing.}}'**
+  /// **'{count, plural, one{{count} stock item had no price.} other{{count} stock items had no price.}}'**
   String stockUnpriced(int count);
 
   /// Web catalogue (budget/_occurrence_cost.html): the labour planned kept when the task was marked done.
@@ -3494,46 +3482,34 @@ abstract class AppLocalizations {
   /// **'Materials planned: {amount}'**
   String materialsPlanned(String amount);
 
-  /// Web catalogue (budget/_occurrence_cost.html), under the planned amounts, without stock.
+  /// Label of the amount of a done task that used stock: labour and purchases outside the stock.
   ///
   /// In en, this message translates to:
-  /// **'With no amount typed, the planned amounts count as paid, as the task planned them when it was marked done. An amount typed replaces them.'**
-  String get plannedCountsHelp;
-
-  /// Web catalogue (budget/_occurrence_cost.html), under the planned amounts, with stock used.
-  ///
-  /// In en, this message translates to:
-  /// **'With no amount typed, the planned amounts count as paid, as the task planned them when it was marked done. An amount typed replaces them; the stock used stays counted.'**
-  String get plannedCountsHelpStock;
-
-  /// Web catalogue (tasks/forms/occurrence.py): the amount field when the occurrence used stock.
-  ///
-  /// In en, this message translates to:
-  /// **'Other costs (labour, purchases outside the stock)'**
+  /// **'Other costs'**
   String get otherCostsTitle;
 
-  /// Web catalogue (tasks/forms/occurrence.py): help of the amount, with stock used and a plan.
+  /// Help under Other costs of a done task that used stock and planned an amount: the planned amount (shown in the empty field) counts when nothing is typed, and the stock used must not be typed again.
   ///
   /// In en, this message translates to:
-  /// **'Leave it empty to count the planned amounts shown above; an amount typed replaces them and is added to the stock used. Do not type the stock again.'**
+  /// **'Empty: the planned amount is used. Stock is already counted.'**
   String get otherCostsHelpPlanned;
 
-  /// Web catalogue (tasks/forms/occurrence.py): help of the amount, with stock used and no plan.
+  /// Help under Other costs of a done task that used stock: do not type the stock again.
   ///
   /// In en, this message translates to:
-  /// **'Added to the stock used, shown above: do not type the stock again.'**
+  /// **'Stock is already counted.'**
   String get otherCostsHelp;
 
-  /// Web catalogue (tasks/forms/occurrence.py): help of the amount, with a plan and no stock used.
+  /// Help under the cost of a done task that planned an amount: the planned amount, shown in the empty field, counts when nothing is typed; an amount typed, 0 included, replaces it.
   ///
   /// In en, this message translates to:
-  /// **'Leave it empty to count the planned amounts shown above; an amount typed, 0 included, replaces them.'**
+  /// **'Empty: the planned amount is used.'**
   String get costHelpPlanned;
 
-  /// Under the real cost of a task marked done on the phone that the server has not answered yet.
+  /// The real cost is worked out on this phone until the next sync, when the server's prices and plan of the day the task was done take over.
   ///
   /// In en, this message translates to:
-  /// **'Estimated on this phone until the next sync: the server keeps the prices and the plan of when the task was marked done.'**
+  /// **'Estimate until the next sync.'**
   String get realCostEstimated;
 
   /// Web catalogue (projects, budget or reports): paint left in stock.
@@ -3584,10 +3560,10 @@ abstract class AppLocalizations {
   /// **'Nothing to do. Add a task to start.'**
   String get tasksNone;
 
-  /// Line under the list: tasks hidden until their date gets closer. Web catalogue: tâche masquée jusqu'à ce que sa date approche.
+  /// Line under the list: tasks hidden until their date gets closer.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{count} task is hidden until its date gets closer.} other{{count} tasks are hidden until their date gets closer.}}'**
+  /// **'{count, plural, one{{count} task hidden until its date nears.} other{{count} tasks hidden until their date nears.}}'**
   String tasksHidden(int count);
 
   /// Button that shows the hidden tasks. Web catalogue: Les afficher.
@@ -3926,10 +3902,10 @@ abstract class AppLocalizations {
   /// **'All photos of the room'**
   String get taskAllPhotosOfRoom;
 
-  /// Title of the screen that completes a done occurrence. Web catalogue: Détails de ce qui a été fait.
+  /// Title of the details of a done occurrence of a task: the day, the real cost and a note.
   ///
   /// In en, this message translates to:
-  /// **'Details of what was done'**
+  /// **'Done'**
   String get occurrenceTitle;
 
   /// Label of the day a task was done. Web catalogue: fait le.
@@ -4313,12 +4289,6 @@ abstract class AppLocalizations {
   /// Help of the item form. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'The warranty of the manufacturer or of the shop, in months or years.'**
-  String get warrantyDurationHelp;
-
-  /// Help of the item form. Web catalogue.
-  ///
-  /// In en, this message translates to:
   /// **'Example: Acme, or the shop where you bought it.'**
   String get warrantyProviderNameHelp;
 
@@ -4331,7 +4301,7 @@ abstract class AppLocalizations {
   /// Help of the item form. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'Worked out from the start and the duration. Type it only when you do not know them.'**
+  /// **'Calculated from start and duration.'**
   String get warrantyEndsOnHelp;
 
   /// Discreet status of a sheet saved as it is changed, said by the screen reader. Web catalogue (core): Enregistré.
@@ -4868,34 +4838,10 @@ abstract class AppLocalizations {
   /// **'The server did not take a file (code {code}).'**
   String filesRefusedOther(String code);
 
-  /// Help under the Type of the room form. Web catalogue (rooms): same text.
-  ///
-  /// In en, this message translates to:
-  /// **'Sets the icon and the filters of the room and, later, the task templates offered for it. Choose Other if none fits.'**
-  String get roomKindHelp;
-
-  /// Help under the Name of the room form. Web catalogue (rooms): same text.
-  ///
-  /// In en, this message translates to:
-  /// **'Fills in by itself from the type; change it to name the room.'**
-  String get roomNameHelp;
-
-  /// Help under the Room of the item form. Web catalogue (rooms): same text.
-  ///
-  /// In en, this message translates to:
-  /// **'Where the item is. Choose another room to move it.'**
-  String get itemRoomHelp;
-
-  /// Help under the currency of the home form. Web catalogue (homes): same text.
-  ///
-  /// In en, this message translates to:
-  /// **'ISO 4217 code of the currency used for this home\'s budget.'**
-  String get homeCurrencyHelp;
-
   /// Help under the hemisphere of the home form. Web catalogue (homes): same text.
   ///
   /// In en, this message translates to:
-  /// **'Where the home is, for the seasons: spring in the north starts in March, in the south in September.'**
+  /// **'For the seasons.'**
   String get homeHemisphereHelp;
 
   /// Title of the form of an existing home. Web catalogue (homes): Modifier le logement.
@@ -4922,16 +4868,16 @@ abstract class AppLocalizations {
   /// **'Any time'**
   String get projectSeasonAnyTime;
 
-  /// Help under the season of the project form. Web catalogue (projects): same text.
+  /// Help under the season of the project form: the season follows the hemisphere of the home, changed in its settings.
   ///
   /// In en, this message translates to:
-  /// **'The season follows the hemisphere of the home ({hemisphere}): change it in the settings of the home.'**
+  /// **'Follows the home’s hemisphere ({hemisphere}).'**
   String projectSeasonHemisphereHelp(String hemisphere);
 
   /// Help of the Materials section of the task form. Web catalogue (tasks): same text.
   ///
   /// In en, this message translates to:
-  /// **'Stock items the task needs, with the quantity. Marking the task done takes these quantities from the stock.'**
+  /// **'Taken from stock when the task is done.'**
   String get materialsFormHelp;
 
   /// Button of the Materials section of the task form that adds a line. Web catalogue (tasks): same text.
@@ -4952,10 +4898,10 @@ abstract class AppLocalizations {
   /// **'A task lists at most {max} stock items.'**
   String materialsLimit(int max);
 
-  /// Help under the Photo of the report form. Web catalogue (reports): same text; the app names its own limit.
+  /// Help under the Photo of the report form: optional, its formats and the app's own size limit; its location is removed.
   ///
   /// In en, this message translates to:
-  /// **'A photo is optional: a JPEG, PNG or WebP image, {max} at most. Its location and other metadata are removed.'**
+  /// **'Optional. JPEG, PNG or WebP, {max} max. Location is removed.'**
   String reportPhotoHelpSize(String max);
 
   /// A file size in megabytes, as the web writes it (filesizeformat).
@@ -5069,7 +5015,7 @@ abstract class AppLocalizations {
   /// Sentence under the title of the guide. Web catalogue (guide): (same).
   ///
   /// In en, this message translates to:
-  /// **'Five short scenarios, done for real on an example home with fictional values. You delete the example home in one press when you are done.'**
+  /// **'Five short scenarios on an example home, deleted in one tap.'**
   String get guideLead;
 
   /// A scenario of the guide with its number, as the web writes it ("1. Create a home"). The title comes from design/guide.json.
@@ -5207,7 +5153,7 @@ abstract class AppLocalizations {
   /// Under the title of the form of a new home opened from the guide. Web catalogue (homes): (same).
   ///
   /// In en, this message translates to:
-  /// **'This is the example home of the guide: its values are fictional, and you delete it in one press when you are done.'**
+  /// **'Example home: fictional values.'**
   String get exampleNewHomeNotice;
 
   /// Card of an empty Today. Web catalogue (tasks): differs until the web's writing lot.
@@ -5269,12 +5215,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR code of {name}'**
   String labelQrOf(String name);
-
-  /// Under the QR code of a label made on the phone (docs/adr/0014-qr-labels.md); the web says it holds an address.
-  ///
-  /// In en, this message translates to:
-  /// **'The QR code holds this code and nothing else, no address:'**
-  String get labelHolds;
 
   /// Web catalogue (labels): Open the page.
   ///
@@ -5360,10 +5300,10 @@ abstract class AppLocalizations {
   /// **'The old sticker no longer opens anything. Print the new label.'**
   String get labelRegenerated;
 
-  /// Introduction of QR labels; the web's, with this phone as the reader.
+  /// Intro of QR labels, one line.
   ///
   /// In en, this message translates to:
-  /// **'Tick what to label, choose a layout and print the sheet. Scanning a sticker with this phone opens the page of the object.'**
+  /// **'Tick, choose a layout, print.'**
   String get labelsIntro;
 
   /// Web catalogue (labels): No label yet.
@@ -5383,12 +5323,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to {max} labels at a time.'**
   String labelsMax(int max);
-
-  /// Web catalogue (labels): A label is made for each object ticked that has none.
-  ///
-  /// In en, this message translates to:
-  /// **'A label is made for each object ticked that has none.'**
-  String get labelsMadeForTicked;
 
   /// Web catalogue (labels): You can print the labels that exist; members who can edit make new ones.
   ///
@@ -5792,12 +5726,6 @@ abstract class AppLocalizations {
   /// **'Name of the new stock item'**
   String get materialNewArticleName;
 
-  /// Help of the fields of a stock item added with a task. Web catalogue (tasks): same text.
-  ///
-  /// In en, this message translates to:
-  /// **'Only used with Add a stock item… in the list above. The item joins the stock of the home when you save the task; complete it on its sheet.'**
-  String get materialNewArticleHelp;
-
   /// Error of an empty name of a stock item added with a task. Web catalogue (tasks): same text.
   ///
   /// In en, this message translates to:
@@ -5867,7 +5795,7 @@ abstract class AppLocalizations {
   /// Text at the top of the sheet Link stock items.
   ///
   /// In en, this message translates to:
-  /// **'The stock items of this home that do not fit this item yet. Those you tick fit it, as in their Compatible items.'**
+  /// **'Tick the stock items that fit this item.'**
   String get itemStockLinkIntro;
 
   /// Action of the bar of the sheet Link stock items: the ticked stock items fit the item.

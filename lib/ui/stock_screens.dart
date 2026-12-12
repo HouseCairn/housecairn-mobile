@@ -1077,7 +1077,6 @@ class _ArticleFormScreenState extends State<ArticleFormScreen>
                       ),
                       keyPrefix: 'article-room',
                     ),
-                    _help(l10n.articleRoomsHelp),
                   ],
                   hcText(l10n.fieldNotes, _notes, minLines: 2, maxLines: 6),
                 ],

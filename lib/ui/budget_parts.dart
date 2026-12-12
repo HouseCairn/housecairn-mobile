@@ -121,8 +121,9 @@ class AmountFacts extends StatelessWidget {
 
   /// Shows Committed and Used. Off for the upkeep: committed is the sum of
   /// the accepted quotes of a budget line of a project, so a task of the
-  /// upkeep has none, and its Used is then its Paid. Only the rows go; the
-  /// amounts and the gauge are worked out as before.
+  /// upkeep has none, and its Used is then its Paid. Only the rows go, and
+  /// the gauge says paid rather than used; the amounts and the gauge are
+  /// worked out as before.
   final bool committed;
 
   /// The columns of the budget lines of a project
@@ -165,8 +166,9 @@ class AmountFacts extends StatelessWidget {
           HcProgress(
             key: const Key('amount-gauge'),
             percent: used,
-            text: l10n.percentUsed(used),
-            label: l10n.amountUsed,
+            // The same share either way: in the upkeep, used is paid.
+            text: committed ? l10n.percentUsed(used) : l10n.percentPaid(used),
+            label: committed ? l10n.amountUsed : l10n.amountPaid,
           ),
         if (toPay ?? false)
           HcValueRow(l10n.stillToPay, m(a.toPay), dense: true),
@@ -284,6 +286,7 @@ Widget hcAmount(
   Key? key,
   Decimal? Function(String) parse = budget.parseMoney,
   String? invalid,
+  String? hint,
 }) {
   final l10n = AppLocalizations.of(context);
   final message = invalid ?? l10n.errMoneyInvalid;
@@ -292,6 +295,7 @@ Widget hcAmount(
     label,
     controller,
     key: key,
+    hint: hint,
     keyboard: const TextInputType.numberWithOptions(decimal: true),
     sentences: false,
     validator: (value) {

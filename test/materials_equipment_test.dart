@@ -207,7 +207,6 @@ void main() {
           find.text(m['materialNewArticle']!.toUpperCase()),
           findsOneWidget,
         );
-        expect(find.text(m['materialNewArticleHelp']!), findsOneWidget);
         await _choose(
           tester,
           'task-material-new-unit-1',

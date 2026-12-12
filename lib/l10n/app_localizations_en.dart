@@ -708,7 +708,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contractorsEmpty =>
-      'No contractor yet. People and companies who work in this home, with their trade and how to reach them, are kept here.';
+      'No contractor yet. Add the people who work on your home.';
 
   @override
   String get addContractor => 'Add a contractor';
@@ -761,7 +761,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templatesIntro =>
-      'Common tasks of a home, with an indicative interval and its source. Tick those you need: each becomes a task of the current home, which you can change afterwards.';
+      'Tick the tasks to add. You can edit them later.';
 
   @override
   String get templatesRoom => 'Room (optional)';
@@ -1001,7 +1001,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String articleUnitPriceHelp(String currency) {
-    return 'What one unit costs, in $currency, to plan the cost of the tasks that use it.';
+    return 'In $currency. Used to estimate task costs.';
   }
 
   @override
@@ -1029,15 +1029,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get articleCompatible => 'Compatible items';
 
   @override
-  String get articleCompatibleHelp =>
-      'The equipment this fits, such as the boiler a filter is made for.';
+  String get articleCompatibleHelp => 'E.g. the boiler a filter fits.';
 
   @override
   String get articleNoCompatible => 'No compatible item chosen.';
-
-  @override
-  String get articleRoomsHelp =>
-      'Where it is used, besides the rooms of the equipment it fits.';
 
   @override
   String get articleTasks => 'Needed by tasks';
@@ -1155,7 +1150,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movementHelp =>
-      'Set the count states what you counted on the shelf; the stock is corrected to it.';
+      'Set the count: the stock becomes what you counted.';
 
   @override
   String get movementRecorded => 'Movement recorded.';
@@ -1218,7 +1213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String supplierHelp(String currency) {
-    return 'The price is in $currency, the currency of the home. The link is only stored: HouseCairn never opens it.';
+    return 'Price in $currency.';
   }
 
   @override
@@ -1228,8 +1223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get materialsEmpty => 'No stock item needed.';
 
   @override
-  String get materialsHelp =>
-      'Marking the task done takes these quantities from the stock; undoing puts them back.';
+  String get materialsHelp => 'Taken from stock when done, put back on undo.';
 
   @override
   String materialNeeds(String needed, String stocked) {
@@ -1427,6 +1421,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String percentPaid(int percent) {
+    return '$percent % paid';
+  }
+
+  @override
   String get stillToPay => 'Still to pay';
 
   @override
@@ -1462,7 +1461,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectsEmpty =>
-      'No project yet. A project is a piece of work with an end, such as redoing the bathroom.';
+      'No project yet. Start one, like redoing the bathroom.';
 
   @override
   String get projectsNoneInTab => 'No project in this tab.';
@@ -1504,8 +1503,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetHeading => 'Budget';
 
   @override
-  String get linesEmpty =>
-      'No budget line yet. Add one to say what you plan to spend.';
+  String get linesEmpty => 'No budget line yet.';
 
   @override
   String get total => 'Total';
@@ -1646,10 +1644,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linksEmpty => 'No link yet.';
-
-  @override
-  String get linkNotRead =>
-      'The link is kept as you typed it: the app does not read the pages. It opens in the browser of the phone.';
 
   @override
   String get addLinkButton => 'Add the link';
@@ -1816,7 +1810,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String upkeepInfo(int year) {
-    return 'Tasks in no project, with their occurrences of $year: done, open, and still to come before the year ends. An open task with no date counts this year.';
+    return 'Tasks in no project, with their occurrences of $year: done, open, and still to come before the year ends. An open task with no date counts this year. The gauge is the share of the planned amount paid.';
   }
 
   @override
@@ -1987,7 +1981,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String taskBudgetHelp(String currency) {
-    return 'What one time of the task is planned to cost, in $currency. Empty: no estimate.';
+    return 'Cost each time, in $currency.';
   }
 
   @override
@@ -2007,18 +2001,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get stockUsedHelp =>
-      'The stock taken, at the unit prices of when it was taken, is in the real cost already.';
-
-  @override
   String stockUnpriced(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count stock items had no unit price when they were taken: they count for nothing.',
-      one:
-          '$count stock item had no unit price when it was taken: it counts for nothing.',
+      other: '$count stock items had no price.',
+      one: '$count stock item had no price.',
     );
     return '$_temp0';
   }
@@ -2034,32 +2022,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plannedCountsHelp =>
-      'With no amount typed, the planned amounts count as paid, as the task planned them when it was marked done. An amount typed replaces them.';
-
-  @override
-  String get plannedCountsHelpStock =>
-      'With no amount typed, the planned amounts count as paid, as the task planned them when it was marked done. An amount typed replaces them; the stock used stays counted.';
-
-  @override
-  String get otherCostsTitle =>
-      'Other costs (labour, purchases outside the stock)';
+  String get otherCostsTitle => 'Other costs';
 
   @override
   String get otherCostsHelpPlanned =>
-      'Leave it empty to count the planned amounts shown above; an amount typed replaces them and is added to the stock used. Do not type the stock again.';
+      'Empty: the planned amount is used. Stock is already counted.';
 
   @override
-  String get otherCostsHelp =>
-      'Added to the stock used, shown above: do not type the stock again.';
+  String get otherCostsHelp => 'Stock is already counted.';
 
   @override
-  String get costHelpPlanned =>
-      'Leave it empty to count the planned amounts shown above; an amount typed, 0 included, replaces them.';
+  String get costHelpPlanned => 'Empty: the planned amount is used.';
 
   @override
-  String get realCostEstimated =>
-      'Estimated on this phone until the next sync: the server keeps the prices and the plan of when the task was marked done.';
+  String get realCostEstimated => 'Estimate until the next sync.';
 
   @override
   String get paintArticle => 'Paint left in stock';
@@ -2090,8 +2066,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tasks are hidden until their date gets closer.',
-      one: '$count task is hidden until its date gets closer.',
+      other: '$count tasks hidden until their date nears.',
+      one: '$count task hidden until its date nears.',
     );
     return '$_temp0';
   }
@@ -2291,7 +2267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskAllPhotosOfRoom => 'All photos of the room';
 
   @override
-  String get occurrenceTitle => 'Details of what was done';
+  String get occurrenceTitle => 'Done';
 
   @override
   String get occurrenceDoneOn => 'Done on';
@@ -2624,10 +2600,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get warrantyDurationHelp =>
-      'The warranty of the manufacturer or of the shop, in months or years.';
-
-  @override
   String get warrantyProviderNameHelp =>
       'Example: Acme, or the shop where you bought it.';
 
@@ -2635,8 +2607,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warrantyStartsOnHelp => 'Empty: from the purchase date.';
 
   @override
-  String get warrantyEndsOnHelp =>
-      'Worked out from the start and the duration. Type it only when you do not know them.';
+  String get warrantyEndsOnHelp => 'Calculated from start and duration.';
 
   @override
   String get saved => 'Saved';
@@ -2992,24 +2963,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get roomKindHelp =>
-      'Sets the icon and the filters of the room and, later, the task templates offered for it. Choose Other if none fits.';
-
-  @override
-  String get roomNameHelp =>
-      'Fills in by itself from the type; change it to name the room.';
-
-  @override
-  String get itemRoomHelp =>
-      'Where the item is. Choose another room to move it.';
-
-  @override
-  String get homeCurrencyHelp =>
-      'ISO 4217 code of the currency used for this home\'s budget.';
-
-  @override
-  String get homeHemisphereHelp =>
-      'Where the home is, for the seasons: spring in the north starts in March, in the south in September.';
+  String get homeHemisphereHelp => 'For the seasons.';
 
   @override
   String get editHome => 'Edit the home';
@@ -3025,12 +2979,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String projectSeasonHemisphereHelp(String hemisphere) {
-    return 'The season follows the hemisphere of the home ($hemisphere): change it in the settings of the home.';
+    return 'Follows the home’s hemisphere ($hemisphere).';
   }
 
   @override
-  String get materialsFormHelp =>
-      'Stock items the task needs, with the quantity. Marking the task done takes these quantities from the stock.';
+  String get materialsFormHelp => 'Taken from stock when the task is done.';
 
   @override
   String get addMaterialLine => 'Add a line';
@@ -3045,7 +2998,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportPhotoHelpSize(String max) {
-    return 'A photo is optional: a JPEG, PNG or WebP image, $max at most. Its location and other metadata are removed.';
+    return 'Optional. JPEG, PNG or WebP, $max max. Location is removed.';
   }
 
   @override
@@ -3118,7 +3071,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideLead =>
-      'Five short scenarios, done for real on an example home with fictional values. You delete the example home in one press when you are done.';
+      'Five short scenarios on an example home, deleted in one tap.';
 
   @override
   String guideNumbered(int number, String title) {
@@ -3198,8 +3151,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exampleMark => 'Example';
 
   @override
-  String get exampleNewHomeNotice =>
-      'This is the example home of the guide: its values are fictional, and you delete it in one press when you are done.';
+  String get exampleNewHomeNotice => 'Example home: fictional values.';
 
   @override
   String get todayGuideText => 'New here? Try the guide on an example home.';
@@ -3238,10 +3190,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String labelQrOf(String name) {
     return 'QR code of $name';
   }
-
-  @override
-  String get labelHolds =>
-      'The QR code holds this code and nothing else, no address:';
 
   @override
   String get labelOpenPage => 'Open the page';
@@ -3291,8 +3239,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The old sticker no longer opens anything. Print the new label.';
 
   @override
-  String get labelsIntro =>
-      'Tick what to label, choose a layout and print the sheet. Scanning a sticker with this phone opens the page of the object.';
+  String get labelsIntro => 'Tick, choose a layout, print.';
 
   @override
   String get labelNoneYet => 'No label yet';
@@ -3304,10 +3251,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String labelsMax(int max) {
     return 'Up to $max labels at a time.';
   }
-
-  @override
-  String get labelsMadeForTicked =>
-      'A label is made for each object ticked that has none.';
 
   @override
   String get labelsReadOnly =>
@@ -3532,10 +3475,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get materialNewArticleName => 'Name of the new stock item';
 
   @override
-  String get materialNewArticleHelp =>
-      'Only used with Add a stock item… in the list above. The item joins the stock of the home when you save the task; complete it on its sheet.';
-
-  @override
   String get errNewArticleName => 'Give the name of the new stock item.';
 
   @override
@@ -3577,8 +3516,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemStockLinkTitle => 'Link stock items';
 
   @override
-  String get itemStockLinkIntro =>
-      'The stock items of this home that do not fit this item yet. Those you tick fit it, as in their Compatible items.';
+  String get itemStockLinkIntro => 'Tick the stock items that fit this item.';
 
   @override
   String get itemStockLinkAction => 'Link';
