@@ -2840,7 +2840,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedHelp =>
-      'Refusées par le serveur. Corrigez la cause et renvoyez, ou abandonnez pour garder la version du serveur.';
+      'Refusées par le serveur. Corrigez la cause puis touchez « Renvoyer », ou touchez « Ne plus envoyer » pour garder la version du serveur.';
 
   @override
   String get syncSendAgain => 'Renvoyer';

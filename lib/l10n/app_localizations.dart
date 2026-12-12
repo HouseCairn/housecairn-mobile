@@ -4637,7 +4637,7 @@ abstract class AppLocalizations {
   /// Text above the refused changes.
   ///
   /// In en, this message translates to:
-  /// **'Not accepted by the server. Fix the cause and resend, or drop to keep the server’s version.'**
+  /// **'Not accepted by the server. Fix the cause and tap “Send again”, or tap “Stop sending” to keep the server’s version.'**
   String get syncRefusedHelp;
 
   /// Button of a refused change: put it back to be sent.
