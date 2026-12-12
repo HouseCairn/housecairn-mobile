@@ -14,6 +14,7 @@ into environment variables. Nothing here is a secret outside the throwaway conta
 
 import json
 
+from django.conf import settings
 from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, get_user_model
 from allauth.account.models import EmailAddress
 from django.contrib.sessions.backends.db import SessionStore
@@ -46,6 +47,8 @@ print(
     + json.dumps(
         {
             "HC_E2E_SESSION": session.session_key,
+            "HC_E2E_SESSION_COOKIE": settings.SESSION_COOKIE_NAME,
+            "HC_E2E_CSRF_COOKIE": settings.CSRF_COOKIE_NAME,
             "HC_E2E_API_TOKEN": api_token,
             "HC_E2E_HOME": str(first.id),
             "HC_E2E_HOME_2": str(second.id),
