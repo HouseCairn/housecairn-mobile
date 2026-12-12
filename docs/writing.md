@@ -53,6 +53,15 @@ says what the code alone gives and why it stays out of photos and the clipboard.
 can and cannot know stays on its own page, opened from the relay address and from Settings: the
 one place where privacy is said in full (principle 5).
 
+In the budget, the rule of a figure is in the sheet of an ⓘ beside a muted *How it is counted*
+(`BudgetRule`, `lib/ui/budget_parts.dart`), or beside the period of Last 12 months, one sheet
+per notion: Spent, By nature, Last 12 months, what each tab counts, Cost a year, and Committed
+on the page of a project. An empty tab
+says what to do and has the button that does it (Add a task, Add a project). The tab Upkeep
+shows no Committed nor Used: committed is the sum of the accepted quotes of a budget line of a
+project, so a task of the upkeep has none, and its Used is its Paid. Only the rows go; every
+figure is worked out as before.
+
 ## The test
 
 `test/writing_rules_test.dart` measures every message of the ARB files by its longest form (a
