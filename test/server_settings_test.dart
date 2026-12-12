@@ -110,21 +110,17 @@ void main() {
     });
   }
 
-  test('the sentence is the one of ADR 0010, word for word, in both '
-      'languages', () {
+  test('the sentence is the one of ADR 0010 (lot T5 of docs/writing.md), '
+      'word for word, in both languages', () {
     expect(
       AppLocalizationsEn().serverSeesEverything,
-      'This server will see everything in these homes: tasks, rooms, notes, '
-      'amounts and photos. So can the people who run it, the people who are '
-      'members of these homes on it, and its backups. Continue only with a '
-      'server you trust.',
+      'This server, its admins and its backups see everything in these '
+      'homes. Continue only if you trust it.',
     );
     expect(
       AppLocalizationsFr().serverSeesEverything,
-      'Ce serveur verra tout de ces logements : tâches, pièces, notes, '
-      "montants et photos. Tout comme les personnes qui l'administrent, les "
-      'membres de ces logements sur ce serveur, et ses sauvegardes. Ne '
-      "continuez qu'avec un serveur de confiance.",
+      'Ce serveur, ses administrateurs et ses sauvegardes voient tout de ces '
+      'logements. Continuez seulement si vous lui faites confiance.',
     );
   });
 

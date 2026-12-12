@@ -50,34 +50,6 @@ const helpSheets = {
   'committedInfo',
 };
 
-/// Messages still too long, by the lot of docs/writing.md that rewrites
-/// them. A lot empties its list; a message that meets the rule again must
-/// leave it, and the test says so.
-const pendingLength = <String, Set<String>>{
-  'T5 server, backup and errors': {
-    'backupExportHelp',
-    'scanUnknown',
-    'serverAddressHelp',
-    'serverHttpNeedsLocalIp',
-    'serverHttpWarning',
-    'serverSeesEverything',
-    'syncRefusedHelp',
-    'syncRefusedMalformed',
-    'wayLeaveServerText',
-  },
-};
-
-/// French messages still more than 20 % longer than their English, by lot,
-/// as [pendingLength].
-const pendingRatio = <String, Set<String>>{
-  'T5 server, backup and errors': {
-    'errQuoteNeedsLine',
-    'filesRefusedTooLarge',
-    'serverNoHomes',
-    'syncNoticeViewChanged',
-  },
-};
-
 /// The texts [message] can show: one per form of each plural or select,
 /// the rest of the message around it.
 List<String> forms(String message) {
@@ -156,8 +128,6 @@ bool frenchTooLong(String en, String fr) =>
 void main() {
   final en = arbMessages('en');
   final fr = arbMessages('fr');
-  final pendingLong = {for (final keys in pendingLength.values) ...keys};
-  final pendingLonger = {for (final keys in pendingRatio.values) ...keys};
 
   group('how a message is measured', () {
     test('a plural counts its longest form, a placeholder one word', () {
@@ -204,8 +174,7 @@ void main() {
           for (final MapEntry(:key, :value) in messages.entries)
             if (words(value) > maxWords &&
                 !legal.containsKey(key) &&
-                !helpSheets.contains(key) &&
-                !pendingLong.contains(key))
+                !helpSheets.contains(key))
               '$key (${words(value)} words)',
         ];
         expect(long, isEmpty, reason: 'shorten, or move to a help sheet');
@@ -227,7 +196,7 @@ void main() {
     test('no French more than 20 % longer than its English', () {
       final longer = [
         for (final key in en.keys)
-          if (frenchTooLong(en[key]!, fr[key]!) && !pendingLonger.contains(key))
+          if (frenchTooLong(en[key]!, fr[key]!))
             '$key (${words(en[key]!)} → ${words(fr[key]!)} words, '
                 '${characters(en[key]!)} → ${characters(fr[key]!)} '
                 'characters)',
@@ -238,43 +207,13 @@ void main() {
 
   group('the lists of exceptions stay true', () {
     test('every key of the lists is a message', () {
-      for (final key in {
-        ...legal.keys,
-        ...helpSheets,
-        ...pendingLong,
-        ...pendingLonger,
-      }) {
+      for (final key in {...legal.keys, ...helpSheets}) {
         expect(en.containsKey(key), isTrue, reason: key);
       }
     });
 
-    test('a pending message still too long stays; one that is not leaves', () {
-      for (final MapEntry(key: lot, value: keys) in pendingLength.entries) {
-        for (final key in keys) {
-          expect(
-            words(en[key]!) > maxWords || words(fr[key]!) > maxWords,
-            isTrue,
-            reason: '$key meets the rule: remove it from "$lot"',
-          );
-        }
-      }
-      for (final MapEntry(key: lot, value: keys) in pendingRatio.entries) {
-        for (final key in keys) {
-          expect(
-            frenchTooLong(en[key]!, fr[key]!),
-            isTrue,
-            reason: '$key meets the rule: remove it from "$lot"',
-          );
-        }
-      }
-    });
-
     test('a key is in one list only', () {
-      final all = [
-        ...legal.keys,
-        ...helpSheets,
-        for (final keys in pendingLength.values) ...keys,
-      ];
+      final all = [...legal.keys, ...helpSheets];
       expect(all.toSet(), hasLength(all.length));
     });
   });

@@ -703,7 +703,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get photoDenied =>
-      'HouseCairn n\'a pas le droit d\'utiliser l\'appareil photo ou les photos. Vous pouvez l\'autoriser dans les réglages du téléphone.';
+      'HouseCairn n’a pas accès à l’appareil photo ni aux photos. Autorisez-le dans les réglages.';
 
   @override
   String get photoNoCamera =>
@@ -1323,7 +1323,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errQuoteNeedsLine =>
-      'Choisissez la ligne de budget sur laquelle le devis est engagé.';
+      'Choisissez la ligne de budget où le devis est engagé.';
 
   @override
   String get errNotInProject =>
@@ -2633,7 +2633,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverAddressHelp =>
-      'Saisissez l\'adresse de votre HouseCairn : l\'application web, ou le port du module Home Assistant. Vous vous connectez ensuite sur la page de votre serveur, dans le navigateur.';
+      'L’adresse de votre HouseCairn (web ou module Home Assistant). Connexion dans le navigateur.';
 
   @override
   String get serverAddressLabel => 'Adresse du serveur';
@@ -2644,11 +2644,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverHttpNeedsLocalIp =>
-      'Utilisez https://. Le simple http:// ne marche qu\'avec l\'adresse IP d\'un serveur de votre réseau, jamais avec un nom, même terminé par .local.';
+      'Utilisez https://. http:// ne marche qu’avec une adresse IP locale.';
 
   @override
   String get serverHttpWarning =>
-      'Cette connexion n\'est pas chiffrée : toute personne sur ce réseau peut lire ce que le téléphone envoie, et l\'accès à votre serveur. Ne l\'utilisez que sur votre propre réseau.';
+      'Non chiffré : tout le réseau peut le lire. Seulement sur votre propre réseau.';
 
   @override
   String get serverHttpContinue => 'Continuer sans chiffrement';
@@ -2665,14 +2665,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverSeesEverything =>
-      'Ce serveur verra tout de ces logements : tâches, pièces, notes, montants et photos. Tout comme les personnes qui l\'administrent, les membres de ces logements sur ce serveur, et ses sauvegardes. Ne continuez qu\'avec un serveur de confiance.';
+      'Ce serveur, ses administrateurs et ses sauvegardes voient tout de ces logements. Continuez seulement si vous lui faites confiance.';
 
   @override
   String get serverHomesHeading => 'Logements de cet accès';
 
   @override
   String get serverNoHomes =>
-      'Cet accès ne couvre aucun logement. Choisissez-en au moins un sur la page de votre serveur.';
+      'Cet accès ne couvre aucun logement. Choisissez-en au moins un sur la page du serveur.';
 
   @override
   String get serverReadOnly => 'Lecture seule';
@@ -2708,11 +2708,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverDisconnected =>
-      'Ce téléphone a été déconnecté du serveur. Reconnectez-vous pour reprendre la synchronisation ; vos logements restent sur ce téléphone.';
+      'Ce téléphone a été déconnecté du serveur. Reconnectez-vous ; vos logements restent sur ce téléphone.';
 
   @override
   String get serverUpdateApp =>
-      'Le serveur demande une version plus récente de l\'application avant que ce téléphone puisse envoyer ses modifications.';
+      'Le serveur demande une version plus récente de l’application. Mettez-la à jour pour envoyer vos modifications.';
 
   @override
   String get serverCertificate =>
@@ -2731,15 +2731,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errReadOnlyHome =>
-      'Vous êtes membre en lecture seule de ce logement sur votre serveur : rien ne peut y être modifié depuis ce téléphone.';
+      'Lecture seule : vous ne pouvez pas modifier ce logement.';
 
   @override
   String get errOwnersOnly =>
-      'Seul un propriétaire de ce logement sur votre serveur peut l\'archiver ou le rétablir.';
+      'Seul un propriétaire peut archiver ou rétablir ce logement.';
 
   @override
   String get errDeleteOnServer =>
-      'Un logement de votre serveur se supprime sur la page web du serveur, par un propriétaire. Il disparaît alors aussi de ce téléphone.';
+      'Supprimez-le sur la page web de votre serveur.';
 
   @override
   String get errExampleExists =>
@@ -2755,7 +2755,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wayLeaveServerText =>
-      'Ce téléphone garde une copie de ses logements tels qu\'ils étaient à la dernière synchronisation. Ils ne se synchroniseront plus, et l\'accès de ce téléphone est révoqué sur le serveur.';
+      'Ce téléphone garde une copie mais ne se synchronise plus ; son accès est révoqué.';
 
   @override
   String wayLeaveServerUnsent(int count) {
@@ -2767,7 +2767,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wayLeaveServerUnreachable =>
-      'Le serveur est injoignable, ces modifications ne peuvent pas être envoyées. Si vous arrêtez maintenant, elles restent sur ce téléphone seulement :';
+      'Le serveur est injoignable. Si vous arrêtez maintenant, ces modifications restent seulement sur ce téléphone :';
 
   @override
   String get wayLeaveServerDrop =>
@@ -2803,10 +2803,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get syncTitle => 'Synchronisation avec le serveur';
 
   @override
-  String get syncText =>
-      'Les modifications de ce téléphone partent vers le serveur peu après, et celles du serveur arrivent quand l\'appli s\'ouvre ou revient au premier plan.';
-
-  @override
   String get syncNow => 'Synchroniser maintenant';
 
   @override
@@ -2822,7 +2818,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncUnreachable =>
-      'Le serveur est injoignable pour l\'instant. Vos modifications restent sur ce téléphone et partiront à la prochaine synchronisation.';
+      'Le serveur est injoignable. Vos modifications restent sur ce téléphone jusqu’à la prochaine synchro.';
 
   @override
   String get syncFailed =>
@@ -2844,7 +2840,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedHelp =>
-      'Le serveur n\'a pas pris ces modifications ; elles sont toujours sur ce téléphone. Renvoyez-en une une fois sa cause corrigée, ou arrêtez de l\'envoyer : le téléphone reprend alors la valeur du serveur.';
+      'Refusées par le serveur. Corrigez la cause et renvoyez, ou abandonnez pour garder la version du serveur.';
 
   @override
   String get syncSendAgain => 'Renvoyer';
@@ -2857,7 +2853,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedForbidden =>
-      'Votre rôle dans ce logement sur le serveur ne permet pas cette modification.';
+      'Votre rôle dans ce logement ne permet pas cette modification.';
 
   @override
   String get syncRefusedReference =>
@@ -2873,7 +2869,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedMalformed =>
-      'Le serveur n\'a pas pu lire cette modification. Elle reste sur ce téléphone : une mise à jour de l\'application qui corrige le problème la renvoie d\'elle-même.';
+      'Le serveur n’a pas pu lire cette modification. Elle sera renvoyée après une mise à jour de l’application.';
 
   @override
   String syncRefusedConcerns(String thing) {
@@ -2891,15 +2887,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedDevice =>
-      'Le serveur connaît ce téléphone sous un autre identifiant. Reconnectez ce téléphone.';
+      'Le serveur ne reconnaît pas ce téléphone. Reconnectez-vous.';
 
   @override
   String get syncRefusedSignIn =>
-      'Ce logement demande une connexion par son propre service de connexion. Reconnectez ce téléphone avec ce service, puis renvoyez.';
+      'Ce logement demande sa propre connexion. Reconnectez-vous avec elle, puis renvoyez.';
 
   @override
   String get syncRefusedConflict =>
-      'Le serveur a déjà reçu d\'autres modifications sous le numéro de cet envoi. Renvoyez.';
+      'Cet envoi en a croisé un autre. Renvoyez-le.';
 
   @override
   String syncRefusedOther(String code) {
@@ -2922,7 +2918,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncNoticeUndoReverted =>
-      'Une annulation a été reprise : la prochaine échéance de cette tâche a été modifiée entre-temps sur un autre appareil.';
+      'Annulation non retenue : la tâche a changé sur un autre appareil.';
 
   @override
   String get syncNoticeDropped =>
@@ -2930,7 +2926,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncNoticeViewChanged =>
-      'Ce que vous pouvez voir dans ce logement a changé. Ce téléphone a été mis à jour.';
+      'Ce que vous voyez dans ce logement a changé. Ce téléphone est à jour.';
 
   @override
   String get syncNoticesRead => 'Marquer comme lu';
@@ -2943,9 +2939,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos ou fichiers attendent d\'être envoyés.',
-      one: '1 photo ou fichier attend d\'être envoyé.',
-      zero: 'Rien n\'attend d\'être envoyé.',
+      other: '$count en attente.',
+      zero: 'Rien à envoyer.',
     );
     return '$_temp0';
   }
@@ -2955,7 +2950,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesRefusedTooLarge =>
-      'Un fichier est plus gros que ce que le serveur accepte. Il reste sur ce téléphone.';
+      'Un fichier dépasse la taille acceptée par le serveur. Il reste sur ce téléphone.';
 
   @override
   String get filesRefusedQuota =>
@@ -2967,11 +2962,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesRefusedMalformed =>
-      'Un fichier ne correspondait pas à ce que ce téléphone a envoyé : le serveur ne l\'a pas gardé. Il reste sur ce téléphone.';
+      'Un fichier est arrivé abîmé sur le serveur. Il reste sur ce téléphone.';
 
   @override
   String get filesRefusedForbidden =>
-      'Votre rôle dans ce logement sur le serveur ne permet pas d\'envoyer des fichiers.';
+      'Votre rôle dans ce logement ne permet pas d’envoyer des fichiers.';
 
   @override
   String get filesRefusedConflict =>
@@ -3322,7 +3317,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanDenied =>
-      'HouseCairn a besoin de l\'appareil photo pour lire un code. Autorisez-le dans les réglages du téléphone, puis réessayez.';
+      'HouseCairn n’a pas accès à l’appareil photo. Autorisez-le dans les réglages, puis réessayez.';
 
   @override
   String get scanUnavailable =>
@@ -3333,7 +3328,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanUnknown =>
-      'Cette étiquette n\'est pas connue de ce téléphone. Elle a été créée sur un autre téléphone ou sur le web, ou son logement n\'est pas sur ce téléphone.';
+      'Étiquette inconnue : créée ailleurs, ou son logement n’est pas sur ce téléphone.';
 
   @override
   String get scanRevoked =>
@@ -3422,7 +3417,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get barcodeFailed =>
-      'Les bases ouvertes n\'ont pas pu être lues. Réessayez plus tard, ou remplissez la fiche à la main.';
+      'La recherche n’a pas abouti. Réessayez plus tard, ou remplissez la fiche à la main.';
 
   @override
   String get barcodeInvalid =>
@@ -3719,7 +3714,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupExportHelp =>
-      'Le fichier contient tous les logements de ce téléphone, avec leurs photos et fichiers, chiffrés par une phrase de passe. Sans elle, personne ne peut l\'ouvrir, pas même vous.';
+      'Tous les logements, photos et fichiers, chiffrés. Sans la phrase de passe, impossible de l’ouvrir.';
 
   @override
   String get backupPassphraseLabel => 'Phrase de passe';
@@ -3765,7 +3760,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupImportChoose =>
-      'Restaurez tous les logements du fichier, ou ajoutez-en un comme copie à côté des logements de ce téléphone.';
+      'Tout restaurer, ou ajouter un logement comme copie.';
 
   @override
   String get backupImportRestore => 'Tout restaurer';

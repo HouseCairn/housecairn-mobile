@@ -157,8 +157,6 @@ class ServerSyncScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(HcSpace.s4),
           children: [
-            Text(l10n.syncText, style: HcText.body),
-            const SizedBox(height: HcSpace.s3),
             Text(
               key: const Key('sync-state'),
               status.running
