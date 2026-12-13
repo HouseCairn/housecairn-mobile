@@ -3752,6 +3752,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'The import did not work. Nothing was written.';
 
   @override
+  String get backupExportRow => 'Export an encrypted copy';
+
+  @override
+  String get backupExportInfo =>
+      'One file with every home of this phone, its photos and files, locked by a passphrase you choose. Without the passphrase nobody can open it, not even you. Keep the file somewhere other than this phone.';
+
+  @override
+  String get backupImportRow => 'Import a copy';
+
+  @override
+  String get backupImportInfo =>
+      'Restore everything puts back the homes of a file on a phone that does not hold them. Add as a copy adds one home of the file next to yours. Nothing on this phone is replaced.';
+
+  @override
+  String get backupImportInfoFamily =>
+      'In a family, a home of the file is added as a copy, next to yours, and every phone of the family receives it. Nothing on this phone is replaced.';
+
+  @override
+  String get backupImportChooseCopy => 'Add one home of the file as a copy.';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore every home of this file?';
+
+  @override
+  String get backupRestoreConfirmText =>
+      'They are added to this phone. Nothing on it is replaced.';
+
+  @override
+  String backupCopyConfirmTitle(String name) {
+    return 'Add $name as a copy?';
+  }
+
+  @override
+  String get backupCopyConfirmText =>
+      'A new home is added next to yours. Nothing on this phone is replaced.';
+
+  @override
   String get taskAssignedTo => 'Assigned to';
 
   @override

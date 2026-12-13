@@ -11,7 +11,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
-import 'package:housecairn_mobile/design/icons.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/version.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,8 +48,8 @@ Future<void> _toAbout(
   await pumpApp(tester, locale: locale, openUrl: openUrl);
   await tester.tap(destination(locale == 'en' ? 'More' : 'Plus'));
   await tester.pumpAndSettle();
-  await scrollMoreTo(tester, hcIcon(HcIcons.info));
-  await tester.tap(hcIcon(HcIcons.info));
+  await scrollMoreTo(tester, find.byKey(const Key('more-about')));
+  await tester.tap(find.byKey(const Key('more-about')));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.byKey(const Key('about-beta-copy')),
