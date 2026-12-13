@@ -4353,4 +4353,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appLockNotTurnedOff =>
       'Le verrou reste activé : le téléphone n’a pas confirmé que c’est vous.';
+
+  @override
+  String get secretShow => 'Afficher';
+
+  @override
+  String get secretHide => 'Masquer';
+
+  @override
+  String secretShowField(String field) {
+    return 'Afficher $field';
+  }
+
+  @override
+  String secretHideField(String field) {
+    return 'Masquer $field';
+  }
+
+  @override
+  String get secretStateHidden => 'Masqué';
+
+  @override
+  String get secretStateShown => 'Affiché';
 }

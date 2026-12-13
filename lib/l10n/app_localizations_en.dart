@@ -4302,4 +4302,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appLockNotTurnedOff =>
       'The lock stays on: the phone did not confirm it is you.';
+
+  @override
+  String get secretShow => 'Show';
+
+  @override
+  String get secretHide => 'Hide';
+
+  @override
+  String secretShowField(String field) {
+    return 'Show $field';
+  }
+
+  @override
+  String secretHideField(String field) {
+    return 'Hide $field';
+  }
+
+  @override
+  String get secretStateHidden => 'Hidden';
+
+  @override
+  String get secretStateShown => 'Shown';
 }

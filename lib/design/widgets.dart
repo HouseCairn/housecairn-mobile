@@ -8,6 +8,7 @@ import 'theme.dart';
 import 'tokens.dart';
 
 export 'page.dart';
+export 'secret_field.dart';
 
 /// The components of the web application (`static/css/components.css`,
 /// `tasks.css`), for the screens of the app. A screen uses these, or the

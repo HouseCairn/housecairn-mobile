@@ -954,7 +954,7 @@ lock (biometrics or the phone's code); the findings of the external review fixed
 - The hosted relay passes the conformance suite and has a tested backup and restore.
 - A checklist of OWASP MASVS level 1 is filled, each item with its proof. **Filled**:
   [masvs.md](masvs.md), MASVS v2.1.0, whose level 1 is now the profile MAS-L1 (29
-  requirements: 19 met, 5 not applicable, 5 gaps), with MAS-P for privacy (13: 11 met,
+  requirements: 20 met, 5 not applicable, 4 gaps), with MAS-P for privacy (13: 11 met,
   2 gaps); the checks that read the sources are in `test/masvs_test.dart`. The two gaps of
   the export (MASWE-0014, 0076) closed when it was reached from Settings, below.
 - The encrypted export and its import are reached from Settings (decision of the maintainer,
@@ -971,6 +971,15 @@ lock (biometrics or the phone's code); the findings of the external review fixed
   the passphrase of six words the app would propose ([spec](spec.md#export-and-import)), and the
   Argon2id work off the main isolate (the screen does not respond for the time of the
   derivation, to be measured on the phones).
+- The codes of the family and the passphrases are typed in secure fields (decision of the
+  maintainer, 2026-12-13, MASWE-0031). **Done**: `HcSecretField`
+  (`lib/design/secret_field.dart`) for the six-digit code of an invitation, the invitation
+  pasted, the recovery code and its check, and the passphrase of the export and of the
+  import: hidden at the start, no suggestions or learning for the keyboard, a Show / Hide
+  button read with the name of the field and its state. The keyboards of other makers are not
+  refused. The camera is optional in the APK: the camera plugin required
+  `android.hardware.camera.any`; the main manifest overrides it, and CI fails on any required
+  feature of the merged manifest (`.github/scripts/check-apk-features.sh`).
 
 **Device**: the beta used by at least two households for a month, with a written report of
 conflicts, lost reminders and sync delays.

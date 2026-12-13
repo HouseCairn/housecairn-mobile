@@ -7021,6 +7021,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The lock stays on: the phone did not confirm it is you.'**
   String get appLockNotTurnedOff;
+
+  /// Button that shows the text typed in a secret field (a code or a passphrase).
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get secretShow;
+
+  /// Button that hides the text typed in a secret field again.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get secretHide;
+
+  /// Label for screen readers of the Show button of a secret field; {field} is the label of the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {field}'**
+  String secretShowField(String field);
+
+  /// Label for screen readers of the Hide button of a secret field; {field} is the label of the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {field}'**
+  String secretHideField(String field);
+
+  /// State read by screen readers with the Show button: the text of the field is hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get secretStateHidden;
+
+  /// State read by screen readers with the Hide button: the text of the field is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown'**
+  String get secretStateShown;
 }
 
 class _AppLocalizationsDelegate

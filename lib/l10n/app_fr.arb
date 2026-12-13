@@ -1319,5 +1319,11 @@
   "appLockUnlock": "Déverrouiller",
   "appLockRefused": "Le téléphone n’a pas confirmé que c’est vous. Réessayez.",
   "appLockNotTurnedOn": "Le verrou reste désactivé : le téléphone n’a pas confirmé que c’est vous.",
-  "appLockNotTurnedOff": "Le verrou reste activé : le téléphone n’a pas confirmé que c’est vous."
+  "appLockNotTurnedOff": "Le verrou reste activé : le téléphone n’a pas confirmé que c’est vous.",
+  "secretShow": "Afficher",
+  "secretHide": "Masquer",
+  "secretShowField": "Afficher {field}",
+  "secretHideField": "Masquer {field}",
+  "secretStateHidden": "Masqué",
+  "secretStateShown": "Affiché"
 }

@@ -131,26 +131,18 @@ class _ExportScreenState extends State<ExportScreen> {
           children: [
             Text(l10n.backupExportHelp, style: HcText.body),
             const SizedBox(height: HcSpace.s4),
-            HcField(
+            HcSecretField(
+              fieldKey: const Key('export-passphrase'),
+              toggleKey: const Key('export-passphrase-toggle'),
               label: l10n.backupPassphraseLabel,
-              child: TextField(
-                key: const Key('export-passphrase'),
-                controller: _passphrase,
-                obscureText: true,
-                autocorrect: false,
-                enableSuggestions: false,
-              ),
+              controller: _passphrase,
             ),
-            HcField(
+            HcSecretField(
+              fieldKey: const Key('export-passphrase-again'),
+              toggleKey: const Key('export-passphrase-again-toggle'),
               label: l10n.backupPassphraseAgainLabel,
-              child: TextField(
-                key: const Key('export-passphrase-again'),
-                controller: _again,
-                obscureText: true,
-                autocorrect: false,
-                enableSuggestions: false,
-                onSubmitted: (_) => _export(),
-              ),
+              controller: _again,
+              onSubmitted: (_) => _export(),
             ),
             FilledButton(
               key: const Key('export-go'),
@@ -370,16 +362,12 @@ class _ImportScreenState extends State<ImportScreen> {
               ),
               if (_file != null) ...[
                 const SizedBox(height: HcSpace.s4),
-                HcField(
+                HcSecretField(
+                  fieldKey: const Key('import-passphrase'),
+                  toggleKey: const Key('import-passphrase-toggle'),
                   label: l10n.backupPassphraseLabel,
-                  child: TextField(
-                    key: const Key('import-passphrase'),
-                    controller: _passphrase,
-                    obscureText: true,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    onSubmitted: (_) => _open(),
-                  ),
+                  controller: _passphrase,
+                  onSubmitted: (_) => _open(),
                 ),
                 FilledButton(
                   key: const Key('import-open'),

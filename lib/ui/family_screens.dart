@@ -395,17 +395,14 @@ class _FamilyInviteScreenState extends State<FamilyInviteScreen> {
             ] else ...[
               Text(l10n.familyInviteTypeCode, style: HcText.body),
               const SizedBox(height: HcSpace.s4),
-              HcField(
+              HcSecretField(
+                fieldKey: const Key('family-invite-code'),
+                toggleKey: const Key('family-invite-code-toggle'),
                 label: l10n.familyCodeLabel,
-                child: TextField(
-                  key: const Key('family-invite-code'),
-                  controller: _code,
-                  keyboardType: TextInputType.number,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  maxLength: 6,
-                  onSubmitted: (_) => _admit(),
-                ),
+                controller: _code,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                onSubmitted: (_) => _admit(),
               ),
               const SizedBox(height: HcSpace.s3),
               FilledButton(
@@ -530,15 +527,12 @@ class _FamilyJoinScreenState extends State<FamilyJoinScreen> {
                 ),
                 const SizedBox(height: HcSpace.s4),
               ],
-              HcField(
+              HcSecretField(
+                fieldKey: const Key('family-join-text'),
+                toggleKey: const Key('family-join-text-toggle'),
                 label: l10n.familyJoinPasteLabel,
-                child: TextField(
-                  key: const Key('family-join-text'),
-                  controller: _text,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  maxLines: 3,
-                ),
+                controller: _text,
+                maxLinesShown: 3,
               ),
               const SizedBox(height: HcSpace.s3),
               OutlinedButton(
@@ -744,19 +738,16 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
     TextEditingController c,
   ) => Padding(
     padding: const EdgeInsets.only(bottom: HcSpace.s3),
-    child: HcField(
+    child: HcSecretField(
+      fieldKey: key,
+      toggleKey: Key('${(key as ValueKey<String>).value}-toggle'),
       label: l10n.recoveryCodeGroupLabel(number),
-      child: TextField(
-        key: key,
-        controller: c,
-        autocorrect: false,
-        enableSuggestions: false,
-        textCapitalization: TextCapitalization.characters,
-        textInputAction: TextInputAction.next,
-        onChanged: (_) {
-          if (_wrong) setState(() => _wrong = false);
-        },
-      ),
+      controller: c,
+      textCapitalization: TextCapitalization.characters,
+      textInputAction: TextInputAction.next,
+      onChanged: (_) {
+        if (_wrong) setState(() => _wrong = false);
+      },
     ),
   );
 
@@ -938,16 +929,13 @@ class _RecoverFamilyScreenState extends State<RecoverFamilyScreen> {
           children: [
             Text(l10n.recoverHelp, style: HcText.body),
             const SizedBox(height: HcSpace.s4),
-            HcField(
+            HcSecretField(
+              fieldKey: const Key('recover-code'),
+              toggleKey: const Key('recover-code-toggle'),
               label: l10n.recoveryCodeLabel,
-              child: TextField(
-                key: const Key('recover-code'),
-                controller: _text,
-                autocorrect: false,
-                enableSuggestions: false,
-                textCapitalization: TextCapitalization.characters,
-                maxLines: 3,
-              ),
+              controller: _text,
+              textCapitalization: TextCapitalization.characters,
+              maxLinesShown: 3,
             ),
             const SizedBox(height: HcSpace.s3),
             FilledButton(
