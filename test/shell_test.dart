@@ -2,7 +2,6 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
-import 'package:housecairn_mobile/design/icons.dart';
 import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -58,10 +57,10 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: label);
         }
-        await scrollMoreTo(tester, hcIcon(HcIcons.info));
-        await tester.ensureVisible(hcIcon(HcIcons.info));
+        await scrollMoreTo(tester, find.byKey(const Key('more-about')));
+        await tester.ensureVisible(find.byKey(const Key('more-about')));
         await tester.pumpAndSettle();
-        await tester.tap(hcIcon(HcIcons.info));
+        await tester.tap(find.byKey(const Key('more-about')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'About');
       });
@@ -133,8 +132,8 @@ void main() {
         await pumpApp(tester, locale: locale);
         await tester.tap(destination(locale == 'en' ? 'More' : 'Plus'));
         await tester.pumpAndSettle();
-        await scrollMoreTo(tester, hcIcon(HcIcons.info));
-        await tester.tap(hcIcon(HcIcons.info));
+        await scrollMoreTo(tester, find.byKey(const Key('more-about')));
+        await tester.tap(find.byKey(const Key('more-about')));
         await tester.pumpAndSettle();
         final version = find.byKey(const Key('about-version'));
         expect(version, findsOneWidget);

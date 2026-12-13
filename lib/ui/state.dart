@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -110,6 +111,11 @@ Future<bool> shareWithSystem(
   }
 }
 
+/// The version of the installed app, as the platform knows it (the `version`
+/// of pubspec.yaml), written in the manifest of an export.
+Future<String> installedAppVersion() async =>
+    (await PackageInfo.fromPlatform()).version;
+
 /// Reads the library of task templates shipped with the app.
 Future<TemplateLibrary> loadBundledTemplates() async =>
     parseTemplates(await rootBundle.loadString('assets/task_templates.yaml'));
@@ -149,6 +155,8 @@ class AppState extends ChangeNotifier {
     this.loadGuide = loadBundledGuide,
     this.openUrl = openInSystem,
     this.openFile = shareWithSystem,
+    this.pickBackup = pickBackupFile,
+    this.appVersion = installedAppVersion,
     this.store,
     this.serverHttp = IoServerHttp.new,
     this.openFactsHttp = IoOpenFactsHttp.new,
@@ -800,6 +808,12 @@ class AppState extends ChangeNotifier {
 
   /// Opens a file attached to a task in another app (lot 4d).
   final FileOpener openFile;
+
+  /// The export file picked for an import, `null` when cancelled (lot 8).
+  final Future<Uint8List?> Function() pickBackup;
+
+  /// The version of the app, for the manifest of an export (lot 8).
+  final Future<String> Function() appVersion;
 
   /// The secrets at rest (the Keychain or the Android Keystore): the access
   /// to a server in the third way; `null` where there is none (tests that

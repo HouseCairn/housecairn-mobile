@@ -175,6 +175,7 @@ void main() {
       await tapAndSettle(tester, 'import-open');
       expect(find.text('Main home'), findsOneWidget);
       await tapAndSettle(tester, 'import-restore');
+      await tapAndSettle(tester, 'import-confirm-go');
       expect(find.byKey(const Key('import-done')), findsOneWidget);
       expect(imported, 1);
       expect([for (final h in await fresh.homes()) h.id], [home]);
@@ -201,10 +202,21 @@ void main() {
       );
       await tapAndSettle(tester, 'import-open');
       await tapAndSettle(tester, 'import-restore');
+      await tapAndSettle(tester, 'import-confirm-go');
       expect(errorText(tester), l10n.backupHomesAlreadyHere);
       expect(find.byKey(const Key('import-restore')), findsNothing);
       expect(imported, 1);
+      // The copy names the home and asks first; Cancel writes nothing.
       await tapAndSettle(tester, 'import-copy-0');
+      expect(
+        find.text(l10n.backupCopyConfirmTitle('Main home')),
+        findsOneWidget,
+      );
+      await tapAndSettle(tester, 'import-confirm-cancel');
+      expect(imported, 1);
+      expect(await fresh.homes(), hasLength(1));
+      await tapAndSettle(tester, 'import-copy-0');
+      await tapAndSettle(tester, 'import-confirm-go');
       expect(find.byKey(const Key('import-done')), findsOneWidget);
       expect(imported, 2);
       final homes = await fresh.homes();

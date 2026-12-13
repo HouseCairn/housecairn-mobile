@@ -9,6 +9,7 @@ import '../design/widgets.dart';
 import '../l10n/app_localizations.dart';
 import 'about.dart';
 import 'app_lock_screens.dart';
+import 'backup_rows.dart';
 import 'budget_screens.dart';
 import 'contractor_screens.dart';
 import 'guide_screens.dart';
@@ -138,6 +139,8 @@ class MoreScreen extends StatelessWidget {
           ),
           HcSectionHeading(l10n.waysGroup),
           const WaysRows(),
+          // The encrypted export and its import (lot 8), after the ways.
+          const BackupRows(),
         ],
       ),
     );

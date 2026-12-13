@@ -444,6 +444,9 @@ void main() {
             !file.path.endsWith('lib/data/repository.dart') &&
             !file.path.endsWith('lib/ui/family_screens.dart') &&
             !file.path.endsWith('lib/ui/backup_screens.dart') &&
+            // Lot 8: the rows of Settings give the export and the import
+            // the Argon2id limits fixed in `Backup` (docs/masvs.md, 0014).
+            !file.path.endsWith('lib/ui/backup_rows.dart') &&
             // Lot 6e3: the state of the app holds the device keys of the
             // family and the crypto of the relay way, and the start of the
             // app gives it the install mark (lot 6e4: opened in
