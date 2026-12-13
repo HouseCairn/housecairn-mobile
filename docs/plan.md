@@ -950,7 +950,11 @@ lock (biometrics or the phone's code); the findings of the external review fixed
 - The store declarations match the threat model (no data collected beyond purchase and
   identifiers needed for push).
 - The hosted relay passes the conformance suite and has a tested backup and restore.
-- A checklist of OWASP MASVS level 1 is filled, each item with its proof.
+- A checklist of OWASP MASVS level 1 is filled, each item with its proof. **Filled**:
+  [masvs.md](masvs.md), MASVS v2.1.0, whose level 1 is now the profile MAS-L1 (29
+  requirements: 18 met, 5 not applicable, 6 gaps), with MAS-P for privacy (13: 10 met,
+  3 gaps); the checks that read the sources are in `test/masvs_test.dart`. Two gaps come
+  from the export and the import of lot 5b2e, which no screen reaches yet.
 
 **Device**: the beta used by at least two households for a month, with a written report of
 conflicts, lost reminders and sync delays.
