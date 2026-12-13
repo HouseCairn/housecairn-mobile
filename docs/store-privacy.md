@@ -85,14 +85,14 @@ and the state of the subscription for as long as the space exists.
 | Contact Info (all) | No | No account: no name, e-mail, phone or address is asked or sent. Member names are inside the encrypted content. | privacy policy, "What the app never does"; [protocol](protocol.md) 2.5 |
 | Health & Fitness, Sensitive Info, Contacts, Location, Browsing History, Surroundings, Body | No | Not read, or read on the phone only (the camera for photos and codes) | `ios/Runner/Info.plist` (camera, photo library, Face ID only) |
 | Financial Info, Payment Info | No | Apple: a payment service whose payment information is entered outside the app and that the developer never sees "is not collected". | Apple, "Types of data", Payment Info |
-| User Content: Photos or Videos, Other User Content | No (**Ambiguous, A1**) | Sent only encrypted end to end; the relay cannot read them | [threat model](threat-model.md#compromised-or-curious-relay-the-operator-an-intruder-a-court-order) |
+| User Content: Photos or Videos, Other User Content | No (A1, decided) | Sent only encrypted end to end; the relay cannot read them | [threat model](threat-model.md#compromised-or-curious-relay-the-operator-an-intruder-a-court-order) |
 | Identifiers, **Device ID** | **Yes** | The device id of each install and its push token, kept by the relay | relay `models.py` `Record`, `Token`, `PushToken` |
-| Identifiers, User ID | **Ambiguous, A7** | No user or account id of a person; but the space id is the unit of the subscription, of deletion and of identity on the relay. Proposal: **Yes**. | [protocol](protocol.md) section 1; relay `models.py` `Space`, `entitlement/models.py` |
+| Identifiers, **User ID** | **Yes** (A7, decided) | No user or account id of a person; but the space id is the unit of the subscription, of deletion and of identity on the relay. | [protocol](protocol.md) section 1; relay `models.py` `Space`, `entitlement/models.py` |
 | Purchases, **Purchase History** | **Yes** | The relay keeps which product a space bought, its expiry and state | relay `entitlement/models.py` |
-| Search History | No (**Ambiguous, A5**) | Barcode lookups go from the phone to Open Products Facts, not to the developer | [ADR 0015](adr/0015-barcode-lookup.md) |
-| Usage Data (all) | No (**Ambiguous, A4**) | No analytics; the relay only keeps the times and sizes of what it stores | [threat model](threat-model.md#what-the-project-commits-to) |
+| Search History | No (A5, decided for Apple) | Barcode lookups go from the phone to Open Products Facts, not to the developer | [ADR 0015](adr/0015-barcode-lookup.md) |
+| Usage Data (all) | No (A4, decided) | No analytics; the relay only keeps the times and sizes of what it stores | [threat model](threat-model.md#what-the-project-commits-to) |
 | Diagnostics: Crash Data, Performance Data | No | No crash reporting, no performance measurement | [threat model](threat-model.md#what-the-project-commits-to) |
-| Diagnostics, Other Diagnostic Data | **Ambiguous, A3** | The IP address in the request log of the reverse proxy, 90 days | privacy policy, "What the hosted relay receives", "How long" |
+| Diagnostics, **Other Diagnostic Data** | **Yes** (A3, decided) | The IP address in the request log of the reverse proxy, 90 days | privacy policy, "What the hosted relay receives", "How long" |
 | Other Data Types | No | | |
 
 ### For each selected type
@@ -103,7 +103,7 @@ Diagnostic Data if the maintainer selects them, A7 and A3):
 | Question | Answer | Source |
 | --- | --- | --- |
 | How is this data used? | **App Functionality** only. Not Third-Party Advertising, Developer's Advertising or Marketing, Analytics, Product Personalization, Other Purposes. | Device id and push token: authenticate the phone to its space and wake it ([protocol](protocol.md) 3.1, 3.5). Space id: address the family's data and subscription. Purchase: decide whether the space may upload ([ADR 0006](adr/0006-subscription.md)). |
-| Is this data linked to the user's identity? | **Yes** (**Ambiguous, A2**) | Apple: "'Personal Information' and 'Personal Data', as defined under relevant privacy laws, are considered linked to the user." The privacy policy treats these data as personal data under the GDPR. |
+| Is this data linked to the user's identity? | **Yes** (A2, decided) | Apple: "'Personal Information' and 'Personal Data', as defined under relevant privacy laws, are considered linked to the user." The privacy policy treats these data as personal data under the GDPR. |
 | Do you or your third-party partners use this data for tracking purposes? | **No** | No data is combined with third-party data for advertising, none goes to a data broker; the stores never learn the space (no `appAccountToken`, no `obfuscatedAccountId`). [ADR 0006](adr/0006-subscription.md); [threat model](threat-model.md#store-apple-google-and-push-services) |
 
 The resulting labels: **Data Linked to You**: Identifiers, Purchases (and Diagnostics if A3 is
@@ -174,6 +174,12 @@ the app never accesses it, "your app does not need to declare the collection of 
 
 Seven cases, each with the options and a proposal; the maintainer decides, then this file
 records the decision.
+
+**Decided by the maintainer on 2026-12-13, for App Store Connect**: A1 (a), no User Content,
+with one line in the App Review notes saying the content is end-to-end encrypted; A2 Linked;
+A3 (a), Other Diagnostic Data; A4 (a), nothing declared; A5 (a) on Apple; A7 (b), User ID. The
+resulting label: **Data Linked to You**: Identifiers, Purchases, Diagnostics. A6 and the Google
+Play answers of A3 and A5 are still open.
 
 **A1. End-to-end encrypted content on Apple.** Google exempts end-to-end encrypted data
 explicitly ("Data collection"). Apple has no such sentence: its definition of collecting
