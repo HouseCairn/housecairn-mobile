@@ -17,7 +17,16 @@
          declares the microphone and the old storage permission, for videos
          the app never records: both are removed from the merged manifest. -->
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+    <!-- The camera is optional: the scanner is one way in among others. The
+         `camera_android_camerax` plugin declares `android.hardware.camera.any`
+         without `required`, which means `true`, and the merge makes the
+         declaration "required" whenever one side says so: `tools:replace`
+         makes this one win. The CAMERA permission would also imply
+         `android.hardware.camera` (required), so it is declared optional too.
+         Google Play hides an app that requires a feature from the devices
+         that lack it. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
     <!-- Backups and transfers to a new phone carry the app's data but never

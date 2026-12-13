@@ -2287,5 +2287,17 @@
   "appLockNotTurnedOn": "The lock stays off: the phone did not confirm it is you.",
   "@appLockNotTurnedOn": {"description": "Message when turning the lock on failed the system check."},
   "appLockNotTurnedOff": "The lock stays on: the phone did not confirm it is you.",
-  "@appLockNotTurnedOff": {"description": "Message when turning the lock off failed the system check."}
+  "@appLockNotTurnedOff": {"description": "Message when turning the lock off failed the system check."},
+  "secretShow": "Show",
+  "@secretShow": {"description": "Button that shows the text typed in a secret field (a code or a passphrase)."},
+  "secretHide": "Hide",
+  "@secretHide": {"description": "Button that hides the text typed in a secret field again."},
+  "secretShowField": "Show {field}",
+  "@secretShowField": {"description": "Label for screen readers of the Show button of a secret field; {field} is the label of the field.", "placeholders": {"field": {"type": "String", "example": "Recovery code"}}},
+  "secretHideField": "Hide {field}",
+  "@secretHideField": {"description": "Label for screen readers of the Hide button of a secret field; {field} is the label of the field.", "placeholders": {"field": {"type": "String", "example": "Recovery code"}}},
+  "secretStateHidden": "Hidden",
+  "@secretStateHidden": {"description": "State read by screen readers with the Show button: the text of the field is hidden."},
+  "secretStateShown": "Shown",
+  "@secretStateShown": {"description": "State read by screen readers with the Hide button: the text of the field is shown."}
 }

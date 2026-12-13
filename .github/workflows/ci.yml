@@ -134,6 +134,8 @@ jobs:
         run: .github/scripts/test-app-changed.sh
       - name: Hosted relay address check tests (shell, no network)
         run: .github/scripts/test-check-hosted-relay.sh
+      - name: APK feature check tests (shell, no APK)
+        run: .github/scripts/test-check-apk-features.sh
       - name: iOS background tasks registered at launch (check and its tests)
         # A BGTaskScheduler identifier without its handler at launch ends the
         # app on iOS (docs/adr/0018-background-sync.md).
@@ -535,6 +537,12 @@ jobs:
             test "$package" = "app.housecairn.mobile"
             sha256sum "$apk"
           done
+      - name: The APKs require no feature of the device (merged manifest, from the APK)
+        # Google Play hides the app from a device that lacks a feature the
+        # APK requires. A plugin can require one that the main manifest
+        # declares optional (`camera_android_camerax` and the camera): the
+        # badging is the manifest after the merge, with the plugins in it.
+        run: .github/scripts/check-apk-features.sh "$RUNNER_TEMP/badging-foss.txt" "$RUNNER_TEMP/badging-play.txt"
       - name: The APKs carry the Housecairn icon (adaptive, from the APK)
         run: |
           aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)
