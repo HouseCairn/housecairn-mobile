@@ -2,8 +2,8 @@
  "$comment": "Measures of the web application at 390 x 844 CSS px, factor 3, in French, with its demonstration data, written by tool/web_parity.py; read by test/web_parity_test.dart. Regenerate when the web reference of tool/web_alignment.json changes.",
  "web": {
   "repository": "HouseCairn/housecairn",
-  "release": "v0.5.2",
-  "commit": "6fb51f0fdd9380d53f6074c3df30665ee9344156"
+  "release": "v0.7.0",
+  "commit": "7f88de1297144cc14307fb898eb6c7e1220f8332"
  },
  "viewport": {
   "width": 390,
@@ -11,7 +11,7 @@
   "device_scale_factor": 3,
   "locale": "fr-FR"
  },
- "today": "2026-11-28",
+ "today": "2026-12-13",
  "screens": {
   "today": {
    "h1_font": 24,
@@ -73,7 +73,7 @@
        "title": "Entretien annuel de la chaudière",
        "text": "Buanderie",
        "pills": [
-        "4 déc. 2026"
+        "19 déc. 2026"
        ],
        "height": 90.84375
       }
@@ -86,7 +86,7 @@
        "title": "Traiter la terrasse",
        "text": "Jardin",
        "pills": [
-        "18 déc. 2026"
+        "2 janv. 2027"
        ],
        "height": 90.84375
       }
@@ -155,7 +155,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1356,
+   "doc_height": 1337,
    "url": "/h/<id>/tasks/<id>/"
   },
   "task_form": {
@@ -303,7 +303,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 1071.65625,
+    "y": 1052.15625,
     "w": 358,
     "h": 45.1875
    },
@@ -318,7 +318,7 @@
    "content_left": 16,
    "field_height": null,
    "label_font": null,
-   "doc_height": 1493,
+   "doc_height": 1474,
    "url": "/h/<id>/rooms/<id>/"
   },
   "room_form": {
@@ -434,7 +434,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 2620,
+   "doc_height": 1407,
    "url": "/h/<id>/rooms/<id>/items/new/"
   },
   "contractors": {
@@ -513,7 +513,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 16,
-   "doc_height": 3010,
+   "doc_height": 2947,
    "url": "/h/<id>/tasks/templates/"
   },
   "more": {
@@ -550,7 +550,7 @@
    "content_left": 16,
    "field_height": null,
    "label_font": null,
-   "doc_height": 1664,
+   "doc_height": 1524,
    "url": "/more/"
   },
   "reminders": {
@@ -587,7 +587,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1256,
+   "doc_height": 1202,
    "url": "/me/notifications/"
   },
   "contractor": {
@@ -730,7 +730,7 @@
    "done_button": null,
    "add_button": {
     "x": 16,
-    "y": 1492.34375,
+    "y": 1472.84375,
     "w": 358,
     "h": 45.1875
    },
@@ -745,7 +745,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1826,
+   "doc_height": 1807,
    "url": "/h/<id>/stock/<id>/"
   },
   "article_form": {
@@ -782,7 +782,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1988,
+   "doc_height": 1690,
    "url": "/h/<id>/stock/new/"
   },
   "supplier_form": {
@@ -898,7 +898,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 2522,
+   "doc_height": 2423,
    "url": "/h/<id>/projects/<id>/"
   },
   "project_form": {
@@ -935,7 +935,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 1024,
+   "doc_height": 934,
    "url": "/h/<id>/projects/new/"
   },
   "budget": {
@@ -972,7 +972,7 @@
    "content_left": 16,
    "field_height": 50,
    "label_font": 14,
-   "doc_height": 2357,
+   "doc_height": 2554,
    "url": "/h/<id>/budget/"
   },
   "reports": {
@@ -1104,7 +1104,7 @@
        "title": "Entretien annuel de la chaudière",
        "text": "Buanderie",
        "pills": [
-        "4 déc. 2026"
+        "19 déc. 2026"
        ],
        "height": 91.84375
       },
@@ -1112,7 +1112,7 @@
        "title": "Choisir le carrelage",
        "text": "Salle de bain",
        "pills": [
-        "8 déc. 2026"
+        "23 déc. 2026"
        ],
        "height": 91.84375
       },
@@ -1120,7 +1120,7 @@
        "title": "Nettoyer les gouttières",
        "text": "Jardin",
        "pills": [
-        "10 déc. 2026"
+        "25 déc. 2026"
        ],
        "height": 91.84375
       },
@@ -1128,7 +1128,7 @@
        "title": "Purger les radiateurs",
        "text": "Salon",
        "pills": [
-        "18 déc. 2026"
+        "2 janv. 2027"
        ],
        "height": 91.84375
       },
@@ -1136,7 +1136,7 @@
        "title": "Traiter la terrasse",
        "text": "Jardin",
        "pills": [
-        "18 déc. 2026"
+        "2 janv. 2027"
        ],
        "height": 91.84375
       },
@@ -1144,7 +1144,7 @@
        "title": "Déposer l'ancienne baignoire",
        "text": "Salle de bain",
        "pills": [
-        "28 déc. 2026"
+        "12 janv. 2027"
        ],
        "height": 91.84375
       }
@@ -1205,7 +1205,7 @@
        "title": "Faire vérifier les extincteurs",
        "text": "Cuisine",
        "pills": [
-        "Ignorée · 28 nov. 2026"
+        "Ignorée · 13 déc. 2026"
        ],
        "height": 91.84375
       },
@@ -1213,7 +1213,7 @@
        "title": "Changer la pile du détecteur",
        "text": "Entrée",
        "pills": [
-        "Fait · 26 nov. 2026"
+        "Fait · 11 déc. 2026"
        ],
        "height": 111.390625
       }
@@ -1316,7 +1316,7 @@
    "label_font": 14,
    "doc_height": 844,
    "url": "/h/<id>/items/",
-   "day": "2026-11-28"
+   "day": "2026-12-13"
   }
  }
 }

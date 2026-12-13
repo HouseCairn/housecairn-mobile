@@ -1,5 +1,5 @@
 {
- "source": {"repository": "HouseCairn/housecairn", "commit": "6fb51f0fdd9380d53f6074c3df30665ee9344156", "housecairn": "0.5.2", "fixture": "test/fixtures/budget_fixture.json"},
+ "source": {"repository": "HouseCairn/housecairn", "commit": "7f88de1297144cc14307fb898eb6c7e1220f8332", "housecairn": "0.7.0", "fixture": "test/fixtures/budget_fixture.json"},
  "today": "2026-06-15",
  "homes": {
   "a": {
