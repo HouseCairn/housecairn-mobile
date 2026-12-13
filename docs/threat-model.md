@@ -182,6 +182,8 @@ reach the relay, the other ways, or another server.
 - The protocol is public; a self-hosted relay gives the same guarantees.
 - A security review of the crypto and sync code by someone outside the project before the
   public release (lot 9).
+- The OWASP MASVS checklist, profile MAS-L1, each requirement with its proof and the gaps
+  listed: [masvs.md](masvs.md) (lot 8).
 
 ## Out of scope
 

@@ -83,6 +83,7 @@ test: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [docs/adr/](docs/adr/) | Decisions: stack and packages, local storage, sync, encryption, relay, subscription, license, several homes in one family space |
 | [docs/protocol.md](docs/protocol.md) | Sync and relay protocol, precise enough for another server to implement |
 | [docs/threat-model.md](docs/threat-model.md) | What is protected, from whom, and what is not |
+| [docs/masvs.md](docs/masvs.md) | The OWASP MASVS checklist (profile MAS-L1, and MAS-P), each requirement with its proof, and the gaps |
 | [docs/plan.md](docs/plan.md) | Lots 1 to 9, with acceptance criteria, and the questions still open |
 
 ## Related
