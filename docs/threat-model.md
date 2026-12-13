@@ -13,7 +13,7 @@
 | Photos, including "behind the walls" (`rooms/models.py:193`, `:199-202`) | phone files; ciphertext on the relay | Shows the inside of a home and where its pipes and cables run. |
 | Device private keys, epoch keys | Keychain or Keystore | Read or forge everything of the space. |
 | Recovery code | paper, password manager; on the phone only until it is written down (the app then deletes it) | Same, without a phone. |
-| Export file and its passphrase | wherever the person put it | A full copy of every home of the phone. |
+| Export file and its passphrase | wherever the person put it (no screen reaches the export yet: [masvs.md](masvs.md), MASWE-0002) | A full copy of every home of the phone. |
 | Membership of the space (which phones, which members) | log on the relay (public keys only), names inside ciphertext | Who lives together. |
 | Subscription | relay (hash of transaction), store | Links a store account to a space, through the relay. |
 
@@ -68,12 +68,14 @@ relay that shows different logs to different phones (a fork) is not in v1.
   `backup_rules.xml` for Android 11 and earlier), where the access to a server and a copy of the
   device id are kept, wrapped by a Keystore key that never leaves the phone. Such a backup is a
   copy of the homes held by Google under the person's account, not encrypted end to end by the
-  app; the encrypted export stays the backup the app controls. A restored database finds no
-  copy of its device id in the secure store: the phone takes a new device id (one install, one
-  id; two phones never share one), forgets the push whose answer never came (its bytes name the
-  old id) and any access that came with it, and the waiting changes go under the new id. A home
-  of a server then asks for a new sign-in before anything is sent (`Repository.open`,
-  `test/server_restore_test.dart`). On iOS the Keychain items are of this device only.
+  app. The encrypted export is meant to be the backup the app controls, but no screen reaches
+  it yet ([masvs.md](masvs.md), MASWE-0002): today the OS backup is the only one. A restored
+  database finds no copy of its device id in the secure store: the phone takes a new device id
+  (one install, one id; two phones never share one), forgets the push whose answer never came
+  (its bytes name the old id) and any access that came with it, and the waiting changes go
+  under the new id. A home of a server then asks for a new sign-in before anything is sent
+  (`Repository.open`, `test/server_restore_test.dart`). On iOS the Keychain items are of this
+  device only.
 - **Unlocked, or its code known**: the thief reads the whole home, as the owner does. Remedy:
   another phone of the family removes it; the relay refuses it at once; the epoch rotates. What
   it already holds stays readable offline, forever. With no other phone, the recovery code on a
@@ -87,7 +89,8 @@ relay that shows different logs to different phones (a fork) is not in v1.
   ones are made. In memory, a key read for a format is a Dart list the app cannot wipe; the
   buffers given to libsodium are wiped after each call
   ([ADR 0016](adr/0016-libsodium-binding.md)).
-- Without sync, a lost phone is lost data unless an export exists.
+- Without sync, a lost phone is lost data unless an OS backup exists: the export, written and
+  tested, is reached from no screen yet ([masvs.md](masvs.md), MASWE-0002).
 
 ### Removed member
 
