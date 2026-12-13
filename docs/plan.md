@@ -372,6 +372,9 @@ tab in the 390 px parity check.
   class `gauge`, and the demonstration of the test has the espresso machine, its water filter
   and the two tasks of the bathroom project. The history of the web names who did a task: the
   measure is taken on a demonstration that names nobody, as the app has no members yet (lot 5).
+  The realignment on v0.7.0 measured every screen again on the same demonstration: the rows,
+  pills, figures and colours are those of v0.5.2; only the dates (relative to the day of the
+  measure) and the height of some pages, whose texts the web shortened, changed.
 - Goldens of the Cost card and of the form at 360 px, in English and French, at text scale 1
   and 2; no `double` on an amount; no network in `lib/` (but the two modules the test of the
   imports tolerates, lot 3g).
@@ -412,7 +415,7 @@ five were already in the app, and only the **comparison of projects** was missin
   EUR and CHF (`test/projects_compare_test.dart`).
 - Screens aligned with the web at 390 px: `test/web_parity_compare_test.dart` compares the list,
   its mode of comparison, the comparison and the comparison of one project with
-  `test/parity/web_compare_fr_390.json`, measured by `tool/web_parity_compare.py` at v0.5.2 (the
+  `test/parity/web_compare_fr_390.json`, measured by `tool/web_parity_compare.py` at v0.7.0 (the
   release that brought the mode of comparison is v0.5.1; the test fails when the latest release
   pinned in `tool/web_alignment.json` is not the one measured).
 - The accessibility guidelines on both platforms, the goldens of the list in its mode and of the

@@ -98,8 +98,10 @@ jobs:
         run: |
           set -uo pipefail
           flutter pub get --enforce-lockfile
-          flutter test --reporter expanded >"$RUNNER_TEMP/test.log" 2>&1
-          status=$?
+          # The default shell of a step runs with -e: a failed run must not end the step
+          # here, it is what the pull request reports.
+          status=0
+          flutter test --reporter expanded >"$RUNNER_TEMP/test.log" 2>&1 || status=$?
           tail -n 60 "$RUNNER_TEMP/test.log"
           if [ "$status" -eq 0 ]; then echo passed; else echo failed; fi >"$RUNNER_TEMP/out/tests.txt"
           tail -n 40 "$RUNNER_TEMP/test.log" >"$RUNNER_TEMP/out/tests-tail.txt"
