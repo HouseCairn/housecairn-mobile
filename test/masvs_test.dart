@@ -218,5 +218,37 @@ void main() {
           if (!l.contains('LaunchMode.externalApplication')) l,
       ], isEmpty);
     });
+
+    test('the camera is optional: the main manifest declares both camera '
+        'features not required, and wins over the plugin that requires one', () {
+      final main = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      // `camera_android_camerax` declares camera.any without `required`
+      // (true); the merge keeps "required" when one side says so, unless
+      // the main manifest replaces the attribute.
+      expect(
+        main,
+        matches(
+          RegExp(
+            r'<uses-feature\s+android:name="android.hardware.camera.any"\s+'
+            r'android:required="false"\s+tools:replace="android:required"\s*/>',
+          ),
+        ),
+      );
+      expect(
+        main,
+        matches(
+          RegExp(
+            r'<uses-feature\s+android:name="android.hardware.camera"\s+'
+            r'android:required="false"\s*/>',
+          ),
+        ),
+      );
+      // The merged manifest of the APK is read by CI, on both flavors.
+      final ci = File('.github/workflows/ci.yml').readAsStringSync();
+      expect(ci, contains('check-apk-features.sh'));
+      expect(ci, contains('badging-foss.txt'));
+      expect(ci, contains('badging-play.txt'));
+    });
   });
 }
