@@ -6224,6 +6224,66 @@ abstract class AppLocalizations {
   /// **'The import did not work. Nothing was written.'**
   String get backupImportFailed;
 
+  /// Row of Settings (More, group Sync) that opens the export screen: one encrypted file of every home of the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Export an encrypted copy'**
+  String get backupExportRow;
+
+  /// Help sheet of the ⓘ beside Export an encrypted copy.
+  ///
+  /// In en, this message translates to:
+  /// **'One file with every home of this phone, its photos and files, locked by a passphrase you choose. Without the passphrase nobody can open it, not even you. Keep the file somewhere other than this phone.'**
+  String get backupExportInfo;
+
+  /// Row of Settings (More, group Sync) that opens the import screen of an export file.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a copy'**
+  String get backupImportRow;
+
+  /// Help sheet of the ⓘ beside Import a copy, alone on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore everything puts back the homes of a file on a phone that does not hold them. Add as a copy adds one home of the file next to yours. Nothing on this phone is replaced.'**
+  String get backupImportInfo;
+
+  /// Help sheet of the ⓘ beside Import a copy, in a family (no restore there).
+  ///
+  /// In en, this message translates to:
+  /// **'In a family, a home of the file is added as a copy, next to yours, and every phone of the family receives it. Nothing on this phone is replaced.'**
+  String get backupImportInfoFamily;
+
+  /// Line of the import once the file is open, in a family, where only a copy is offered.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one home of the file as a copy.'**
+  String get backupImportChooseCopy;
+
+  /// Title of the confirmation before Restore everything writes anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore every home of this file?'**
+  String get backupRestoreConfirmTitle;
+
+  /// Text of the confirmation before Restore everything.
+  ///
+  /// In en, this message translates to:
+  /// **'They are added to this phone. Nothing on it is replaced.'**
+  String get backupRestoreConfirmText;
+
+  /// Title of the confirmation before a home of the file is added as a copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} as a copy?'**
+  String backupCopyConfirmTitle(String name);
+
+  /// Text of the confirmation before Add as a copy.
+  ///
+  /// In en, this message translates to:
+  /// **'A new home is added next to yours. Nothing on this phone is replaced.'**
+  String get backupCopyConfirmText;
+
   /// Heading of the member a task is assigned to.
   ///
   /// In en, this message translates to:

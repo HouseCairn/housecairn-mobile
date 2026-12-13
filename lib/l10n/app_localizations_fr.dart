@@ -3795,6 +3795,45 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'import n\'a pas fonctionné. Rien n\'a été écrit.';
 
   @override
+  String get backupExportRow => 'Exporter une copie chiffrée';
+
+  @override
+  String get backupExportInfo =>
+      'Un fichier avec tous les logements du téléphone, leurs photos et fichiers, verrouillé par une phrase de passe que vous choisissez. Sans elle, personne ne peut l’ouvrir, pas même vous. Gardez le fichier ailleurs que sur ce téléphone.';
+
+  @override
+  String get backupImportRow => 'Importer une copie';
+
+  @override
+  String get backupImportInfo =>
+      'Tout restaurer remet les logements d’un fichier sur un téléphone qui ne les a pas. Ajouter comme copie ajoute un logement du fichier à côté des vôtres. Rien n’est remplacé sur ce téléphone.';
+
+  @override
+  String get backupImportInfoFamily =>
+      'Dans une famille, un logement du fichier s’ajoute comme copie, à côté des vôtres, et chaque téléphone de la famille le reçoit. Rien n’est remplacé sur ce téléphone.';
+
+  @override
+  String get backupImportChooseCopy =>
+      'Ajoutez un logement du fichier comme copie.';
+
+  @override
+  String get backupRestoreConfirmTitle =>
+      'Restaurer tous les logements de ce fichier ?';
+
+  @override
+  String get backupRestoreConfirmText =>
+      'Ils s’ajoutent sur ce téléphone. Rien n’y est remplacé.';
+
+  @override
+  String backupCopyConfirmTitle(String name) {
+    return 'Ajouter $name comme copie ?';
+  }
+
+  @override
+  String get backupCopyConfirmText =>
+      'Un nouveau logement s’ajoute à côté des vôtres. Rien n’est remplacé sur ce téléphone.';
+
+  @override
   String get taskAssignedTo => 'Assignée à';
 
   @override

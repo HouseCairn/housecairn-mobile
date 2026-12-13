@@ -48,6 +48,9 @@ const helpSheets = {
   'upkeepInfo',
   'costAYearInfo',
   'committedInfo',
+  'backupExportInfo',
+  'backupImportInfo',
+  'backupImportInfoFamily',
 };
 
 /// The texts [message] can show: one per form of each plural or select,

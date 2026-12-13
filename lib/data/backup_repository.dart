@@ -395,6 +395,23 @@ extension BackupRepository on Repository {
     if (contents.schema > schemaVersion) throw BackupTooNew(contents.schema);
   }
 
+  /// Writes the encrypted export [bytes] as [name] in the app's private
+  /// files, for the share sheet to take ([removeExportFile] after). Any
+  /// export left by an earlier run is removed first: one at most is there.
+  String writeExportFile(Uint8List bytes, String name) {
+    final directory = Directory('${files.path}/export');
+    if (directory.existsSync()) directory.deleteSync(recursive: true);
+    directory.createSync(recursive: true);
+    final file = File('${directory.path}/$name')
+      ..writeAsBytesSync(bytes, flush: true);
+    return file.path;
+  }
+
+  void removeExportFile(String path) {
+    final file = File(path);
+    if (file.existsSync()) file.deleteSync();
+  }
+
   /// Restores [contents] on this phone, as it was on the phone the export
   /// came from: every row with the clocks of the file, tombstones and
   /// `family.*` rows included, applied by the field rules of sync, and the

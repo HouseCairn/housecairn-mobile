@@ -31,6 +31,22 @@ String? documentType(String name) {
   return null;
 }
 
+/// The bytes of the export file the person picks for an import, from the
+/// Files app on iOS or the document picker of Android; `null` when they
+/// cancelled. Any type is offered: the systems know no type for
+/// `.hcbackup`, and the import refuses a file that is not one. No
+/// permission is asked, as for [FilePickerSource]; the copy the picker
+/// makes in the cache of the app is removed once read.
+Future<Uint8List?> pickBackupFile() async {
+  final picked = await FilePicker.pickFile();
+  if (picked == null) return null;
+  try {
+    return await picked.readAsBytes();
+  } finally {
+    await FilePicker.clearTemporaryFiles();
+  }
+}
+
 /// [DocumentSource] on `file_picker` (UIDocumentPickerViewController on iOS,
 /// the Storage Access Framework on Android). The copy the picker makes in the
 /// cache of the app is removed once read.

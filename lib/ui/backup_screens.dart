@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/crypto.dart';
 import '../data/repository.dart';
+import '../design/adaptive.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -17,7 +18,7 @@ import '../sync/crypto/wire.dart';
 // docs/plan.md lot 5; docs/protocol.md section 5). They work on
 // `lib/data/backup_repository.dart`; the file goes out and comes in through
 // [ExportScreen.share] and [ImportScreen.pick], the share sheet and the
-// picker of the system once the way in from the settings is made (lot 6).
+// picker of the system, from the rows of Settings (`backup_rows.dart`, lot 8).
 // The passphrase is never logged nor put in a message.
 
 /// The name of an export file made on [day].
@@ -178,7 +179,8 @@ class _ExportScreenState extends State<ExportScreen> {
 
 /// The import: a file picked, its passphrase, then either a restore of
 /// every home of the file (on a phone that holds none of them) or one home
-/// added as a copy, next to the homes of this phone.
+/// added as a copy, next to the homes of this phone. Each asks once before
+/// anything is written.
 class ImportScreen extends StatefulWidget {
   const ImportScreen({
     super.key,
@@ -187,6 +189,7 @@ class ImportScreen extends StatefulWidget {
     required this.maxLimits,
     required this.pick,
     required this.onImported,
+    this.restore = true,
   });
 
   final Repository repo;
@@ -200,6 +203,11 @@ class ImportScreen extends StatefulWidget {
 
   /// Called once rows were written, for the app to read its homes again.
   final VoidCallback onImported;
+
+  /// Whether "Restore everything" is offered: alone on the phone only. In a
+  /// family a restore would write its rows as if received from the family,
+  /// which the phone never sends: a home comes in as a copy only.
+  final bool restore;
 
   @override
   State<ImportScreen> createState() => _ImportScreenState();
@@ -270,15 +278,61 @@ class _ImportScreenState extends State<ImportScreen> {
     if (mounted) setState(() => _contents = contents);
   });
 
-  Future<void> _restore() => _run(() async {
-    await widget.repo.restoreBackup(_contents!);
-    _finish();
-  });
+  /// Asks before anything is written: [title], [text], Cancel and [action].
+  Future<bool> _confirm(String title, String text, String action) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showHcDialog<bool>(
+      context,
+      (context) => HcDialog(
+        key: const Key('import-confirm'),
+        scrollable: true,
+        title: title,
+        content: Text(text),
+        actions: [
+          HcDialogAction(
+            key: const Key('import-confirm-cancel'),
+            label: l10n.cancel,
+            kind: HcDialogKind.cancel,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          HcDialogAction(
+            key: const Key('import-confirm-go'),
+            label: action,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
 
-  Future<void> _copy(String homeId) => _run(() async {
-    await widget.repo.importHomeAsCopy(_contents!, homeId);
-    _finish();
-  });
+  Future<void> _restore() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await _confirm(
+      l10n.backupRestoreConfirmTitle,
+      l10n.backupRestoreConfirmText,
+      l10n.backupImportRestore,
+    );
+    if (!ok || !mounted) return;
+    await _run(() async {
+      await widget.repo.restoreBackup(_contents!);
+      _finish();
+    });
+  }
+
+  Future<void> _copy(String homeId, String name) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await _confirm(
+      l10n.backupCopyConfirmTitle(name),
+      l10n.backupCopyConfirmText,
+      l10n.backupImportCopy,
+    );
+    if (!ok || !mounted) return;
+    await _run(() async {
+      await widget.repo.importHomeAsCopy(_contents!, homeId);
+      _finish();
+    });
+  }
 
   void _finish() {
     _passphrase.clear();
@@ -334,9 +388,14 @@ class _ImportScreenState extends State<ImportScreen> {
                 ),
               ],
             ] else ...[
-              Text(l10n.backupImportChoose, style: HcText.body),
+              Text(
+                widget.restore
+                    ? l10n.backupImportChoose
+                    : l10n.backupImportChooseCopy,
+                style: HcText.body,
+              ),
               const SizedBox(height: HcSpace.s4),
-              if (!_homesHere) ...[
+              if (widget.restore && !_homesHere) ...[
                 FilledButton(
                   key: const Key('import-restore'),
                   onPressed: _busy ? null : _restore,
@@ -351,10 +410,22 @@ class _ImportScreenState extends State<ImportScreen> {
                       key: Key('import-home-$i'),
                       title: h.name,
                       pills: [if (h.archived) HcPill(l10n.backupArchived)],
-                      trailing: TextButton(
-                        key: Key('import-copy-$i'),
-                        onPressed: _busy ? null : () => _copy(h.id),
-                        child: Text(l10n.backupImportCopy),
+                      // Two thirds of the row at most: at twice the text
+                      // size the label wraps instead of running off the
+                      // screen.
+                      trailing: Flexible(
+                        flex: 2,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            key: Key('import-copy-$i'),
+                            onPressed: _busy ? null : () => _copy(h.id, h.name),
+                            child: Text(
+                              l10n.backupImportCopy,
+                              textAlign: TextAlign.end,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                 ],

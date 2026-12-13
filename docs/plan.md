@@ -842,7 +842,9 @@ phones of the family, the recovery code shown and typed, "Who are you?", the exp
 import, in English and French. Left out: the golden file of the invitation (its QR code holds
 fresh random keys, so it differs at every run), the share sheet and the file picker of the
 system behind the share and pick functions of the screens, the Argon2id work off the main
-isolate, and the way into the screens from the settings: all with the relay client of lot 6.
+isolate, and the way into the screens from the settings: all with the relay client of lot 6,
+which did not bring them; the way in from Settings, the share sheet and the picker came with
+lot 8 (see [lot 8](#lot-8-beta)).
 
 **Depends on**: lot 4. Before it starts: a review of the protocol by someone with cryptography
 experience is requested (it may run in parallel with lot 5, it must end before lot 8).
@@ -952,9 +954,23 @@ lock (biometrics or the phone's code); the findings of the external review fixed
 - The hosted relay passes the conformance suite and has a tested backup and restore.
 - A checklist of OWASP MASVS level 1 is filled, each item with its proof. **Filled**:
   [masvs.md](masvs.md), MASVS v2.1.0, whose level 1 is now the profile MAS-L1 (29
-  requirements: 18 met, 5 not applicable, 6 gaps), with MAS-P for privacy (13: 10 met,
-  3 gaps); the checks that read the sources are in `test/masvs_test.dart`. Two gaps come
-  from the export and the import of lot 5b2e, which no screen reaches yet.
+  requirements: 19 met, 5 not applicable, 5 gaps), with MAS-P for privacy (13: 11 met,
+  2 gaps); the checks that read the sources are in `test/masvs_test.dart`. The two gaps of
+  the export (MASWE-0014, 0076) closed when it was reached from Settings, below.
+- The encrypted export and its import are reached from Settings (decision of the maintainer,
+  2026-12-13, before the beta). **Done**: two rows after the ways in More, "Export an encrypted
+  copy" and "Import a copy", each with its ⓘ (`lib/ui/backup_rows.dart`); the screens of lot
+  5b2e, unchanged but for a confirmation before a restore or a copy and a copy button that wraps
+  at twice the text size; the export with libsodium's `MODERATE` limits fixed in the code
+  (`Backup.exportLimits`), the import reading at most `SENSITIVE` (`Backup.importMaxLimits`);
+  the file through the share sheet and the picker of the system, no new permission. Alone:
+  export, restore or copy. In a family: export, and a copy only ([ADR
+  0008](adr/0008-several-homes-one-family-space.md), "Consequences"), since a
+  restore writes rows as received and the family would never get them. With a server: neither,
+  as every home is on the server ([ADR 0010](adr/0010-three-ways-to-use-the-app.md)). Left out:
+  the passphrase of six words the app would propose ([spec](spec.md#export-and-import)), and the
+  Argon2id work off the main isolate (the screen does not respond for the time of the
+  derivation, to be measured on the phones).
 
 **Device**: the beta used by at least two households for a month, with a written report of
 conflicts, lost reminders and sync delays.

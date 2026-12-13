@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/app.dart';
 import 'package:housecairn_mobile/core/app_lock.dart';
+import 'package:housecairn_mobile/core/crypto.dart';
 import 'package:housecairn_mobile/core/document_source.dart';
 import 'package:housecairn_mobile/core/notifier.dart';
 import 'package:housecairn_mobile/core/open_facts.dart';
@@ -65,6 +66,8 @@ Future<AppState> pumpApp(
   InstallMark? installMark,
   AppLock? appLock,
   Repository? again,
+  Crypto Function()? crypto,
+  Future<Uint8List?> Function()? pickBackup,
 }) async {
   // [again]: the app opened a second time over the same phone (its
   // database), as after the app was closed; the way stays as it was.
@@ -96,6 +99,10 @@ Future<AppState> pumpApp(
     relayClients: relayClients,
     installMark: installMark,
     appLock: appLock,
+    crypto: crypto,
+    // Never the picker of the system: a test gives the file, or none.
+    pickBackup: pickBackup ?? () async => null,
+    appVersion: () async => '0.7.0',
   );
   // The app closed and opened again is a new tree: nothing of the first
   // run (its opening, its screens) is kept.

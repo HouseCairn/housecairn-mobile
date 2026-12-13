@@ -7,7 +7,6 @@
 // browser of the system.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:housecairn_mobile/design/icons.dart';
 import 'package:housecairn_mobile/subscription/billing.dart';
 import 'package:housecairn_mobile/sync/family/entitlement.dart';
 import 'package:housecairn_mobile/ui/subscription_screen.dart';
@@ -188,8 +187,9 @@ void main() {
         );
         await tester.tap(destination(w.more));
         await tester.pumpAndSettle();
-        await scrollMoreTo(tester, hcIcon(HcIcons.info));
-        await tester.tap(hcIcon(HcIcons.info));
+        // By its row: the ⓘ of Settings draw the same icon.
+        await scrollMoreTo(tester, find.byKey(const Key('more-about')));
+        await tester.tap(find.byKey(const Key('more-about')));
         await tester.pumpAndSettle();
         final card = find.byKey(const Key('about-card'));
         for (final (key, address) in [

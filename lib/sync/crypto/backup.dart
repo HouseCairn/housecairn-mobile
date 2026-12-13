@@ -33,6 +33,18 @@ class Backup {
   /// Bytes before the first chunk.
   static const headerBytes = 4 + 1 + 16 + 8 + 8 + streamHeaderBytes;
 
+  /// The Argon2id limits of every export the app writes: libsodium's
+  /// `MODERATE` (3 passes, 256 MiB), the default of section 5. Fixed here
+  /// rather than read from libsodium at run time, so that the work a file
+  /// asks does not move with the library; `test/backup_settings_test.dart`
+  /// checks that they are still libsodium's, and that the export of the
+  /// settings writes them.
+  static const exportLimits = (ops: 3, mem: 256 * 1024 * 1024);
+
+  /// The most an imported file may ask: libsodium's `SENSITIVE` (4 passes,
+  /// 1 GiB). A file above is refused before any work ([open]).
+  static const importMaxLimits = (ops: 4, mem: 1024 * 1024 * 1024);
+
   /// The bytes of [text] given to `pwhash`, as section 5 prepares them after
   /// the `OpaqueString` profile of RFC 8265: every non-ASCII space (Unicode
   /// category `Zs`) becomes U+0020, then the text is normalized to NFC, then
