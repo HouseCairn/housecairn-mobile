@@ -50,8 +50,8 @@ class RelaySeesScreen extends StatelessWidget {
           _Points(keyPrefix: 'relay-can', points: [l10n.relaySeesCanHarm]),
           const SizedBox(height: HcSpace.s4),
           Text(
-            l10n.relaySeesSelfHosted,
-            key: const Key('relay-sees-self'),
+            l10n.relaySeesOwnServer,
+            key: const Key('relay-sees-own-server'),
             style: HcText.body,
           ),
         ],

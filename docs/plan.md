@@ -873,8 +873,8 @@ background sync.
   emulator).
 - Logs contain no token, no body, no push token; a test checks it.
 
-**Device**: two phones on different networks sync through a self-hosted relay on a home
-server; a wake-up push arrives on iOS (background) and Android; sync resumes after a day
+**Device**: two phones on different networks sync through a relay on a home server (a
+development build that names it); a wake-up push arrives on iOS (background) and Android; sync resumes after a day
 offline.
 
 **Depends on**: lot 5.
@@ -884,8 +884,8 @@ offline.
 **Scope**: products in App Store Connect and Google Play Console (by the maintainer); purchase
 and restore in the app; `entitlement` route, Apple JWS verification, Google
 `subscriptionsv2`, App Store Server Notifications V2 and Real-time developer notifications;
-states active, grace, expired, refunded; read-only period and deletion; relay address field for
-self-hosting; the choice **Family sync** of the first-start screen (lot 2c) turned on.
+states active, grace, expired, refunded; read-only period and deletion; the choice **Family
+sync** of the first-start screen (lot 2c) turned on, with the plans first.
 
 **Split**: the relay (the route, the stores' notifications, the states, the deletion) is lot 7a,
 in the relay repository; the app is lot 7b, below. The two share one contract, written in
@@ -912,10 +912,18 @@ phones is never deleted.
 - The screen of the subscription: price, period and trial as the store returns them, restore,
   the page of the store where it is managed; English and French, goldens at 360 px and text size
   1 and 2.
-- The relay address field of Settings (lot 6e3) is the way to self-host, at no cost; the hosted
-  relay is the default when the build names one (`--dart-define=HC_HOSTED_RELAY=<https address>`);
-  the TestFlight upload names it from the repository variable `HC_HOSTED_RELAY`
-  ([ADR 0009](adr/0009-early-testflight-builds.md)).
+- The relay is the hosted one, named by the build (`--dart-define=HC_HOSTED_RELAY=<https
+  address>`); the TestFlight upload names it from the repository variable `HC_HOSTED_RELAY`
+  ([ADR 0009](adr/0009-early-testflight-builds.md)). No screen shows its address or lets the
+  person change it (maintainer's decision of 2026-12-13, [ADR 0006](adr/0006-subscription.md)):
+  the address field of lot 6e3 is gone, and so is the line of Settings that showed it. To host
+  everything themselves, people use a Housecairn server. A build that names no relay says that
+  Family sync is not available in it.
+- Choosing **Family sync** opens the plans directly when the relay asks for a subscription
+  (`entitlement_required` of `GET /v1/info`), then the start, the join or the recovery of the
+  space; a purchase made before the space goes to it once it exists. Every state of the screen of
+  the subscription shows the plans or what stops them with an action (*Try again*, *Restore*,
+  *Continue*); `test/subscription_path_test.dart`.
 - The choice **Family sync** of the first-start screen is turned on.
 
 **Acceptance**:

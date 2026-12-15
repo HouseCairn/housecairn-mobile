@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import 'dart:async';
+import 'dart:convert' show jsonEncode;
 
 import 'package:flutter/foundation.dart';
 
@@ -100,8 +101,8 @@ class SubscriptionController extends ChangeNotifier {
   Entitlement? entitlement;
 
   /// Whether the person is shown the way to pay: the relay asks for payment.
-  /// On a relay that asks for none (a family that hosts its own), nothing of
-  /// the subscription is shown.
+  /// On a relay that asks for none (a relay of development), nothing of the
+  /// subscription is shown.
   bool get asked => entitlement?.required ?? false;
 
   /// Whether this build can buy: a store is there. The `foss` build has none.
@@ -111,12 +112,17 @@ class SubscriptionController extends ChangeNotifier {
   bool storeAvailable = false;
   bool loadingOffers = false;
 
+  /// Whether the store answered once (with offers or not): until then the
+  /// screen says it reads the offers.
+  bool offersRead = false;
+
   /// A purchase or a restoring is under way.
   bool busy = false;
 
   SubscriptionMessage? message;
 
   StreamSubscription<List<StorePurchase>>? _listening;
+  bool _resumed = false;
   bool _asked = false;
   bool _handled = false;
 
@@ -133,22 +139,13 @@ class SubscriptionController extends ChangeNotifier {
     entitlement = await repository.entitlementSeen();
     notifyListeners();
     final store = billing;
-    if (store != null && _listening == null) {
-      _listening = store.purchases.listen(
-        // One batch of purchases after the other, so that a restoring can
-        // wait for what the relay answers to them.
-        (purchases) => _handling = (_handling ?? Future<void>.value()).then(
-          (_) => _receive(purchases),
-        ),
-        onError: (Object _) {
-          message = SubscriptionMessage.failed;
-          busy = false;
-          notifyListeners();
-        },
-      );
+    if (store != null) {
+      _listen();
       // What the store left unfinished (a purchase the relay did not confirm
-      // before the app closed) is taken up again, while the space needs it.
-      if (entitlement == null || !(entitlement!.paid)) {
+      // before the app closed) is taken up again, while the space needs it:
+      // once a run of the app.
+      if (!_resumed && (entitlement == null || !(entitlement!.paid))) {
+        _resumed = true;
         try {
           await store.resume();
         } on Object {
@@ -157,6 +154,28 @@ class SubscriptionController extends ChangeNotifier {
       }
     }
     await rescheduleNotices();
+    // A purchase made before the space existed goes to it now.
+    await attachHeld();
+  }
+
+  /// Listens to the purchases of the store, once. At the opening in a family ([load]), and before the plans are
+  /// shown outside one: a purchase made before the family space must be
+  /// heard, or the screen would wait for it forever.
+  void _listen() {
+    final store = billing;
+    if (store == null || _listening != null) return;
+    _listening = store.purchases.listen(
+      // One batch of purchases after the other, so that a restoring can
+      // wait for what the relay answers to them.
+      (purchases) => _handling = (_handling ?? Future<void>.value()).then(
+        (_) => _receive(purchases),
+      ),
+      onError: (Object _) {
+        message = SubscriptionMessage.failed;
+        busy = false;
+        notifyListeners();
+      },
+    );
   }
 
   @override
@@ -197,6 +216,7 @@ class SubscriptionController extends ChangeNotifier {
   Future<void> loadOffers() async {
     final store = billing;
     if (store == null || loadingOffers) return;
+    _listen();
     loadingOffers = true;
     notifyListeners();
     try {
@@ -207,6 +227,7 @@ class SubscriptionController extends ChangeNotifier {
       offers = const [];
     } finally {
       loadingOffers = false;
+      offersRead = true;
       notifyListeners();
     }
   }
@@ -216,6 +237,7 @@ class SubscriptionController extends ChangeNotifier {
   Future<void> buy(SubscriptionOffer offer) async {
     final store = billing;
     if (store == null || busy) return;
+    _listen();
     busy = true;
     _asked = true;
     message = null;
@@ -234,6 +256,7 @@ class SubscriptionController extends ChangeNotifier {
   Future<void> restore() async {
     final store = billing;
     if (store == null || busy) return;
+    _listen();
     busy = true;
     _asked = true;
     _handled = false;
@@ -283,14 +306,36 @@ class SubscriptionController extends ChangeNotifier {
     }
   }
 
+  /// The purchases made before this phone had a family space (the plans are
+  /// shown before the space is started or joined): unfinished at the store,
+  /// kept in memory, and sent to the relay once the space exists
+  /// ([attachHeld]). An app closed before gets them again from the store at
+  /// its next opening.
+  final _held = <StorePurchase>[];
+
+  /// Whether a purchase waits for the family space.
+  bool get holding => _held.isNotEmpty;
+
+  /// Sends the purchases [holding] to the relay of the space this phone is
+  /// now in. Called once the phone enters a family ([load]).
+  Future<void> attachHeld() async {
+    if (_held.isEmpty || await target() == null) return;
+    final held = [..._held];
+    _held.clear();
+    for (final purchase in held) {
+      await _attach(purchase, asked: true);
+    }
+    notifyListeners();
+  }
+
   /// Sends the proof of [purchase] to the relay and finishes the transaction
   /// at the store once the relay said `200`.
-  Future<void> _attach(StorePurchase purchase) async {
-    final asked = _asked;
+  Future<void> _attach(StorePurchase purchase, {bool? asked}) async {
+    final told = asked ?? _asked;
     void say(SubscriptionMessage m) {
       // A purchase taken up silently at the opening says nothing when it
       // fails again: the person did not ask.
-      if (asked || m == SubscriptionMessage.subscribed) message = m;
+      if (told || m == SubscriptionMessage.subscribed) message = m;
     }
 
     try {
@@ -301,7 +346,12 @@ class SubscriptionController extends ChangeNotifier {
       }
       final to = await target();
       if (to == null) {
-        // The purchase waits at the store until this phone is in a family.
+        // The purchase waits, unfinished at the store, until this phone is
+        // in a family; then it is sent ([attachHeld]).
+        final key = jsonEncode(proof.toJson());
+        if (!_held.any((p) => jsonEncode(p.proof?.toJson()) == key)) {
+          _held.add(purchase);
+        }
         say(SubscriptionMessage.needsFamily);
         return;
       }

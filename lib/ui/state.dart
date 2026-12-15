@@ -41,7 +41,7 @@ import '../subscription/subscription.dart';
 import '../sync/family/entitlement.dart';
 import '../sync/family/family_sync.dart';
 import '../sync/family/relay_transport.dart'
-    show RelayPaymentRequired, RelayQuotaExceeded;
+    show RelayInfo, RelayPaymentRequired, RelayQuotaExceeded;
 import '../sync/family/space_relay.dart' show RelayRefused;
 import '../sync/files.dart';
 import '../sync/push/push_store.dart';
@@ -55,6 +55,7 @@ import '../sync/server_http_io.dart';
 import '../sync/server_sign_in.dart';
 import '../sync/server_transport.dart';
 import '../sync/transport.dart';
+import '../version.dart' show hostedRelayAddress;
 
 /// Re-encodes a photo off the main isolate (a photo of 12 megapixels takes a
 /// second or two); tests give [processPhoto] itself.
@@ -171,6 +172,7 @@ class AppState extends ChangeNotifier {
     this.billing,
     this.subscriptionSettle = const Duration(seconds: 3),
     this.appLock,
+    this.familyRelay = hostedRelayAddress,
   }) : _cryptoOf = crypto ?? SodiumCrypto.new,
        installMark = installMark ?? MemoryInstallMark();
 
@@ -414,11 +416,28 @@ class AppState extends ChangeNotifier {
 
   FamilyLink? _family;
 
-  /// Checks that [address] answers as a relay this app speaks to
-  /// (`GET /v1/info`); throws otherwise.
-  Future<void> checkRelay(ServerAddress address) async {
+  /// The address of the relay of Family sync: the hosted relay the build
+  /// names ([hostedRelayAddress]), fixed in the build and never shown nor
+  /// changed on a screen (docs/adr/0006-subscription.md). Tests and
+  /// development builds give another one here or through the build setting;
+  /// empty in a build that names none, where Family sync says it is not
+  /// available.
+  final String familyRelay;
+
+  /// [familyRelay] as an address; `null` when the build names none.
+  ServerAddress? get familyRelayAddress =>
+      familyRelay.isEmpty ? null : ServerAddress.parse(familyRelay).$1;
+
+  /// Checks that the relay of Family sync answers as a relay this app
+  /// speaks to (`GET /v1/info`), and gives what it says of itself (whether
+  /// it asks for a subscription); throws otherwise, [NoFamilyRelay] in a
+  /// build that names no relay.
+  Future<RelayInfo> checkFamilyRelay() async {
+    final address = familyRelayAddress;
+    if (address == null) throw const NoFamilyRelay();
     final info = await relayClients.info(address);
     if (!info.speaksV1) throw const RelayNotSpoken();
+    return info;
   }
 
   /// What the screens of the family need for the relay at [address]: this

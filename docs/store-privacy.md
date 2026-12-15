@@ -139,7 +139,7 @@ every build Google Play distributes (the `play` Android build; `foss` is not on 
 
 Everything below is collected only when the person turns on Family sync on the hosted relay
 (or, for the FID, when the `play` build falls back to FCM): **optional** for every type, since
-the app works alone and with a self-hosted relay ([ADR 0010](adr/0010-three-ways-to-use-the-app.md)).
+the app works alone and with a Housecairn server ([ADR 0010](adr/0010-three-ways-to-use-the-app.md)).
 Google ("Data handling"): "You can declare that your app collects certain data optionally only
 if all users ... can either optionally provide information, opt-out, or opt-in".
 
@@ -273,4 +273,3 @@ travels with, under Device or other IDs.
 
 - The privacy manifest of the iOS app (`PrivacyInfo.xcprivacy`, required-reason APIs): a
   separate file, checked by Xcode at upload, not part of these answers.
-- The App Review notes on the self-hosted relay ([ADR 0006](adr/0006-subscription.md)).

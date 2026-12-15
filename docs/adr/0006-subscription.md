@@ -1,14 +1,17 @@
 # 0006. Subscription: purchases checked by the relay, minimal data, no link to content
 
 - Status: accepted. The price, the free trial and the end of a subscription are the maintainer's
-  decisions of 2026-12-07 and 2026-12-09; amended by 0008
+  decisions of 2026-12-07 and 2026-12-09; amended by 0008; the one relay of the app and the
+  plans before the family space are the maintainer's decision of 2026-12-13
 - Date: 2026-11-14, accepted with lot 7
 
 ## Context
 
 The app is free; family sync on the hosted relay is paid by an auto-renewable subscription
 bought in the App Store or Google Play. The relay must know that a space is paid, and nothing
-more: not who paid, not what the family stores. A family on a self-hosted relay pays nothing.
+more: not who paid, not what the family stores. A family that wants to host everything itself
+uses its own Housecairn server, the third way ([ADR 0010](0010-three-ways-to-use-the-app.md)),
+not a relay.
 
 ## Decision
 
@@ -79,17 +82,30 @@ space is paid again.
   `required` false: no screen of purchase and no banner. `active` and `grace`: nothing to tell.
   `expired`, `refunded` or `none`: the banner "read only". A `402` on what the phone sends is not
   an error of the sync: the queue is kept as it is (batches, photos), reading goes on.
+- **The plans come first.** When the relay asks for a subscription (`entitlement_required` of
+  `GET /v1/info`), choosing Family sync, in Settings or at the first start, opens the plans
+  directly, then the start, the join or the recovery of the family space; a relay that asks for
+  none goes straight to them. A purchase made before the space exists stays unfinished at the
+  store, is kept in memory, and goes to the relay once the phone is in its space; an app closed
+  before gets it again from the store at its next opening. Whoever joins a family that already
+  pays goes on without buying. Every state of the screen shows the plans or what stops them with
+  an action: the store out of reach or listing no plan has *Try again*.
 - The `foss` Android build has **no store**: no Play Billing is in it (the CI proves it from the
-  APK), and a family there uses a relay it hosts itself, or a Housecairn server. The `play`
-  build and iOS buy through `in_app_purchase`.
+  APK); a family there syncs through a Housecairn server, or joins on the relay a space paid from
+  another phone. The `play` build and iOS buy through `in_app_purchase`.
 
-**Self-hosted relay**: no entitlement check (`RELAY_REQUIRE_ENTITLEMENT=false`, the relay's
-default); the app lets the person type a relay address in Settings at no cost. The hosted
-relay is the default: its address is a build setting of the maintainer (`HC_HOSTED_RELAY`), not
-written in the code. It comes from the repository variable `HC_HOSTED_RELAY` of GitHub Actions,
-given to the distributed builds only (the TestFlight upload,
-[ADR 0009](0009-early-testflight-builds.md)), which fail when it is empty or not a plain
-`https://` address; pull request builds and tests carry none.
+**One relay, the hosted one** (maintainer's decision, 2026-12-13). The relay is the paid service
+of Family sync; the app speaks to no other. Its address is a build setting of the maintainer
+(`HC_HOSTED_RELAY`, `lib/version.dart`), not written in the code, and **no screen shows it or
+lets the person change it**: no address field, no line of Settings, no error message names it. It
+comes from the repository variable `HC_HOSTED_RELAY` of GitHub Actions, given to the distributed
+builds only (the TestFlight upload, [ADR 0009](0009-early-testflight-builds.md)), which fail when
+it is empty or not a plain `https://` address; pull request builds and tests carry none, and
+there Family sync says it is not available in this build. The relay stays open source and runs
+without an entitlement check (`RELAY_REQUIRE_ENTITLEMENT=false`, its default) for development
+and tests: a development build names such a relay through the same build setting, and the tests
+give their own to `AppState`. This is not an option offered to the person: to host everything
+themselves, people use a Housecairn server.
 
 ## Consequences
 
@@ -99,23 +115,17 @@ given to the distributed builds only (the TestFlight upload,
   and attaches the same space.
 - The products are created by the maintainer in App Store Connect and Google Play Console
   ([plan](../plan.md#lot-7-subscription)); the app buys nothing until they exist.
-- **Pointing a free app at a self-hosted relay and the App Store rules** (checked on 2026-12-10
-  against the App Review Guidelines, last updated 2026-10-16). Rule 3.1.1: "If you want to unlock
-  features or functionality within your app, (by way of example: subscriptions, in-game
-  currencies, game levels, access to premium content, or unlocking a full version), you must use
-  in-app purchase. Apps may not use their own mechanisms to unlock content or functionality, such
-  as license keys, augmented reality markers, QR codes, cryptocurrencies and cryptocurrency
-  wallets, etc." What the app sells on the hosted relay is sold by in-app purchase, as the rule
-  asks, with a restore (3.1.1) and the subscription conditions of 3.1.2 (ongoing value, at least
-  seven days, every device of the person). The self-hosted relay unlocks nothing: the app holds no
-  licence key, no code and no switch that a payment turns on, and the person pays nobody
-  through the app; the address field is a setting of a client, as for any app that talks to a
-  server its owner runs. The text of 3.1.1 therefore does not forbid it, and the app has no
-  purchase outside the in-app purchase and no call to action for one (3.1.3 and 3.1.1(a): the
-  "manage the subscription" link goes to the page of the store itself). **Not settled by the
-  text alone**: a reviewer may still read the address field as a way around the in-app purchase.
-  The App Review notes say it plainly, with a relay to test; it is confirmed by the first review
-  (TestFlight external beta, lot 8). Rule 3.1.2(c) also asks the subscription screen to describe
+- **The App Store rules** (checked on 2026-12-10 against the App Review Guidelines, last updated
+  2026-10-16). Rule 3.1.1: "If you want to unlock features or functionality within your app, (by
+  way of example: subscriptions, in-game currencies, game levels, access to premium content, or
+  unlocking a full version), you must use in-app purchase." What the app sells on the hosted
+  relay is sold by in-app purchase, as the rule asks, with a restore (3.1.1) and the subscription
+  conditions of 3.1.2 (ongoing value, at least seven days, every device of the person); the app
+  has no purchase outside the in-app purchase and no call to action for one (3.1.3 and 3.1.1(a):
+  the "manage the subscription" link goes to the page of the store itself). Until 2026-12-13 the
+  app also had a field for the address of a self-hosted relay, which a reviewer might have read
+  as a way around the in-app purchase; the field is gone, so that question no longer arises.
+  Rule 3.1.2(c) also asks the subscription screen to describe
   what the person gets for the price, and the Apple developer licence asks for links to the
   terms of use and the privacy policy on that screen: the links come with the policy of lot 8.
   They are there since lot 8, under the offers with the sentence on the automatic renewal

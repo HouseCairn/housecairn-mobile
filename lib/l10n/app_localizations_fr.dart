@@ -3840,22 +3840,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskAssignedNobody => 'Personne';
 
   @override
-  String get relayAddressLabel => 'Adresse du relais';
-
-  @override
-  String get relayContinue => 'Continuer';
-
-  @override
-  String get relayChecking => 'Vérification de l’adresse…';
-
-  @override
-  String get relayNotARelay =>
-      'Cette adresse ne répond pas comme un relais HouseCairn. Vérifiez-la et réessayez.';
-
-  @override
-  String get relayNeedsHttps => 'L’adresse d’un relais commence par https://.';
-
-  @override
   String get familyStartTitle => 'Créer un espace familial';
 
   @override
@@ -3905,6 +3889,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get familyRelayUnreachable =>
       'Le relais est injoignable. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get familyRelayConnecting => 'Connexion au relais…';
+
+  @override
+  String get familyRelayNotAnswering =>
+      'Le relais ne répond pas comme prévu. Réessayez plus tard.';
+
+  @override
+  String get familyRelayNotInBuild =>
+      'Synchro en famille indisponible dans cette version.';
 
   @override
   String get familyLeaveTitle => 'Quitter la famille';
@@ -4015,7 +4010,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionNoStore =>
-      'Pas d’achat dans cette version. Utilisez votre relais ou un serveur HouseCairn.';
+      'Pas d’achat dans cette version. Pour synchroniser, utilisez un serveur HouseCairn.';
 
   @override
   String get subscriptionStoreUnavailable =>
@@ -4027,6 +4022,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionLoading => 'Lecture des offres du magasin…';
+
+  @override
+  String get subscriptionRetry => 'Réessayer';
+
+  @override
+  String get subscriptionContinue => 'Continuer';
+
+  @override
+  String get subscriptionContinueHelp =>
+      'Vous rejoignez une famille déjà abonnée ? Continuez.';
 
   @override
   String subscriptionPer(String price, String period) {
@@ -4179,7 +4184,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionMessageNeedsFamily =>
-      'Créez ou rejoignez d’abord une famille.';
+      'Achat reçu. Il paiera votre espace familial dès que vous l’aurez créé ou rejoint.';
 
   @override
   String get subscriptionNoticeTitle => 'Synchronisation en famille';
@@ -4288,8 +4293,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ne plus répondre, supprimer l’espace familial, ou retenir des modifications de sorte que deux téléphones diffèrent un temps.';
 
   @override
-  String get relaySeesSelfHosted =>
-      'Si vous hébergez le relais vous-même, tout cela est connu de celui qui l’exploite, et aucun abonnement n’est demandé.';
+  String get relaySeesOwnServer =>
+      'Pour garder tout cela chez vous, utilisez votre propre serveur HouseCairn au lieu du relais.';
 
   @override
   String get appLockTitle => 'Verrou de l’application';

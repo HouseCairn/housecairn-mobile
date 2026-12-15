@@ -63,7 +63,7 @@ class FamilyContext {
   /// recovery code to show once ([RecoveryCodeScreen]). The genesis names
   /// no member: a member this phone already chose is kept, and without one
   /// the person chooses it in [WhoAreYouScreen] ([needsOwnMember]), which
-  /// `RelayAddressScreen` shows after the recovery code (lot 6e3).
+  /// `FamilySyncScreen` shows after the recovery code (lot 6e3).
   Future<(FamilyDevice, RecoveryCode)> start() =>
       FamilyDevice.create(crypto, relay, id: deviceId, keys: keys, now: now);
 
@@ -80,7 +80,7 @@ class FamilyContext {
   }
 
   /// Whether this phone has no member yet, one of the family's: then
-  /// `RelayAddressScreen` shows [WhoAreYouScreen] at the end of a start, a
+  /// `FamilySyncScreen` shows [WhoAreYouScreen] at the end of a start, a
   /// join or a recovery (lot 6e3).
   Future<bool> needsOwnMember() async => await repo.ownMember() == null;
 }
@@ -89,7 +89,7 @@ class FamilyContext {
 /// family, or adds one by first name, and that member becomes the member
 /// of this phone ([Repository.setOwnMember]): what this phone marks done
 /// names it. For a phone that has none ([FamilyContext.needsOwnMember]),
-/// after a space is started, joined or recovered (`RelayAddressScreen`, lot
+/// after a space is started, joined or recovered (`FamilySyncScreen`, lot
 /// 6e3). [onChosen] gets its id.
 class WhoAreYouScreen extends StatefulWidget {
   const WhoAreYouScreen({

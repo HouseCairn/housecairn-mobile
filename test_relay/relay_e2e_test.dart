@@ -652,6 +652,7 @@ void main() {
             relayClients: HttpRelayClients(crypto, IoServerHttp.new),
             thumbnailer: thumbnailHere,
             syncDelay: const Duration(days: 1),
+            familyRelay: _url!,
           );
       Future<String> photoIn(Repository repo, String home, int width) async =>
           repo.addPhoto(
@@ -669,7 +670,7 @@ void main() {
       addTearDown(repoA.db.close);
       addTearDown(repoB.db.close);
       final a = appOf(repoA, MemoryStore(), MemoryInstallMark());
-      await a.checkRelay(_address);
+      await a.checkFamilyRelay();
       final ca = await a.familyContext(_address);
       final (deviceA, _) = await ca.start();
       await a.enterFamily(_address, deviceA);

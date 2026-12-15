@@ -19,6 +19,7 @@ import 'package:housecairn_mobile/domain/guide.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/domain/templates.dart';
 import 'package:housecairn_mobile/core/store.dart';
+import 'package:housecairn_mobile/subscription/billing.dart';
 import 'package:housecairn_mobile/sync/crypto/keys.dart';
 import 'package:housecairn_mobile/sync/family/family_link.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
@@ -68,6 +69,8 @@ Future<AppState> pumpApp(
   Repository? again,
   Crypto Function()? crypto,
   Future<Uint8List?> Function()? pickBackup,
+  StoreBilling? billing,
+  String familyRelay = 'https://relay.example.com',
 }) async {
   // [again]: the app opened a second time over the same phone (its
   // database), as after the app was closed; the way stays as it was.
@@ -103,6 +106,8 @@ Future<AppState> pumpApp(
     // Never the picker of the system: a test gives the file, or none.
     pickBackup: pickBackup ?? () async => null,
     appVersion: () async => '0.7.0',
+    billing: billing,
+    familyRelay: familyRelay,
   );
   // The app closed and opened again is a new tree: nothing of the first
   // run (its opening, its screens) is kept.

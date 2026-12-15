@@ -92,12 +92,6 @@ Future<void> openFamily(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> typeAddress(WidgetTester tester, String text) async {
-  await tester.enterText(find.byKey(const Key('relay-address')), text);
-  await tester.tap(find.byKey(const Key('relay-check')));
-  await tester.pumpAndSettle();
-}
-
 /// "Who are you?": a new member by first name.
 Future<void> iAm(WidgetTester tester, String name) async {
   expect(find.byType(WhoAreYouScreen), findsOneWidget);
@@ -115,30 +109,41 @@ Future<void> settle(WidgetTester tester) async {
 void main() {
   final l10n = AppLocalizationsEn();
 
-  testWidgets('an address that is not a relay, or not https, is refused '
-      'with a clear message, and nothing is stored', (tester) async {
+  testWidgets('a relay that does not answer as one: a clear message that '
+      'never shows its address, Try again, and nothing is stored', (
+    tester,
+  ) async {
     await onPhone(tester);
     final relay = MemoryRelay(crypto);
     final state = await pumpApp(
       tester,
       store: MemoryStore(),
       relayClients: MemoryRelayClients(relay),
+      familyRelay: 'https://www.example.com',
     );
     await openFamily(tester);
-    expect(find.byType(RelayAddressScreen), findsOneWidget);
-    await typeAddress(tester, 'https://www.example.com');
-    expect(find.text(l10n.relayNotARelay), findsOneWidget);
-    await typeAddress(tester, 'http://relay.example.com');
-    expect(
-      find.textContaining('https://'),
-      findsWidgets,
-      reason: 'the refusal of plain HTTP names https://',
-    );
-    await typeAddress(tester, 'not an address');
-    expect(find.text(l10n.serverAddressInvalid), findsOneWidget);
+    expect(find.byType(FamilySyncScreen), findsOneWidget);
+    expect(find.text(l10n.familyRelayNotAnswering), findsOneWidget);
+    expect(find.byKey(const Key('relay-retry')), findsOneWidget);
+    expect(find.textContaining('example.com'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
     expect(find.byKey(const Key('family-start')), findsNothing);
     expect(state.syncMode, SyncMode.alone);
     expect(await state.repository.relayAddress(), isNull);
+  });
+
+  testWidgets('a build that names no relay says Family sync is not '
+      'available in it', (tester) async {
+    await onPhone(tester);
+    await pumpApp(
+      tester,
+      store: MemoryStore(),
+      relayClients: MemoryRelayClients(MemoryRelay(crypto)),
+      familyRelay: '',
+    );
+    await openFamily(tester);
+    expect(find.text(l10n.familyRelayNotInBuild), findsOneWidget);
+    expect(find.byKey(const Key('family-start')), findsNothing);
   });
 
   testWidgets('start a space: the recovery code once, "Who are you?", then '
@@ -154,7 +159,6 @@ void main() {
       relayClients: clients,
     );
     await openFamily(tester);
-    await typeAddress(tester, address);
     await tester.tap(find.byKey(const Key('family-start')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('recovery-code')), findsOneWidget);
@@ -162,7 +166,7 @@ void main() {
     expect(state.syncMode, SyncMode.relay);
     await writeCodeDown(tester);
     await iAm(tester, 'Robin');
-    expect(find.byType(RelayAddressScreen), findsNothing);
+    expect(find.byType(FamilySyncScreen), findsNothing);
     expect(find.byType(WhoAreYouScreen), findsNothing);
     expect(await state.repository.ownMember(), isNotNull);
     expect(await state.repository.relayAddress(), address);
@@ -206,7 +210,6 @@ void main() {
       relayClients: MemoryRelayClients(relay),
     );
     await openFamily(tester);
-    await typeAddress(tester, address);
     await tester.tap(find.byKey(const Key('family-join')));
     await tester.pumpAndSettle();
     final invitation = await aDevice.invite(address);
@@ -253,7 +256,6 @@ void main() {
       relayClients: MemoryRelayClients(relay),
     );
     await openFamily(tester);
-    await typeAddress(tester, address);
     await tester.tap(find.byKey(const Key('family-recover')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -350,7 +352,6 @@ void main() {
       relayClients: MemoryRelayClients(relay),
     );
     await openFamily(tester);
-    await typeAddress(tester, address);
     await tester.tap(find.byKey(const Key('family-start')));
     await tester.pumpAndSettle();
     final code = shownCode(tester);
@@ -1530,7 +1531,6 @@ void main() {
       relayClients: MemoryRelayClients(relay),
     );
     await openFamily(tester);
-    await typeAddress(tester, address);
     expect(find.byKey(const Key('family-start')), findsOneWidget);
     relay.down = const ServerHttpException(ServerHttpFailure.unreachable);
     await tester.tap(find.byKey(const Key('family-start')));
@@ -1559,17 +1559,21 @@ void main() {
     expect(await state.repository.relayAddress(), isNull);
   });
 
-  testWidgets('an address that does not answer is said as such, not as '
-      '"not a relay"', (tester) async {
+  testWidgets('a relay that does not answer is said as such, and Try '
+      'again goes on once it answers', (tester) async {
     await onPhone(tester);
     final relay = MemoryRelay(crypto);
     final clients = MemoryRelayClients(relay)
-      ..unreachable.add('https://down.example.com');
+      ..unreachable.add('https://relay.example.com');
     await pumpApp(tester, store: MemoryStore(), relayClients: clients);
     await openFamily(tester);
-    await typeAddress(tester, 'https://down.example.com');
     expect(find.text(l10n.familyRelayUnreachable), findsOneWidget);
-    expect(find.text(l10n.relayNotARelay), findsNothing);
+    expect(find.text(l10n.familyRelayNotAnswering), findsNothing);
+    expect(find.textContaining('relay.example.com'), findsNothing);
+    clients.unreachable.clear();
+    await tester.tap(find.byKey(const Key('relay-retry')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('family-start')), findsOneWidget);
   });
 
   group('an invitation that cannot be used', () {
@@ -1578,7 +1582,6 @@ void main() {
       Invitation invitation,
     ) async {
       await openFamily(tester);
-      await typeAddress(tester, address);
       await tester.tap(find.byKey(const Key('family-join')));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -1733,7 +1736,6 @@ void main() {
         relayClients: MemoryRelayClients(relay),
       );
       await openFamily(tester);
-      await typeAddress(tester, address);
       await tester.tap(find.byKey(const Key('family-start')));
       await tester.pumpAndSettle();
       final screen = find.byType(RecoveryCodeScreen);
@@ -1823,7 +1825,6 @@ void main() {
         appLock: lock,
       );
       await openFamily(tester);
-      await typeAddress(tester, address);
       await tester.tap(find.byKey(const Key('family-start')));
       await tester.pumpAndSettle();
       final first = shownCode(tester);
@@ -1910,7 +1911,6 @@ void main() {
       expect(find.byType(RelaySeesScreen), findsOneWidget);
       expect(find.text(l10n.relaySeesCannotContent), findsOneWidget);
       await back(tester);
-      await typeAddress(tester, address);
       await tester.tap(find.byKey(const Key('family-start')));
       await tester.pumpAndSettle();
       await writeCodeDown(tester);

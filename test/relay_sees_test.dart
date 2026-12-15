@@ -81,13 +81,13 @@ void main() {
   });
 
   for (final locale in ['en', 'fr']) {
-    testWidgets('the screen has its three parts and the line for a relay '
-        'run by the person, $locale', (tester) async {
+    testWidgets('the screen has its three parts and the line for a HouseCairn '
+        'server, $locale', (tester) async {
       await onPhone(tester, height: 4500);
       await tester.pumpWidget(_screen(locale));
       await tester.pumpAndSettle();
       final l10n = await AppLocalizations.delegate.load(Locale(locale));
-      for (final text in [l10n.relaySeesIntro, l10n.relaySeesSelfHosted]) {
+      for (final text in [l10n.relaySeesIntro, l10n.relaySeesOwnServer]) {
         expect(
           find.text(text, skipOffstage: false),
           findsOneWidget,

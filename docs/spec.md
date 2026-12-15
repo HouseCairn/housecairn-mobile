@@ -368,7 +368,8 @@ contractor or a stock item with it, and an item that adds a contractor with it: 
     hemisphere, archive, unarchive, delete ([Homes](#homes)).
 12. **Settings**: language, reminders, export and import, the way the app is used and the move
     to another ([Ways to use the app](#ways-to-use-the-app)), family sync (subscribe, invite a
-    phone, phones, recovery code, relay address, space used against the quota), licences and
+    phone, phones, recovery code, space used against the quota; the address of the relay is
+    never shown), licences and
     the attribution of `NOTICE`. More counts the reports that wait, as the web ("Reports (1)"):
     the open reports of the home, none for a read-only member of a server home (the web's
     `waiting_for`; the server sends a reader their own reports only, web ADR 0086). About is
