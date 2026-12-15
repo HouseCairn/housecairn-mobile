@@ -6296,36 +6296,6 @@ abstract class AppLocalizations {
   /// **'Nobody'**
   String get taskAssignedNobody;
 
-  /// Label of the address of a relay.
-  ///
-  /// In en, this message translates to:
-  /// **'Address of the relay'**
-  String get relayAddressLabel;
-
-  /// Button that checks the address of a relay.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get relayContinue;
-
-  /// Button while the address of a relay is checked.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking the address…'**
-  String get relayChecking;
-
-  /// Error when the address typed is not a relay this app speaks to.
-  ///
-  /// In en, this message translates to:
-  /// **'This address does not answer as a HouseCairn relay. Check it and try again.'**
-  String get relayNotARelay;
-
-  /// Error when the address of a relay is not https.
-  ///
-  /// In en, this message translates to:
-  /// **'The address of a relay starts with https://.'**
-  String get relayNeedsHttps;
-
   /// Row that starts a family space with this phone as its first phone.
   ///
   /// In en, this message translates to:
@@ -6397,6 +6367,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The relay cannot be reached. Check the connection and try again.'**
   String get familyRelayUnreachable;
+
+  /// Family sync while the relay of the app is checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the relay…'**
+  String get familyRelayConnecting;
+
+  /// Family sync when the relay answers, but not as a relay this app speaks to.
+  ///
+  /// In en, this message translates to:
+  /// **'The relay is not answering as expected. Try again later.'**
+  String get familyRelayNotAnswering;
+
+  /// Family sync in a build that names no relay (a development build).
+  ///
+  /// In en, this message translates to:
+  /// **'Family sync is not available in this build.'**
+  String get familyRelayNotInBuild;
 
   /// Row and dialog title that takes this phone out of the family, back to Alone on this phone.
   ///
@@ -6563,7 +6551,7 @@ abstract class AppLocalizations {
   /// Screen of the subscription in the build without Google Play (F-Droid style).
   ///
   /// In en, this message translates to:
-  /// **'No in-app purchase in this build. Use your own relay or a HouseCairn server.'**
+  /// **'No in-app purchase in this build. To sync, use a HouseCairn server.'**
   String get subscriptionNoStore;
 
   /// Screen of the subscription when the store does not answer.
@@ -6583,6 +6571,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading the offers of the store…'**
   String get subscriptionLoading;
+
+  /// Button that reads the offers of the store, or checks the relay, again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get subscriptionRetry;
+
+  /// Button under the plans, before the family space: goes on to start or join it.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get subscriptionContinue;
+
+  /// Line above Continue under the plans, before the family space.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining a family that already subscribes? Continue.'**
+  String get subscriptionContinueHelp;
 
   /// One offer: the price the store gives and the length of a period.
   ///
@@ -6731,7 +6737,7 @@ abstract class AppLocalizations {
   /// Result when the phone is in no family space yet.
   ///
   /// In en, this message translates to:
-  /// **'Start or join a family first.'**
+  /// **'Purchase received. It will pay for your family space once you start or join it.'**
   String get subscriptionMessageNeedsFamily;
 
   /// Title of the notification of the end of a subscription.
@@ -6902,11 +6908,11 @@ abstract class AppLocalizations {
   /// **'Stop answering, delete the family space, or hold back changes so that two phones differ for a while.'**
   String get relaySeesCanHarm;
 
-  /// Closing line of the screen of what the relay sees: a relay run by the person.
+  /// Closing line of the screen of what the relay sees: the way to host everything at home.
   ///
   /// In en, this message translates to:
-  /// **'If you run the relay yourself, all of this is known to whoever runs it, and no subscription is asked.'**
-  String get relaySeesSelfHosted;
+  /// **'To keep all of this at home, use your own HouseCairn server instead of the relay.'**
+  String get relaySeesOwnServer;
 
   /// Title of the screen of the app lock, and of its row in More.
   ///

@@ -13,11 +13,10 @@ import '../design/widgets.dart';
 import '../domain/scanned_code.dart';
 import '../l10n/app_localizations.dart';
 import '../sync/family/family_space.dart';
-import '../sync/family/relay_transport.dart' show RelayAddressRefused;
+import '../sync/family/family_link.dart' show NoFamilyRelay;
 import '../sync/push/push_wake.dart';
 import '../sync/server_address.dart';
 import '../sync/server_http.dart';
-import '../version.dart' show hostedRelayAddress;
 import 'family_screens.dart';
 import 'relay_sees.dart';
 import 'scanner.dart';
@@ -25,66 +24,78 @@ import 'state.dart';
 import 'subscription_screen.dart';
 import 'ways.dart' show FilesRow, WaysRows;
 
-// The way into the family from Settings (lot 6e3): the address of a relay,
-// checked by `GET /v1/info`, then start a space, join one with an
-// invitation, or recover one with the recovery code; "Who are you?" ends
-// each of them when this phone has no member yet. In the second way,
-// Settings shows the sync with the family, "Sync now", the invitation of
-// a phone and the phones of the family.
+// The way into the family (lot 6e3): the relay of the build is checked by
+// `GET /v1/info`; when it asks for a subscription, the plans come first
+// (lot 7); then start a space, join one with an invitation, or recover one
+// with the recovery code; "Who are you?" ends each of them when this phone
+// has no member yet. The address of the relay is fixed in the build
+// (`hostedRelayAddress`): no screen shows it or lets the person change it.
+// In the second way, Settings shows the sync with the family, "Sync now",
+// the invitation of a phone and the phones of the family.
 
-/// The words of why an address is not taken as a relay.
+/// The words of why the relay of Family sync cannot be used now. None of
+/// them names its address.
 String relayProblem(AppLocalizations l10n, Object error) => switch (error) {
-  RelayAddressRefused() => l10n.relayNeedsHttps,
+  NoFamilyRelay() => l10n.familyRelayNotInBuild,
   ServerHttpException(failure: ServerHttpFailure.certificate) =>
-    l10n.serverCertificate,
+    l10n.familyRelayNotAnswering,
   ServerHttpException(failure: ServerHttpFailure.unreachable) =>
     l10n.familyRelayUnreachable,
-  _ => l10n.relayNotARelay,
+  _ => l10n.familyRelayNotAnswering,
 };
 
-/// The address of the relay, then the three ways into a family.
-class RelayAddressScreen extends StatefulWidget {
-  const RelayAddressScreen({super.key});
+/// Family sync: the relay of the build checked, the plans when it asks for
+/// a subscription, then the three ways into a family.
+class FamilySyncScreen extends StatefulWidget {
+  const FamilySyncScreen({super.key});
 
   @override
-  State<RelayAddressScreen> createState() => _RelayAddressScreenState();
+  State<FamilySyncScreen> createState() => _FamilySyncScreenState();
 }
 
-class _RelayAddressScreenState extends State<RelayAddressScreen> {
-  // The hosted relay when the build names one (lot 7); the person may
-  // replace it by the address of their own.
-  final _text = TextEditingController(text: hostedRelayAddress);
+class _FamilySyncScreenState extends State<FamilySyncScreen> {
   String? _error;
-  bool _busy = false;
+  bool _busy = true;
+  bool _plansShown = false;
   ServerAddress? _address;
   FamilyContext? _family;
 
   @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_check()));
   }
 
   Future<void> _check() async {
     final l10n = AppLocalizations.of(context);
     final state = AppScope.of(context);
-    final (address, _) = ServerAddress.parse(_text.text);
-    if (address == null) {
-      setState(() => _error = l10n.serverAddressInvalid);
-      return;
-    }
+    final navigator = Navigator.of(context);
     setState(() {
       _error = null;
       _busy = true;
     });
     try {
-      await state.checkRelay(address);
+      final info = await state.checkFamilyRelay();
+      final address = state.familyRelayAddress!;
       final family = await state.familyContext(address);
-      if (mounted) {
-        setState(() {
-          _address = address;
-          _family = family;
-        });
+      if (!mounted) return;
+      setState(() {
+        _address = address;
+        _family = family;
+      });
+      if (info.entitlementRequired && !_plansShown) {
+        _plansShown = true;
+        // The plans first; going back from them leaves Family sync.
+        final route = ModalRoute.of(context);
+        final went = await navigator.push<bool>(
+          hcRouteOf<bool>(
+            SubscriptionScreen(onContinue: () => navigator.pop(true)),
+          ),
+        );
+        if (went != true && mounted) {
+          navigator.popUntil((r) => r == route);
+          if (navigator.canPop()) navigator.pop();
+        }
       }
     } on Object catch (e) {
       if (mounted) setState(() => _error = relayProblem(l10n, e));
@@ -242,32 +253,29 @@ class _RelayAddressScreenState extends State<RelayAddressScreen> {
               ],
             ),
             const SizedBox(height: HcSpace.s4),
-            HcField(
-              label: l10n.relayAddressLabel,
-              child: TextField(
-                key: const Key('relay-address'),
-                controller: _text,
-                readOnly: checked,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                enableSuggestions: false,
-                textInputAction: TextInputAction.go,
-                decoration: InputDecoration(
-                  hintText: 'https://relay.example.com',
-                  errorText: checked ? null : _error,
-                  errorMaxLines: 4,
+            if (!checked) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _busy ? l10n.familyRelayConnecting : (_error ?? ''),
+                  key: Key(_busy ? 'relay-connecting' : 'relay-error'),
+                  style: _busy
+                      ? HcText.body
+                      : HcText.body.copyWith(color: HcColors.danger),
                 ),
-                onSubmitted: (_) => _check(),
               ),
-            ),
-            const SizedBox(height: HcSpace.s4),
-            if (!checked)
-              FilledButton(
-                key: const Key('relay-check'),
-                onPressed: _busy ? null : _check,
-                child: Text(_busy ? l10n.relayChecking : l10n.relayContinue),
-              )
-            else ...[
+              if (!_busy) ...[
+                const SizedBox(height: HcSpace.s3),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton(
+                    key: const Key('relay-retry'),
+                    onPressed: _check,
+                    child: Text(l10n.subscriptionRetry),
+                  ),
+                ),
+              ],
+            ] else ...[
               HcCardList(
                 children: [
                   HcRow(
@@ -346,7 +354,7 @@ String familySyncText(
   return waiting == 0 ? when : '$when ${l10n.familySyncWaiting(waiting)}';
 }
 
-/// Settings in the second way: the relay, the sync with "Sync now", the
+/// Settings in the second way: the sync with "Sync now", the
 /// photos not synced, the invitation of a phone (an admin) and the phones
 /// of the family.
 class FamilySettingsRows extends StatefulWidget {
@@ -358,7 +366,6 @@ class FamilySettingsRows extends StatefulWidget {
 
 class _FamilySettingsRowsState extends State<FamilySettingsRows> {
   Future<int>? _waiting;
-  Future<String?>? _address;
   Future<bool>? _needsMember;
   int? _for;
 
@@ -369,7 +376,6 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
     if (_for == state.revision) return;
     _for = state.revision;
     _waiting = state.unsentChanges().then((o) => o.length);
-    _address = state.repository.relayAddress();
     _needsMember = state.needsOwnMember();
   }
 
@@ -532,14 +538,6 @@ class _FamilySettingsRowsState extends State<FamilySettingsRows> {
   ) {
     return HcCardList(
       children: [
-        FutureBuilder<String?>(
-          future: _address,
-          builder: (context, snapshot) => HcRow(
-            key: const Key('family-relay-address'),
-            title: l10n.relayAddressLabel,
-            text: snapshot.data ?? '',
-          ),
-        ),
         FutureBuilder<int>(
           future: _waiting,
           builder: (context, snapshot) => HcRow(

@@ -16,9 +16,8 @@ import 'package:housecairn_mobile/l10n/app_localizations_en.dart';
 import 'package:housecairn_mobile/l10n/app_localizations_fr.dart';
 import 'package:housecairn_mobile/ui/family_screens.dart' show familyProblem;
 import 'package:housecairn_mobile/ui/family_setup.dart'
-    show FamilySettingsRows, RelayAddressScreen, familySyncText;
+    show FamilySettingsRows, familySyncText;
 import 'package:housecairn_mobile/ui/state.dart' show FamilySyncStatus;
-import 'package:housecairn_mobile/version.dart' show hostedRelayAddress;
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_store.dart';
@@ -477,18 +476,4 @@ void main() {
       );
     },
   );
-
-  testWidgets('the address of the relay starts empty in a build that names '
-      'no hosted relay, and is the one to type then', (tester) async {
-    await pumpSubscription(
-      tester,
-      const RelayAddressScreen(),
-      seen: Entitlement.notRequired,
-    );
-    expect(hostedRelayAddress, isEmpty);
-    final field = tester.widget<TextField>(
-      find.byKey(const Key('relay-address')),
-    );
-    expect(field.controller!.text, isEmpty);
-  });
 }

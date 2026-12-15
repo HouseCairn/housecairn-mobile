@@ -54,8 +54,8 @@ documentation, as it runs on the phone today:
 - **Family sync, paid by subscription.** Phones of one household share all their homes, photos
   included, through a relay that stores and forwards **end-to-end encrypted** data it cannot
   read. The hosted relay will run in the European Union.
-- **Open.** App and relay are open source. The hosted relay is sold; anyone can run their
-  own relay, and point the app at it, at no cost.
+- **Open.** App and relay are open source. The hosted relay is sold; to host everything
+  yourself, use your own Housecairn server.
 - **One code base**, Flutter, for both platforms.
 - **Documented protocol.** The sync protocol is versioned and written down so that another
   server, a Housecairn instance later, can play the relay.

@@ -189,28 +189,46 @@ class SubscriptionBanner extends StatelessWidget {
 /// The subscription to Family sync: its state, the offers of the store with
 /// their price and trial, the purchase, the restoring, and the page of the
 /// store where it is managed. Nothing here is a price of the app's own.
+///
+/// With [onContinue] it is the first step of Family sync, before the family
+/// space is started or joined: the plans, then Continue. A purchase made
+/// there waits for the space ([SubscriptionController.attachHeld]).
+///
+/// No state is a page with nothing to do: the plans, or what stops them
+/// with the action that goes on (Try again, Restore, Continue).
 class SubscriptionScreen extends StatefulWidget {
-  const SubscriptionScreen({super.key});
+  const SubscriptionScreen({super.key, this.onContinue});
+
+  /// Goes on to the start or the join of a family space.
+  final VoidCallback? onContinue;
 
   @override
   State<SubscriptionScreen> createState() => _SubscriptionScreenState();
 }
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
-  bool _started = false;
+  bool _offersAsked = false;
+
+  bool get _setup => widget.onContinue != null;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    final subscription = AppScope.of(context).subscription;
-    if (subscription.asked && subscription.canBuy) {
-      // After this frame: loading tells the screen, which is being built.
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => unawaited(subscription.loadOffers()),
-      );
-    }
+    _askOffers(AppScope.of(context).subscription);
+  }
+
+  /// Reads the offers of the store once the plans are to be shown: before
+  /// the space ([_setup]), before the first word of the relay, or once the
+  /// relay asks for a subscription, even after the screen opened.
+  void _askOffers(SubscriptionController sub) {
+    if (_offersAsked || !sub.canBuy) return;
+    final seen = sub.entitlement;
+    if (!_setup && seen != null && !seen.required) return;
+    _offersAsked = true;
+    // After this frame: loading tells the screen, which is being built.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(sub.loadOffers()),
+    );
   }
 
   Future<void> _manage(AppState state, SubscriptionController sub) async {
@@ -229,14 +247,17 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         child: ListenableBuilder(
           listenable: sub,
           builder: (context, _) {
+            _askOffers(sub);
             final seen = sub.entitlement;
             final message = sub.message;
+            final notAsked = !_setup && seen != null && !seen.required;
+            final card = !_setup && seen != null;
             return ListView(
               padding: const EdgeInsets.all(HcSpace.s4),
               children: [
                 Text(l10n.subscriptionIntro, style: HcText.body),
                 const SizedBox(height: HcSpace.s4),
-                if (!sub.asked || seen == null) ...[
+                if (notAsked) ...[
                   Text(
                     l10n.subscriptionNotAsked,
                     key: const Key('subscription-not-asked'),
@@ -245,38 +266,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   const SizedBox(height: HcSpace.s3),
                   const LegalLinks(prefix: 'subscription'),
                 ] else ...[
-                  HcCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            entitlementText(l10n, seen),
-                            key: const Key('subscription-state'),
-                            style: HcText.cardTitle,
-                          ),
-                        ),
-                        if (deletionText(l10n, seen, sub.now())
-                            case final line?) ...[
-                          const SizedBox(height: HcSpace.s2),
-                          Text(
-                            line,
-                            key: const Key('subscription-deletion'),
-                            style: HcText.body,
-                          ),
-                        ] else if (seen.readOnly) ...[
-                          const SizedBox(height: HcSpace.s2),
-                          Text(
-                            l10n.subscriptionLocalDataKept,
-                            style: HcText.body,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                  if (!_setup && seen != null)
+                    _StateCard(seen: seen, now: sub.now()),
                   if (message != null) ...[
-                    const SizedBox(height: HcSpace.s3),
+                    if (card) const SizedBox(height: HcSpace.s3),
                     Semantics(
                       liveRegion: true,
                       child: Text(
@@ -288,14 +281,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   message == SubscriptionMessage.pending ||
                                   message == SubscriptionMessage.canceled ||
                                   message ==
-                                      SubscriptionMessage.nothingToRestore
+                                      SubscriptionMessage.nothingToRestore ||
+                                  message == SubscriptionMessage.needsFamily
                               ? HcColors.text
                               : HcColors.danger,
                         ),
                       ),
                     ),
                   ],
-                  const SizedBox(height: HcSpace.s4),
+                  if (card || message != null)
+                    const SizedBox(height: HcSpace.s4),
                   if (!sub.canBuy) ...[
                     Text(
                       l10n.subscriptionNoStore,
@@ -306,6 +301,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     const LegalLinks(prefix: 'subscription'),
                   ] else
                     ..._store(context, l10n, state, sub, seen),
+                ],
+                if (_setup) ...[
+                  const SizedBox(height: HcSpace.s5),
+                  Text(l10n.subscriptionContinueHelp, style: HcText.body),
+                  const SizedBox(height: HcSpace.s2),
+                  FilledButton(
+                    key: const Key('subscription-continue'),
+                    onPressed: sub.busy ? null : widget.onContinue,
+                    child: Text(l10n.subscriptionContinue),
+                  ),
                 ],
               ],
             );
@@ -320,16 +325,25 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     AppLocalizations l10n,
     AppState state,
     SubscriptionController sub,
-    Entitlement seen,
+    Entitlement? seen,
   ) {
-    if (sub.loadingOffers) {
+    if (sub.loadingOffers || !sub.offersRead) {
       return [
-        Text(l10n.subscriptionLoading, style: HcText.body),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l10n.subscriptionLoading,
+            key: const Key('subscription-loading'),
+            style: HcText.body,
+          ),
+        ),
         const SizedBox(height: HcSpace.s3),
         const LegalLinks(prefix: 'subscription'),
       ];
     }
-    final offered = sub.storeAvailable && sub.offers.isNotEmpty && !seen.paid;
+    final paid = seen?.paid ?? false;
+    final offered = sub.storeAvailable && sub.offers.isNotEmpty && !paid;
+    final missing = !sub.storeAvailable || sub.offers.isEmpty;
     return [
       if (!sub.storeAvailable)
         Text(
@@ -343,11 +357,24 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           key: const Key('subscription-no-offers'),
           style: HcText.body,
         )
-      else if (!seen.paid)
+      else if (!paid)
         for (final offer in sub.offers) ...[
           _OfferCard(offer: offer, busy: sub.busy, onBuy: () => sub.buy(offer)),
           const SizedBox(height: HcSpace.s3),
         ],
+      // What stops the plans is said with the action that may bring them.
+      if (missing) ...[
+        const SizedBox(height: HcSpace.s2),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(
+            key: const Key('subscription-retry'),
+            onPressed: sub.busy ? null : sub.loadOffers,
+            child: Text(l10n.subscriptionRetry),
+          ),
+        ),
+        const SizedBox(height: HcSpace.s3),
+      ],
       // What App Review Guideline 3.1.2 asks next to the offers, before the
       // purchase: that the subscription renews by itself until it is
       // cancelled in the store, and the privacy policy and the terms of use.
@@ -374,6 +401,46 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       const SizedBox(height: HcSpace.s3),
       HcLink(l10n.subscriptionManage, onTap: () => _manage(state, sub)),
     ];
+  }
+}
+
+/// The state of the space as the relay said it, with the days before the
+/// deletion of a read-only space.
+class _StateCard extends StatelessWidget {
+  const _StateCard({required this.seen, required this.now});
+
+  final Entitlement seen;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return HcCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              entitlementText(l10n, seen),
+              key: const Key('subscription-state'),
+              style: HcText.cardTitle,
+            ),
+          ),
+          if (deletionText(l10n, seen, now) case final line?) ...[
+            const SizedBox(height: HcSpace.s2),
+            Text(
+              line,
+              key: const Key('subscription-deletion'),
+              style: HcText.body,
+            ),
+          ] else if (seen.readOnly) ...[
+            const SizedBox(height: HcSpace.s2),
+            Text(l10n.subscriptionLocalDataKept, style: HcText.body),
+          ],
+        ],
+      ),
+    );
   }
 }
 

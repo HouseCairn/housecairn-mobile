@@ -24,6 +24,9 @@ class MemoryRelayClients implements RelayClients {
   /// The addresses that answer as a relay; any other is not one.
   final relays = {'https://relay.example.com'};
 
+  /// Whether the relay asks for a subscription (`entitlement_required`).
+  bool entitlementRequired = false;
+
   /// What the relay announces it wakes (lot 6e4b).
   RelayPush push = const RelayPush();
 
@@ -51,7 +54,7 @@ class MemoryRelayClients implements RelayClients {
     return RelayInfo(
       protocols: [1],
       features: [],
-      entitlementRequired: false,
+      entitlementRequired: entitlementRequired,
       apns: push.apns,
       fcm: push.fcm,
       unifiedPush: push.unifiedPush,

@@ -68,6 +68,11 @@ class RelayNotSpoken implements Exception {
   const RelayNotSpoken();
 }
 
+/// The build names no relay for Family sync (`HC_HOSTED_RELAY` empty).
+class NoFamilyRelay implements Exception {
+  const NoFamilyRelay();
+}
+
 /// This phone in its family space, as the app keeps it between two
 /// starts (lot 6e3): the relay, the space, the device id and keys. The
 /// view of the space ([FamilyDevice]) is read from the relay at the first

@@ -140,8 +140,9 @@ it. In the third way the server asks them, never the phone.
 
 ### A malicious invitation or file
 
-A QR code from an unknown source points to an attacker's relay: the app shows the relay address
-and the inviter's member name before joining, and joining moves no local data to the new space.
+A QR code from an unknown source cannot send the app to an attacker's relay: the app speaks only
+to the relay of its build, whatever address the invitation carries, and joining moves no local
+data to the new space.
 An imported backup is parsed with size limits per entry and checked against its manifest
 before anything is written; it is restored only on a phone that holds none of its homes, else a
 home goes in as a copy with new ids, so it never overwrites a row of the phone; it never runs

@@ -35,8 +35,9 @@ Uri legalAddress(LegalPage page, String languageCode) =>
 
 /// The address of the relay the maintainer hosts, given to the build
 /// (`--dart-define=HC_HOSTED_RELAY=https://…`), never written in the
-/// repository: the hosted relay is the default of the way "Family sync"
-/// (docs/adr/0006-subscription.md). Empty in a build that names none; the
-/// person then types the address of a relay, hosted by themselves at no
-/// cost.
+/// repository: the one relay of the way "Family sync"
+/// (docs/adr/0006-subscription.md). No screen shows it or lets the person
+/// change it; to host everything themselves, people use a HouseCairn
+/// server. A development build may name a relay of its own here; empty in a
+/// build that names none, where Family sync is not available.
 const hostedRelayAddress = String.fromEnvironment('HC_HOSTED_RELAY');

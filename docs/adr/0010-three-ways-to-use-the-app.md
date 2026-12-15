@@ -95,7 +95,7 @@ are written with these answers; this list is the short form, and wins over any o
 | Offline | Everything works; no network call, ever (*amended by [ADR 0015](0015-barcode-lookup.md)*: a scanned barcode, once the person allowed it) | Everything works; changes are sent and merged when the relay is reachable | Everything works on the copy of the phone; changes wait in the log and are sent when the server is reachable; edits made on the web meanwhile arrive then |
 | Network peers | None; with [ADR 0015](0015-barcode-lookup.md), Open Products Facts and Open Food Facts at a scan the person allowed | The relay the person chose, and the push services | The server the person typed, and nothing else (no push in v1: the phone syncs when opened and in the background) |
 | Account | None | None (device keys, [ADR 0004](0004-encryption-and-family-keys.md)) | The account of the server that the person signed in with |
-| Cost | Free | Subscription for the hosted relay; free on a self-hosted relay ([ADR 0006](0006-subscription.md)) | No subscription, since the publisher's relay is not used; a **single in-app purchase unlocks** the way ([business model](#business-model)) |
+| Cost | Free | Subscription for the hosted relay, the only relay of the app ([ADR 0006](0006-subscription.md)) | No subscription, since the publisher's relay is not used; a **single in-app purchase unlocks** the way ([business model](#business-model)) |
 
 **One way at a time per phone.** A phone is alone, or in a family on a relay, or connected to
 one server, and in the third way **all its homes are on the server**. Mixing them (a phone on

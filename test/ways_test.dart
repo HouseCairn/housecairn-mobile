@@ -18,7 +18,7 @@ import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/ui/family_setup.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/ui/server_screens.dart';
-import 'package:housecairn_mobile/ui/family_setup.dart' show RelayAddressScreen;
+import 'package:housecairn_mobile/ui/family_setup.dart' show FamilySyncScreen;
 import 'package:housecairn_mobile/ui/ways.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -147,7 +147,7 @@ void main() {
       });
 
       testWidgets('Family sync is chosen, and Continue makes the first home '
-          'then asks the address of the relay; nothing of the family is '
+          'then opens Family sync; nothing of the family is '
           'stored before one is started, joined or recovered', (tester) async {
         // Tall, so that the three cards are built together.
         await onPhone(tester, height: 1600);
@@ -159,15 +159,17 @@ void main() {
         expect(cards.map((c) => c.selected), [false, true, false]);
         await tester.tap(find.byKey(const Key('ways-continue')));
         await tester.pumpAndSettle();
-        expect(find.byType(RelayAddressScreen), findsOneWidget);
-        expect(find.byKey(const Key('relay-address')), findsOneWidget);
+        expect(find.byType(FamilySyncScreen), findsOneWidget);
+        // The relay is the one of the build: no address is asked or shown.
+        expect(find.byKey(const Key('relay-address')), findsNothing);
+        expect(find.byType(TextField), findsNothing);
         // The first home is there; the way is still "alone" until a family
         // is entered, and going back leaves the phone as it is.
         expect(state.homes, hasLength(1));
         expect(await state.repository.storedSyncMode(), SyncMode.alone);
-        Navigator.of(tester.element(find.byType(RelayAddressScreen))).pop();
+        Navigator.of(tester.element(find.byType(FamilySyncScreen))).pop();
         await tester.pumpAndSettle();
-        expect(find.byType(RelayAddressScreen), findsNothing);
+        expect(find.byType(FamilySyncScreen), findsNothing);
         expect(find.byType(NavigationBar), findsOneWidget);
         expect(await state.repository.storedSyncMode(), SyncMode.alone);
         expect(state.firstStart, isFalse);
@@ -356,14 +358,13 @@ void main() {
         expect(pill('relay', w.later), findsNothing);
         expect(pill('server', w.later), findsNothing);
         final before = await dumpOf(state.repository);
-        // Family sync asks for the address of a relay (lot 6e3); back
-        // changes nothing.
+        // Family sync opens (lot 6e3); back changes nothing.
         await tester.ensureVisible(find.byKey(const Key('way-row-relay')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('way-row-relay')));
         await tester.pumpAndSettle();
-        expect(find.byType(RelayAddressScreen), findsOneWidget);
-        Navigator.of(tester.element(find.byType(RelayAddressScreen))).pop();
+        expect(find.byType(FamilySyncScreen), findsOneWidget);
+        Navigator.of(tester.element(find.byType(FamilySyncScreen))).pop();
         await tester.pumpAndSettle();
         expect(find.byType(Dialog), findsNothing);
         // The server, with homes on the phone: a message, nothing else.

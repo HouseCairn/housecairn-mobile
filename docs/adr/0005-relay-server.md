@@ -81,6 +81,11 @@ database and the files in one volume, configuration by environment variables
 (`RELAY_REQUIRE_ENTITLEMENT=false` by default for a self-hosted relay), published on GHCR by
 digest with provenance and SBOM, as the web image (web ADR 0015).
 
+**The app speaks to the hosted relay only** (maintainer's decision, 2026-12-13,
+[ADR 0006](0006-subscription.md)): its address is fixed in the build and no screen offers another.
+Another relay serves only development and tests, through a development build that
+names it; a family that wants to host everything itself uses a Housecairn server.
+
 ## Consequences
 
 - The relay needs no knowledge of the model: a new version of the app does not need a new

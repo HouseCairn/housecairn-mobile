@@ -3795,22 +3795,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskAssignedNobody => 'Nobody';
 
   @override
-  String get relayAddressLabel => 'Address of the relay';
-
-  @override
-  String get relayContinue => 'Continue';
-
-  @override
-  String get relayChecking => 'Checking the address…';
-
-  @override
-  String get relayNotARelay =>
-      'This address does not answer as a HouseCairn relay. Check it and try again.';
-
-  @override
-  String get relayNeedsHttps => 'The address of a relay starts with https://.';
-
-  @override
   String get familyStartTitle => 'Start a family space';
 
   @override
@@ -3860,6 +3844,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get familyRelayUnreachable =>
       'The relay cannot be reached. Check the connection and try again.';
+
+  @override
+  String get familyRelayConnecting => 'Connecting to the relay…';
+
+  @override
+  String get familyRelayNotAnswering =>
+      'The relay is not answering as expected. Try again later.';
+
+  @override
+  String get familyRelayNotInBuild =>
+      'Family sync is not available in this build.';
 
   @override
   String get familyLeaveTitle => 'Leave the family';
@@ -3966,7 +3961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionNoStore =>
-      'No in-app purchase in this build. Use your own relay or a HouseCairn server.';
+      'No in-app purchase in this build. To sync, use a HouseCairn server.';
 
   @override
   String get subscriptionStoreUnavailable =>
@@ -3978,6 +3973,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionLoading => 'Reading the offers of the store…';
+
+  @override
+  String get subscriptionRetry => 'Try again';
+
+  @override
+  String get subscriptionContinue => 'Continue';
+
+  @override
+  String get subscriptionContinueHelp =>
+      'Joining a family that already subscribes? Continue.';
 
   @override
   String subscriptionPer(String price, String period) {
@@ -4129,7 +4134,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionMessageFailed => 'The purchase did not go through.';
 
   @override
-  String get subscriptionMessageNeedsFamily => 'Start or join a family first.';
+  String get subscriptionMessageNeedsFamily =>
+      'Purchase received. It will pay for your family space once you start or join it.';
 
   @override
   String get subscriptionNoticeTitle => 'Family sync';
@@ -4237,8 +4243,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stop answering, delete the family space, or hold back changes so that two phones differ for a while.';
 
   @override
-  String get relaySeesSelfHosted =>
-      'If you run the relay yourself, all of this is known to whoever runs it, and no subscription is asked.';
+  String get relaySeesOwnServer =>
+      'To keep all of this at home, use your own HouseCairn server instead of the relay.';
 
   @override
   String get appLockTitle => 'App lock';
