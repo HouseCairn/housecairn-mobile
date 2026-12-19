@@ -1055,12 +1055,12 @@ void main() {
       isTrue,
       reason: 'missing: ${rows.difference(onServer)}',
     );
-    final kept = await web.raw(
-      'GET',
+    final kept = await web.bytes(
       address.resolve('/api/v1/sync/homes/$mine/files/$file'),
       headers: bearer,
     );
     expect(kept.$1, 200, reason: 'the photo of the home');
+    expect(kept.$2.take(2), [0xFF, 0xD8], reason: 'a JPEG');
 
     // The web page of the home, as its owner opens it in the browser.
     final page = await web.raw(
@@ -1158,6 +1158,20 @@ class _Web {
       await utf8.decodeStream(response),
       response.headers,
     );
+  }
+
+  /// `GET` of [url] whose answer is bytes (a file), not text.
+  Future<(int, List<int>)> bytes(
+    Uri url, {
+    Map<String, String> headers = const {},
+  }) async {
+    final request = await _client.openUrl('GET', url);
+    request.followRedirects = false;
+    headers.forEach(request.headers.set);
+    final response = await request.close();
+    final body = <int>[];
+    await response.forEach(body.addAll);
+    return (response.statusCode, body);
   }
 
   Future<(int, String)> send(
