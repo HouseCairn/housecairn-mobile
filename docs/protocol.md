@@ -597,6 +597,27 @@ the server.
 or a `5xx` still keeps aside what was refused for good before the stop, and applies the fields
 that lost; the rest waits in `op_log`.
 
+**The homes of the phone sent to a server** (lot 4c, "keep this phone's homes" of
+[ADR 0010](adr/0010-three-ways-to-use-the-app.md#moving-from-one-way-to-another)). The access asks
+for the scope `homes.create` when the phone has homes (web ADR 0078; the person ticks *May create
+homes* on the consent page). The phone first creates each of its homes that the access does not
+list, with `POST /api/v1/sync/homes/` (`id`, `name`, `currency`, `hemisphere`; web
+`docs/api/sync.md`, "Creating a home"): the same home sent again answers `200` and writes
+nothing. Until all are created the phone changes nothing: a refusal (`403`
+`cannot_create_homes`, `409` `id_taken`, `400` `malformed`) or no network leaves it alone, as it
+was. Then, in one transaction, what waits in `op_log` for those homes is replaced by **one `put`
+per row** with every field of the row and the latest clock among its fields: the server needs
+the required fields of a new row in one operation, and a row whose fields were written at
+several clocks would otherwise reach it in parts. The rows go **parents first** (a row after the
+rows of the same homes its `*_id` fields name, then by the clock of their creation), since the
+server refuses a reference to a row it does not have yet (`invalid_reference`); a row in a cycle
+of references goes when no other is left, and a refusal of it is kept aside as any. The row of
+the home is not sent: the server made it with its own clock; a home archived on the phone is
+archived again, with a new clock, after the first sync gave the phone the clock of the creation
+(`server_rearchive` in `local_settings`). Then the way and the address are stored and the sync
+runs as any: a cut is taken up by the next one, which sends the same rows with the same ids and
+clocks, so the server takes each once. The example home of the guide is never among them.
+
 **A phone restored from a backup** finds no copy of its device id in its secure store, which no
 backup carries: it takes a new device id, the waiting changes go under it, and the push whose
 answer never came is forgotten, since its bytes name the old id; the server answers a device id
