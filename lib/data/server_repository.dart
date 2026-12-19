@@ -87,6 +87,163 @@ extension ServerSettings on Repository {
     };
   }
 
+  // ---------- the homes of this phone sent to a server (lot 4c) ----------
+
+  /// "Keep this phone's homes" (docs/adr/0010, "Moving from one way to
+  /// another"), once the server created [homeIds] under the phone's ids:
+  /// what waits in `op_log` for them is replaced by every row of them as it
+  /// is now, one `put` per row with every field and the latest clock of
+  /// the row, so that the server can create it in one operation (a new row
+  /// needs its required fields together). The rows go parents first: a row
+  /// comes after the rows of the same homes it names (an item after its
+  /// room), since the server refuses a reference to a row it does not have
+  /// yet (`invalid_reference`). The row of the home itself is not sent: the
+  /// server made it from the same name, currency and hemisphere; an archived
+  /// home is archived again after the first sync ([serverRearchive]).
+  ///
+  /// The example home of the guide is never among them, and the homes of a
+  /// family this phone left are given back to the sync: the person chose to
+  /// send them. Sending again after a cut is safe: the server takes the same
+  /// row with the same clock once.
+  Future<void> queueHomesForServer(Set<String> homeIds) async {
+    final homes = {
+      for (final id in homeIds)
+        if (!await isExampleHome(id)) id,
+    };
+    if (homes.isEmpty) return;
+    await _rejoinedHomes(homes);
+    final rearchive = <String, int>{};
+    for (final id in homes) {
+      final row = await home(id);
+      if (row?.archivedAt case final at?) rearchive[id] = at;
+    }
+    await db.transaction(() async {
+      for (final id in homes) {
+        await db.customStatement('DELETE FROM op_log WHERE home_id = ?', [
+          uuidBytes(id),
+        ]);
+      }
+      final rows = [
+        for (final row in (await snapshot()).rows)
+          if (row.type != entityOf['homes'] && homes.contains(row.home)) row,
+      ];
+      for (final op in _parentsFirst(rows)) {
+        await db.customInsert(
+          'INSERT INTO op_log (device, hlc, home_id, body) VALUES (?, ?, ?, ?)',
+          variables: [
+            Variable<Uint8List>(_device),
+            Variable<String>(op[Op.clock]! as String),
+            Variable<Uint8List>(uuidBytes(op[Op.home]! as String)),
+            Variable<String>(jsonEncode(op)),
+          ],
+        );
+      }
+      await _setSetting(
+        _rearchiveKey,
+        rearchive.isEmpty ? null : jsonEncode(rearchive),
+      );
+    });
+  }
+
+  /// One operation per row of [rows], parents first, then by the clock of
+  /// their creation; a row in a cycle of references goes when none is left
+  /// without one (the server then refuses the reference, and the change is
+  /// kept aside to send again, as any refusal).
+  List<SyncOperation> _parentsFirst(List<SnapshotRow> rows) {
+    final byId = {for (final r in rows) r.id: r};
+    String created(SnapshotRow r) =>
+        (r.fields['created_at']?[1] as String?) ??
+        r.fields.values.map((v) => v[1]! as String).reduce(_min);
+    final needs = <String, Set<String>>{
+      for (final r in rows)
+        r.id: {
+          for (final MapEntry(:key, :value) in r.fields.entries)
+            if (key.endsWith('_id') &&
+                value[0] is String &&
+                value[0] != r.id &&
+                byId.containsKey(value[0]))
+              value[0]! as String,
+        },
+    };
+    final waiting = rows.toList()
+      ..sort((a, b) {
+        final byClock = created(a).compareTo(created(b));
+        return byClock != 0 ? byClock : a.id.compareTo(b.id);
+      });
+    final done = <String>{};
+    final out = <SyncOperation>[];
+    while (waiting.isNotEmpty) {
+      final next = waiting.firstWhere(
+        (r) => needs[r.id]!.every(done.contains),
+        orElse: () => waiting.first,
+      );
+      waiting.remove(next);
+      done.add(next.id);
+      final readOnly = serverOnlyFields[next.type] ?? const <String>{};
+      final fields = {
+        for (final MapEntry(:key, :value) in next.fields.entries)
+          if (!readOnly.contains(key) && !_keyFields.contains(key))
+            key: value[0],
+      };
+      if (fields.isEmpty) continue;
+      out.add({
+        Op.type: next.type,
+        Op.home: next.home,
+        Op.id: next.id,
+        Op.kind: Op.put,
+        Op.clock: next.fields.values.map((v) => v[1]! as String).reduce(_max),
+        Op.device: b64(_device),
+        Op.schema: schemaVersion,
+        Op.fields: fields,
+      });
+    }
+    return out;
+  }
+
+  static String _min(String a, String b) => a.compareTo(b) <= 0 ? a : b;
+  static String _max(String a, String b) => a.compareTo(b) >= 0 ? a : b;
+
+  static const _rearchiveKey = 'server_rearchive';
+
+  /// The homes sent to a server that were archived on the phone, and when:
+  /// the server creates a home active, with its own clock, so the phone
+  /// archives them again once the first sync has given it that clock.
+  Future<Map<String, int>> serverRearchive() async {
+    final text = await _setting(_rearchiveKey);
+    if (text == null) return const {};
+    return (jsonDecode(text) as Map).cast<String, int>();
+  }
+
+  /// Archives again the homes of [serverRearchive], at the instant they had
+  /// on the phone, with a clock newer than the server's creation (the first
+  /// sync gave it to the phone); then forgets them. Whether a change was
+  /// written, to be sent.
+  Future<bool> rearchiveSentHomes() async {
+    final homes = await serverRearchive();
+    if (homes.isEmpty) return false;
+    var written = false;
+    await db.transaction(() async {
+      for (final MapEntry(key: id, value: at) in homes.entries) {
+        if (await home(id) == null) continue;
+        await _put('homes', id, {'archived_at': at});
+        written = true;
+      }
+      await _setSetting(_rearchiveKey, null);
+    });
+    return written;
+  }
+
+  /// "Keep the server's homes": every home of this phone is erased, rows,
+  /// clocks, files and what the sync keeps of them, after the person was
+  /// offered an export and typed the confirmation. The example home of the
+  /// guide stays: it never leaves the phone and is never a server's.
+  Future<void> removeHomesForServer() async {
+    for (final h in await homes()) {
+      await _eraseHome(h.id, remember: false);
+    }
+    await _setSetting(_rearchiveKey, null);
+  }
+
   /// Leaving the server: every mark goes.
   Future<void> forgetServerSeen() =>
       db.customStatement('DELETE FROM server_seen');

@@ -4472,6 +4472,96 @@ abstract class AppLocalizations {
   /// **'HouseCairn mobile app'**
   String get serverDeviceName;
 
+  /// Heading of the homes of the phone on the confirmation of a server (lot 4c).
+  ///
+  /// In en, this message translates to:
+  /// **'Homes on this phone'**
+  String get serverPhoneHomesHeading;
+
+  /// Under the two lists of homes when the server and the phone both have homes: what each choice does (lot 4c, docs/adr/0010).
+  ///
+  /// In en, this message translates to:
+  /// **'Both have homes. Keeping this phone\'s adds them to the server; keeping the server\'s removes them from this phone.'**
+  String get serverBothSides;
+
+  /// Button of the confirmation when the phone has homes and the access none: the homes of the phone are created on the server and sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Send my homes'**
+  String get serverSendHomes;
+
+  /// Button: the homes of the phone are created on the server and sent; the homes of the access come to the phone too.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this phone\'s homes'**
+  String get serverKeepPhone;
+
+  /// Button, and title of the dialog that follows: the homes of the phone are removed after an export is offered and a word typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the server\'s homes'**
+  String get serverKeepServer;
+
+  /// Dialog before the homes of the phone are removed for the server's: an export is offered.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s homes will be removed. Export them first?'**
+  String get serverExportFirst;
+
+  /// Button of the dialog: opens the export of the homes of the phone, then the confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get serverExportNow;
+
+  /// Button of the dialog: goes to the confirmation without an export.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get serverExportSkip;
+
+  /// Title of the confirmation typed before the homes of the phone are removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this phone\'s homes'**
+  String get serverRemoveTitle;
+
+  /// Text of the typed confirmation. {word} is the word to type, {homes} the names of the homes of the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Type “{word}” to remove {homes} from this phone.'**
+  String serverRemoveText(String word, String homes);
+
+  /// The word to type to remove the homes of the phone (docs/adr/0010: "remove"). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'remove'**
+  String get serverRemoveWord;
+
+  /// Label of the field of the typed confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Word to type'**
+  String get serverRemoveLabel;
+
+  /// Danger button of the typed confirmation: the homes of the phone are removed and those of the server come.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and connect'**
+  String get serverRemoveConfirm;
+
+  /// Error: the server answered cannot_create_homes; nothing changed on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not let this phone add homes. Sign in again and allow it.'**
+  String get serverCannotCreateHomes;
+
+  /// Error: the server refused to create a home of the phone (id_taken, malformed); nothing changed on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not take this phone\'s homes. Nothing has changed.'**
+  String get serverHomesRefused;
+
   /// Error: the signed-in account is a read-only member of this home of the server (lot 4b).
   ///
   /// In en, this message translates to:
@@ -4495,12 +4585,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have an example home. Delete it to make another.'**
   String get errExampleExists;
-
-  /// Shown when the person picks My Housecairn server while the phone has homes of its own (docs/plan.md, lot 4c).
-  ///
-  /// In en, this message translates to:
-  /// **'Coming in a later version. Nothing has changed.'**
-  String get wayMoveToServerLater;
 
   /// Title of the confirmation before the phone leaves the third way for Alone on this phone.
   ///

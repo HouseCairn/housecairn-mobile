@@ -203,6 +203,26 @@ choices.
 Whatever the move, nothing is erased from the phone without a confirmation, and an export is
 offered before any removal.
 
+*As built in lot 4c (the homes of the phone), with web v0.7.0.* The consent page of the web asks
+for one home of the server at least (web `apitokens/connections.py`, "Choose at least one
+home"), so a phone with homes most often meets an access that has some: the confirmation lists
+both, the homes of the access and those of the phone, says in one sentence what each choice does,
+and offers the two rows above as two buttons.
+
+- **Keep this phone's homes**: the phone's homes are created on the server and sent, as
+  [protocol section 2.10](../protocol.md#210-with-a-housecairn-server) says ("The homes of the
+  phone sent to a server"). The homes of the access come to the phone as in any connection, next
+  to its own: a home stays a home, nothing of two homes is merged into one, and nothing is
+  removed on either side. With homes on the phone and none in the access, this is the only
+  button, **Send my homes**.
+- **Keep the server's homes**: a dialog offers the export first (Export, Continue, Cancel), then
+  a second one asks for a word typed ("remove", "supprimer" in French) and names the homes
+  that go; only then are the phone's homes erased, and the first sync brings the server's. The
+  server is asked before anything is erased, so a phone that cannot reach it keeps everything.
+- The example home of the guide (web ADR 0084) is in neither list: it is never sent, never
+  removed by these moves, and stays on the phone.
+- From a family, the server still waits until the phone has left it: one way at a time.
+
 ## Architecture: one sync layer, two transports
 
 ```

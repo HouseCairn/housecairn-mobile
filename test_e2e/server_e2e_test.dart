@@ -27,6 +27,7 @@ import 'package:housecairn_mobile/sync/server_http_io.dart';
 import 'package:housecairn_mobile/sync/server_sign_in.dart';
 import 'package:housecairn_mobile/sync/server_transport.dart';
 import 'package:housecairn_mobile/sync/transport.dart';
+import 'package:housecairn_mobile/ui/state.dart';
 import 'package:uuid/uuid.dart';
 
 import '../test/support/fakes.dart' show jpegWithGps;
@@ -934,6 +935,159 @@ void main() {
       expect(reply.$1, isNot(403), reason: route);
     }
   }, skip: skip);
+
+  // Lot 4c: a phone alone with a home filled in goes to the server and
+  // keeps it, through the app's own move (AppState.sendHomesToServer).
+  test('alone → server, keep this phone\'s homes: a home filled in on the '
+      'phone is created on the server under its id, every row and its photo '
+      'with it, and the web shows it', () async {
+    final alone = await Phone.open(2);
+    alone.clock.set(DateTime.now().toUtc());
+    final repo = alone.repo;
+    final mine = await repo.createHome(name: 'Phone cottage');
+    final kitchen = await repo.createRoom(mine, name: 'Kitchen');
+    final cellar = await repo.createRoom(mine, name: 'Cellar', position: 1);
+    final boiler = await repo.createItem(mine, roomId: cellar, name: 'Boiler');
+    // Edited after the item: the room's clocks are newer than the item's,
+    // and the room must still reach the server first.
+    await repo.updateRoom(cellar, const RoomInput(name: 'Basement'));
+    await repo.createContractor(mine, name: 'Plumber');
+    await repo.createTask(
+      mine,
+      TaskInput(
+        title: 'Boiler service',
+        dueOn: Day.of(DateTime.now()),
+        repeatMode: 'fixed',
+        repeatUnit: 'year',
+        itemId: boiler,
+      ),
+    );
+    await repo.createTask(
+      mine,
+      TaskInput(title: 'Smoke alarm', roomId: kitchen),
+    );
+    final photo = await repo.addPhoto(
+      mine,
+      processPhoto(jpegWithGps(width: 320, orientation: 1)),
+      roomId: kitchen,
+    );
+    final file = FileReference.parse(
+      (await repo.photo(photo))!.image,
+      rowId: photo,
+    )!.file;
+    final rows = {
+      for (final r in (await repo.snapshot()).rows)
+        if (r.home == mine && r.type != 'homes.home') r.id,
+    };
+
+    // The sign-in as the app makes it for a phone with homes: the scope
+    // homes.create, and the right ticked on the consent page with one home
+    // of the server (the web asks for one at least).
+    final phoneStore = _MemoryStore();
+    final info = await web.json('GET', '/api/v1/sync/info', auth: false);
+    final oauth = oauthOfInfo(address, info);
+    final request = SignInRequest(
+      oauth: oauth,
+      createHomes: true,
+      deviceName: 'E2E phone alone',
+    );
+    expect(request.authorizeUrl.queryParameters['scope'], 'sync homes.create');
+    final callback = await web.consent(
+      request.authorizeUrl,
+      session: _env['HC_E2E_SESSION']!,
+      homes: [_env['HC_E2E_HOME_2']!],
+      mayCreateHomes: true,
+    );
+    final answer = await web.form(
+      oauth.token,
+      request.tokenForm(request.codeOf(callback)),
+    );
+    await ServerCredential.fromTokenAnswer(answer, oauth).write(phoneStore);
+
+    final state = AppState(
+      repo,
+      store: phoneStore,
+      serverHttp: IoServerHttp.new,
+      syncDelay: const Duration(days: 1),
+    );
+    addTearDown(state.dispose);
+    await state.refresh();
+    await state.sendHomesToServer(address);
+
+    expect(state.serverSync.failed, isFalse);
+    expect(state.serverSync.unreachable, isFalse);
+    expect(await repo.refusedChanges(), isEmpty);
+    expect(await repo.outgoing(), isEmpty);
+    expect((await repo.fileQueue()).toSend, 0);
+    expect((await repo.homes()).map((h) => h.name).toSet(), {
+      'Phone cottage',
+      'E2E flat',
+    }, reason: 'the server\'s home of the access came too; none went');
+
+    // Read with the phone's access, not through the app's code.
+    final access = (await ServerCredential.read(phoneStore))!.access;
+    final bearer = {'authorization': 'Bearer $access'};
+    final listed = await web.raw(
+      'GET',
+      address.resolve('/api/v1/sync/homes/'),
+      headers: bearer,
+    );
+    expect(listed.$1, 200);
+    final homes = (jsonDecode(listed.$2) as Map)['homes'] as List;
+    final created = homes.cast<Map<String, dynamic>>().firstWhere(
+      (h) => h['id'] == mine,
+    );
+    expect(created['name'], 'Phone cottage');
+    expect(created['role'], 'owner');
+    final snapshot = await web.raw(
+      'GET',
+      address.resolve('/api/v1/sync/homes/$mine/snapshot'),
+      headers: bearer,
+    );
+    expect(snapshot.$1, 200);
+    final onServer = {
+      for (final line in const LineSplitter().convert(snapshot.$2))
+        if (line.trim().isNotEmpty)
+          if ((jsonDecode(line) as Map)['id'] case final String id) id,
+    };
+    expect(
+      onServer.containsAll(rows),
+      isTrue,
+      reason: 'missing: ${rows.difference(onServer)}',
+    );
+    final kept = await web.bytes(
+      address.resolve('/api/v1/sync/homes/$mine/files/$file'),
+      headers: bearer,
+    );
+    expect(kept.$1, 200, reason: 'the photo of the home');
+    expect(kept.$2.take(2), [0xFF, 0xD8], reason: 'a JPEG');
+
+    // The web page of the home, as its owner opens it in the browser.
+    final page = await web.raw(
+      'GET',
+      address.resolve('/h/$mine/'),
+      headers: {
+        'cookie': '${_env['HC_E2E_SESSION_COOKIE']}=${_env['HC_E2E_SESSION']}',
+      },
+    );
+    expect(page.$1, 200);
+    expect(page.$2, contains('Phone cottage'));
+
+    // Sent again (a phone that lost the answers): the same home, no second.
+    await state.sendHomesToServer(address);
+    final again = await web.raw(
+      'GET',
+      address.resolve('/api/v1/sync/homes/'),
+      headers: bearer,
+    );
+    expect(
+      ((jsonDecode(again.$2) as Map)['homes'] as List).where(
+        (h) => (h as Map)['id'] == mine,
+      ),
+      hasLength(1),
+    );
+    expect(await repo.refusedChanges(), isEmpty);
+  }, skip: skip);
 }
 
 class _MemoryState implements ServerStateStore {
@@ -1006,6 +1160,20 @@ class _Web {
     );
   }
 
+  /// `GET` of [url] whose answer is bytes (a file), not text.
+  Future<(int, List<int>)> bytes(
+    Uri url, {
+    Map<String, String> headers = const {},
+  }) async {
+    final request = await _client.openUrl('GET', url);
+    request.followRedirects = false;
+    headers.forEach(request.headers.set);
+    final response = await request.close();
+    final body = <int>[];
+    await response.forEach(body.addAll);
+    return (response.statusCode, body);
+  }
+
   Future<(int, String)> send(
     String method,
     String route, {
@@ -1060,12 +1228,14 @@ class _Web {
     return (jsonDecode(reply.$2) as Map).cast<String, Object?>();
   }
 
-  /// Opens [authorize] as the signed-in browser, ticks [homes] and presses
-  /// Connect; gives the redirect to the app's scheme.
+  /// Opens [authorize] as the signed-in browser, ticks [homes] (and the
+  /// right to create homes with [mayCreateHomes]) and presses Connect; gives
+  /// the redirect to the app's scheme.
   Future<Uri> consent(
     Uri authorize, {
     required String session,
     required List<String> homes,
+    bool mayCreateHomes = false,
   }) async {
     var cookies = '$sessionCookie=$session';
     final page = await raw('GET', authorize, headers: {'cookie': cookies});
@@ -1093,6 +1263,7 @@ class _Web {
       for (final MapEntry(:key, :value) in hidden.entries)
         '${Uri.encodeQueryComponent(key)}=${Uri.encodeQueryComponent(value)}',
       for (final h in homes) 'homes=$h',
+      if (mayCreateHomes) 'may_create_homes=on',
       'allow=1',
     ].join('&');
     final answer = await raw(

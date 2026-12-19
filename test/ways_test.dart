@@ -341,8 +341,8 @@ void main() {
       });
 
       testWidgets('More shows the way in use, family sync opens the address of '
-          'a relay, and a phone with homes is told that moving them to a server comes '
-          'with lot 4c, nothing changed', (tester) async {
+          'a relay, and a phone with homes opens the address of a server '
+          '(lot 4c); back changes nothing', (tester) async {
         await onPhone(tester);
         final state = await pumpApp(tester, locale: locale);
         await openMore(tester, w.more);
@@ -367,13 +367,14 @@ void main() {
         Navigator.of(tester.element(find.byType(FamilySyncScreen))).pop();
         await tester.pumpAndSettle();
         expect(find.byType(Dialog), findsNothing);
-        // The server, with homes on the phone: a message, nothing else.
+        // The server, with homes on the phone: its address, no message.
         await tester.ensureVisible(find.byKey(const Key('way-row-server')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('way-row-server')));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('way-message')), findsOneWidget);
-        await tester.tap(find.text('OK'));
+        expect(find.byKey(const Key('way-message')), findsNothing);
+        expect(find.byType(ServerAddressScreen), findsOneWidget);
+        Navigator.of(tester.element(find.byType(ServerAddressScreen))).pop();
         await tester.pumpAndSettle();
         expect(find.byType(Dialog), findsNothing);
         expect(state.syncMode, SyncMode.alone);
@@ -415,7 +416,7 @@ void main() {
     });
   }
 
-  group('the message of lot 4c follows the platform (ADR 0011)', () {
+  group('the message of one way at a time follows the platform (ADR 0011)', () {
     for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
       testWidgets('the dialog of ${platform.name}', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
@@ -428,7 +429,10 @@ void main() {
             100,
           );
           await tester.pumpAndSettle();
-          await tester.tap(find.byKey(const Key('way-row-server')));
+          // In a family, the server waits until the phone leaves it.
+          state.syncMode = SyncMode.relay;
+          final element = tester.element(find.byType(WaysRows));
+          final route = WaysRows.moveForTest(element, state, SyncMode.server);
           await tester.pumpAndSettle();
           final ios = platform == TargetPlatform.iOS;
           expect(find.byKey(const Key('way-message')), findsOneWidget);
@@ -439,8 +443,10 @@ void main() {
           expect(find.byType(AlertDialog), ios ? findsNothing : findsOneWidget);
           await tester.tap(find.byKey(const Key('way-message-ok')));
           await tester.pumpAndSettle();
+          await route;
           expect(find.byKey(const Key('way-message')), findsNothing);
-          expect(state.syncMode, SyncMode.alone);
+          expect(find.byType(ServerAddressScreen), findsNothing);
+          state.syncMode = SyncMode.alone;
         } finally {
           debugDefaultTargetPlatformOverride = null;
         }

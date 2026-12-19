@@ -207,6 +207,18 @@ class ServerBusy implements PushCutShort {
   String toString() => 'ServerBusy($status)';
 }
 
+/// The server did not create a home of this phone (`POST
+/// /api/v1/sync/homes/`): [code] is `cannot_create_homes` when the access
+/// lacks the right to create homes, `id_taken`, `malformed`, or the status.
+class HomeRefused implements Exception {
+  const HomeRefused(this.code);
+
+  final String code;
+
+  @override
+  String toString() => 'HomeRefused($code)';
+}
+
 /// One operation the server refused (`rejected`), shown on its row.
 class ServerRejection {
   const ServerRejection(this.operation, this.code);
@@ -523,6 +535,37 @@ class ServerTransport implements SyncTransport {
       ..addAll(listed);
     await _save(s);
     return listed;
+  }
+
+  /// Creates on the server the home [id] this phone made, with its own id,
+  /// the account of the access its owner (`POST /api/v1/sync/homes/`, web
+  /// docs/api/sync.md, "Creating a home"). Repeatable: the same home sent
+  /// again answers `200` and nothing is written. Throws [HomeRefused] when
+  /// the server refuses it for good, [ServerBusy] for `429` and `5xx`.
+  Future<void> createHome(
+    String id, {
+    required String name,
+    required String currency,
+    required String hemisphere,
+  }) async {
+    final reply = await _call(
+      'POST',
+      '/api/v1/sync/homes/',
+      json: {
+        'id': id,
+        'name': name,
+        'currency': currency,
+        'hemisphere': hemisphere,
+      },
+    );
+    if (reply.status == 200 || reply.status == 201) return;
+    if (reply.status == 429 || reply.status >= 500) {
+      throw ServerBusy(reply.status);
+    }
+    if (reply.status >= 400 && reply.status < 500) {
+      throw HomeRefused(_code(reply) ?? '${reply.status}');
+    }
+    _unexpected(reply);
   }
 
   @override
