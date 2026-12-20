@@ -256,6 +256,42 @@ void main() {
     });
   });
 
+  group('back on a server the phone left', () {
+    /// The phone on the server with its home Server house and the room of
+    /// it, then alone again, the home kept: the room's id.
+    Future<String> leftServer() async {
+      server.addHome(serverHome, 'Server house');
+      await signedIn();
+      await state.startServer(address);
+      expect((await repo.homes()).map((h) => h.id), [serverHome]);
+      expect(await state.leaveServer(), isEmpty);
+      expect(await repo.storedSyncMode(), SyncMode.alone);
+      return serverHome.replaceRange(0, 8, 'aaaaaaaa');
+    }
+
+    test(
+      'a home of the phone the access lists already is not created '
+      'again: renamed on the web since, the server would refuse it',
+      () async {
+        await leftServer();
+        // The same id with other fields is `409 id_taken`, as the web answers.
+        server.homes[serverHome]!['name'] = 'Renamed on the web';
+        server.webEdit(serverHome, 'homes.home', serverHome, {
+          'name': 'Renamed on the web',
+        });
+        await state.refresh();
+        await signedIn();
+
+        await state.sendHomesToServer(address);
+
+        expect(server.creations, isEmpty);
+        expect(await repo.storedSyncMode(), SyncMode.server);
+        expect(state.serverSync.failed, isFalse);
+        expect((await repo.home(serverHome))!.name, 'Renamed on the web');
+      },
+    );
+  });
+
   group('keep the server\'s homes', () {
     test('the phone\'s homes go, the server\'s come; the example home of the '
         'guide stays on the phone', () async {
