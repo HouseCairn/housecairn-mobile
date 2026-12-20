@@ -466,13 +466,12 @@ class SubscriptionController extends ChangeNotifier {
     final told = asked ?? _asked;
     void say(SubscriptionMessage m) {
       // A purchase taken up silently at the opening says nothing when it
-      // fails again, but a purchase that is not active yet, or was refused,
-      // is always said: the person bought, and the offers are hidden.
+      // fails again (the store, the missing family), but one that is not
+      // active yet is always said, and a refusal too, by [refuse]: the
+      // person bought, and the offers are hidden.
       if (told ||
           m == SubscriptionMessage.subscribed ||
-          m == SubscriptionMessage.offline ||
-          m == SubscriptionMessage.rejected ||
-          m == SubscriptionMessage.conflict) {
+          m == SubscriptionMessage.offline) {
         message = m;
       }
     }
@@ -504,7 +503,8 @@ class SubscriptionController extends ChangeNotifier {
       void refuse(SubscriptionMessage m) {
         _waiting.remove(key);
         _refused.add(key);
-        say(m);
+        // Always said, whoever asked: the offers are hidden now.
+        message = m;
         _scheduleRetry();
       }
 

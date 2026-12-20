@@ -560,6 +560,28 @@ void main() {
       },
     );
 
+    test(
+      'a purchase taken up at the opening and refused by a code this app does '
+      'not know is said, held, not finished, and not sent again by the clock',
+      () async {
+        store.unfinished = [FakeStore.apple('odd')];
+        relay.entitlementAnswers.add(const RelayRefused('teapot'));
+        final retries = FakeClock();
+        final sub = make(retries: retries);
+        addTearDown(sub.dispose);
+        await sub.load();
+        await settled();
+        expect(sub.message, SubscriptionMessage.failed);
+        expect(sub.unsettled, isTrue);
+        expect(sub.activating, isFalse);
+        expect(store.completed, isEmpty);
+        expect(retries.ticking, isFalse);
+        final calls = relay.calls.length;
+        await sub.retryWaiting(foreground: true);
+        expect(relay.calls, hasLength(calls));
+      },
+    );
+
     test('cancelled: said, nothing sent, transaction cleared', () async {
       store.onBuy = (_) => [FakeStore.without(PurchaseState.canceled)];
       final sub = make();
