@@ -3,6 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housecairn_mobile/core/clock.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/domain/file_reference.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
@@ -290,6 +291,32 @@ void main() {
         expect((await repo.home(serverHome))!.name, 'Renamed on the web');
       },
     );
+
+    test('a field changed on the web since is not written over by the older '
+        'value of the phone; the change of the phone goes', () async {
+      final room = await leftServer();
+      // On the web, an hour after the phone left; on the phone, later
+      // still, another field of the same row.
+      server.webEdit(serverHome, 'rooms.room', room, {'name': 'Hall'});
+      (repo.clock as FixedClock).advance(const Duration(hours: 2));
+      await repo.updateRoom(
+        room,
+        const RoomInput(name: 'Server room', notes: 'Damp'),
+      );
+      await state.refresh();
+      await signedIn();
+
+      await state.sendHomesToServer(address);
+
+      final row = server.rows[serverHome]![('rooms.room', room)]!;
+      expect(row['name']![0], 'Hall', reason: 'the web wrote it last');
+      expect(row['notes']![0], 'Damp');
+      final mine = (await repo.room(room))!;
+      expect(mine.name, 'Hall');
+      expect(mine.notes, 'Damp');
+      expect(await repo.outgoing(), isEmpty);
+      expect(server.rejected, isEmpty);
+    });
   });
 
   group('keep the server\'s homes', () {

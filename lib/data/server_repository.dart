@@ -105,14 +105,27 @@ extension ServerSettings on Repository {
   /// family this phone left are given back to the sync: the person chose to
   /// send them. Sending again after a cut is safe: the server takes the same
   /// row with the same clock once.
-  Future<void> queueHomesForServer(Set<String> homeIds) async {
-    final homes = {
-      for (final id in homeIds)
+  ///
+  /// The homes of [onServer] are those the access already lists (a phone
+  /// back on a server it left): what waits in `op_log` for them stays as it
+  /// is, each change with the clock of its field, so that a field changed
+  /// on the web since is not written over by an older value of the phone;
+  /// they are only given back to the sync like the others.
+  Future<void> queueHomesForServer(
+    Set<String> homeIds, {
+    Set<String> onServer = const {},
+  }) async {
+    final kept = {
+      for (final id in onServer)
         if (!await isExampleHome(id)) id,
     };
+    final homes = {
+      for (final id in homeIds)
+        if (!kept.contains(id) && !await isExampleHome(id)) id,
+    };
+    await _rejoinedHomes({...homes, ...kept});
     if (homes.isEmpty) return;
-    await _rejoinedHomes(homes);
-    final rearchive = <String, int>{};
+    final rearchive = {...await serverRearchive()};
     for (final id in homes) {
       final row = await home(id);
       if (row?.archivedAt case final at?) rearchive[id] = at;

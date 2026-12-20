@@ -1066,7 +1066,15 @@ class AppState extends ChangeNotifier {
         hemisphere: home.hemisphere,
       );
     }
-    await repository.queueHomesForServer({for (final h in mine) h.id});
+    // A home the access lists already (the phone back on a server it left)
+    // keeps its changes as they wait, each with the clock of its field.
+    await repository.queueHomesForServer(
+      {for (final h in mine) h.id},
+      onServer: {
+        for (final h in mine)
+          if (listed.contains(h.id)) h.id,
+      },
+    );
     await repository.setServerAddress(address.display);
     await repository.setSyncMode(SyncMode.server);
     // Not throwing: the phone is on the server now, and a cut from here on
