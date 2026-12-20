@@ -121,13 +121,13 @@ class MemoryRelay implements SpaceRelay, PushRelay, EntitlementRelay {
     Uint8List space,
     EntitlementProof proof,
   ) async {
-    _space(space);
     calls.add('entitlement');
     if (entitlementAnswers.isNotEmpty) {
       final next = entitlementAnswers.removeAt(0);
       if (next is Exception) throw next;
       return next as EntitlementAnswer;
     }
+    _space(space);
     final key = switch (proof) {
       AppleProof(:final jws) => 'apple:$jws',
       GoogleProof(:final token) => 'google:$token',

@@ -920,8 +920,8 @@ phones is never deleted.
   Android build); the `foss` build has no store and no Play Billing (the CI check "no Google"
   covers it). No `appAccountToken` and no `obfuscatedAccountId`, with a test.
 - The proof goes to `POST /v1/spaces/{s}/entitlement`; the transaction is finished at the store
-  only after the relay's `200`, and taken up again at the next opening otherwise; `409` and `400`
-  are said clearly and change nothing.
+  only after the relay's `200`, and taken up again otherwise (at the next opening, and by itself
+  while the app is open); `409` and `400` are said in simple words and change nothing.
 - `head.entitlement` is read at each round: `required` false, no screen of purchase; `active`
   and `grace`, nothing to tell; `expired`, `refunded`, `none`: a "read only" banner, the changes
   waiting in the queue (a `402` is not an error), the notices at 7 days and 1 day (banner and

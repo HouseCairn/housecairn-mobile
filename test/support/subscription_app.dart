@@ -35,6 +35,7 @@ Future<AppState> pumpSubscription(
   bool noStore = false,
   DateTime? now,
   UrlOpener? openUrl,
+  MemoryRelay? relay,
   Widget Function(Widget screen)? around,
 }) async {
   // Tall, so that the whole screen is built: a list builds only what it shows.
@@ -54,7 +55,7 @@ Future<AppState> pumpSubscription(
   final state = AppState(
     repository,
     store: MemoryStore(),
-    relayClients: MemoryRelayClients(MemoryRelay(crypto)),
+    relayClients: MemoryRelayClients(relay ?? MemoryRelay(crypto)),
     syncDelay: const Duration(days: 1),
     billing: store,
     subscriptionSettle: const Duration(milliseconds: 100),

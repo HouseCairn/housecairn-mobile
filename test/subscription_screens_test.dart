@@ -8,8 +8,13 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/subscription/billing.dart';
+import 'package:housecairn_mobile/subscription/subscription.dart'
+    show SubscriptionMessage;
 import 'package:housecairn_mobile/sync/family/entitlement.dart';
 import 'package:housecairn_mobile/sync/family/relay_transport.dart';
+import 'package:housecairn_mobile/sync/family/space_relay.dart'
+    show RelayRefused;
+import 'package:housecairn_mobile/version.dart' show supportUri;
 import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/ui/subscription_screen.dart';
 import 'package:housecairn_mobile/l10n/app_localizations_en.dart';
@@ -18,9 +23,12 @@ import 'package:housecairn_mobile/ui/family_screens.dart' show familyProblem;
 import 'package:housecairn_mobile/ui/family_setup.dart'
     show FamilySettingsRows, familySyncText;
 import 'package:housecairn_mobile/ui/state.dart' show FamilySyncStatus;
+import 'package:housecairn_mobile/design/tokens.dart' show HcColors;
 import 'package:material_ui/material_ui.dart';
 
+import 'support/family_fixture.dart' show crypto;
 import 'support/fake_store.dart';
+import 'support/memory_relay.dart';
 import 'support/subscription_app.dart';
 
 final _now = DateTime.utc(2026, 12, 10, 12);
@@ -48,12 +56,16 @@ const _words = {
     none: 'Not subscribed: read only.',
     ended: 'Subscription ended: read only.',
     banner: 'Read only: subscription ended.',
-    seven: 'Family space deleted from the relay in 7 days.',
-    one: 'Family space deleted from the relay in 1 day.',
+    seven: 'Family space deleted in 7 days.',
+    one: 'Family space deleted in 1 day.',
     keep: 'Your phones keep their data',
     noStore: 'No in-app purchase in this build.',
-    notAsked: 'This relay asks for no subscription.',
-    conflict: 'This purchase is already attached to another family space',
+    notAsked: 'No subscription is needed here.',
+    conflict:
+        'This purchase could not be activated. Tap Restore, or contact us.',
+    waiting:
+        'Thank you! Your subscription will be active within a few minutes.',
+    manage: 'Manage the subscription in the store',
     nothing: 'No purchase to restore on this store account.',
     title: 'Subscription',
     service: 'Family sync',
@@ -67,12 +79,14 @@ const _words = {
     none: 'Non abonné : lecture seule.',
     ended: 'Abonnement terminé : lecture seule.',
     banner: 'Lecture seule : abonnement terminé.',
-    seven: 'Espace familial supprimé du relais dans 7 jours.',
-    one: 'Espace familial supprimé du relais dans 1 jour.',
+    seven: 'Espace familial supprimé dans 7 jours.',
+    one: 'Espace familial supprimé dans 1 jour.',
     keep: 'Vos téléphones gardent leurs données',
     noStore: 'Pas d’achat dans cette version.',
-    notAsked: 'Ce relais ne demande aucun abonnement.',
-    conflict: 'Cet achat est déjà rattaché à un autre espace familial',
+    notAsked: 'Aucun abonnement n’est nécessaire ici.',
+    conflict: 'Cet achat n’a pas pu être activé. Touchez Restaurer, ou contactez-nous.',
+    waiting: 'Merci ! Votre abonnement sera actif d’ici quelques minutes.',
+    manage: 'Gérer l’abonnement dans le magasin',
     nothing: 'Aucun achat à restaurer sur ce compte du magasin.',
     title: 'Abonnement',
     service: 'Synchronisation en famille',
@@ -159,6 +173,106 @@ void main() {
         // No family space on the relay of the test: the purchase waits.
         expect(state.subscription.message, isNotNull);
       });
+
+      testWidgets('a purchase the relay did not activate yet: a simple '
+          'thank-you in the normal colour, no offer, then sent again by '
+          'itself and activated', (tester) async {
+        final relay = MemoryRelay(crypto)
+          ..entitlementAnswers.addAll([
+            const RelayRefused('unavailable'),
+            EntitlementAnswer(
+              state: EntitlementState.active,
+              expires: DateTime.utc(2027, 1, 10),
+            ),
+          ]);
+        final store = FakeStore();
+        final state = await pumpSubscription(
+          tester,
+          const SubscriptionScreen(),
+          locale: locale,
+          billing: store,
+          relay: relay,
+          seen: const Entitlement(required: true, state: EntitlementState.none),
+        );
+        final buy = find.byKey(Key('buy-${FamilySyncProducts.appleMonthly}'));
+        await tester.tap(buy);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump();
+        expect(state.subscription.message, SubscriptionMessage.offline);
+        final message = find.byKey(const Key('subscription-message'));
+        expect(tester.widget<Text>(message).data, w.waiting);
+        expect(tester.widget<Text>(message).style?.color, HcColors.text);
+        // Only restoring and the store's page: no offer, no renewal line.
+        expect(buy, findsNothing);
+        expect(find.text(w.subscribe), findsNothing);
+        expect(find.byKey(const Key('subscription-renewal')), findsNothing);
+        expect(find.text(w.restore), findsOneWidget);
+        expect(find.text(w.manage), findsOneWidget);
+        expect(find.byKey(const Key('subscription-contact')), findsNothing);
+        expect(store.completed, isEmpty);
+        // The clock runs out: sent again without a tap, activated.
+        await tester.pump(const Duration(seconds: 30));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+        expect(relay.calls.where((c) => c == 'entitlement'), hasLength(2));
+        expect(store.completed, hasLength(1));
+        expect(state.subscription.entitlement?.paid, isTrue);
+        expect(state.subscription.unsettled, isFalse);
+        expect(find.byKey(const Key('subscription-state')), findsOneWidget);
+        expect(buy, findsNothing);
+      });
+
+      for (final (name, code, proof) in [
+        ('400', 'bad_request', 'bad'),
+        ('409', 'conflict', 'other'),
+      ]) {
+        testWidgets('a purchase refused ($name): said in simple words in red, '
+            'a link to write to us, no offer, Restore stays', (tester) async {
+          final relay = MemoryRelay(crypto)
+            ..entitlementAnswers.add(RelayRefused(code));
+          final store = FakeStore()..onBuy = (_) => [FakeStore.apple(proof)];
+          final opened = <Uri>[];
+          final state = await pumpSubscription(
+            tester,
+            const SubscriptionScreen(),
+            locale: locale,
+            billing: store,
+            relay: relay,
+            openUrl: (address) async {
+              opened.add(address);
+              return true;
+            },
+            seen: const Entitlement(
+              required: true,
+              state: EntitlementState.none,
+            ),
+          );
+          final buy = find.byKey(Key('buy-${FamilySyncProducts.appleMonthly}'));
+          await tester.tap(buy);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          await tester.pump();
+          final message = find.byKey(const Key('subscription-message'));
+          expect(tester.widget<Text>(message).data, w.conflict);
+          expect(tester.widget<Text>(message).style?.color, HcColors.danger);
+          expect(buy, findsNothing);
+          expect(find.text(w.restore), findsOneWidget);
+          expect(find.text(w.manage), findsOneWidget);
+          expect(state.subscription.activating, isFalse);
+          // Nothing is sent again by the clock.
+          await tester.pump(const Duration(minutes: 10));
+          expect(relay.calls.where((c) => c == 'entitlement'), hasLength(1));
+          // The link writes a short e-mail: no purchase, no identifier.
+          final contact = find.byKey(const Key('subscription-contact'));
+          await tester.ensureVisible(contact);
+          await tester.tap(contact);
+          await tester.pump();
+          expect(opened, [supportUri]);
+          expect(supportUri.scheme, 'mailto');
+          expect(supportUri.queryParameters.keys, ['subject']);
+        });
+      }
 
       testWidgets('restoring with nothing to restore says so', (tester) async {
         await pumpSubscription(
@@ -476,4 +590,56 @@ void main() {
       );
     },
   );
+
+  test('no word of the subscription screen names the relay or a code', () {
+    final named = RegExp(
+      r'relay|relais|\b(400|409|503)\b',
+      caseSensitive: false,
+    );
+    for (final l10n in [AppLocalizationsEn(), AppLocalizationsFr()]) {
+      for (final message in SubscriptionMessage.values) {
+        expect(
+          subscriptionMessageText(l10n, message),
+          isNot(contains(named)),
+          reason: '${l10n.localeName} ${message.name}',
+        );
+      }
+      for (final text in [
+        l10n.subscriptionNotAsked,
+        l10n.subscriptionDeleteIn(7),
+        l10n.subscriptionContact,
+      ]) {
+        expect(text, isNot(contains(named)), reason: text);
+      }
+    }
+    // The two decisions, word for word.
+    final en = AppLocalizationsEn();
+    final fr = AppLocalizationsFr();
+    expect(
+      en.subscriptionMessageOffline,
+      'Thank you! Your subscription will be active within a few minutes.',
+    );
+    expect(
+      fr.subscriptionMessageOffline,
+      'Merci ! Votre abonnement sera actif d’ici quelques minutes.',
+    );
+    for (final text in [
+      en.subscriptionMessageRejected,
+      en.subscriptionMessageConflict,
+    ]) {
+      expect(
+        text,
+        'This purchase could not be activated. Tap Restore, or contact us.',
+      );
+    }
+    for (final text in [
+      fr.subscriptionMessageRejected,
+      fr.subscriptionMessageConflict,
+    ]) {
+      expect(
+        text,
+        'Cet achat n’a pas pu être activé. Touchez Restaurer, ou contactez-nous.',
+      );
+    }
+  });
 }

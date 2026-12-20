@@ -8,6 +8,7 @@
 // the restoring and the transactions finished only after the relay's 200; a
 // database filled by a build without the subscription.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -36,6 +37,47 @@ import 'support/fake_store.dart';
 import 'support/fixture.dart';
 import 'support/memory_relay.dart';
 import 'support/sync_fixture.dart';
+
+/// The clock of the retries in the tests: keeps each wait asked for and
+/// fires it only when the test says so (no real time passes).
+class FakeClock {
+  final waits = <Duration>[];
+  final _timers = <_FakeTimer>[];
+
+  Timer start(Duration wait, void Function() fire) {
+    waits.add(wait);
+    final timer = _FakeTimer(fire);
+    _timers.add(timer);
+    return timer;
+  }
+
+  /// Whether a wait is under way.
+  bool get ticking => _timers.any((t) => t.isActive);
+
+  /// The wait under way runs out.
+  void fireNext() => _timers.firstWhere((t) => t.isActive).fire();
+}
+
+class _FakeTimer implements Timer {
+  _FakeTimer(this._callback);
+
+  final void Function() _callback;
+  bool _active = true;
+
+  void fire() {
+    _active = false;
+    _callback();
+  }
+
+  @override
+  void cancel() => _active = false;
+
+  @override
+  bool get isActive => _active;
+
+  @override
+  int get tick => 0;
+}
 
 /// A notifier that keeps what is scheduled.
 class RecordingNotifier implements Notifier {
@@ -388,6 +430,7 @@ void main() {
       StoreBilling? billing,
       bool inFamily = true,
       Duration settle = const Duration(milliseconds: 150),
+      FakeClock? retries,
     }) => SubscriptionController(
       repository: a.phone.repo,
       billing: billing ?? store,
@@ -395,6 +438,7 @@ void main() {
       words: () => AppLocalizationsEn(),
       now: () => clock,
       settle: settle,
+      clock: retries?.start ?? Timer.new,
       syncNow: () async => rounds++,
       target: () async => inFamily
           ? (space: a.family.space, relay: relay as EntitlementRelay)
@@ -502,15 +546,19 @@ void main() {
       expect(store.calls, isNot(contains('resume')));
     });
 
-    test('a purchase taken up at the opening says nothing when the relay '
-        'refuses it again: the person did not ask', () async {
-      store.unfinished = [FakeStore.apple('bad')];
-      final sub = make();
-      await sub.load();
-      await settled();
-      expect(sub.message, isNull);
-      expect(store.completed, isEmpty);
-    });
+    test(
+      'a purchase taken up at the opening and refused again is said (the '
+      'offers are hidden, the person must know why), and not finished',
+      () async {
+        store.unfinished = [FakeStore.apple('bad')];
+        final sub = make();
+        await sub.load();
+        await settled();
+        expect(sub.message, SubscriptionMessage.rejected);
+        expect(sub.unsettled, isTrue);
+        expect(store.completed, isEmpty);
+      },
+    );
 
     test('cancelled: said, nothing sent, transaction cleared', () async {
       store.onBuy = (_) => [FakeStore.without(PurchaseState.canceled)];
@@ -577,6 +625,162 @@ void main() {
       await sub.buy(monthly());
       await settled();
       expect(sub.message, SubscriptionMessage.subscribed);
+    });
+
+    group('a purchase the relay did not activate yet', () {
+      late FakeClock clock;
+      late SubscriptionController sub;
+
+      setUp(() async {
+        clock = FakeClock();
+        sub = make(retries: clock);
+        await sub.load();
+      });
+
+      tearDown(() => sub.dispose());
+
+      test('waits: said in simple words, offers hidden, sent again by the '
+          'clock with growing waits, until it is activated', () async {
+        // Unreachable, busy, rate limited: each leaves it waiting.
+        relay.entitlementAnswers.addAll([
+          const RelayRefused('unavailable'),
+          const RelayRefused('unavailable'),
+          const RelayRefused('unavailable'),
+          const RelayRefused('unavailable'),
+          const RelayRefused('unavailable'),
+        ]);
+        await sub.buy(monthly());
+        await settled();
+        expect(sub.message, SubscriptionMessage.offline);
+        expect(sub.activating, isTrue);
+        expect(sub.unsettled, isTrue);
+        expect(store.completed, isEmpty);
+        expect(clock.waits, [const Duration(seconds: 30)]);
+        // Each wait that runs out sends it again; the next wait grows, then
+        // stays at five minutes.
+        for (var i = 0; i < 4; i++) {
+          clock.fireNext();
+          await settled();
+          expect(sub.activating, isTrue);
+        }
+        expect(clock.waits, [
+          const Duration(seconds: 30),
+          const Duration(minutes: 1),
+          const Duration(minutes: 2),
+          const Duration(minutes: 5),
+          const Duration(minutes: 5),
+        ]);
+        expect(relay.calls.where((c) => c == 'entitlement'), hasLength(5));
+        // The relay answers: activated, finished at the store, no more waits.
+        clock.fireNext();
+        await settled();
+        expect(sub.message, SubscriptionMessage.subscribed);
+        expect(sub.activating, isFalse);
+        expect(sub.unsettled, isFalse);
+        expect(sub.entitlement!.paid, isTrue);
+        expect(store.completed, hasLength(1));
+        expect(clock.ticking, isFalse);
+        expect(clock.waits, hasLength(5));
+        expect(rounds, 1);
+      });
+
+      test('a limit of rate and a failed network wait the same way', () async {
+        relay.entitlementAnswers.addAll([
+          const RelayRateLimited(retryAfter: 30),
+          const ServerHttpException(ServerHttpFailure.unreachable),
+        ]);
+        await sub.buy(monthly());
+        await settled();
+        expect(sub.message, SubscriptionMessage.offline);
+        expect(sub.activating, isTrue);
+        clock.fireNext();
+        await settled();
+        expect(sub.activating, isTrue);
+        expect(sub.message, SubscriptionMessage.offline);
+        expect(clock.waits, hasLength(2));
+      });
+
+      test('coming back to the front sends it at once, and starts the '
+          'waits again', () async {
+        relay.entitlementAnswers.addAll([
+          const RelayRefused('unavailable'),
+          const RelayRefused('unavailable'),
+          const RelayRefused('unavailable'),
+        ]);
+        await sub.buy(monthly());
+        await settled();
+        clock.fireNext();
+        await settled();
+        expect(clock.waits.last, const Duration(minutes: 1));
+        // Back to the front: now, not at the end of the wait; the waits
+        // start from the first again.
+        await sub.retryWaiting(foreground: true);
+        expect(relay.calls.where((c) => c == 'entitlement'), hasLength(3));
+        expect(clock.waits.last, const Duration(seconds: 30));
+        // The relay answers at the next turn of the clock.
+        clock.fireNext();
+        await settled();
+        expect(sub.message, SubscriptionMessage.subscribed);
+        expect(clock.ticking, isFalse);
+        // Nothing waits any more: coming back to the front sends nothing.
+        final calls = relay.calls.length;
+        await sub.retryWaiting(foreground: true);
+        expect(relay.calls, hasLength(calls));
+      });
+
+      test('400: refused, said as such, offers stay hidden, and it is not '
+          'sent again by the clock', () async {
+        store.onBuy = (_) => [FakeStore.apple('bad')];
+        await sub.buy(monthly());
+        await settled();
+        expect(sub.message, SubscriptionMessage.rejected);
+        expect(sub.activating, isFalse);
+        expect(sub.unsettled, isTrue);
+        expect(store.completed, isEmpty);
+        expect(clock.waits, isEmpty);
+      });
+
+      test('409: refused, said as such, offers stay hidden, and it is not '
+          'sent again by the clock', () async {
+        relay.proofSpaces['apple:header.other.signature'] = 'another-space';
+        store.onBuy = (_) => [FakeStore.apple('other')];
+        await sub.buy(monthly());
+        await settled();
+        expect(sub.message, SubscriptionMessage.conflict);
+        expect(sub.unsettled, isTrue);
+        expect(clock.waits, isEmpty);
+      });
+
+      test(
+        'a purchase that waits and is then refused stops the clock',
+        () async {
+          store.onBuy = (_) => [FakeStore.apple('bad')];
+          relay.entitlementAnswers.add(const RelayRefused('unavailable'));
+          await sub.buy(monthly());
+          await settled();
+          expect(sub.message, SubscriptionMessage.offline);
+          expect(clock.ticking, isTrue);
+          clock.fireNext();
+          await settled();
+          expect(sub.message, SubscriptionMessage.rejected);
+          expect(sub.activating, isFalse);
+          expect(clock.ticking, isFalse);
+        },
+      );
+    });
+
+    test('left at an opening, a purchase that waits is said without a '
+        'tap, and the clock starts', () async {
+      store.unfinished = [FakeStore.apple('left-over')];
+      relay.entitlementAnswers.add(const RelayRefused('unavailable'));
+      final clock = FakeClock();
+      final next = make(retries: clock);
+      addTearDown(next.dispose);
+      await next.load();
+      await settled();
+      expect(next.message, SubscriptionMessage.offline);
+      expect(next.unsettled, isTrue);
+      expect(clock.ticking, isTrue);
     });
 
     test('restoring: the purchase of the account is sent again, the relay '

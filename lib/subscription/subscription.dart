@@ -37,11 +37,12 @@ enum SubscriptionMessage {
   /// is not paid by it.
   conflict,
 
-  /// The relay does not accept the purchase (`400`).
+  /// The purchase was refused (`400`): it is not activated.
   rejected,
 
-  /// The relay could not be reached: the purchase is kept by the store and
-  /// is sent again at the next opening.
+  /// The purchase is made but not activated yet (the relay could not be
+  /// reached, is busy or limits the rate): the store keeps it and the app
+  /// sends it again by itself ([SubscriptionController.retryDelay]).
   offline,
 
   /// The store or the app failed for another reason.
@@ -61,7 +62,9 @@ enum SubscriptionMessage {
 /// of the head at each round). A transaction is finished at the store only
 /// after the relay's `200`; until then the store gives it again at each
 /// opening, which is how a purchase the relay did not confirm is taken up
-/// again. The phone's own data is never touched by any state.
+/// again; while the app is open, a purchase that waits is also sent again by
+/// itself, at growing intervals and when the app comes back to the front.
+/// The phone's own data is never touched by any state.
 class SubscriptionController extends ChangeNotifier {
   SubscriptionController({
     required this.repository,
@@ -72,7 +75,12 @@ class SubscriptionController extends ChangeNotifier {
     this.notifier,
     this.words,
     this.settle = const Duration(seconds: 3),
+    this.clock = Timer.new,
   });
+
+  /// Starts the wait before a waiting purchase is sent again; the clock of
+  /// the tests replaces it.
+  final Timer Function(Duration wait, void Function() fire) clock;
 
   final Repository repository;
 
@@ -180,6 +188,7 @@ class SubscriptionController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     unawaited(_listening?.cancel());
     super.dispose();
   }
@@ -208,6 +217,10 @@ class SubscriptionController extends ChangeNotifier {
     entitlement = null;
     message = null;
     busy = false;
+    _waiting.clear();
+    _refused.clear();
+    _retryTimer?.cancel();
+    _retryStep = 0;
     notifyListeners();
     await rescheduleNotices();
   }
@@ -313,6 +326,83 @@ class SubscriptionController extends ChangeNotifier {
   /// its next opening.
   final _held = <StorePurchase>[];
 
+  /// The purchases the store holds and the relay has not activated yet
+  /// (unreachable, busy, rate limited), by their proof. Sent again by
+  /// [retryWaiting].
+  final _waiting = <String, StorePurchase>{};
+
+  /// The purchases the relay refused (`400`, `409`), by their proof: still
+  /// held at the store, not activated, not sent again by the clock.
+  final _refused = <String>{};
+
+  Timer? _retryTimer;
+  int _retryStep = 0;
+  bool _retrying = false;
+
+  /// The intervals between two automatic sendings of a purchase that waits,
+  /// growing then fixed: no tight loop, whatever the relay says.
+  static const retryDelays = [
+    Duration(seconds: 30),
+    Duration(minutes: 1),
+    Duration(minutes: 2),
+  ];
+  static const retryEvery = Duration(minutes: 5);
+
+  /// The wait before sending a waiting purchase again, after [step] tries.
+  static Duration retryDelay(int step) =>
+      step < retryDelays.length ? retryDelays[step] : retryEvery;
+
+  /// Whether a purchase made at the store waits for the relay to activate
+  /// it.
+  bool get activating => _waiting.isNotEmpty;
+
+  /// Whether a purchase is held at the store without being paid in this
+  /// space (waiting or refused): the offers are not shown, the person
+  /// already bought.
+  bool get unsettled => _waiting.isNotEmpty || _refused.isNotEmpty;
+
+  /// Sends the waiting purchases again, now. By the clock ([retryDelay]),
+  /// and when the app comes back to the front ([foreground]).
+  Future<void> retryWaiting({bool foreground = false}) async {
+    if (_waiting.isEmpty || _retrying) return;
+    if (foreground) _retryStep = 0;
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    if (busy) {
+      _scheduleRetry();
+      return;
+    }
+    _retrying = true;
+    try {
+      for (final purchase in [..._waiting.values]) {
+        await _attach(purchase, asked: true);
+      }
+    } on Object {
+      // Tried again at the next turn of the clock.
+    } finally {
+      _retrying = false;
+    }
+    notifyListeners();
+    _scheduleRetry();
+  }
+
+  void _scheduleRetry() {
+    if (_waiting.isEmpty) {
+      _retryTimer?.cancel();
+      _retryTimer = null;
+      _retryStep = 0;
+      return;
+    }
+    if (_retrying || (_retryTimer?.isActive ?? false)) return;
+    _retryTimer = clock(retryDelay(_retryStep++), () {
+      _retryTimer = null;
+      unawaited(retryWaiting());
+    });
+  }
+
+  static String _keyOf(StorePurchase purchase) =>
+      jsonEncode(purchase.proof?.toJson());
+
   /// Whether a purchase waits for the family space.
   bool get holding => _held.isNotEmpty;
 
@@ -334,8 +424,15 @@ class SubscriptionController extends ChangeNotifier {
     final told = asked ?? _asked;
     void say(SubscriptionMessage m) {
       // A purchase taken up silently at the opening says nothing when it
-      // fails again: the person did not ask.
-      if (told || m == SubscriptionMessage.subscribed) message = m;
+      // fails again, but a purchase that is not active yet, or was refused,
+      // is always said: the person bought, and the offers are hidden.
+      if (told ||
+          m == SubscriptionMessage.subscribed ||
+          m == SubscriptionMessage.offline ||
+          m == SubscriptionMessage.rejected ||
+          m == SubscriptionMessage.conflict) {
+        message = m;
+      }
     }
 
     try {
@@ -344,37 +441,58 @@ class SubscriptionController extends ChangeNotifier {
         say(SubscriptionMessage.failed);
         return;
       }
+      final key = _keyOf(purchase);
       final to = await target();
       if (to == null) {
         // The purchase waits, unfinished at the store, until this phone is
         // in a family; then it is sent ([attachHeld]).
-        final key = jsonEncode(proof.toJson());
-        if (!_held.any((p) => jsonEncode(p.proof?.toJson()) == key)) {
-          _held.add(purchase);
-        }
+        if (!_held.any((p) => _keyOf(p) == key)) _held.add(purchase);
         say(SubscriptionMessage.needsFamily);
         return;
       }
+      // Made but not active yet: kept, and sent again by the clock.
+      void wait() {
+        _refused.remove(key);
+        _waiting[key] = purchase;
+        say(SubscriptionMessage.offline);
+        _scheduleRetry();
+      }
+
+      // Refused: held at the store, not sent again by the clock.
+      void refuse(SubscriptionMessage m) {
+        _waiting.remove(key);
+        _refused.add(key);
+        say(m);
+        _scheduleRetry();
+      }
+
       final EntitlementAnswer answer;
       try {
         answer = await to.relay.sendEntitlement(to.space, proof);
       } on RelayRateLimited {
-        say(SubscriptionMessage.offline);
+        wait();
         return;
       } on RelayRefused catch (e) {
-        say(switch (e.code) {
-          'conflict' => SubscriptionMessage.conflict,
-          'bad_request' => SubscriptionMessage.rejected,
-          'unavailable' => SubscriptionMessage.offline,
-          _ => SubscriptionMessage.failed,
-        });
+        switch (e.code) {
+          case 'conflict':
+            refuse(SubscriptionMessage.conflict);
+          case 'bad_request':
+            refuse(SubscriptionMessage.rejected);
+          case 'unavailable':
+            wait();
+          default:
+            say(SubscriptionMessage.failed);
+        }
         return;
       } on ServerHttpException {
-        say(SubscriptionMessage.offline);
+        wait();
         return;
       }
       // The relay took it: shown now, confirmed by the head at the next
       // round, and the transaction is finished at the store.
+      _waiting.remove(key);
+      _refused.remove(key);
+      _scheduleRetry();
       await note(
         Entitlement(
           required: true,

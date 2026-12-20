@@ -1292,6 +1292,8 @@ class AppState extends ChangeNotifier {
 
   /// The app comes back to the front: a sync, at once.
   Future<void> resumed() async {
+    // A purchase that waits for its activation is sent again at once.
+    unawaited(subscription.retryWaiting(foreground: true));
     if (syncMode == SyncMode.relay) {
       _syncSoon?.cancel();
       await syncWithFamily();
