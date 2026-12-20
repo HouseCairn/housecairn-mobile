@@ -6641,7 +6641,7 @@ abstract class AppLocalizations {
   /// Warning, in the banner and on the screen of the subscription, of the day the relay deletes the space; says that the phones keep their data.
   ///
   /// In en, this message translates to:
-  /// **'Family space deleted from the relay in {days, plural, =0{less than a day} =1{1 day} other{{days} days}}. Your phones keep their data.'**
+  /// **'Family space deleted in {days, plural, =0{less than a day} =1{1 day} other{{days} days}}. Your phones keep their data.'**
   String subscriptionDeleteIn(int days);
 
   /// Reassurance on the screen of the subscription.
@@ -6656,10 +6656,10 @@ abstract class AppLocalizations {
   /// **'Family sync keeps your household’s phones up to date, end-to-end encrypted.'**
   String get subscriptionIntro;
 
-  /// Screen of the subscription on a relay that asks for none.
+  /// Screen of the subscription when the service asks for none.
   ///
   /// In en, this message translates to:
-  /// **'This relay asks for no subscription.'**
+  /// **'No subscription is needed here.'**
   String get subscriptionNotAsked;
 
   /// Screen of the subscription in the build without Google Play (F-Droid style).
@@ -6824,23 +6824,29 @@ abstract class AppLocalizations {
   /// **'No purchase to restore on this store account.'**
   String get subscriptionMessageNothingToRestore;
 
-  /// Result when the relay answers 409: the purchase belongs to another space.
+  /// Result when the purchase is refused because it already pays for another family space (409). Same words as subscriptionMessageRejected: the person does not need the reason. Never names the relay or a code.
   ///
   /// In en, this message translates to:
-  /// **'This purchase already pays for another family space. Nothing changed here.'**
+  /// **'This purchase could not be activated. Tap Restore, or contact us.'**
   String get subscriptionMessageConflict;
 
-  /// Result when the relay answers 400: the proof of purchase is not valid.
+  /// Result when the purchase is refused, the proof of purchase is not valid (400). Never names the relay or a code.
   ///
   /// In en, this message translates to:
-  /// **'The relay did not accept this purchase. Try again later, or contact the person who runs the relay.'**
+  /// **'This purchase could not be activated. Tap Restore, or contact us.'**
   String get subscriptionMessageRejected;
 
-  /// Result when the relay did not answer: the purchase waits.
+  /// Result when the purchase is made at the store but not activated yet (service unreachable, busy, limited): the app sends it again by itself. Never names the relay or a code.
   ///
   /// In en, this message translates to:
-  /// **'Relay unreachable. The purchase will be sent again at next opening.'**
+  /// **'Thank you! Your subscription will be active within a few minutes.'**
   String get subscriptionMessageOffline;
+
+  /// Link under the message of a purchase that could not be activated: writes an e-mail to the support address.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get subscriptionContact;
 
   /// Result of a purchase that failed at the store.
   ///

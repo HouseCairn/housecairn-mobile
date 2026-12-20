@@ -4019,7 +4019,7 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 day',
       zero: 'less than a day',
     );
-    return 'Family space deleted from the relay in $_temp0. Your phones keep their data.';
+    return 'Family space deleted in $_temp0. Your phones keep their data.';
   }
 
   @override
@@ -4031,7 +4031,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Family sync keeps your household’s phones up to date, end-to-end encrypted.';
 
   @override
-  String get subscriptionNotAsked => 'This relay asks for no subscription.';
+  String get subscriptionNotAsked => 'No subscription is needed here.';
 
   @override
   String get subscriptionNoStore =>
@@ -4194,15 +4194,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionMessageConflict =>
-      'This purchase already pays for another family space. Nothing changed here.';
+      'This purchase could not be activated. Tap Restore, or contact us.';
 
   @override
   String get subscriptionMessageRejected =>
-      'The relay did not accept this purchase. Try again later, or contact the person who runs the relay.';
+      'This purchase could not be activated. Tap Restore, or contact us.';
 
   @override
   String get subscriptionMessageOffline =>
-      'Relay unreachable. The purchase will be sent again at next opening.';
+      'Thank you! Your subscription will be active within a few minutes.';
+
+  @override
+  String get subscriptionContact => 'Contact us';
 
   @override
   String get subscriptionMessageFailed => 'The purchase did not go through.';

@@ -4068,7 +4068,7 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '1 jour',
       zero: 'moins d’un jour',
     );
-    return 'Espace familial supprimé du relais dans $_temp0. Vos téléphones gardent leurs données.';
+    return 'Espace familial supprimé dans $_temp0. Vos téléphones gardent leurs données.';
   }
 
   @override
@@ -4080,7 +4080,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Synchronisation en famille : les téléphones du foyer à jour, chiffrés de bout en bout.';
 
   @override
-  String get subscriptionNotAsked => 'Ce relais ne demande aucun abonnement.';
+  String get subscriptionNotAsked => 'Aucun abonnement n’est nécessaire ici.';
 
   @override
   String get subscriptionNoStore =>
@@ -4243,15 +4243,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionMessageConflict =>
-      'Cet achat paie déjà un autre espace familial. Rien n’a changé ici.';
+      'Cet achat n’a pas pu être activé. Touchez Restaurer, ou contactez-nous.';
 
   @override
   String get subscriptionMessageRejected =>
-      'Le relais n’a pas accepté cet achat. Réessayez plus tard, ou contactez la personne qui gère le relais.';
+      'Cet achat n’a pas pu être activé. Touchez Restaurer, ou contactez-nous.';
 
   @override
   String get subscriptionMessageOffline =>
-      'Relais injoignable. L’achat sera renvoyé à la prochaine ouverture.';
+      'Merci ! Votre abonnement sera actif d’ici quelques minutes.';
+
+  @override
+  String get subscriptionContact => 'Nous contacter';
 
   @override
   String get subscriptionMessageFailed => 'L’achat n’a pas abouti.';

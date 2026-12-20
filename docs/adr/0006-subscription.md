@@ -78,6 +78,15 @@ space is paid again.
   each opening, which is how a purchase the relay did not confirm is taken up again. Restoring
   sends the same proof again: the relay answers `200` for the same space (idempotent). A
   purchase attached to another space is answered `409`: the app says so and changes nothing.
+- **What the person reads.** The app never names the relay nor a code. A purchase the relay has
+  not activated yet (unreachable, any `5xx` with or without JSON, rate limit, network) reads
+  "Thank you! Your subscription will be active within a few minutes." in the normal colour; a purchase it refuses (`400`,
+  `403`, `409`) reads "This purchase could not be activated. Tap Restore, or contact us.", with a link
+  that writes to the support address. In both cases the plans are hidden, the purchase being held
+  at the store: only Restore and the store's page stay. A purchase that waits is sent again by
+  itself while the app is open, after 30 s, 1 min, 2 min, then every 5 min, and at once when the
+  app comes back to the front; it stops when the relay activates or refuses it. A refused
+  purchase is not sent again by the clock; Restore sends it again.
 - The head of the space (`entitlement` of `GET …/head`) is read at each round of the sync.
   `required` false: no screen of purchase and no banner. `active` and `grace`: nothing to tell.
   `expired`, `refunded` or `none`: the banner "read only". A `402` on what the phone sends is not

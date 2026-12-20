@@ -314,15 +314,33 @@ void main() {
 
     test('a page that is not JSON is refused by its status', () async {
       relay.replies.add(
-        (_, _) => ServerReply(502, Uint8List.fromList(utf8.encode('<html>'))),
+        (_, _) => ServerReply(404, Uint8List.fromList(utf8.encode('<html>'))),
       );
       await expectLater(
         client.head(space),
-        throwsA(
-          isA<RelayRefused>().having((e) => e.code, 'code', 'server_error'),
-        ),
+        throwsA(isA<RelayRefused>().having((e) => e.code, 'code', 'not_found')),
       );
     });
+
+    for (final status in [500, 502, 503, 504]) {
+      test('$status, with or without JSON, is the relay out of service: '
+          'unavailable, not a refusal', () async {
+        relay.replies.addAll([
+          (_, _) =>
+              ServerReply(status, Uint8List.fromList(utf8.encode('<html>'))),
+          (_, _) => error(status, 'internal'),
+          (_, _) => error(status, 'unavailable'),
+        ]);
+        for (var i = 0; i < 3; i++) {
+          await expectLater(
+            client.head(space),
+            throwsA(
+              isA<RelayRefused>().having((e) => e.code, 'code', 'unavailable'),
+            ),
+          );
+        }
+      });
+    }
   });
 
   group('routes', () {

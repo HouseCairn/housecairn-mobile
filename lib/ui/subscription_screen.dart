@@ -13,6 +13,7 @@ import '../subscription/billing.dart';
 import '../subscription/subscription.dart';
 import '../sync/family/entitlement.dart';
 import '../sync/mode.dart';
+import '../version.dart';
 import 'legal_links.dart';
 import 'state.dart';
 
@@ -278,6 +279,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         style: HcText.body.copyWith(
                           color:
                               message == SubscriptionMessage.subscribed ||
+                                  message == SubscriptionMessage.offline ||
                                   message == SubscriptionMessage.pending ||
                                   message == SubscriptionMessage.canceled ||
                                   message ==
@@ -288,6 +290,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         ),
                       ),
                     ),
+                    if (message == SubscriptionMessage.rejected ||
+                        message == SubscriptionMessage.conflict)
+                      HcLink(
+                        l10n.subscriptionContact,
+                        key: const Key('subscription-contact'),
+                        onTap: () => state.openUrl(supportUri),
+                      ),
                   ],
                   if (card || message != null)
                     const SizedBox(height: HcSpace.s4),
@@ -327,6 +336,21 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     SubscriptionController sub,
     Entitlement? seen,
   ) {
+    final paid = seen?.paid ?? false;
+    // The person already bought and the store holds it: no offer, whether it
+    // waits to be activated or was refused. Restoring and the store's page
+    // stay.
+    if (sub.unsettled && !paid) {
+      return [
+        OutlinedButton(
+          key: const Key('subscription-restore'),
+          onPressed: sub.busy ? null : sub.restore,
+          child: Text(l10n.subscriptionRestore),
+        ),
+        const SizedBox(height: HcSpace.s3),
+        HcLink(l10n.subscriptionManage, onTap: () => _manage(state, sub)),
+      ];
+    }
     if (sub.loadingOffers || !sub.offersRead) {
       return [
         Semantics(
@@ -341,7 +365,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         const LegalLinks(prefix: 'subscription'),
       ];
     }
-    final paid = seen?.paid ?? false;
     final offered = sub.storeAvailable && sub.offers.isNotEmpty && !paid;
     final missing = !sub.storeAvailable || sub.offers.isEmpty;
     return [

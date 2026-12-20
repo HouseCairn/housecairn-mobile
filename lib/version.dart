@@ -21,6 +21,18 @@ const addonAddress = 'https://github.com/HouseCairn/home-assistant-addons';
 const integrationAddress =
     'https://github.com/HouseCairn/home-assistant-housecairn';
 
+/// The support address of the project, opened as an e-mail from the
+/// subscription screen. The only place that writes it.
+const supportAddress = 'support@housecairn.app';
+
+/// The e-mail to [supportAddress]: a short subject, nothing of the person or
+/// of the purchase.
+final supportUri = Uri(
+  scheme: 'mailto',
+  path: supportAddress,
+  queryParameters: const {'subject': 'HouseCairn'},
+);
+
 /// The two legal pages of the app and of the hosted relay, published on the
 /// project site (`src/pages/privacy` and `src/pages/terms` of
 /// HouseCairn/website).
