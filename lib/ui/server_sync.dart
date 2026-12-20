@@ -88,13 +88,18 @@ class ServerSyncBanner extends StatelessWidget {
     final status = state.serverSync;
     final lines = [
       ?syncProblem(l10n, status),
+      if (status.homesRefused.isNotEmpty)
+        l10n.syncHomesCount(status.homesRefused.length),
       if (status.refused.isNotEmpty)
         l10n.syncRefusedCount(status.refused.length),
       if (status.notices.isNotEmpty)
         l10n.syncNoticesCount(status.notices.length),
     ];
     if (lines.isEmpty) return const SizedBox.shrink();
-    final stopped = status.stopped != null || status.refused.isNotEmpty;
+    final stopped =
+        status.stopped != null ||
+        status.refused.isNotEmpty ||
+        status.homesRefused.isNotEmpty;
     return Semantics(
       key: const Key('sync-banner'),
       button: true,
@@ -187,6 +192,23 @@ class ServerSyncScreen extends StatelessWidget {
                 child: Text(l10n.syncNow),
               ),
             ),
+            if (status.homesRefused.isNotEmpty) ...[
+              HcSectionHeading(l10n.syncHomesTitle),
+              Text(l10n.syncHomesHelp, style: HcText.bodySmall),
+              const SizedBox(height: HcSpace.s2),
+              HcCardList(
+                children: [
+                  for (final home in status.homesRefused)
+                    HcRow(
+                      key: Key('home-refused-${home.home}'),
+                      title: home.name,
+                      text: home.code == 'cannot_create_homes'
+                          ? l10n.syncHomeNoRight
+                          : l10n.syncHomeRefused(home.code),
+                    ),
+                ],
+              ),
+            ],
             if (status.notices.isNotEmpty) ...[
               HcSectionHeading(l10n.syncNoticesTitle),
               HcCardList(

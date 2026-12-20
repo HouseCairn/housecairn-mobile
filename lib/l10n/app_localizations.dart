@@ -4814,6 +4814,36 @@ abstract class AppLocalizations {
   /// **'The server refused this change (code {code}).'**
   String syncRefusedOther(String code);
 
+  /// Heading of the homes made on this phone in the third way that the server did not create (lot 4c).
+  ///
+  /// In en, this message translates to:
+  /// **'Homes not on the server yet'**
+  String get syncHomesTitle;
+
+  /// Line of the sync banner: how many homes made on this phone the server did not create.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 home not on the server yet} other{{count} homes not on the server yet}}'**
+  String syncHomesCount(int count);
+
+  /// Text above the homes the server did not create: nothing is lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Their changes wait on this phone and go once the server has the home.'**
+  String get syncHomesHelp;
+
+  /// Why the server did not create a home of this phone: the access lacks the right to create homes (403 cannot_create_homes).
+  ///
+  /// In en, this message translates to:
+  /// **'This access may not create homes. Disconnect, then connect again and keep this phone\'s homes.'**
+  String get syncHomeNoRight;
+
+  /// Why the server did not create a home of this phone, any other refusal, with the code it gave.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused to create it (code {code}).'**
+  String syncHomeRefused(String code);
+
   /// Heading of the notices of the sync (undo taken back, row dropped).
   ///
   /// In en, this message translates to:

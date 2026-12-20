@@ -954,13 +954,19 @@ class AppState extends ChangeNotifier {
 
   /// Reads the homes again. With no way chosen and no home it is the first
   /// start: [firstStart] is set and nothing is made until [startAlone]; with
-  /// a way chosen and no home, the first home is made. Reminders are planned
-  /// again from the data as it is now.
+  /// a way chosen and no home, the first home is made, but on a server: the
+  /// homes are the access's, and a home of the phone goes to the server
+  /// (docs/adr/0010, "A home made on the phone in the third way"), so the
+  /// person makes it. Reminders are planned again from the data as it is
+  /// now.
   Future<void> refresh({String? firstHomeName}) async {
     final stored = await repository.storedSyncMode();
     final empty = (await repository.homes()).isEmpty;
     firstStart = stored == null && empty;
-    if (firstHomeName != null && stored != null && empty) {
+    if (firstHomeName != null &&
+        stored != null &&
+        stored != SyncMode.server &&
+        empty) {
       await repository.createHome(name: firstHomeName);
     }
     syncMode = stored ?? SyncMode.alone;
@@ -1242,10 +1248,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       final transport = _transport(address);
+      final held = await _createPhoneHomes(transport);
       final report = await SyncEngine(
         repository,
         transport,
         thumbnailer: thumbnailer,
+        hold: held,
       ).sync();
       await _restoreDropped(transport);
       // The homes sent archived are archived again, now that the phone has
@@ -1277,6 +1285,54 @@ class AppState extends ChangeNotifier {
     } finally {
       status.running = false;
     }
+  }
+
+  /// A home made on this phone in the third way (docs/adr/0010, "A home
+  /// made on the phone in the third way"): before its rows go, the server
+  /// creates it under the phone's id (`POST /api/v1/sync/homes/`, which
+  /// takes the same home again), and every row of it waits in `op_log` as
+  /// for "Keep this phone's homes" ([Repository.queueHomesForServer]). A
+  /// home of the access, one gone, and the example home of the guide are
+  /// never sent. A refusal is kept in [ServerSyncStatus.homesRefused] for
+  /// the line of the sync, and the changes of that home stay in `op_log`,
+  /// held out of the round: the next one tries again. The homes held.
+  Future<Set<String>> _createPhoneHomes(ServerTransport transport) async {
+    final known = await transport.homesKnown();
+    final mine = [
+      for (final h in await repository.homes())
+        if (!known.contains(h.id)) h,
+    ];
+    if (mine.isEmpty) {
+      serverSync.homesRefused = const [];
+      return const {};
+    }
+    // The list of the access, read again: a home made by another round, or
+    // listed since, is not created twice.
+    final listed = {for (final h in await transport.homes()) h.id};
+    final gone = await transport.homesGoneKnown();
+    final created = <String>{};
+    final refused = <HomeNotCreated>[];
+    for (final home in mine) {
+      if (listed.contains(home.id) || gone.contains(home.id)) continue;
+      try {
+        await transport.createHome(
+          home.id,
+          name: home.name,
+          currency: home.currency,
+          hemisphere: home.hemisphere,
+        );
+        created.add(home.id);
+      } on HomeRefused catch (e) {
+        refused.add(HomeNotCreated(home.id, home.name, e.code));
+      }
+    }
+    if (created.isNotEmpty) {
+      await repository.queueHomesForServer(created);
+      // Listed now: its feed comes with the pull of this round.
+      await transport.homes();
+    }
+    serverSync.homesRefused = refused;
+    return {for (final r in refused) r.home};
   }
 
   /// How long after the last change of the phone it syncs.
@@ -1597,6 +1653,10 @@ class ServerSyncStatus {
   List<SyncNotice> notices = const [];
   List<RefusedChange> refused = const [];
 
+  /// The homes made on this phone that the server did not create at the
+  /// last round; their changes wait on the phone.
+  List<HomeNotCreated> homesRefused = const [];
+
   /// The server stopped the phone until the person acts (sign in again,
   /// update the app or the server, use https): the phone does not try by
   /// itself until then, nor at the next opening of the app.
@@ -1610,7 +1670,19 @@ class ServerSyncStatus {
     failed = false;
     notices = const [];
     refused = const [];
+    homesRefused = const [];
   }
+}
+
+/// A home made on this phone that the server did not create, and why: the
+/// code of its answer (`cannot_create_homes`, `id_taken`, `malformed`, or
+/// the status).
+class HomeNotCreated {
+  const HomeNotCreated(this.home, this.name, this.code);
+
+  final String home;
+  final String name;
+  final String code;
 }
 
 /// The sync with the relay of the family as the screens show it (lot 6e3).
