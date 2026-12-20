@@ -537,6 +537,16 @@ class ServerTransport implements SyncTransport {
     return listed;
   }
 
+  /// The homes the phone last read of the access, and those gone: a home
+  /// of the phone among neither may be one the server does not have yet.
+  Future<Set<String>> homesKnown() async {
+    final s = await _state();
+    return {for (final h in s.homes) h.id, ...s.gone};
+  }
+
+  /// The homes gone for this phone, as last read.
+  Future<Set<String>> homesGoneKnown() async => {...(await _state()).gone};
+
   /// Creates on the server the home [id] this phone made, with its own id,
   /// the account of the access its owner (`POST /api/v1/sync/homes/`, web
   /// docs/api/sync.md, "Creating a home"). Repeatable: the same home sent

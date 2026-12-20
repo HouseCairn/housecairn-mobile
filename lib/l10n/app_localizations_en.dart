@@ -2924,6 +2924,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get syncHomesTitle => 'Homes not on the server yet';
+
+  @override
+  String syncHomesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count homes not on the server yet',
+      one: '1 home not on the server yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncHomesHelp =>
+      'Their changes wait on this phone and go once the server has the home.';
+
+  @override
+  String get syncHomeNoRight =>
+      'This access may not create homes. Disconnect, then connect again and keep this phone\'s homes.';
+
+  @override
+  String syncHomeRefused(String code) {
+    return 'The server refused to create it (code $code).';
+  }
+
+  @override
   String get syncNoticesTitle => 'Since the last syncs';
 
   @override

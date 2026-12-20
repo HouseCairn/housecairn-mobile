@@ -2950,6 +2950,33 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get syncHomesTitle => 'Logements pas encore sur le serveur';
+
+  @override
+  String syncHomesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count logements pas encore sur le serveur',
+      one: '1 logement pas encore sur le serveur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncHomesHelp =>
+      'Leurs modifications attendent sur ce téléphone et partiront dès que le serveur aura le logement.';
+
+  @override
+  String get syncHomeNoRight =>
+      'Cet accès ne peut pas créer de logement. Déconnectez, puis reconnectez-vous en gardant ceux du téléphone.';
+
+  @override
+  String syncHomeRefused(String code) {
+    return 'Le serveur a refusé de le créer (code $code).';
+  }
+
+  @override
   String get syncNoticesTitle => 'Depuis les dernières synchronisations';
 
   @override

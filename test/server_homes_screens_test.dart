@@ -13,6 +13,7 @@ import 'package:housecairn_mobile/domain/photos.dart';
 import 'package:housecairn_mobile/domain/templates.dart';
 import 'package:housecairn_mobile/l10n/app_localizations.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
+import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_sign_in.dart';
 import 'package:housecairn_mobile/ui/backup_screens.dart';
 import 'package:housecairn_mobile/ui/server_screens.dart';
@@ -318,6 +319,73 @@ void main() {
       expect(tester.takeException(), isNull);
       await see(tester, find.byKey(const Key('server-remove-word')));
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final locale in ['en', 'fr']) {
+    testWidgets('a home made on the phone that the server did not create is '
+        'on the line of the sync, with why ($locale)', (tester) async {
+      await onPhone(tester, height: 1200);
+      final address = ServerAddress.parse('https://hc.example.com').$1!;
+      server = HomesServer()
+        ..address = address
+        ..addHome(serverHome, 'Server house')
+        ..refuseCreate = (403, 'cannot_create_homes');
+      final store = MemoryStore();
+      await ServerCredential(
+        access: 'hca_one',
+        refresh: 'hcr_one',
+        token: address.resolve('/o/token/'),
+        revoke: address.resolve('/o/revoke_token/'),
+      ).write(store);
+      final repository = await openRepository();
+      addTearDown(repository.db.close);
+      await repository.setServerAddress(address.display);
+      await repository.setSyncMode(SyncMode.server);
+      final state = AppState(
+        repository,
+        store: store,
+        serverHttp: (_) => server,
+        syncDelay: const Duration(seconds: 1),
+        openUrl: (_) async => true,
+      );
+      await tester.pumpWidget(
+        HousecairnApp(state: state, locale: Locale(locale)),
+      );
+      await tester.pumpAndSettle();
+      final flat = await repository.createHome(name: 'Flat');
+      // The round a moment after the change.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(Locale(locale));
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('sync-banner')),
+          matching: find.text(l10n.syncHomesCount(1)),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('sync-banner')));
+      await tester.pumpAndSettle();
+      final line = find.byKey(Key('home-refused-$flat'));
+      expect(
+        find.descendant(of: line, matching: find.text('Flat')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: line, matching: find.text(l10n.syncHomeNoRight)),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.syncHomesHelp), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Allowed on the server: the next sync creates it, the line goes.
+      server.refuseCreate = null;
+      await tester.tap(find.byKey(const Key('sync-now')));
+      await tester.pumpAndSettle();
+      expect(line, findsNothing);
+      expect(server.homes.keys, contains(flat));
     });
   }
 

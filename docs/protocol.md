@@ -618,6 +618,25 @@ archived again, with a new clock, after the first sync gave the phone the clock 
 runs as any: a cut is taken up by the next one, which sends the same rows with the same ids and
 clocks, so the server takes each once. The example home of the guide is never among them.
 
+A home the access **lists already** (a phone back on a server it left, the home kept) is not
+created again, and what waits in `op_log` for it is **not** rewritten: those are the changes made
+on the phone since it left, each with the clock of its field, and they go as they are. Rewritten
+into one `put` with the latest clock of the row, an older value of the phone would win a field
+changed on the web in between (a room renamed on the web, its notes changed on the phone later:
+the name would go back to the phone's).
+
+**A home made on the phone in the third way** (lot 4c, second part). At each round, before the
+rows go, the phone looks for a home of its own that is neither among the homes it last read of
+the access nor among those gone; when there is one, it reads the list again and creates each
+home still missing with `POST /api/v1/sync/homes/`, then queues its rows as above (one `put` per
+row, parents first, the row of the home left out, `server_rearchive` for an archived one). The
+example home of the guide is never sent, nor a home gone. A refusal (`403`
+`cannot_create_homes`, any other `4xx`) is said on the line of the sync with the name of the
+home; the operations of that home stay in `op_log`, held out of the push of the round, and the
+next round tries again: nothing is lost. `429` and `5xx` stop the round as for a push. At the
+opening, a phone on a server with no home does not make the first home of the first start: a
+home of the phone goes to the server, so the person makes it.
+
 **A phone restored from a backup** finds no copy of its device id in its secure store, which no
 backup carries: it takes a new device id, the waiting changes go under it, and the push whose
 answer never came is forgotten, since its bytes name the old id; the server answers a device id
