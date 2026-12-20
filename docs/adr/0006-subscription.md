@@ -81,7 +81,7 @@ space is paid again.
 - **What the person reads.** The app never names the relay nor a code. A purchase the relay has
   not activated yet (unreachable, `503`, rate limit, network) reads "Thank you! Your subscription
   will be active within a few minutes." in the normal colour; a purchase it refuses (`400`,
-  `409`) reads "This purchase could not be activated. Tap Restore, or contact us.", with a link
+  `403`, `409`) reads "This purchase could not be activated. Tap Restore, or contact us.", with a link
   that writes to the support address. In both cases the plans are hidden, the purchase being held
   at the store: only Restore and the store's page stay. A purchase that waits is sent again by
   itself while the app is open, after 30 s, 1 min, 2 min, then every 5 min, and at once when the

@@ -778,8 +778,12 @@ payment (`required` false, the default of a self-hosted one) makes no call to a 
 `active`, `grace`, `expired`, `refunded`; `400 bad_request` for a purchase that is not valid
 (signature, bundle `app.housecairn.mobile`, environment, unknown product); `409 conflict` when the
 same transaction (same hash) is already attached to **another** space; the same transaction again
-for the same space answers `200` (a restore is idempotent). The phone finishes the transaction at
-the store only after that `200`. The phone sets neither `appAccountToken` nor
+for the same space answers `200` (a restore is idempotent); `503 unavailable` when the relay
+cannot verify the purchase for now (the store cannot be reached, or is not set up on that
+relay): the phone keeps the purchase unfinished at the store and sends it again by itself;
+`403` when the calling device is not one of the space, or the space was deleted meanwhile: the
+purchase is refused, and the phone does not send it again by itself. The phone finishes the
+transaction at the store only after that `200`. The phone sets neither `appAccountToken` nor
 `obfuscatedAccountId`: the stores never learn the space.
 
 What a phone does with a `402`: the batches, files and snapshots it could not send stay in its
