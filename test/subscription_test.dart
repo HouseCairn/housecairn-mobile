@@ -633,7 +633,9 @@ void main() {
 
       setUp(() async {
         clock = FakeClock();
-        sub = make(retries: clock);
+        // A long wait for the store, so that a restoring is still busy when
+        // a slow relay answers.
+        sub = make(retries: clock, settle: const Duration(milliseconds: 600));
         await sub.load();
       });
 
@@ -726,6 +728,61 @@ void main() {
         final calls = relay.calls.length;
         await sub.retryWaiting(foreground: true);
         expect(relay.calls, hasLength(calls));
+      });
+
+      test('one sending at a time for one purchase: a restoring that meets '
+          'the sending of the clock waits for it, and the transaction is '
+          'finished once', () async {
+        store.onBuy = (_) => [FakeStore.apple('mine')];
+        store.restored = [
+          FakeStore.apple('mine', state: PurchaseState.restored),
+        ];
+        relay.entitlementAnswers.add(const RelayRefused('unavailable'));
+        await sub.buy(monthly());
+        await settled();
+        expect(sub.activating, isTrue);
+        // The relay is slow: the sending of the clock is under way.
+        relay.entitlementGate = Completer<void>();
+        clock.fireNext();
+        await settled();
+        expect(relay.entitlementInFlight, 1);
+        // The person taps Restore on the same purchase.
+        final restoring = sub.restore();
+        await settled();
+        expect(relay.entitlementInFlight, 1);
+        expect(relay.calls.where((c) => c == 'entitlement'), hasLength(2));
+        expect(sub.busy, isTrue);
+        relay.entitlementGate!.complete();
+        await restoring;
+        await settled();
+        expect(relay.entitlementMostInFlight, 1);
+        expect(relay.calls.where((c) => c == 'entitlement'), hasLength(2));
+        expect(store.completed, hasLength(1));
+        expect(sub.message, SubscriptionMessage.subscribed);
+        expect(sub.busy, isFalse);
+        expect(sub.activating, isFalse);
+      });
+
+      test('a sending of the clock that ends during a restoring leaves '
+          'the restoring busy', () async {
+        store.onBuy = (_) => [FakeStore.apple('mine')];
+        relay.entitlementAnswers.add(const RelayRefused('unavailable'));
+        await sub.buy(monthly());
+        await settled();
+        relay.entitlementGate = Completer<void>();
+        clock.fireNext();
+        await settled();
+        // Nothing to restore: the restoring waits for the store to answer.
+        final restoring = sub.restore();
+        await settled();
+        expect(sub.busy, isTrue);
+        relay.entitlementGate!.complete();
+        await settled();
+        // The sending of the clock ended; the restoring did not.
+        expect(sub.activating, isFalse);
+        expect(sub.busy, isTrue);
+        await restoring;
+        expect(sub.busy, isFalse);
       });
 
       test('400: refused, said as such, offers stay hidden, and it is not '

@@ -375,7 +375,7 @@ class SubscriptionController extends ChangeNotifier {
     _retrying = true;
     try {
       for (final purchase in [..._waiting.values]) {
-        await _attach(purchase, asked: true);
+        await _attach(purchase, asked: true, settles: false);
       }
     } on Object {
       // Tried again at the next turn of the clock.
@@ -413,14 +413,55 @@ class SubscriptionController extends ChangeNotifier {
     final held = [..._held];
     _held.clear();
     for (final purchase in held) {
-      await _attach(purchase, asked: true);
+      await _attach(purchase, asked: true, settles: false);
     }
     notifyListeners();
   }
 
+  /// The purchases being sent to the relay now, by their proof: one sending
+  /// at a time for one proof, whoever asks (the clock, a restoring, the
+  /// store's stream), or the relay would take it twice and the transaction
+  /// would be finished twice.
+  final _sending = <String, Future<void>>{};
+
   /// Sends the proof of [purchase] to the relay and finishes the transaction
-  /// at the store once the relay said `200`.
-  Future<void> _attach(StorePurchase purchase, {bool? asked}) async {
+  /// at the store once the relay said `200`. A proof already being sent is
+  /// not sent a second time: the caller waits for that sending to end.
+  ///
+  /// [settles]: the caller is a purchase or a restoring that raised [busy],
+  /// which this ends; an automatic sending raised nothing and leaves it.
+  Future<void> _attach(
+    StorePurchase purchase, {
+    bool? asked,
+    bool settles = true,
+  }) async {
+    if (purchase.proof == null) {
+      return _send(purchase, asked: asked, settles: settles);
+    }
+    final key = _keyOf(purchase);
+    final running = _sending[key];
+    if (running != null) {
+      try {
+        await running;
+      } finally {
+        if (settles) busy = false;
+      }
+      return;
+    }
+    final sending = _send(purchase, asked: asked, settles: settles);
+    _sending[key] = sending;
+    try {
+      await sending;
+    } finally {
+      unawaited(_sending.remove(key));
+    }
+  }
+
+  Future<void> _send(
+    StorePurchase purchase, {
+    required bool? asked,
+    required bool settles,
+  }) async {
     final told = asked ?? _asked;
     void say(SubscriptionMessage m) {
       // A purchase taken up silently at the opening says nothing when it
@@ -505,7 +546,7 @@ class SubscriptionController extends ChangeNotifier {
       // What waited for the payment goes now.
       unawaited(syncNow());
     } finally {
-      busy = false;
+      if (settles) busy = false;
     }
   }
 

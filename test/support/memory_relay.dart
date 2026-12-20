@@ -116,12 +116,36 @@ class MemoryRelay implements SpaceRelay, PushRelay, EntitlementRelay {
   EntitlementState purchaseState = EntitlementState.active;
   DateTime? purchaseEnds;
 
+  /// While set, `POST …/entitlement` does not answer until it completes:
+  /// a relay that is slow.
+  Completer<void>? entitlementGate;
+
+  /// The entitlement calls under way now, and the most there were at once.
+  int entitlementInFlight = 0;
+  int entitlementMostInFlight = 0;
+
   @override
   Future<EntitlementAnswer> sendEntitlement(
     Uint8List space,
     EntitlementProof proof,
   ) async {
     calls.add('entitlement');
+    entitlementInFlight++;
+    if (entitlementInFlight > entitlementMostInFlight) {
+      entitlementMostInFlight = entitlementInFlight;
+    }
+    try {
+      await entitlementGate?.future;
+      return await _answerEntitlement(space, proof);
+    } finally {
+      entitlementInFlight--;
+    }
+  }
+
+  Future<EntitlementAnswer> _answerEntitlement(
+    Uint8List space,
+    EntitlementProof proof,
+  ) async {
     if (entitlementAnswers.isNotEmpty) {
       final next = entitlementAnswers.removeAt(0);
       if (next is Exception) throw next;
