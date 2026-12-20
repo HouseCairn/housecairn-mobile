@@ -367,4 +367,23 @@ void main() {
     final kinds = {for (final op in out) op[Op.kind]};
     expect(kinds, {Op.put});
   });
+
+  test('parents first, not only by creation: a task made with no item, then '
+      'an item, then the task tied to it, reaches the server with no '
+      'refusal', () async {
+    final home = await repo.createHome(name: 'House');
+    final room = await repo.createRoom(home, name: 'Cellar');
+    final task = await repo.createTask(home, const TaskInput(title: 'Service'));
+    final item = await repo.createItem(home, roomId: room, name: 'Boiler');
+    await repo.updateTask(task, TaskInput(title: 'Service', itemId: item));
+    await state.refresh();
+    await signedIn();
+
+    await state.sendHomesToServer(address);
+
+    expect(server.rejected, isEmpty, reason: 'the item went before the task');
+    expect(server.rows[home]![('tasks.task', task)]!['item_id']![0], item);
+    expect(await repo.outgoing(), isEmpty);
+    expect(await repo.refusedChanges(), isEmpty);
+  });
 }
