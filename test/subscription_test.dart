@@ -582,6 +582,53 @@ void main() {
       },
     );
 
+    // A relay that restarts answers a page of its proxy, not its JSON: the
+    // purchase waits and is sent again, it is not refused.
+    for (final status in [500, 502, 504]) {
+      test('$status without JSON: a purchase that waits, sent again by the '
+          'clock, then activated', () async {
+        final retries = FakeClock();
+        final scripted = ScriptedRelay();
+        final wire = RelayTransport(
+          crypto,
+          scripted,
+          address('https://relay.example.com'),
+          device: a.id,
+          signSecretKey: a.keys.sign.secretKey,
+          now: () => DateTime.utc(2026, 12, 1, 10),
+        );
+        final own = SubscriptionController(
+          repository: a.phone.repo,
+          billing: store,
+          now: () => day,
+          clock: retries.start,
+          syncNow: () async {},
+          target: () async => (space: a.family.space, relay: wire),
+        );
+        addTearDown(own.dispose);
+        store.onBuy = (_) => [FakeStore.apple('mine')];
+        scripted.replies.addAll([
+          (_, _) =>
+              ServerReply(status, Uint8List.fromList(utf8.encode('<html>'))),
+          (_, _) =>
+              json(200, {'state': 'active', 'expires': '2027-01-10T10:00:00Z'}),
+        ]);
+        await own.buy(monthly());
+        await settled();
+        expect(own.message, SubscriptionMessage.offline);
+        expect(own.activating, isTrue);
+        expect(own.unsettled, isTrue);
+        expect(store.completed, isEmpty);
+        expect(retries.ticking, isTrue);
+        retries.fireNext();
+        await settled();
+        expect(own.message, SubscriptionMessage.subscribed);
+        expect(own.activating, isFalse);
+        expect(store.completed, hasLength(1));
+        expect(retries.ticking, isFalse);
+      });
+    }
+
     test('cancelled: said, nothing sent, transaction cleared', () async {
       store.onBuy = (_) => [FakeStore.without(PurchaseState.canceled)];
       final sub = make();

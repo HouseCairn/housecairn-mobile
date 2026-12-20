@@ -780,7 +780,9 @@ payment (`required` false, the default of a self-hosted one) makes no call to a 
 same transaction (same hash) is already attached to **another** space; the same transaction again
 for the same space answers `200` (a restore is idempotent); `503 unavailable` when the relay
 cannot verify the purchase for now (the store cannot be reached, or is not set up on that
-relay): the phone keeps the purchase unfinished at the store and sends it again by itself;
+relay), and any other `5xx`, with or without the JSON of section 3.6 (a proxy's page in front
+of a relay that restarts): the phone keeps the purchase unfinished at the store and sends it again by
+itself;
 `403` when the calling device is not one of the space, or the space was deleted meanwhile: the
 purchase is refused, and the phone does not send it again by itself. The phone finishes the
 transaction at the store only after that `200`. The phone sets neither `appAccountToken` nor

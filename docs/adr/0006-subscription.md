@@ -79,8 +79,8 @@ space is paid again.
   sends the same proof again: the relay answers `200` for the same space (idempotent). A
   purchase attached to another space is answered `409`: the app says so and changes nothing.
 - **What the person reads.** The app never names the relay nor a code. A purchase the relay has
-  not activated yet (unreachable, `503`, rate limit, network) reads "Thank you! Your subscription
-  will be active within a few minutes." in the normal colour; a purchase it refuses (`400`,
+  not activated yet (unreachable, any `5xx` with or without JSON, rate limit, network) reads
+  "Thank you! Your subscription will be active within a few minutes." in the normal colour; a purchase it refuses (`400`,
   `403`, `409`) reads "This purchase could not be activated. Tap Restore, or contact us.", with a link
   that writes to the support address. In both cases the plans are hidden, the purchase being held
   at the store: only Restore and the store's page stay. A purchase that waits is sent again by

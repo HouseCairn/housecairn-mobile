@@ -630,6 +630,12 @@ class RelayTransport implements SpaceRelay, PushRelay, EntitlementRelay {
       case 402:
         return const RelayPaymentRequired();
     }
+    // A `5xx`, with or without the JSON of section 3.6 (a proxy's page in
+    // front of a relay that restarts), is the relay out of service for now,
+    // as `503` is: tried again, never a refusal for good.
+    if (reply.status >= 500 && reply.status < 600) {
+      return const RelayRefused('unavailable');
+    }
     final code = body['error'];
     if (code is String && _codes.contains(code)) return RelayRefused(code);
     return RelayRefused(_byStatus[reply.status] ?? 'server_error');
@@ -658,7 +664,6 @@ class RelayTransport implements SpaceRelay, PushRelay, EntitlementRelay {
     405: 'bad_request',
     409: 'conflict',
     415: 'bad_request',
-    503: 'unavailable',
   };
 
   static Map<String, Object?> _json(ServerReply reply) {
