@@ -37,7 +37,7 @@ enum SubscriptionMessage {
   /// is not paid by it.
   conflict,
 
-  /// The purchase was refused (`400`): it is not activated.
+  /// The purchase was refused (`400`, `403`): it is not activated.
   rejected,
 
   /// The purchase is made but not activated yet (the relay could not be
@@ -331,8 +331,9 @@ class SubscriptionController extends ChangeNotifier {
   /// [retryWaiting].
   final _waiting = <String, StorePurchase>{};
 
-  /// The purchases the relay refused (`400`, `409`), by their proof: still
-  /// held at the store, not activated, not sent again by the clock.
+  /// The purchases the relay refused (`400`, `403`, `409`, a code this app
+  /// does not know), by their proof: still held at the store, not activated,
+  /// not sent again by the clock.
   final _refused = <String>{};
 
   Timer? _retryTimer;
@@ -518,11 +519,14 @@ class SubscriptionController extends ChangeNotifier {
           case 'conflict':
             refuse(SubscriptionMessage.conflict);
           case 'bad_request':
+          case 'forbidden':
             refuse(SubscriptionMessage.rejected);
           case 'unavailable':
             wait();
           default:
-            say(SubscriptionMessage.failed);
+            // A code this app does not know: not sent again by the clock
+            // (it would be, for ever, every five minutes); Restore does.
+            refuse(SubscriptionMessage.failed);
         }
         return;
       } on ServerHttpException {

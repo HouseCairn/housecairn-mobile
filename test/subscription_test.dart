@@ -730,6 +730,35 @@ void main() {
         expect(relay.calls, hasLength(calls));
       });
 
+      for (final code in ['forbidden', 'not_found', 'server_error']) {
+        test('$code: a purchase that waits and is then refused is said, held '
+            'and no longer sent again by the clock', () async {
+          store.onBuy = (_) => [FakeStore.apple('mine')];
+          relay.entitlementAnswers.addAll([
+            const RelayRefused('unavailable'),
+            RelayRefused(code),
+          ]);
+          await sub.buy(monthly());
+          await settled();
+          expect(sub.activating, isTrue);
+          clock.fireNext();
+          await settled();
+          expect(
+            sub.message,
+            code == 'forbidden'
+                ? SubscriptionMessage.rejected
+                : SubscriptionMessage.failed,
+          );
+          expect(sub.activating, isFalse);
+          expect(sub.unsettled, isTrue);
+          expect(clock.ticking, isFalse);
+          expect(store.completed, isEmpty);
+          final calls = relay.calls.length;
+          await sub.retryWaiting(foreground: true);
+          expect(relay.calls, hasLength(calls));
+        });
+      }
+
       test('one sending at a time for one purchase: a restoring that meets '
           'the sending of the clock waits for it, and the transaction is '
           'finished once', () async {
