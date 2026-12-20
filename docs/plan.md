@@ -624,9 +624,9 @@ the sync API without the right to create homes and without the files:
 So lot 4b, as merged, covers with web v0.4.1: `ServerTransport`, the address rule, the sign-in
 and confirmation screens, the mark **seen by the server** and the reconciliation after 410, the
 cases of ADR 0003 against the web, the move server → alone, the move alone → server when the
-phone has no home (with homes on the phone, the app says that keeping them on a server comes
-with lot 4c, and changes nothing), archiving by owners, the members read only. The e2e job runs
-against the image v0.4.1, pinned by digest.
+phone has no home (with homes on the phone, the app said that keeping them on a server comes
+with lot 4c, and changed nothing; lot 4c has done it since), archiving by owners, the members
+read only. The e2e job runs against the image v0.4.1, pinned by digest.
 
 **Decisions of the maintainer after the review of PR #32 (2026-11-16):**
 
@@ -668,7 +668,7 @@ best (it may only have expired, and would otherwise stay known to the server) an
 sync where it was. Cancel, the system back, the back gesture or a failure before Connect revoke
 the new access at best and forget it: the secure store and the phone's record of the server stay
 as they were, byte for byte. Alone, the row "My Housecairn server" of the same group is the entry
-to the address screen (with homes on the phone, the message of lot 4c).
+to the address screen, with homes on the phone too since lot 4c.
 
 ## Lot 4c. Homes of the phone and files on a server
 
@@ -682,6 +682,23 @@ after an export is offered; the files of photos and attachments in server mode (
 export and a typed confirmation, the files), against the web release that brings M5c and M6.
 
 **Depends on**: lot 4b, and that web release.
+
+**Done, the homes part** (against web v0.7.0, which has `POST /api/v1/sync/homes/`; the files
+were built first, ADR 0012 and 0013, and the homes sent take theirs the same way). The move
+alone → server is open with homes on the phone (`AppState.canMoveToServer` is now "the phone is
+alone"; from a family, one way at a time as before), and the message "Coming in a later
+version" is gone. The sign-in asks for `homes.create` when the phone has homes; the confirmation
+lists both sides and offers **Keep this phone's homes** and **Keep the server's homes** (or **Send
+my homes** when the access has none), as
+[ADR 0010](adr/0010-three-ways-to-use-the-app.md#moving-from-one-way-to-another) now says; the
+rows go as [protocol section 2.10](protocol.md#210-with-a-housecairn-server) says ("The homes of
+the phone sent to a server"). Tests: `test/server_homes_test.dart` (two homes, every row under
+its id and parents first, the photo, a push cut then taken up with no duplicate, a cut between two
+creations, the refusals `403` `409` `400` leaving the phone byte for byte, an archived home, both
+sides, the example home never sent), `test/server_homes_screens_test.dart` (the screens, the
+export offered, the typed word in English and French, the platforms, 360 px at twice the text,
+the guidelines), `test/goldens_4c_test.dart`, and the e2e job against the image, with a home
+filled in on a phone alone.
 
 ## Lot A2. The example home of the guide on the phone
 

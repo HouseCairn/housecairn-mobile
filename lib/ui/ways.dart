@@ -329,8 +329,8 @@ class _Indicator extends StatelessWidget {
 
 /// The rows of More that show the way in use, the way that is coming later
 /// disabled with "Coming later" (docs/plan.md, lot 2c), and the moves of
-/// lot 4b: server → alone, and alone → server for a phone with no home
-/// (with homes, a message that lot 4c brings it, and nothing changes).
+/// lots 4b and 4c: server → alone, and alone → server, the homes of the
+/// phone kept or not as the confirmation of the server asks.
 class WaysRows extends StatelessWidget {
   const WaysRows({super.key});
 
@@ -412,6 +412,15 @@ class WaysRows extends StatelessWidget {
     );
   }
 
+  /// The move to [to] as a tap on its row starts it, for the tests of a
+  /// state the rows do not offer to tap.
+  @visibleForTesting
+  static Future<void> moveForTest(
+    BuildContext context,
+    AppState state,
+    SyncMode to,
+  ) => _move(context, state, to);
+
   static Future<void> _move(
     BuildContext context,
     AppState state,
@@ -434,18 +443,14 @@ class WaysRows extends StatelessWidget {
       return;
     }
     if (to == SyncMode.server) {
-      if (state.syncMode == SyncMode.relay) {
+      if (!state.canMoveToServer) {
+        // One way at a time (docs/adr/0010): through the first way.
         final l10n = AppLocalizations.of(context);
         await _tell(
           context,
           l10n.wayServerTitle,
           l10n.familyLeaveOtherWayFirst,
         );
-        return;
-      }
-      if (!state.canMoveToServer) {
-        final l10n = AppLocalizations.of(context);
-        await _tell(context, l10n.wayServerTitle, l10n.wayMoveToServerLater);
         return;
       }
       await Navigator.of(context).push(

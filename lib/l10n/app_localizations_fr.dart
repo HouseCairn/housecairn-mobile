@@ -2730,6 +2730,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get serverDeviceName => 'Application mobile HouseCairn';
 
   @override
+  String get serverPhoneHomesHeading => 'Logements de ce téléphone';
+
+  @override
+  String get serverBothSides =>
+      'Les deux ont des logements. Garder ceux du téléphone les ajoute au serveur ; garder ceux du serveur les retire du téléphone.';
+
+  @override
+  String get serverSendHomes => 'Envoyer mes logements';
+
+  @override
+  String get serverKeepPhone => 'Garder ceux du téléphone';
+
+  @override
+  String get serverKeepServer => 'Garder ceux du serveur';
+
+  @override
+  String get serverExportFirst =>
+      'Les logements de ce téléphone seront supprimés. Les exporter d’abord ?';
+
+  @override
+  String get serverExportNow => 'Exporter';
+
+  @override
+  String get serverExportSkip => 'Continuer';
+
+  @override
+  String get serverRemoveTitle => 'Supprimer les logements du téléphone';
+
+  @override
+  String serverRemoveText(String word, String homes) {
+    return 'Tapez « $word » pour supprimer $homes de ce téléphone.';
+  }
+
+  @override
+  String get serverRemoveWord => 'supprimer';
+
+  @override
+  String get serverRemoveLabel => 'Mot à taper';
+
+  @override
+  String get serverRemoveConfirm => 'Supprimer et connecter';
+
+  @override
+  String get serverCannotCreateHomes =>
+      'Ce serveur n’autorise pas ce téléphone à ajouter des logements. Reconnectez-vous et autorisez-le.';
+
+  @override
+  String get serverHomesRefused =>
+      'Le serveur n’a pas pris les logements du téléphone. Rien n’a changé.';
+
+  @override
   String get errReadOnlyHome =>
       'Lecture seule : vous ne pouvez pas modifier ce logement.';
 
@@ -2744,10 +2795,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errExampleExists =>
       'Vous avez déjà un logement d\'exemple. Supprimez-le pour en créer un autre.';
-
-  @override
-  String get wayMoveToServerLater =>
-      'Prévu dans une prochaine version. Rien n’a changé.';
 
   @override
   String get wayLeaveServerTitle =>

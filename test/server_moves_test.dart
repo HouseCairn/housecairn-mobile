@@ -176,13 +176,17 @@ void main() {
   });
 
   group('alone → server', () {
-    test('only a phone with no home moves; one with homes is told lot 4c '
-        'brings it', () async {
+    test('a phone alone moves, with homes or without (lot 4c); from a '
+        'family, it leaves first', () async {
+      await repo.setSyncMode(SyncMode.alone);
       await state.refresh();
       expect(state.homes, isEmpty);
       expect(state.canMoveToServer, isTrue);
       await repo.createHome(name: 'Mine');
       await state.refresh();
+      expect(state.homes, isNotEmpty);
+      expect(state.canMoveToServer, isTrue);
+      state.syncMode = SyncMode.relay;
       expect(state.canMoveToServer, isFalse);
     });
   });

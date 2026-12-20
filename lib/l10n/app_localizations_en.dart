@@ -2711,6 +2711,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverDeviceName => 'HouseCairn mobile app';
 
   @override
+  String get serverPhoneHomesHeading => 'Homes on this phone';
+
+  @override
+  String get serverBothSides =>
+      'Both have homes. Keeping this phone\'s adds them to the server; keeping the server\'s removes them from this phone.';
+
+  @override
+  String get serverSendHomes => 'Send my homes';
+
+  @override
+  String get serverKeepPhone => 'Keep this phone\'s homes';
+
+  @override
+  String get serverKeepServer => 'Keep the server\'s homes';
+
+  @override
+  String get serverExportFirst =>
+      'This phone\'s homes will be removed. Export them first?';
+
+  @override
+  String get serverExportNow => 'Export';
+
+  @override
+  String get serverExportSkip => 'Continue';
+
+  @override
+  String get serverRemoveTitle => 'Remove this phone\'s homes';
+
+  @override
+  String serverRemoveText(String word, String homes) {
+    return 'Type “$word” to remove $homes from this phone.';
+  }
+
+  @override
+  String get serverRemoveWord => 'remove';
+
+  @override
+  String get serverRemoveLabel => 'Word to type';
+
+  @override
+  String get serverRemoveConfirm => 'Remove and connect';
+
+  @override
+  String get serverCannotCreateHomes =>
+      'This server does not let this phone add homes. Sign in again and allow it.';
+
+  @override
+  String get serverHomesRefused =>
+      'The server did not take this phone\'s homes. Nothing has changed.';
+
+  @override
   String get errReadOnlyHome => 'Read only: you can’t change this home.';
 
   @override
@@ -2722,10 +2773,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errExampleExists =>
       'You already have an example home. Delete it to make another.';
-
-  @override
-  String get wayMoveToServerLater =>
-      'Coming in a later version. Nothing has changed.';
 
   @override
   String get wayLeaveServerTitle => 'Stop syncing with the server?';

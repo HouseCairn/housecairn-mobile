@@ -1012,13 +1012,15 @@ class AppState extends ChangeNotifier {
 
   /// Signs in to [address] in the system browser (OAuth 2 with PKCE); the
   /// access is then in [store], nothing of the homes was sent or received.
+  /// A phone with homes asks for the right to create homes (`homes.create`,
+  /// web ADR 0078), so that it may keep them on the server (lot 4c).
   Future<void> signInToServer(ServerAddress address) => ServerConnector(
     http: serverHttp,
     store: _store,
     openBrowser: openUrl,
     deviceName: l10n?.serverDeviceName ?? 'HouseCairn',
     callbacks: signInCallbacks,
-  ).signIn(address);
+  ).signIn(address, createHomes: homes.isNotEmpty);
 
   /// The homes the access chosen in the browser covers, and their members.
   Future<List<ServerHome>> serverHomesOffered(ServerAddress address) async {
@@ -1040,6 +1042,47 @@ class AppState extends ChangeNotifier {
     await repository.setServerAddress(address.display);
     await repository.setSyncMode(SyncMode.server);
     await syncWithServer(throwing: true);
+  }
+
+  /// "Keep this phone's homes" (docs/adr/0010, "Moving from one way to
+  /// another", lot 4c): the server creates each home of the phone it does
+  /// not list yet, under the phone's id; only once all are there does the
+  /// phone change: every row of them waits in `op_log`, the way and the
+  /// address are stored, and the sync sends them. A refusal
+  /// ([HomeRefused]) or no network before that leaves the phone as it was;
+  /// a cut after it is taken up by the next sync, which sends what is left
+  /// with the same ids and clocks, so nothing is made twice. The state of
+  /// the sending is the one of any sync ([serverSync]).
+  Future<void> sendHomesToServer(ServerAddress address) async {
+    final transport = _transport(address);
+    final listed = {for (final h in await transport.homes(keep: false)) h.id};
+    final mine = await repository.homes();
+    for (final home in mine) {
+      if (listed.contains(home.id)) continue;
+      await transport.createHome(
+        home.id,
+        name: home.name,
+        currency: home.currency,
+        hemisphere: home.hemisphere,
+      );
+    }
+    await repository.queueHomesForServer({for (final h in mine) h.id});
+    await repository.setServerAddress(address.display);
+    await repository.setSyncMode(SyncMode.server);
+    // Not throwing: the phone is on the server now, and a cut from here on
+    // is the state of the sync, taken up by the next one.
+    await syncWithServer();
+  }
+
+  /// "Keep the server's homes" (docs/adr/0010, lot 4c), after the export
+  /// was offered and the confirmation typed: the server is asked first, so
+  /// that nothing goes from a phone that cannot reach it; then every home
+  /// of the phone is erased (the example home of the guide stays), and the
+  /// first sync brings the server's, as at the first start.
+  Future<void> keepServerHomes(ServerAddress address) async {
+    await _transport(address).homes(keep: false);
+    await repository.removeHomesForServer();
+    await startServer(address);
   }
 
   /// The address of the server in use, in the third way.
@@ -1197,6 +1240,9 @@ class AppState extends ChangeNotifier {
         thumbnailer: thumbnailer,
       ).sync();
       await _restoreDropped(transport);
+      // The homes sent archived are archived again, now that the phone has
+      // the clock of their creation on the server; one more round sends it.
+      if (await repository.rearchiveSentHomes()) _syncAgain = true;
       status
         ..lastSync = repository.clock.now()
         ..stopped = null
@@ -1355,10 +1401,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The move alone → server is open only to a phone with no home
-  /// (docs/plan.md, lot 4b): keeping this phone's homes on a server is lot
-  /// 4c, and the phone never merges nor drops them on its own.
-  bool get canMoveToServer => homes.isEmpty;
+  /// The move to a server is open to a phone alone, with homes or without
+  /// (docs/plan.md, lot 4c): with homes, the confirmation asks which to
+  /// keep, and the phone never merges nor drops them on its own. From a
+  /// family, one way at a time: the phone leaves it first (docs/adr/0010).
+  bool get canMoveToServer => syncMode == SyncMode.alone;
 
   /// The changes of this phone not yet sent to the server, oldest first.
   Future<List<SyncOperation>> unsentChanges() async => [
