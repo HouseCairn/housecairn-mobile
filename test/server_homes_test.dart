@@ -3,6 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:housecairn_mobile/core/clock.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/domain/file_reference.dart';
 import 'package:housecairn_mobile/domain/photos.dart';
@@ -256,6 +257,151 @@ void main() {
     });
   });
 
+  group('back on a server the phone left', () {
+    /// The phone on the server with its home Server house and the room of
+    /// it, then alone again, the home kept: the room's id.
+    Future<String> leftServer() async {
+      server.addHome(serverHome, 'Server house');
+      await signedIn();
+      await state.startServer(address);
+      expect((await repo.homes()).map((h) => h.id), [serverHome]);
+      expect(await state.leaveServer(), isEmpty);
+      expect(await repo.storedSyncMode(), SyncMode.alone);
+      return serverHome.replaceRange(0, 8, 'aaaaaaaa');
+    }
+
+    test(
+      'a home of the phone the access lists already is not created '
+      'again: renamed on the web since, the server would refuse it',
+      () async {
+        await leftServer();
+        // The same id with other fields is `409 id_taken`, as the web answers.
+        server.homes[serverHome]!['name'] = 'Renamed on the web';
+        server.webEdit(serverHome, 'homes.home', serverHome, {
+          'name': 'Renamed on the web',
+        });
+        await state.refresh();
+        await signedIn();
+
+        await state.sendHomesToServer(address);
+
+        expect(server.creations, isEmpty);
+        expect(await repo.storedSyncMode(), SyncMode.server);
+        expect(state.serverSync.failed, isFalse);
+        expect((await repo.home(serverHome))!.name, 'Renamed on the web');
+      },
+    );
+
+    test('a field changed on the web since is not written over by the older '
+        'value of the phone; the change of the phone goes', () async {
+      final room = await leftServer();
+      // On the web, an hour after the phone left; on the phone, later
+      // still, another field of the same row.
+      server.webEdit(serverHome, 'rooms.room', room, {'name': 'Hall'});
+      (repo.clock as FixedClock).advance(const Duration(hours: 2));
+      await repo.updateRoom(
+        room,
+        const RoomInput(name: 'Server room', notes: 'Damp'),
+      );
+      await state.refresh();
+      await signedIn();
+
+      await state.sendHomesToServer(address);
+
+      final row = server.rows[serverHome]![('rooms.room', room)]!;
+      expect(row['name']![0], 'Hall', reason: 'the web wrote it last');
+      expect(row['notes']![0], 'Damp');
+      final mine = (await repo.room(room))!;
+      expect(mine.name, 'Hall');
+      expect(mine.notes, 'Damp');
+      expect(await repo.outgoing(), isEmpty);
+      expect(server.rejected, isEmpty);
+    });
+  });
+
+  group('a home made on the phone on a server', () {
+    test('created on the server under the phone\'s id before its rows go, '
+        'once; the example home of the guide stays on the phone', () async {
+      server.addHome(serverHome, 'Server house');
+      await signedIn();
+      await state.startServer(address);
+      final example = await repo.createExampleHome(readGuideFiles().guide);
+      final flat = await repo.createHome(
+        name: 'Flat',
+        currency: 'CHF',
+        hemisphere: 'south',
+      );
+      final room = await repo.createRoom(flat, name: 'Kitchen');
+      await repo.createItem(flat, roomId: room, name: 'Oven');
+
+      await state.syncWithServer(throwing: true);
+
+      expect(server.creations, [
+        {'id': flat, 'name': 'Flat', 'currency': 'CHF', 'hemisphere': 'south'},
+      ]);
+      final create = server.log.indexOf('POST /api/v1/sync/homes/');
+      final push = server.log.indexOf('POST /api/v1/sync/homes/$flat/push');
+      expect(push, greaterThan(create));
+      expect(server.rowsOf(flat), await phoneRows({flat}));
+      expect(server.rejected, isEmpty);
+      expect(await repo.outgoing(), isEmpty);
+      expect(server.log.where((l) => l.contains(example)), isEmpty);
+
+      await repo.updateRoom(room, const RoomInput(name: 'Big kitchen'));
+      await state.syncWithServer(throwing: true);
+
+      expect(server.creations, hasLength(1), reason: 'listed now');
+      expect(
+        server.rows[flat]![('rooms.room', room)]!['name']![0],
+        'Big kitchen',
+      );
+    });
+
+    test('refused (403 cannot_create_homes): said on the line of the sync, '
+        'its changes wait on the phone, the other homes sync; allowed, the '
+        'next sync sends it', () async {
+      server.addHome(serverHome, 'Server house');
+      await signedIn();
+      await state.startServer(address);
+      final flat = await repo.createHome(name: 'Flat');
+      await repo.createRoom(flat, name: 'Kitchen');
+      final attic = await repo.createRoom(serverHome, name: 'Attic');
+      Future<List<int>> waitingOf(String home) async => [
+        for (final o in await repo.outgoing())
+          if (o.operation[Op.home] == home) o.seq,
+      ];
+      final waiting = await waitingOf(flat);
+      server.refuseCreate = (403, 'cannot_create_homes');
+
+      await state.syncWithServer(throwing: true);
+
+      expect(
+        [
+          for (final h in state.serverSync.homesRefused)
+            (h.home, h.name, h.code),
+        ],
+        [(flat, 'Flat', 'cannot_create_homes')],
+      );
+      expect([
+        for (final op in server.pushed)
+          if (op['h'] == flat) op,
+      ], isEmpty);
+      expect(await waitingOf(flat), waiting, reason: 'nothing lost');
+      expect(await repo.refusedChanges(), isEmpty);
+      expect(server.rowsOf(serverHome), contains(('rooms.room', attic)));
+      expect(await waitingOf(serverHome), isEmpty);
+
+      server.refuseCreate = null;
+      await state.syncWithServer(throwing: true);
+
+      expect(state.serverSync.homesRefused, isEmpty);
+      expect(server.homes.keys, contains(flat));
+      expect(server.rowsOf(flat), await phoneRows({flat}));
+      expect(server.rejected, isEmpty);
+      expect(await repo.outgoing(), isEmpty);
+    });
+  });
+
   group('keep the server\'s homes', () {
     test('the phone\'s homes go, the server\'s come; the example home of the '
         'guide stays on the phone', () async {
@@ -330,5 +476,24 @@ void main() {
     expect(ids.indexOf(room), lessThan(ids.indexOf(item)));
     final kinds = {for (final op in out) op[Op.kind]};
     expect(kinds, {Op.put});
+  });
+
+  test('parents first, not only by creation: a task made with no item, then '
+      'an item, then the task tied to it, reaches the server with no '
+      'refusal', () async {
+    final home = await repo.createHome(name: 'House');
+    final room = await repo.createRoom(home, name: 'Cellar');
+    final task = await repo.createTask(home, const TaskInput(title: 'Service'));
+    final item = await repo.createItem(home, roomId: room, name: 'Boiler');
+    await repo.updateTask(task, TaskInput(title: 'Service', itemId: item));
+    await state.refresh();
+    await signedIn();
+
+    await state.sendHomesToServer(address);
+
+    expect(server.rejected, isEmpty, reason: 'the item went before the task');
+    expect(server.rows[home]![('tasks.task', task)]!['item_id']![0], item);
+    expect(await repo.outgoing(), isEmpty);
+    expect(await repo.refusedChanges(), isEmpty);
   });
 }

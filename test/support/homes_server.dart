@@ -100,6 +100,15 @@ class HomesServer implements ServerHttp {
     );
   }
 
+  /// A change made on the web to [fields] of the row `(type, id)` of
+  /// [home], with the server's clock now.
+  void webEdit(
+    String home,
+    String type,
+    String id,
+    Map<String, Object?> fields,
+  ) => _write(home, type, id, fields, _hlc(), device);
+
   void _write(
     String home,
     String type,

@@ -222,6 +222,22 @@ and offers the two rows above as two buttons.
 - The example home of the guide (web ADR 0084) is in neither list: it is never sent, never
   removed by these moves, and stays on the phone.
 - From a family, the server still waits until the phone has left it: one way at a time.
+- **Back on a server the phone left**, the home kept: the access lists it, so it is not created
+  again, and the changes made on the phone since go as they are, each with the clock of its
+  field. A field changed on the web in between is not written over by an older value of the
+  phone; the one written last wins, field by field, as in any sync.
+
+### A home made on the phone in the third way
+
+*As built in lot 4c, second part.* A home made on the phone while it is on a server is created
+on the server at the next sync, under the phone's id, before its rows go
+([protocol section 2.10](../protocol.md#210-with-a-housecairn-server), "A home made on the phone
+in the third way"). When the server refuses it (the access may not create homes: `403`
+`cannot_create_homes`; any other refusal with its code), the line of the sync says so with the
+name of the home, and its changes wait on the phone: the next sync tries again, and nothing is
+lost. Allowing it means a new access with the right to create homes: disconnect, then connect
+again and keep this phone's homes. The example home of the guide is never sent. A phone on a
+server with no home does not make a first home by itself at the opening: the person makes it.
 
 ## Architecture: one sync layer, two transports
 

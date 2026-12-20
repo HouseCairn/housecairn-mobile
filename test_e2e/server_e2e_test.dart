@@ -1087,6 +1087,33 @@ void main() {
       hasLength(1),
     );
     expect(await repo.refusedChanges(), isEmpty);
+
+    // A home made on the phone now that it is on the server: created there
+    // at the next sync, under its id, before its rows.
+    final garage = await repo.createHome(name: 'Phone garage');
+    final shelf = await repo.createRoom(garage, name: 'Shelf');
+    await state.syncWithServer(throwing: true);
+    expect(state.serverSync.homesRefused, isEmpty);
+    expect(await repo.outgoing(), isEmpty);
+    expect(await repo.refusedChanges(), isEmpty);
+    final withGarage = await web.raw(
+      'GET',
+      address.resolve('/api/v1/sync/homes/'),
+      headers: bearer,
+    );
+    expect(
+      ((jsonDecode(withGarage.$2) as Map)['homes'] as List).where(
+        (h) => (h as Map)['id'] == garage,
+      ),
+      hasLength(1),
+    );
+    final garageRows = await web.raw(
+      'GET',
+      address.resolve('/api/v1/sync/homes/$garage/snapshot'),
+      headers: bearer,
+    );
+    expect(garageRows.$1, 200);
+    expect(garageRows.$2, contains(shelf));
   }, skip: skip);
 }
 

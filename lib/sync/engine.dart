@@ -2,6 +2,7 @@
 
 import '../data/repository.dart';
 import 'files.dart';
+import 'operation.dart';
 import 'server_transport.dart';
 import 'transport.dart';
 
@@ -41,12 +42,23 @@ class SyncReport {
 /// the relay (lots 5 and 6) and a Housecairn server (lot 4b) are each a
 /// [SyncTransport].
 class SyncEngine {
-  SyncEngine(this.repository, this.transport, {Thumbnailer? thumbnailer})
-    : _files = FileSyncer(repository, transport, thumbnailer: thumbnailer);
+  SyncEngine(
+    this.repository,
+    this.transport, {
+    Thumbnailer? thumbnailer,
+    this.hold = const {},
+  }) : _files = FileSyncer(repository, transport, thumbnailer: thumbnailer);
 
   final Repository repository;
   final SyncTransport transport;
   final FileSyncer _files;
+
+  /// Homes whose operations are not sent in this round and stay in
+  /// `op_log` as they are: a home made on this phone in the third way that
+  /// the server did not create (docs/adr/0010, "A home made on the phone in
+  /// the third way"). Sent, they would reach a home the server does not
+  /// have, and the phone would count them as taken.
+  final Set<String> hold;
 
   /// One round: the homes gone are purged, this phone's operations are
   /// sent (unless the space asks for a newer app), the changes after the
@@ -170,8 +182,15 @@ class SyncEngine {
 
   Future<int> _push(List<SyncNotice> notices, RoundGuard check) async {
     if (await repository.updateRequired()) return 0;
-    final out = await repository.outgoing();
+    final all = await repository.outgoing();
+    final out = [
+      for (final o in all)
+        if (!hold.contains(o.operation[Op.home])) o,
+    ];
     if (out.isEmpty) return 0;
+    // With homes held, an operation of theirs may sit between two sent:
+    // only those sent leave op_log.
+    final held = out.length != all.length;
     final PushResult result;
     try {
       result = await transport.push([for (final o in out) o.operation]);
@@ -201,7 +220,11 @@ class SyncEngine {
     // op_log, in one transaction: the person sends it again or drops it,
     // nothing goes silently, and nothing is listed twice.
     await check();
-    await repository.setAsideAndAcknowledge(result.refused, upTo: out.last.seq);
+    await repository.setAsideAndAcknowledge(
+      result.refused,
+      upTo: held ? null : out.last.seq,
+      seqs: held ? [for (final o in out) o.seq] : const [],
+    );
     // What won on the other side, for each field that lost there.
     if (result.lost.isNotEmpty) {
       await check();
