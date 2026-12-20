@@ -700,6 +700,24 @@ export offered, the typed word in English and French, the platforms, 360 px at t
 the guidelines), `test/goldens_4c_test.dart`, and the e2e job against the image, with a home
 filled in on a phone alone.
 
+**Done, the second part** (maintainer's decision of 2026-12-20, after the review of the first).
+A home made on the phone while it is on a server is created there at the next sync, under the
+phone's id, before its rows go; a refusal is said on the line of the sync with the name of the
+home (**Homes not on the server yet**), its changes held in `op_log` for the next round, nothing
+lost; the example home of the guide never goes
+([ADR 0010](adr/0010-three-ways-to-use-the-app.md#a-home-made-on-the-phone-in-the-third-way),
+[protocol section 2.10](protocol.md#210-with-a-housecairn-server)). A phone on a server with no
+home no longer makes the first home of the first start at the opening. The point the review
+raised on clocks is shown real, then fixed: a phone back on a server it left rewrote the queue of
+a home the access listed into one `put` with the latest clock of each row, so a field changed on
+the web in between lost to an older value of the phone; such a home now keeps its queue as it
+is, each change with the clock of its field. Tests added to `test/server_homes_test.dart`: a
+home listed already is not created again (the fake server answers `409` `id_taken` to it, as the
+web), parents first beyond the order of creation (a task tied to an item made after it), the
+field changed on the web kept, a home made on a server created once before its rows, and a
+refusal held then sent once allowed; `test/server_homes_screens_test.dart`: the line of the sync
+and its screen, in English and in French.
+
 ## Lot A2. The example home of the guide on the phone
 
 **Scope** (web ADR 0084, lot A2; the screens are A3): schema 10, the mark `homes.is_example` and
