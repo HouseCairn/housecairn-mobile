@@ -916,6 +916,10 @@ offline.
 
 ## Lot 7. Subscription
 
+**Status**: in progress: 5 left. The code of the app (lot 7b) and of the relay (lot 7a) is on `main`;
+what remains is the two-homes test, the runs on a real phone, and what only the maintainer can
+see (the store products, the hosted relay). State of `main` on 2026-12-21.
+
 **Scope**: products in App Store Connect and Google Play Console (by the maintainer); purchase
 and restore in the app; `entitlement` route, Apple JWS verification, Google
 `subscriptionsv2`, App Store Server Notifications V2 and Real-time developer notifications;
@@ -925,6 +929,16 @@ sync** of the first-start screen (lot 2c) turned on, with the plans first.
 **Split**: the relay (the route, the stores' notifications, the states, the deletion) is lot 7a,
 in the relay repository; the app is lot 7b, below. The two share one contract, written in
 [protocol.md](protocol.md) section 3.5 and [ADR 0006](adr/0006-subscription.md).
+
+**The relay (lot 7a), in `HouseCairn/housecairn-relay`**. **Done**: the `entitlement` route, Apple
+JWS verification, Google `subscriptionsv2`, App Store Server Notifications V2 (`POST
+/v1/stores/apple`), Real-time developer notifications (`POST /v1/stores/google`), the states and
+the read-only period and deletion (relay PR #13; `src/housecairn_relay/entitlement/`,
+`tests/test_entitlement.py`); a production relay also takes the App Store sandbox purchases of
+the same app, kept apart, for App Review and TestFlight (relay PR #17,
+`tests/test_entitlement_apple.py`); a refused purchase or notification is logged with its reason
+only, and a store the relay cannot check answers `503` (relay PR #20,
+`tests/test_entitlement_refusals.py`).
 
 **Decided by the maintainer** (2026-12-07 and 2026-12-09; they close open questions 1 to 3):
 0.99 € a month or 9.99 € a year, fixed in the stores and never in the code; a free trial of 14
@@ -937,16 +951,37 @@ phones is never deleted.
 - Purchase and restore through `in_app_purchase` (StoreKit 2 on iOS, Play Billing in the `play`
   Android build); the `foss` build has no store and no Play Billing (the CI check "no Google"
   covers it). No `appAccountToken` and no `obfuscatedAccountId`, with a test.
+  **Done**: `lib/subscription/in_app_billing.dart` (PR #89); the `foss` build swaps the billing
+  plugin for a class without code of Google
+  (`android/app/src/foss/java/io/flutter/plugins/inapppurchase/InAppPurchasePlugin.java`);
+  `.github/scripts/no-google.sh`, run by `ci.yml` on both APKs; the test is in
+  `test/subscription_test.dart` ("appAccountToken"). The `play` build exists (the `play` flavor
+  of `android/app/build.gradle.kts`, built by `ci.yml`). A run of a real purchase is in **Device**, below.
 - The proof goes to `POST /v1/spaces/{s}/entitlement`; the transaction is finished at the store
   only after the relay's `200`, and taken up again otherwise (at the next opening, and by itself
   while the app is open); `409` and `400` are said in simple words and change nothing.
+  **Done**: `lib/subscription/subscription.dart` (`retryWaiting`, `retryDelay`; PR #89, and PR #112
+  for the simple messages and the automatic sending again); texts `subscriptionMessageConflict`
+  and `subscriptionMessageRejected` in `lib/l10n/app_en.arb`; tests in
+  `test/subscription_test.dart` ("buying: the proof goes to the relay, the transaction is
+  finished", "a store that refuses to finish after the 200", "409: …", "400: …").
 - `head.entitlement` is read at each round: `required` false, no screen of purchase; `active`
   and `grace`, nothing to tell; `expired`, `refunded`, `none`: a "read only" banner, the changes
   waiting in the queue (a `402` is not an error), the notices at 7 days and 1 day (banner and
   local notification), and the sentence that the data of the phones is never deleted.
+  **Done**: `lib/sync/family/entitlement.dart` (the states and the notices); `SubscriptionBanner`
+  in `lib/ui/shell.dart`; `rescheduleNotices` in `lib/subscription/subscription.dart` (local
+  notifications at 7 days and 1 day); the `402` is a typed refusal that is not an error
+  (`test/relay_transport_test.dart`, `test/subscription_screens_test.dart`); the notices are tested in
+  `test/subscription_test.dart`; the sentence is `subscriptionLocalDataKept` (PR #89).
 - The screen of the subscription: price, period and trial as the store returns them, restore,
   the page of the store where it is managed; English and French, goldens at 360 px and text size
   1 and 2.
+  **Done**: `lib/ui/subscription_screen.dart` (PR #89); goldens
+  `test/goldens/subscription_{offers,active,readonly}_{en,fr}_{x1,x2}.png` from
+  `test/subscription_screens_test.dart` on a phone of 360 px; the manage link and *Restore
+  purchases* are on the screen. The links to the terms and the privacy policy are there too
+  (`LegalLinks`, PR #91).
 - The relay is the hosted one, named by the build (`--dart-define=HC_HOSTED_RELAY=<https
   address>`); the TestFlight upload names it from the repository variable `HC_HOSTED_RELAY`
   ([ADR 0009](adr/0009-early-testflight-builds.md)). No screen shows its address or lets the
@@ -954,23 +989,36 @@ phones is never deleted.
   the address field of lot 6e3 is gone, and so is the line of Settings that showed it. To host
   everything themselves, people use a Housecairn server. A build that names no relay says that
   Family sync is not available in it.
+  **Done**: `hostedRelayAddress` in `lib/version.dart`; the variable in
+  `.github/workflows/ios-testflight.yml`; no screen shows the address or lets the person change
+  it, and the text `familyRelayNotInBuild` covers a build without one (PR #109). **Left,
+  maintainer**: whether the repository variable `HC_HOSTED_RELAY` is set, and whether the `play`
+  build is given a relay: not checked from the repository.
 - Choosing **Family sync** opens the plans directly when the relay asks for a subscription
   (`entitlement_required` of `GET /v1/info`), then the start, the join or the recovery of the
   space; a purchase made before the space goes to it once it exists. Every state of the screen of
   the subscription shows the plans or what stops them with an action (*Try again*, *Restore*,
-  *Continue*); `test/subscription_path_test.dart`.
-- The choice **Family sync** of the first-start screen is turned on.
+  *Continue*); `test/subscription_path_test.dart`. **Done** (PR #109, tested in that file).
+- The choice **Family sync** of the first-start screen is turned on. **Done**: `wayAtFirstStart`
+  and `wayAvailable` return true in `lib/sync/mode.dart`; `test/ways_test.dart`.
 
 **Acceptance**:
 - Unit tests with Apple's and Google's sample payloads: valid, wrong bundle, expired, refunded,
-  replayed.
+  replayed. **Done**: relay `tests/test_entitlement_apple.py` and
+  `tests/test_entitlement_google.py` (relay PR #13).
 - The relay stores only the fields of [ADR 0006](adr/0006-subscription.md); a test lists the
-  columns of the table.
-- With `RELAY_REQUIRE_ENTITLEMENT=false` no store call is made.
+  columns of the table. **Done**: relay `tests/test_entitlement.py`
+  (`test_the_table_has_the_columns_of_adr_0006`).
+- With `RELAY_REQUIRE_ENTITLEMENT=false` no store call is made. **Done**: relay
+  `tests/test_entitlement.py` (`test_without_the_requirement_no_store_is_ever_called`).
 - One subscription covers a family with two homes: both sync; no route takes a home.
+  **Left**: the relay keeps one entitlement per space and has no route about a home
+  (`entitlement/models.py`), but no test puts two homes under one subscription.
 
 **Device**: purchase, renewal, cancellation and restore in the App Store sandbox and with a
 Google Play licence tester; refund seen by the relay.
+**Left, device**: the run in the App Store sandbox. **Left, device**: the run with a Google Play
+licence tester. Nothing in the repository records either run.
 
 **Depends on**: lot 6; products created by the maintainer in App Store Connect and Google
 Play Console (the list is in [ADR 0006](adr/0006-subscription.md): the subscription group "Family
@@ -980,9 +1028,17 @@ subscription `familysync` with base plans `monthly` and `yearly`, a 14-day free 
 Pub/Sub topic for the Real-time developer notifications that pushes to
 `https://<relay>/v1/stores/google`); price and trial decided ([open questions](#open-questions)).
 Before the first App Review: the links to the terms of use and the privacy policy on the
-subscription screen, which come with the policy of lot 8.
+subscription screen, which come with the policy of lot 8. **Done** (PR #91,
+`lib/ui/legal_links.dart`; `LegalPage` in `lib/version.dart`). **Left, maintainer**: the products
+in App Store Connect and Google Play Console, and the configuration of the hosted relay (keys,
+notification URLs): not checked from the repository.
 
 ## Lot 8. Beta
+
+**Status**: in progress: 7 left. The app side is done: the recovery code step, "What the relay
+sees", the optional lock, the legal links, the MASVS checklist, the export from Settings and the
+secret fields. What remains depends on the maintainer, the hosted relay or a phone. State of `main`
+on 2026-12-21.
 
 **Scope**: the wider beta, several households for a month, on the TestFlight builds of lot 1b
 and on Google Play closed testing; hosted relay and push gateway in production, in the European
@@ -991,11 +1047,38 @@ Union; privacy policy and store data declarations (App Privacy, Data safety:
 with the recovery code step; in-app explanation of what the relay can see; an optional app
 lock (biometrics or the phone's code); the findings of the external review fixed.
 
+**Scope, part by part**:
+- TestFlight builds. **Done**: `.github/workflows/ios-testflight.yml` (lot 1b); the public link
+  is in `lib/version.dart`.
+- Google Play closed testing. **Left, maintainer**: no Android store address yet
+  (`lib/version.dart`); a `play` build exists.
+- The wider beta, several households for a month. **Left, maintainer**: see **Device**, below.
+- Hosted relay and push gateway in production, in the European Union. **Done** in the
+  repository: Compose files and the image pin (relay PR #14, #21). **Left, maintainer**: that
+  they run in production, in the Union: not checked from the repository.
+- Privacy policy and store declarations. **Done**: the links to both pages (`LegalPage`, PR #91),
+  and [store-privacy.md](store-privacy.md) with the App Store decisions of 2026-12-13 (PR #106).
+  **Left, maintainer**: the Google Play answers of A3 and A5, and A6, are open in that file; the
+  pages themselves are in the website repository, not checked here.
+- Onboarding of sync with the recovery code step. **Done**: PR #90, `lib/ui/family_setup.dart`
+  (`recoveryCodeTitle`), [ADR 0020](adr/0020-app-lock.md).
+- In-app explanation of what the relay can see. **Done**: `lib/ui/relay_sees.dart`, kept to the
+  threat model by `test/relay_sees_test.dart` (PR #90); reached from the family setup.
+- An optional app lock. **Done**: `lib/core/app_lock.dart`, `lib/ui/app_lock_screens.dart`,
+  `test/app_lock_test.dart`, goldens `test/goldens/lock_*` (PR #90). **Left, device**: the cover
+  over the list of recent apps of iOS is checked by hand on a phone ([ADR 0020](adr/0020-app-lock.md)).
+- The findings of the external review fixed. **Left, maintainer**: [protocol.md](protocol.md) is
+  still "draft for review", and no review is recorded in the repository.
+
 **Acceptance**:
 - The store declarations match the threat model (no data collected beyond purchase and
-  identifiers needed for push).
+  identifiers needed for push). **Left, maintainer**: [store-privacy.md](store-privacy.md) is
+  written from the sources, but its Google Play answers are not decided (see Scope).
 - The hosted relay passes the conformance suite and has a tested backup and restore.
-- A checklist of OWASP MASVS level 1 is filled, each item with its proof. **Filled**:
+  **Left, maintainer**: the relay documents a backup and a restore (`docs/self-hosting.md`,
+  `docs/coolify.md`); that the hosted relay passes the suite and that a restore was tried: not
+  checked from the repository.
+- A checklist of OWASP MASVS level 1 is filled, each item with its proof (PR #103). **Filled**:
   [masvs.md](masvs.md), MASVS v2.1.0, whose level 1 is now the profile MAS-L1 (29
   requirements: 20 met, 5 not applicable, 4 gaps), with MAS-P for privacy (13: 11 met,
   2 gaps); the checks that read the sources are in `test/masvs_test.dart`. The two gaps of
@@ -1004,7 +1087,7 @@ lock (biometrics or the phone's code); the findings of the external review fixed
   2026-12-13, before the beta). **Done**: two rows after the ways in More, "Export an encrypted
   copy" and "Import a copy", each with its ⓘ (`lib/ui/backup_rows.dart`); the screens of lot
   5b2e, unchanged but for a confirmation before a restore or a copy and a copy button that wraps
-  at twice the text size; the export with libsodium's `MODERATE` limits fixed in the code
+  at twice the text size; the export (PR #104) with libsodium's `MODERATE` limits fixed in the code
   (`Backup.exportLimits`), the import reading at most `SENSITIVE` (`Backup.importMaxLimits`);
   the file through the share sheet and the picker of the system, no new permission. Alone:
   export, restore or copy. In a family: export, and a copy only ([ADR
@@ -1019,13 +1102,14 @@ lock (biometrics or the phone's code); the findings of the external review fixed
   (`lib/design/secret_field.dart`) for the six-digit code of an invitation, the invitation
   pasted, the recovery code and its check, and the passphrase of the export and of the
   import: hidden at the start, no suggestions or learning for the keyboard, a Show / Hide
-  button read with the name of the field and its state. The keyboards of other makers are not
+  button read with the name of the field and its state (PR #105,
+  `test/secret_fields_test.dart`). The keyboards of other makers are not
   refused. The camera is optional in the APK: the camera plugin required
   `android.hardware.camera.any`; the main manifest overrides it, and CI fails on any required
   feature of the merged manifest (`.github/scripts/check-apk-features.sh`).
 
 **Device**: the beta used by at least two households for a month, with a written report of
-conflicts, lost reminders and sync delays.
+conflicts, lost reminders and sync delays. **Left, maintainer**: no report is in the repository.
 
 **Depends on**: lot 7, **lot 4b** (the third way is required before the public beta), lot 1b
 and the external review of the protocol.
