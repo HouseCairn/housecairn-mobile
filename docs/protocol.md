@@ -716,7 +716,7 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | --- | --- | --- |
 | `GET /v1/spaces/{s}/head` | | `{"pos", "log": n, "epoch", "snapshot_covers", "oldest_pos", "usage": {…}, "entitlement": {…}}` |
 | `GET /v1/spaces/{s}/log?after=n` | | `{"records": [...]}` |
-| `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next; 403 if the signer may not |
+| `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next, or if a `recovery` record sets the recovery key of another space; 403 for a record that does not verify (signer unknown, removed or not allowed to sign this type, signature, `prev`, type, space, a device or recovery key already in the log); 413 if an `add` goes over the devices of the space or the record is over `record_bytes`; 400 for a malformed record |
 | `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 when at least one envelope is new to the relay; 200 when none is (all already stored, nothing created); 400, 403 (signer not an admin, or bad signature) or 413 (too many envelopes for one device and one epoch) for an envelope refused |
 | `GET /v1/spaces/{s}/keys` | | envelopes for the calling device, every epoch |
 | `DELETE /v1/spaces/{s}` | | 204; admin only; erases everything at once |
