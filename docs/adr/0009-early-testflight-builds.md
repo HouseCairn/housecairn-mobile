@@ -3,6 +3,10 @@
 - Status: proposed. Early TestFlight builds are the maintainer's decision of 2026-11-14; the
   way they are built and uploaded is the choice this record proposes.
 - Date: 2026-11-14
+- Amended by [ADR 0021](0021-ios-release-from-a-version-tag.md) (lot 9): the steps of the
+  `TestFlight upload` job moved, with the same build and signing, to the reusable workflow
+  `.github/workflows/ios-sign.yml`, which `ios-release.yml` also calls for the build of a
+  version tag. The build number of TestFlight stays the run number of `ios-testflight.yml`.
 
 ## Context
 

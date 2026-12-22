@@ -1,0 +1,304 @@
+# The signed iOS build of the app, shared by the two workflows that send one to
+# App Store Connect, so that they build and sign the same way and cannot drift
+# apart (ADR 0009 and ADR 0021):
+# - ios-testflight.yml (mode `testflight`): a TestFlight build of `main`,
+#   signed and uploaded by `xcodebuild -exportArchive` (destination upload).
+# - ios-release.yml (mode `release`): the build of a version tag. Same build
+#   and same signing, but the signed .ipa is written to disk (destination
+#   export), checked, uploaded to App Store Connect by `altool`, and kept as
+#   the artifact `housecairn-ios-ipa` for one day, for the provenance
+#   attestation and the GitHub release made by the calling workflow. Its
+#   SHA-256 is the output `ipa-sha256`.
+#
+# Only called (workflow_call), never triggered by itself. Its job is the only
+# one of the repository that enters the `testflight` environment, whose
+# secrets are read here and never passed by the callers.
+#
+# Signing: the archive is built unsigned; `xcodebuild -exportArchive` signs it
+# with a cloud-managed distribution certificate, authenticated by an App Store
+# Connect API key (-allowProvisioningUpdates with -authenticationKeyPath,
+# -authenticationKeyID, -authenticationKeyIssuerID). No certificate, profile
+# or keychain on the runner. The key is written to a file readable by the
+# job's user only and removed at the end of its step and again at the end of
+# the job, failed or not; it is never printed.
+#
+# Secrets of the `testflight` environment: ASC_KEY_ID, ASC_ISSUER_ID,
+# ASC_KEY_P8 (text of the .p8 file), APPLE_TEAM_ID.
+#
+# Repository variable HC_HOSTED_RELAY: the address of the hosted relay
+# (https://host[:port], no path), the default relay of a distributed build
+# (lib/version.dart, docs/adr/0006-subscription.md), given to
+# `--dart-define=HC_HOSTED_RELAY=…`. Checked by
+# .github/scripts/check-hosted-relay.sh in the callers' plan jobs and again
+# here; it is never written in the repository.
+#
+# No third-party action and no cache: Flutter comes from its official archive
+# (.github/scripts/install-flutter.sh, SHA-256 checked), the rest is
+# xcodebuild, xcrun, plutil and codesign of Xcode. Every action is pinned to a
+# full commit SHA.
+name: iOS signed build
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "`testflight` (xcodebuild uploads) or `release` (an .ipa on disk, uploaded by altool, kept as an artifact)"
+        required: true
+        type: string
+      build-number:
+        description: "CFBundleVersion of the build: one to three period-separated integers"
+        required: true
+        type: string
+      version:
+        description: "Expected CFBundleShortVersionString (the version name of pubspec.yaml); empty: not checked"
+        required: false
+        type: string
+        default: ""
+    outputs:
+      ipa-sha256:
+        description: "SHA-256 of the signed .ipa (release mode only)"
+        value: ${{ jobs.sign.outputs.ipa-sha256 }}
+      ipa-name:
+        description: "File name of the signed .ipa in the artifact housecairn-ios-ipa (release mode only)"
+        value: ${{ jobs.sign.outputs.ipa-name }}
+
+permissions: {}
+
+jobs:
+  sign:
+    name: Signed build
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: testflight
+    permissions:
+      contents: read
+    outputs:
+      ipa-sha256: ${{ steps.ipa.outputs.sha256 }}
+      ipa-name: ${{ steps.ipa.outputs.name }}
+    env:
+      # App Store Connect takes iOS builds made with Xcode 26 or later. The
+      # path is pinned so that a change of the image's default Xcode does not
+      # change the build; update it with the runner image.
+      XCODE_APP: /Applications/Xcode_26.6.app
+      MODE: ${{ inputs.mode }}
+      BUILD_NUMBER: ${{ inputs.build-number }}
+      EXPECTED_VERSION: ${{ inputs.version }}
+    steps:
+      - name: Mode and build number are valid
+        run: |
+          case "$MODE" in
+            testflight | release) ;;
+            *) echo "::error::Unknown mode: $MODE (testflight or release)"; exit 1 ;;
+          esac
+          if ! [[ "$BUILD_NUMBER" =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){0,2}$ ]]; then
+            echo "::error::The build number $BUILD_NUMBER is not one to three period-separated integers"
+            exit 1
+          fi
+          if [ "$MODE" = release ] && [ -z "$EXPECTED_VERSION" ]; then
+            echo "::error::A release build needs the expected version"
+            exit 1
+          fi
+          echo "Mode $MODE, build number $BUILD_NUMBER."
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The four secrets of the environment are set
+        # The caller decided that this run sends a build: a missing secret is
+        # a configuration error, and the job fails instead of skipping.
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=""
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets of the testflight environment:$missing"
+            exit 1
+          fi
+          echo "The four secrets are set."
+      - name: Select Xcode (26 or later)
+        run: |
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          major=$(xcodebuild -version | sed -n 's/^Xcode \([0-9][0-9]*\).*/\1/p')
+          test "${major:-0}" -ge 26
+      - name: Install Flutter (pinned, checksum verified, no cache)
+        run: .github/scripts/install-flutter.sh "$RUNNER_TEMP/flutter-archives"
+      - name: Get the locked packages
+        run: flutter pub get --enforce-lockfile
+      - name: Configure the Xcode project (build number, default relay)
+        # HC_HOSTED_RELAY is checked again in the job that builds (the plan
+        # job of the caller already refused an empty or malformed value).
+        # Flutter writes the define into ios/Flutter/Generated.xcconfig
+        # (DART_DEFINES), which the archive below compiles with.
+        env:
+          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
+        run: |
+          .github/scripts/check-hosted-relay.sh
+          flutter build ios --release --config-only --no-codesign \
+            --build-number "$BUILD_NUMBER" \
+            --dart-define=HC_HOSTED_RELAY="$HC_HOSTED_RELAY"
+      - name: The project builds with the hosted relay as default (DART_DEFINES)
+        env:
+          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
+        run: |
+          python3 - <<'EOF'
+          import base64, os, re, sys
+          text = open("ios/Flutter/Generated.xcconfig", encoding="utf-8").read()
+          found = re.search(r"^DART_DEFINES=(.*)$", text, re.M)
+          items = found.group(1).split(",") if found else []
+          defines = [base64.b64decode(item).decode() for item in items if item]
+          relay = [d for d in defines if d.startswith("HC_HOSTED_RELAY=")]
+          expected = "HC_HOSTED_RELAY=" + os.environ["HC_HOSTED_RELAY"]
+          if relay != [expected]:
+              print(f"::error::Generated.xcconfig does not define HC_HOSTED_RELAY once, with the checked address: {relay}")
+              sys.exit(1)
+          print("DART_DEFINES holds " + expected)
+          EOF
+      - name: Archive, unsigned (signing happens at export)
+        run: |
+          xcodebuild archive \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+      - name: The archive is app.housecairn.mobile with this build number
+        run: |
+          plist="$RUNNER_TEMP/Runner.xcarchive/Products/Applications/Runner.app/Info.plist"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")
+          build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")
+          echo "Bundle id $bundle, version $version, build $build"
+          test "$bundle" = "app.housecairn.mobile"
+          test "$build" = "$BUILD_NUMBER"
+          if [ -n "$EXPECTED_VERSION" ]; then test "$version" = "$EXPECTED_VERSION"; fi
+      - name: Sign with cloud signing and upload to App Store Connect
+        if: inputs.mode == 'testflight'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          umask 077
+          trap 'rm -rf "$RUNNER_TEMP/asc-key" "$RUNNER_TEMP/ExportOptions.plist"' EXIT
+          mkdir -p "$RUNNER_TEMP/asc-key"
+          key="$RUNNER_TEMP/asc-key/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          chmod 600 "$key"
+          cp ios/ExportOptions-testflight.plist "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Sign with cloud signing, check the .ipa, upload that file to App Store Connect
+        # The same signing as above, written to disk (ExportOptions-release.plist
+        # differs from the TestFlight one by its destination only, checked by
+        # check_testflight_config.py). The file checked here is the file
+        # uploaded, attested and attached to the release.
+        if: inputs.mode == 'release'
+        id: ipa
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          umask 077
+          trap 'rm -rf "$RUNNER_TEMP/asc-key" "$RUNNER_TEMP/ExportOptions.plist"' EXIT
+          mkdir -p "$RUNNER_TEMP/asc-key"
+          key="$RUNNER_TEMP/asc-key/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          chmod 600 "$key"
+          cp ios/ExportOptions-release.plist "$RUNNER_TEMP/ExportOptions.plist"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          shopt -s nullglob
+          found=("$RUNNER_TEMP"/export/*.ipa)
+          if [ "${#found[@]}" -ne 1 ]; then
+            echo "::error::Expected one .ipa in the export, found ${#found[@]}"
+            exit 1
+          fi
+          name="housecairn-${EXPECTED_VERSION}-${BUILD_NUMBER}.ipa"
+          mkdir -p "$RUNNER_TEMP/release"
+          ipa="$RUNNER_TEMP/release/$name"
+          mv "${found[0]}" "$ipa"
+
+          # What the .ipa carries: bundle id, version, build number, a valid
+          # signature.
+          mkdir "$RUNNER_TEMP/ipa-content"
+          unzip -q "$ipa" -d "$RUNNER_TEMP/ipa-content"
+          apps=("$RUNNER_TEMP"/ipa-content/Payload/*.app)
+          test "${#apps[@]}" -eq 1
+          plist="${apps[0]}/Info.plist"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")
+          build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")
+          echo "The .ipa: bundle id $bundle, version $version, build $build"
+          test "$bundle" = "app.housecairn.mobile"
+          test "$version" = "$EXPECTED_VERSION"
+          test "$build" = "$BUILD_NUMBER"
+          codesign --verify --deep --strict "${apps[0]}"
+          echo "The signature of the .app is valid."
+
+          # altool finds AuthKey_<id>.p8 in API_PRIVATE_KEYS_DIR.
+          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/asc-key"
+          xcrun altool --validate-app -f "$ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          xcrun altool --upload-app -f "$ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+          sha256=$(shasum -a 256 "$ipa" | cut -d ' ' -f 1)
+          echo "SHA-256 of $name: $sha256"
+          {
+            echo "name=$name"
+            echo "sha256=$sha256"
+            echo "path=$ipa"
+          } >> "$GITHUB_OUTPUT"
+      - name: Remove the key, whatever happened
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc-key" "$RUNNER_TEMP/ExportOptions.plist"
+      - name: Keep the signed .ipa for the attestation and the release (1 day)
+        if: inputs.mode == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: housecairn-ios-ipa
+          path: ${{ steps.ipa.outputs.path }}
+          retention-days: 1
+          if-no-files-found: error
+      - name: Summary
+        env:
+          SHA: ${{ github.sha }}
+          SHA256: ${{ steps.ipa.outputs.sha256 }}
+        run: |
+          {
+            if [ "$MODE" = release ]; then
+              echo "### Release build"
+              echo
+              echo "Version **$EXPECTED_VERSION**, build **$BUILD_NUMBER** of commit \`$SHA\` uploaded to App Store Connect."
+              echo "SHA-256 of the .ipa: \`$SHA256\`."
+            else
+              echo "### TestFlight"
+              echo
+              echo "Build **$BUILD_NUMBER** of commit \`$SHA\` uploaded to App Store Connect."
+            fi
+            echo "Apple processes it before it can be tested."
+          } >> "$GITHUB_STEP_SUMMARY"

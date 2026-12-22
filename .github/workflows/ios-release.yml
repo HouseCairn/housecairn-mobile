@@ -1,0 +1,188 @@
+# Release of the iOS app from a version tag (lot 9 of docs/plan.md,
+# ADR 0021): pushing the tag vX.Y.Z of a commit of `main` builds, signs and
+# uploads that version to App Store Connect, attests the provenance of the
+# signed .ipa and publishes the GitHub release of the tag with that .ipa. The
+# maintainer then submits that build for review in App Store Connect; this
+# workflow submits nothing. Android is not released here (no Play signing key
+# yet, ADR 0021).
+#
+# Triggered by a pushed tag vX.Y.Z only: no pull request, no branch, no
+# manual run. Three jobs:
+# - `plan` (Linux, no secret): the tag is v + the version name of
+#   pubspec.yaml (without `+N`), the tagged commit is on `main`, the export
+#   options and HC_HOSTED_RELAY are valid, and computes the build number:
+#   T.R.A, T the highest run number of ios-testflight.yml (every TestFlight
+#   build number is a run number of that workflow), R and A the run number and
+#   attempt of this workflow. T.R.A is above every TestFlight build sent so far
+#   and below the next one (.github/scripts/release.py).
+# - `build`: .github/workflows/ios-sign.yml in mode `release`, the same build
+#   and signing as TestFlight, in the `testflight` environment (its secrets
+#   stay there); the signed .ipa is uploaded to App Store Connect and kept as
+#   an artifact for one day.
+# - `release` (Linux, no secret of the environment): checks the .ipa against
+#   the SHA-256 given by `build`, attests its provenance
+#   (actions/attest-build-provenance, Sigstore) and creates the release of
+#   the tag with the .ipa and its notes: the section of CHANGELOG.md for this
+#   version when the file exists, otherwise the notes GitHub generates.
+#
+# The `testflight` environment allows the branch `main` only until the
+# maintainer adds the tag pattern `v*` to its deployment rules: before that the
+# `build` job is refused by GitHub (ADR 0021).
+#
+# Verify a release: gh attestation verify housecairn-X.Y.Z-T.R.A.ipa \
+#   --repo HouseCairn/housecairn-mobile \
+#   --signer-workflow HouseCairn/housecairn-mobile/.github/workflows/ios-release.yml
+name: iOS release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A release in progress is never cancelled.
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Release plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Reads the run numbers of ios-testflight.yml.
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build-number: ${{ steps.number.outputs.build-number }}
+    steps:
+      - name: Check out (full history, to find the tagged commit on main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is the version of pubspec.yaml
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python3 .github/scripts/release.py version "$TAG")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Tag $TAG, version $version of pubspec.yaml."
+      - name: The tagged commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tagged commit $GITHUB_SHA is not on main: a release is built from a commit of main only"
+            exit 1
+          fi
+          echo "The tagged commit $GITHUB_SHA is on main."
+      - name: Export options and Info.plist are as expected
+        run: python3 .github/scripts/check_testflight_config.py
+      - name: Address of the hosted relay (required)
+        env:
+          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
+        run: .github/scripts/check-hosted-relay.sh
+      - name: Build number, above every TestFlight build
+        id: number
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          testflight=$(python3 .github/scripts/release.py testflight-run-number)
+          number=$(python3 .github/scripts/release.py build-number "$testflight" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")
+          echo "build-number=$number" >> "$GITHUB_OUTPUT"
+          echo "Highest run number of ios-testflight.yml: $testflight; build number of this release: $number."
+      - name: Summary
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+          NUMBER: ${{ steps.number.outputs.build-number }}
+        run: |
+          {
+            echo "### iOS release"
+            echo
+            echo "Tag \`$TAG\` of commit \`$GITHUB_SHA\`: version **$VERSION**, build **$NUMBER**."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Signed release build
+    needs: plan
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ios-sign.yml
+    with:
+      mode: release
+      build-number: ${{ needs.plan.outputs.build-number }}
+      version: ${{ needs.plan.outputs.version }}
+
+  release:
+    name: Provenance and GitHub release
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      # Creates the release of the tag and uploads the .ipa to it.
+      contents: write
+      # Signs the provenance attestation (Sigstore) and stores it.
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out (CHANGELOG.md)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the signed .ipa
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: housecairn-ios-ipa
+          path: ${{ runner.temp }}/ipa
+      - name: The .ipa is the one the build job signed and uploaded
+        id: ipa
+        env:
+          NAME: ${{ needs.build.outputs.ipa-name }}
+          EXPECTED: ${{ needs.build.outputs.ipa-sha256 }}
+        run: |
+          ipa="$RUNNER_TEMP/ipa/$NAME"
+          count=$(find "$RUNNER_TEMP/ipa" -type f | wc -l)
+          test "$count" -eq 1
+          test -f "$ipa"
+          actual=$(sha256sum "$ipa" | cut -d ' ' -f 1)
+          if [ -z "$EXPECTED" ] || [ "$actual" != "$EXPECTED" ]; then
+            echo "::error::SHA-256 of $NAME is $actual, the build job gave '$EXPECTED'"
+            exit 1
+          fi
+          echo "path=$ipa" >> "$GITHUB_OUTPUT"
+          echo "SHA-256 of $NAME: $actual"
+      - name: Attest the provenance of the .ipa
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.ipa.outputs.path }}
+      - name: Create the release of the tag with the .ipa
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          NUMBER: ${{ needs.plan.outputs.build-number }}
+          IPA: ${{ steps.ipa.outputs.path }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          set +e
+          python3 .github/scripts/release.py notes "$VERSION" > "$notes"
+          code=$?
+          set -e
+          case "$code" in
+            0) source=(--notes-file "$notes"); echo "Notes: the section $VERSION of CHANGELOG.md." ;;
+            3) source=(--generate-notes); echo "Notes: generated by GitHub (no CHANGELOG.md)." ;;
+            *) cat "$notes"; exit 1 ;;
+          esac
+          gh release create "$TAG" "$IPA" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "Housecairn $VERSION (iOS build $NUMBER)" \
+            "${source[@]}"
+          {
+            echo "### GitHub release"
+            echo
+            echo "Release \`$TAG\` created with $(basename "$IPA") and its provenance attestation."
+          } >> "$GITHUB_STEP_SUMMARY"

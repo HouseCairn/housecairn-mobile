@@ -1122,7 +1122,15 @@ announcement.
 
 **Acceptance**:
 - Signed release builds produced by CI from a tag, with provenance; reproducible Android build
-  checked once.
+  checked once. **Done for iOS** ([ADR 0021](adr/0021-ios-release-from-a-version-tag.md)):
+  pushing the tag `vX.Y.Z` of a commit of `main` runs `.github/workflows/ios-release.yml`, which
+  checks the tag against the version of `pubspec.yaml`, builds and signs through
+  `.github/workflows/ios-sign.yml` (the steps of the TestFlight upload, shared with
+  `ios-testflight.yml`), uploads the signed `.ipa` to App Store Connect with a build number above
+  every TestFlight build, attests its provenance (`gh attestation verify`) and publishes the
+  release of the tag with that `.ipa`. Not run yet: no tag exists, and the maintainer first adds
+  the tag rule `v*` to the `testflight` environment. **Left, Android**: no Play signing key, so
+  no signed Android build and no reproducible build check yet.
 - The protocol document is marked `version 1, stable`.
 - Trademark checks done by the maintainer before the announcement.
 
