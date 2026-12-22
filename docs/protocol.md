@@ -728,7 +728,7 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | --- | --- | --- |
 | `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes; 403 for a batch of another device than the token's, of a removed device, of an epoch that is neither the current one nor the one before, or whose signature does not verify; 413 for a batch over the size the relay takes, or over the quota of the space; 400 for a batch that is malformed |
 | `GET /v1/spaces/{s}/batches?after=pos&limit=n` | | `{"batches": [{"pos", "data": b64}], "more": bool}`; 410 if `after < oldest_pos`: load the snapshot |
-| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created |
+| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created; 403 for a snapshot that fails the same checks of the writer as a batch; 413 for a snapshot over the size the relay takes, or that leaves the space over its quota; 400 for a snapshot that is malformed, or whose `covers` is past the `pos` the relay has given |
 | `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest; 404 when the space has no snapshot |
 | `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the quota |
 | `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream |
