@@ -717,7 +717,7 @@ answer 402 (section 3.5).
 | `GET /v1/info` | | `{"protocols": [1], "features": […], "entitlement_required": bool, "push": {"apns": bool, "fcm": bool}, "limits": {…}}`; a push gateway (section 3.5) answers `{"protocols": [1], "features": ["wake"], "push", "limits"}`, without `entitlement_required` |
 | `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists, or if the recovery key of the genesis is already the one of another space; 400 for a body, a genesis or an envelope that is malformed, for more than 64 envelopes, or for a push target the relay refuses (section 3.5); 403 for a genesis or an envelope that does not verify (signer, signature, `prev`, type); 413 for a record over `record_bytes`, or for too many envelopes for one device and one epoch |
 | `POST /v1/auth/challenge` | `{"space", "device"}` | `{"nonce": b64(32), "expires": unix}`; 404 for an unknown space |
-| `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 401 if removed or unknown |
+| `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 401 for any refusal (nonce unknown, used or expired, device unknown or removed, bad signature), with one answer for all |
 
 ### 3.2 Space
 
@@ -728,7 +728,7 @@ answer 402 (section 3.5).
 | `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next, or if a `recovery` record sets the recovery key of another space; 403 for a record that does not verify (signer unknown, removed or not allowed to sign this type, signature, `prev`, type, space, a device or recovery key already in the log); 413 if an `add` goes over the devices of the space or the record is over `record_bytes`; 400 for a malformed record |
 | `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 when at least one envelope is new to the relay; 200 when none is (all already stored, nothing created); 400, 403 (signer not an admin, or bad signature) or 413 (too many envelopes for one device and one epoch) for an envelope refused |
 | `GET /v1/spaces/{s}/keys` | | envelopes for the calling device, every epoch |
-| `DELETE /v1/spaces/{s}` | | 204; admin only; erases everything at once |
+| `DELETE /v1/spaces/{s}` | | 204; 403 unless the caller is an admin; erases everything at once |
 | `GET /v1/recovery/{id}` (no token) | | `{"space"}` of the space whose current recovery key has the device id `id`; 404 otherwise. Added by lot 5b, so that the recovery code alone finds its space; `id` is derived from the seed (section 2.1) and the answer gives nothing the log does not already show. |
 
 ### 3.3 Data
@@ -739,7 +739,7 @@ answer 402 (section 3.5).
 | `GET /v1/spaces/{s}/batches?after=pos&limit=n` | | `{"batches": [{"pos", "data": b64}], "more": bool}`; 410 if `after < oldest_pos`: load the snapshot |
 | `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created; 403 for a snapshot that fails the same checks of the writer as a batch; 413 for a snapshot over the size the relay takes, or that leaves the space over its quota; 400 for a snapshot that is malformed, or whose `covers` is past the `pos` the relay has given |
 | `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest; 404 when the space has no snapshot |
-| `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the quota |
+| `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the size of a blob or over the quota; 400 for an id, a magic or a size that is not a blob's |
 | `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream; 404 if unknown |
 | `GET /v1/spaces/{s}/blobs?after=id&limit=n` | | `{"blobs": [{"id", "size", "created": unix}], "more": bool}`, in id order |
 | `DELETE /v1/spaces/{s}/blobs/{id}` | | 204; 404 if unknown |
