@@ -731,7 +731,7 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created; 403 for a snapshot that fails the same checks of the writer as a batch; 413 for a snapshot over the size the relay takes, or that leaves the space over its quota; 400 for a snapshot that is malformed, or whose `covers` is past the `pos` the relay has given |
 | `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest; 404 when the space has no snapshot |
 | `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the quota |
-| `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream |
+| `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream; 404 if unknown |
 | `GET /v1/spaces/{s}/blobs?after=id&limit=n` | | `{"blobs": [{"id", "size", "created": unix}], "more": bool}`, in id order |
 | `DELETE /v1/spaces/{s}/blobs/{id}` | | 204; 404 if unknown |
 
