@@ -1068,7 +1068,8 @@ lock (biometrics or the phone's code); the findings of the external review fixed
   `test/app_lock_test.dart`, goldens `test/goldens/lock_*` (PR #90). **Left, device**: the cover
   over the list of recent apps of iOS is checked by hand on a phone ([ADR 0020](adr/0020-app-lock.md)).
 - The findings of the external review fixed. **Left, maintainer**: [protocol.md](protocol.md) is
-  still "draft for review", and no review is recorded in the repository.
+  marked `version 1, stable` but says it is not yet reviewed by an external cryptographer, and no
+  review is recorded in the repository.
 
 **Acceptance**:
 - The store declarations match the threat model (no data collected beyond purchase and
@@ -1123,7 +1124,9 @@ announcement.
 **Acceptance**:
 - Signed release builds produced by CI from a tag, with provenance; reproducible Android build
   checked once.
-- The protocol document is marked `version 1, stable`.
+- The protocol document is marked `version 1, stable`. **Done**: [protocol.md](protocol.md),
+  2026-12-22, with "not yet reviewed by an external cryptographer" in its header and the list of
+  what is not part of version 1.
 - Trademark checks done by the maintainer before the announcement.
 
 **Device**: install from the stores on a clean phone, create two homes, invite a second phone,
