@@ -1,11 +1,17 @@
 # Sync and relay protocol, version 1
 
-- Status: draft for review (lot 0). The byte formats of sections 2.3, 2.4, 2.6, 2.9 and 5 are
-  implemented in `lib/sync/crypto/` (lot 5a) and checked by the vectors of
-  `test/fixtures/protocol_vectors.json` (`tool/protocol_vectors.py`); nothing sends them yet.
-  Sections 2.5 and 2.7 and the recovery code are implemented in `lib/sync/family/` (lot 5b),
-  with vectors in the same file; the readings that lot made are marked below. The blobs of
-  section 2.9 go through the sealed transport since lot 5b2, over an in-memory relay in the tests.
+- Status: **version 1, stable** (2026-12-22). It describes what the app and the relay do on
+  `main`: the byte formats of sections 2.3, 2.4, 2.6, 2.9 and 5, the operations, the membership
+  log, the invitation and the recovery code are implemented in `lib/sync/crypto/` and
+  `lib/sync/family/` and checked by the vectors of `test/fixtures/protocol_vectors.json`
+  (`tool/protocol_vectors.py`); the relay API of section 3 is the one of
+  [housecairn-relay](https://github.com/HouseCairn/housecairn-relay). A change to a byte format
+  or a route is a version 2 (section 4). What the code does not do, or leaves open, is listed in
+  [Not part of version 1](#not-part-of-version-1).
+- **Not yet reviewed by an external cryptographer.** "Stable" here is a promise of
+  compatibility, not a finding of security: no review is recorded in the repository. The readings
+  below marked "to be confirmed by the external review" are part of version 1 as written; a
+  review that asks to change one of them asks for a version 2.
 - Decisions behind it: [ADR 0003](adr/0003-sync-protocol.md) (operations, clock, merge),
   [ADR 0004](adr/0004-encryption-and-family-keys.md) (keys), [ADR 0005](adr/0005-relay-server.md)
   (relay), [ADR 0006](adr/0006-subscription.md) (entitlement).
@@ -827,6 +833,38 @@ announced in `GET /v1/info` and are the relay's choice; defaults in ADR 0005.
   client is `/v2`, served next to `/v1` for at least a year.
 - **Schema**: `sv` in batches and snapshots and `min_sv` in the settings (ADR 0003). The relay
   never looks at `sv` beyond storing it.
+
+**Rule of version 1.** Version 1 is frozen. Changing an existing byte format (sections 2.3 to
+2.7, 2.9 and 5) or an existing route of section 3, in its form or in its meaning, is a version 2.
+What the list above allows within version 1 stays allowed: new routes, new optional keys and new
+`features`, which a client or a relay ignores when it does not know them. A change of schema
+(`sv`) is not a change of protocol.
+
+How a version is recognised, as the code does it today:
+
+- **In the bytes**: the magic of a batch (`HCB1`), of a snapshot (`HCS1`) and of a file
+  (`HCF1`), the `v` of their headers and of the records of the membership log, the version byte
+  of a backup file (`HCBK`, then `1`) and the `1` of `hcinvite:1:`.
+- **At the relay**: the path `/v1`, the list `protocols` of `GET /v1/info` (the app refuses a
+  relay whose list lacks `1`: `RelayInfo.speaksV1`), and the header `HC-Protocol: 1` the relay
+  puts on every answer. The app does not read that header today; it relies on `protocols`.
+- A version 2 would be announced by the same means: new magics, a `2` in `protocols`, and `/v2`
+  next to `/v1`.
+
+## Not part of version 1
+
+Taken from the code of `main`; nothing here is promised for version 1.
+
+- **The external cryptographic review**, and so the readings marked "to be confirmed" in
+  sections 2.1 to 2.9. In particular, whether a snapshot signed by a device removed later stays
+  valid (end of section 2.9) is left to it.
+- **Rotation of the epoch key by period.** Section 2.8 names a rotation period among the
+  settings of the space; nothing in the app reads or writes it. The key changes when a device is
+  removed, or when an admin phone repairs a rotation (section 2.5).
+- **Uploading again a blob sent more than 7 days before its row** (section 2.9, "Order" and "a
+  limit of this lot"): the rule is written, the sender does not do it.
+- **A second version.** There is no second magic and no `/v2`; serving two versions side by
+  side, as the list above says, has not been exercised.
 
 ## 5. Backup file
 
