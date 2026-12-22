@@ -704,7 +704,8 @@ carries `HC-Protocol: 1`. All routes except `info`, space creation, auth, `GET /
 
 Codes common to the routes, left out of the tables below: a route with a token answers 401
 without a valid token, and a route of one space (`/v1/spaces/{s}/…`) answers 403 to the token of
-another space. A route that reads a JSON body answers 400 for a body it cannot read and 413 for
+another space. A route that reads a JSON body answers 400 for a body it cannot read, or whose values are not of the form the route takes
+(b64 of the right length, integers), and 413 for
 one over the size the relay takes (the entitlement and store routes answer 400 for both); a
 query value or a blob id that does not read is a 400 too. Every route but `GET /v1/info` and the
 store callbacks answers 429 over a limit (section 3.6). Uploads of a space that is read only
@@ -717,7 +718,7 @@ answer 402 (section 3.5).
 | `GET /v1/info` | | `{"protocols": [1], "features": […], "entitlement_required": bool, "push": {"apns": bool, "fcm": bool}, "limits": {…}}`; a push gateway (section 3.5) answers `{"protocols": [1], "features": ["wake"], "push", "limits"}`, without `entitlement_required` |
 | `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists, or if the recovery key of the genesis is already the one of another space; 400 for a body, a genesis or an envelope that is malformed, for more than 64 envelopes, or for a push target the relay refuses (section 3.5); 403 for a genesis or an envelope that does not verify (signer, signature, `prev`, type); 413 for a record over `record_bytes`, or for too many envelopes for one device and one epoch |
 | `POST /v1/auth/challenge` | `{"space", "device"}` | `{"nonce": b64(32), "expires": unix}`; 404 for an unknown space |
-| `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 401 for any refusal (nonce unknown, used or expired, device unknown or removed, bad signature), with one answer for all |
+| `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 400 for a field that is not b64 of its length; 401 for any refusal of a well-formed request (nonce unknown, used or expired, device unknown or removed, bad signature), with one answer for all |
 
 ### 3.2 Space
 
@@ -725,7 +726,7 @@ answer 402 (section 3.5).
 | --- | --- | --- |
 | `GET /v1/spaces/{s}/head` | | `{"pos", "log": n, "epoch", "snapshot_covers", "oldest_pos", "usage": {…}, "entitlement": {…}}` |
 | `GET /v1/spaces/{s}/log?after=n` | | `{"records": [...]}` |
-| `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next, or if a `recovery` record sets the recovery key of another space; 403 for a record that does not verify (signer unknown, removed or not allowed to sign this type, signature, `prev`, type, space, a device or recovery key already in the log); 413 if an `add` goes over the devices of the space or the record is over `record_bytes`; 400 for a malformed record |
+| `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next, or if a `recovery` record sets the recovery key of another space; 403 for a record that does not verify (signer unknown, removed or not allowed to sign this type, signature, `prev`, type, space, a device or recovery key already in the log); 413 if an `add` goes over the devices of the space or the record is over `record_bytes`; 400 for a malformed record, an `epoch` record whose epoch is not the next one, or an `admin` record about a device unknown or removed |
 | `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 when at least one envelope is new to the relay; 200 when none is (all already stored, nothing created); 400, 403 (signer not an admin, or bad signature) or 413 (too many envelopes for one device and one epoch) for an envelope refused |
 | `GET /v1/spaces/{s}/keys` | | envelopes for the calling device, every epoch |
 | `DELETE /v1/spaces/{s}` | | 204; 403 unless the caller is an admin; erases everything at once |
@@ -735,9 +736,9 @@ answer 402 (section 3.5).
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes; 403 for a batch of another device than the token's, of a removed device, of an epoch that is neither the current one nor the one before, or whose signature does not verify; 413 for a batch over the size the relay takes, or over the quota of the space; 400 for a batch that is malformed |
+| `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes; 403 for a batch of another device than the token's, of a removed device, of an epoch that is neither the current one nor the one before, or whose signature does not verify; 413 for a batch over the size the relay takes, or over the quota of the space; 400 for a batch that is malformed, whose header `space` is not the one of the route, or whose `epoch` is not a valid epoch |
 | `GET /v1/spaces/{s}/batches?after=pos&limit=n` | | `{"batches": [{"pos", "data": b64}], "more": bool}`; 410 if `after < oldest_pos`: load the snapshot |
-| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created; 403 for a snapshot that fails the same checks of the writer as a batch; 413 for a snapshot over the size the relay takes, or that leaves the space over its quota; 400 for a snapshot that is malformed, or whose `covers` is past the `pos` the relay has given |
+| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created; 403 for a snapshot that fails the same checks of the writer as a batch; 413 for a snapshot over the size the relay takes, or that leaves the space over its quota; 400 for a snapshot that is malformed, whose header `space` is not the one of the route, whose `epoch` is not a valid epoch, or whose `covers` is past the `pos` the relay has given |
 | `GET /v1/spaces/{s}/snapshot` | | octet-stream, the one with the greatest `covers` (the most recent when two are equal); 404 when the space has no snapshot |
 | `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the size of a blob or over the quota; 400 for an id, a magic or a size that is not a blob's |
 | `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream; 404 if unknown |
@@ -751,7 +752,8 @@ of a space and never repeats.
 
 Retention: the relay keeps the two snapshots with the greatest `covers` and serves the first, and
 every batch with `pos` greater than the smaller of the two `covers`; it MAY drop the other batches
-30 days after the newer of the two snapshots arrived.
+30 days after the newer of the two snapshots arrived. A snapshot whose `covers` is below those of
+both kept is accepted (201) and deleted at once, so it is never served.
 
 Blob format, upload order and deletion: section 2.9. The relay checks the magic and the size of
 a blob, never its content. `usage` in `GET …/head` is `{"bytes": n, "limit": n}`, the sum of
