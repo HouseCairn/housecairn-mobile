@@ -1,11 +1,18 @@
 # Sync and relay protocol, version 1
 
-- Status: draft for review (lot 0). The byte formats of sections 2.3, 2.4, 2.6, 2.9 and 5 are
-  implemented in `lib/sync/crypto/` (lot 5a) and checked by the vectors of
-  `test/fixtures/protocol_vectors.json` (`tool/protocol_vectors.py`); nothing sends them yet.
-  Sections 2.5 and 2.7 and the recovery code are implemented in `lib/sync/family/` (lot 5b),
-  with vectors in the same file; the readings that lot made are marked below. The blobs of
-  section 2.9 go through the sealed transport since lot 5b2, over an in-memory relay in the tests.
+- Status: **version 1, stable** (2026-12-22). It describes what the app and the relay do on
+  `main`: the byte formats of sections 2.3 to 2.7, 2.9 and 5 (the batch, the snapshot, the
+  membership log, the key envelope, the invitation, the files and the backup file), the
+  operations and the recovery code are implemented in `lib/sync/crypto/` and
+  `lib/sync/family/` and checked by the vectors of `test/fixtures/protocol_vectors.json`
+  (`tool/protocol_vectors.py`); the relay API of section 3 is the one of
+  [housecairn-relay](https://github.com/HouseCairn/housecairn-relay). A change to a byte format
+  or a route is a version 2 (section 4). What the code does not do, or leaves open, is listed in
+  [Not part of version 1](#not-part-of-version-1).
+- **Not yet reviewed by an external cryptographer.** "Stable" here is a promise of
+  compatibility, not a finding of security: no review is recorded in the repository. The readings
+  below marked "to be confirmed by the external review" are part of version 1 as written; a
+  review that asks to change one of them asks for a version 2.
 - Decisions behind it: [ADR 0003](adr/0003-sync-protocol.md) (operations, clock, merge),
   [ADR 0004](adr/0004-encryption-and-family-keys.md) (keys), [ADR 0005](adr/0005-relay-server.md)
   (relay), [ADR 0006](adr/0006-subscription.md) (entitlement).
@@ -691,17 +698,27 @@ shown with the warning of ADR 0010.
 ## 3. Relay HTTP API
 
 Base path `/v1`. Requests and answers are JSON unless stated `octet-stream`. Every answer
-carries `HC-Protocol: 1`. All routes except `info`, space creation, auth and the store
-callbacks need `Authorization: Bearer <token>`; the token names one device of one space.
+carries `HC-Protocol: 1`. All routes except `info`, space creation, auth, `GET /recovery/{id}`,
+`POST /invites/{i}/claim`, the store callbacks and, on a gateway, `POST /v1/wake` need
+`Authorization: Bearer <token>`; the token names one device of one space.
+
+Codes common to the routes, left out of the tables below: a route with a token answers 401
+without a valid token, and a route of one space (`/v1/spaces/{s}/…`) answers 403 to the token of
+another space. A route that reads a JSON body answers 400 for a body it cannot read, or whose values are not of the form the route takes
+(b64 of the right length, integers), and 413 for
+one over the size the relay takes (the entitlement and store routes answer 400 for both); a
+query value or a blob id that does not read is a 400 too. Every route but `GET /v1/info` and the
+store callbacks answers 429 over a limit (section 3.6). Uploads of a space that is read only
+answer 402 (section 3.5).
 
 ### 3.1 Discovery and authentication
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `GET /v1/info` | | `{"protocols": [1], "features": […], "entitlement_required": bool, "push": {"apns": bool, "fcm": bool}, "limits": {…}}` |
-| `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists |
-| `POST /v1/auth/challenge` | `{"space", "device"}` | `{"nonce": b64(32), "expires": unix}` |
-| `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 401 if removed or unknown |
+| `GET /v1/info` | | `{"protocols": [1], "features": […], "entitlement_required": bool, "push": {"apns": bool, "fcm": bool}, "limits": {…}}`; a push gateway (section 3.5) answers `{"protocols": [1], "features": ["wake"], "push", "limits"}`, without `entitlement_required` |
+| `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists, or if the recovery key of the genesis is already the one of another space; 400 for a body, a genesis or an envelope that is malformed, for more than 64 envelopes, or for a push target the relay refuses (section 3.5); 403 for a genesis or an envelope that does not verify (signer, signature, `prev`, type); 413 for a record over `record_bytes`, or for too many envelopes for one device and one epoch |
+| `POST /v1/auth/challenge` | `{"space", "device"}` | `{"nonce": b64(32), "expires": unix}`; 404 for an unknown space |
+| `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 400 for a field that is not b64 of its length; 401 for any refusal of a well-formed request (nonce unknown, used or expired, device unknown or removed, bad signature), with one answer for all |
 
 ### 3.2 Space
 
@@ -709,22 +726,22 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | --- | --- | --- |
 | `GET /v1/spaces/{s}/head` | | `{"pos", "log": n, "epoch", "snapshot_covers", "oldest_pos", "usage": {…}, "entitlement": {…}}` |
 | `GET /v1/spaces/{s}/log?after=n` | | `{"records": [...]}` |
-| `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next; 403 if the signer may not |
-| `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 |
+| `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next, or if a `recovery` record sets the recovery key of another space; 403 for a record that does not verify (signer unknown, removed or not allowed to sign this type, signature, `prev`, type, space, a device or recovery key already in the log); 413 if an `add` goes over the devices of the space or the record is over `record_bytes`; 400 for a malformed record, an `epoch` record whose epoch is not the next one, or an `admin` record about a device unknown or removed |
+| `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 when at least one envelope is new to the relay; 200 when none is (all already stored, nothing created); 400, 403 (signer not an admin, or bad signature) or 413 (too many envelopes for one device and one epoch) for an envelope refused |
 | `GET /v1/spaces/{s}/keys` | | envelopes for the calling device, every epoch |
-| `DELETE /v1/spaces/{s}` | | 204; admin only; erases everything at once |
+| `DELETE /v1/spaces/{s}` | | 204; 403 unless the caller is an admin; erases everything at once |
 | `GET /v1/recovery/{id}` (no token) | | `{"space"}` of the space whose current recovery key has the device id `id`; 404 otherwise. Added by lot 5b, so that the recovery code alone finds its space; `id` is derived from the seed (section 2.1) and the answer gives nothing the log does not already show. |
 
 ### 3.3 Data
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes |
+| `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes; 403 for a batch of another device than the token's, of a removed device, of an epoch that is neither the current one nor the one before, or whose signature does not verify; 413 for a batch over the size the relay takes, or over the quota of the space; 400 for a batch that is malformed, whose header `space` is not the one of the route, or whose `epoch` is not a valid epoch |
 | `GET /v1/spaces/{s}/batches?after=pos&limit=n` | | `{"batches": [{"pos", "data": b64}], "more": bool}`; 410 if `after < oldest_pos`: load the snapshot |
-| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201 |
-| `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest |
-| `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the quota |
-| `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream |
+| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created; 403 for a snapshot that fails the same checks of the writer as a batch; 413 for a snapshot over the size the relay takes, or that leaves the space over its quota; 400 for a snapshot that is malformed, whose header `space` is not the one of the route, whose `epoch` is not a valid epoch, or whose `covers` is past the `pos` the relay has given |
+| `GET /v1/spaces/{s}/snapshot` | | octet-stream, the one with the greatest `covers` (the most recent when two are equal); 404 when the space has no snapshot |
+| `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the size of a blob or over the quota; 400 for an id, a magic or a size that is not a blob's |
+| `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream; 404 if unknown |
 | `GET /v1/spaces/{s}/blobs?after=id&limit=n` | | `{"blobs": [{"id", "size", "created": unix}], "more": bool}`, in id order |
 | `DELETE /v1/spaces/{s}/blobs/{id}` | | 204; 404 if unknown |
 
@@ -733,8 +750,10 @@ token and is not removed, `epoch` is the current one or the one before it (rotat
 progress), signature, size and quota. It never decrypts. `pos` grows by one per accepted batch
 of a space and never repeats.
 
-Retention: the relay keeps the two latest snapshots, and every batch with `pos` greater than the
-`covers` of the older one; it MAY drop older batches 30 days after a newer snapshot arrives.
+Retention: the relay keeps the two snapshots with the greatest `covers` and serves the first, and
+every batch with `pos` greater than the smaller of the two `covers`; it MAY drop the other batches
+30 days after the newer of the two snapshots arrived. A snapshot whose `covers` is below those of
+both kept is accepted (201) and deleted at once, so it is never served.
 
 Blob format, upload order and deletion: section 2.9. The relay checks the magic and the size of
 a blob, never its content. `usage` in `GET …/head` is `{"bytes": n, "limit": n}`, the sum of
@@ -745,25 +764,33 @@ that is per family, all homes together ([ADR 0005](adr/0005-relay-server.md)).
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/invites` (inviter's token) | `{"invite", "proof", "expires"}` (at most 15 min) | 201 |
-| `POST /v1/invites/{i}/claim` (no token) | `{"proof", "nonce", "box"}` | 202; 404 if unknown, used or expired; one claim only |
-| `GET /v1/invites/{i}` (inviter's token) | | `{"state": "waiting" or "claimed", "nonce", "box"}` |
-| `DELETE /v1/invites/{i}` | | 204 |
+| `POST /v1/invites` (inviter's token) | `{"invite", "proof", "expires"}` (`expires` optional, at most 15 min ahead; 15 min when absent) | 201; 400 for a malformed body, or an `expires` in the past or more than 15 min ahead; 403 if the caller is not an admin; 409 if the invitation id exists; 429 over the invitations of the day for the space (with `limit` and `retry_after`, section 3.6) |
+| `POST /v1/invites/{i}/claim` (no token) | `{"proof", "nonce", "box"}` | 202; 404 if unknown, used or expired, or if the proof is not the invitation's (the same answer for all); 400 for a malformed body; 413 for a `box` over `invite_box_bytes`; one claim only |
+| `GET /v1/invites/{i}` (inviter's token) | | `{"state": "waiting"}` only, or `{"state": "claimed", "nonce", "box"}`; 404 if the invitation is unknown, expired, or the one of another device |
+| `DELETE /v1/invites/{i}` | | 204; 404 if unknown, expired, or the one of another device |
 
 ### 3.5 Push and entitlement
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `PUT /v1/spaces/{s}/push` | `{"platform": "apns" or "fcm", "token", "sandbox": bool}`, or `{"platform": "unifiedpush", "endpoint", "keys": {"p256dh", "auth"}}` | 204 |
+| `PUT /v1/spaces/{s}/push` | `{"platform": "apns" or "fcm", "token", "sandbox": bool}`, or `{"platform": "unifiedpush", "endpoint", "keys": {"p256dh", "auth"}}` | 204; 400 for a target the relay refuses (a platform it does not know, a token or keys that are not of that platform, an endpoint that is not an https URL of a public push server on port 443) |
 | `DELETE /v1/spaces/{s}/push` | | 204 |
 | `POST /v1/spaces/{s}/entitlement` | `{"store": "apple", "jws"}` or `{"store": "google", "product", "token"}` | `{"state", "expires"}` |
-| `POST /v1/stores/apple` | App Store Server Notification V2 | 200 |
-| `POST /v1/stores/google` | Pub/Sub push of a Real-time developer notification | 200 |
+| `POST /v1/stores/apple` | App Store Server Notification V2 | 200; 400 for a notification that does not verify; 404 when this relay does not take the store (it asks for no payment, or the store is not set up); 503 when the store cannot be reached |
+| `POST /v1/stores/google` | Pub/Sub push of a Real-time developer notification | 200; 400 for a push that does not parse; 401 without an OIDC token; 403 when the OIDC token does not verify; 404 when this relay does not take the store (as above); 503 when the store cannot be reached |
 
 Wake-up payloads carry nothing: APNs `{"aps": {"content-available": 1}}`, FCM a data message
 with no key, UnifiedPush a Web Push message (RFC 8030, `aes128gcm` of RFC 8291) whose plaintext
 is empty. A relay without push credentials MAY forward APNs and FCM to a push gateway with
 `POST <gateway>/v1/wake {"platform", "token", "sandbox"}`; it wakes UnifiedPush itself.
+
+**Push gateway** (`RELAY_MODE=gateway`). A gateway serves only `GET /v1/info` (section 3.1) and
+`POST /v1/wake` with `{"platform": "apns" or "fcm", "token", "sandbox"}`, without a token of a
+space, limited per address of a relay and per push token. It answers 204 with no content; 400 for
+a body that does not parse, or a platform other than `apns` and `fcm`; 404 when it does not wake that
+platform; 410 when the push service says the token is gone; 429 over the wake-ups of the hour for
+that token, or over the requests of the hour from the address of the relay calling (with `limit`
+and `retry_after`); 503 when the push service did not take the wake-up.
 
 **UnifiedPush** (lot 6e4b, ADR 0019; the relay's side is `docs/unifiedpush.md` of the relay).
 `GET /v1/info` adds `"unifiedpush": bool` to `push`, and `"vapid"`, the relay's VAPID public key
@@ -815,7 +842,9 @@ A `402` is not an error of the sync, and nothing the phone holds is deleted.
 
 Errors: `{"error": code, "detail": text}`, with `limit` and `retry_after` when they apply.
 Codes: `bad_request` 400, `unauthorized` 401, `payment_required` 402, `forbidden` 403,
-`not_found` 404, `conflict` 409, `gone` 410, `too_large` 413, `rate_limited` 429. Limits are
+`not_found` 404, `conflict` 409, `gone` 410, `too_large` 413, `rate_limited` 429,
+`unavailable` 503 (a store or a push service that did not take the call, section 3.5). A 405, 406
+or 415 comes out as `bad_request`; any other status carries the code `server_error`. Limits are
 announced in `GET /v1/info` and are the relay's choice; defaults in ADR 0005.
 
 ## 4. Versions
@@ -827,6 +856,38 @@ announced in `GET /v1/info` and are the relay's choice; defaults in ADR 0005.
   client is `/v2`, served next to `/v1` for at least a year.
 - **Schema**: `sv` in batches and snapshots and `min_sv` in the settings (ADR 0003). The relay
   never looks at `sv` beyond storing it.
+
+**Rule of version 1.** Version 1 is frozen. Changing an existing byte format (sections 2.3 to
+2.7, 2.9 and 5) or an existing route of section 3, in its form or in its meaning, is a version 2.
+What the list above allows within version 1 stays allowed: new routes, new optional keys and new
+`features`, which a client or a relay ignores when it does not know them. A change of schema
+(`sv`) is not a change of protocol.
+
+How a version is recognised, as the code does it today:
+
+- **In the bytes**: the magic of a batch (`HCB1`), of a snapshot (`HCS1`) and of a file
+  (`HCF1`), the `v` of their headers and of the records of the membership log, the version byte
+  of a backup file (`HCBK`, then `1`) and the `1` of `hcinvite:1:`.
+- **At the relay**: the path `/v1`, the list `protocols` of `GET /v1/info` (the app refuses a
+  relay whose list lacks `1`: `RelayInfo.speaksV1`), and the header `HC-Protocol: 1` the relay
+  puts on every answer. The app does not read that header today; it relies on `protocols`.
+- A version 2 would be announced by the same means: new magics, a `2` in `protocols`, and `/v2`
+  next to `/v1`.
+
+## Not part of version 1
+
+Taken from the code of `main`; nothing here is promised for version 1.
+
+- **The external cryptographic review**, and so the readings marked "to be confirmed" in
+  sections 2.1 to 2.9. In particular, whether a snapshot signed by a device removed later stays
+  valid (end of section 2.9) is left to it.
+- **Rotation of the epoch key by period.** Section 2.8 names a rotation period among the
+  settings of the space; nothing in the app reads or writes it. The key changes when a device is
+  removed, or when an admin phone repairs a rotation (section 2.5).
+- **Uploading again a blob sent more than 7 days before its row** (section 2.9, "Order" and "a
+  limit of this lot"): the rule is written, the sender does not do it.
+- **A second version.** There is no second magic and no `/v2`; serving two versions side by
+  side, as the list above says, has not been exercised.
 
 ## 5. Backup file
 
