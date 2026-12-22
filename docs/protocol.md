@@ -828,7 +828,9 @@ A `402` is not an error of the sync, and nothing the phone holds is deleted.
 
 Errors: `{"error": code, "detail": text}`, with `limit` and `retry_after` when they apply.
 Codes: `bad_request` 400, `unauthorized` 401, `payment_required` 402, `forbidden` 403,
-`not_found` 404, `conflict` 409, `gone` 410, `too_large` 413, `rate_limited` 429. Limits are
+`not_found` 404, `conflict` 409, `gone` 410, `too_large` 413, `rate_limited` 429,
+`unavailable` 503 (a store or a push service that did not take the call, section 3.5). A 405, 406
+or 415 comes out as `bad_request`; any other status carries the code `server_error`. Limits are
 announced in `GET /v1/info` and are the relay's choice; defaults in ADR 0005.
 
 ## 4. Versions
