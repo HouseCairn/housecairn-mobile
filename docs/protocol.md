@@ -1,8 +1,9 @@
 # Sync and relay protocol, version 1
 
 - Status: **version 1, stable** (2026-12-22). It describes what the app and the relay do on
-  `main`: the byte formats of sections 2.3, 2.4, 2.6, 2.9 and 5, the operations, the membership
-  log, the invitation and the recovery code are implemented in `lib/sync/crypto/` and
+  `main`: the byte formats of sections 2.3 to 2.7, 2.9 and 5 (the batch, the snapshot, the
+  membership log, the key envelope, the invitation, the files and the backup file), the
+  operations and the recovery code are implemented in `lib/sync/crypto/` and
   `lib/sync/family/` and checked by the vectors of `test/fixtures/protocol_vectors.json`
   (`tool/protocol_vectors.py`); the relay API of section 3 is the one of
   [housecairn-relay](https://github.com/HouseCairn/housecairn-relay). A change to a byte format
