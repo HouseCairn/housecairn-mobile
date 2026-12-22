@@ -698,8 +698,17 @@ shown with the warning of ADR 0010.
 ## 3. Relay HTTP API
 
 Base path `/v1`. Requests and answers are JSON unless stated `octet-stream`. Every answer
-carries `HC-Protocol: 1`. All routes except `info`, space creation, auth and the store
-callbacks need `Authorization: Bearer <token>`; the token names one device of one space.
+carries `HC-Protocol: 1`. All routes except `info`, space creation, auth, `GET /recovery/{id}`,
+`POST /invites/{i}/claim`, the store callbacks and, on a gateway, `POST /v1/wake` need
+`Authorization: Bearer <token>`; the token names one device of one space.
+
+Codes common to the routes, left out of the tables below: a route with a token answers 401
+without a valid token, and a route of one space (`/v1/spaces/{s}/…`) answers 403 to the token of
+another space. A route that reads a JSON body answers 400 for a body it cannot read and 413 for
+one over the size the relay takes (the entitlement and store routes answer 400 for both); a
+query value or a blob id that does not read is a 400 too. Every route but `GET /v1/info` and the
+store callbacks answers 429 over a limit (section 3.6). Uploads of a space that is read only
+answer 402 (section 3.5).
 
 ### 3.1 Discovery and authentication
 
