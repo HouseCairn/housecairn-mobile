@@ -27,7 +27,8 @@ is_app_path() {
       .github/scripts/install-flutter.sh | .github/scripts/app-changed.sh | \
       .github/scripts/check_testflight_config.py | \
       .github/scripts/check-hosted-relay.sh | \
-      .github/workflows/ci.yml | .github/workflows/ios-testflight.yml)
+      .github/workflows/ci.yml | .github/workflows/ios-testflight.yml | \
+      .github/workflows/ios-sign.yml)
       return 0 ;;
     *) return 1 ;;
   esac

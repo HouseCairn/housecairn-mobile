@@ -14,11 +14,13 @@ for p in lib/main.dart ios/Runner/Info.plist android/app/build.gradle.kts assets
   "lib/écran.dart" 'lib/a"b.dart' \
   .github/scripts/app-changed.sh .github/scripts/check_testflight_config.py \
   .github/scripts/check-hosted-relay.sh \
-  .github/scripts/install-flutter.sh .github/workflows/ci.yml .github/workflows/ios-testflight.yml; do
+  .github/scripts/install-flutter.sh .github/workflows/ci.yml .github/workflows/ios-testflight.yml \
+  .github/workflows/ios-sign.yml; do
   expect "app: $p" app "$(echo "$p" | "$script" classify)"
 done
 for p in docs/plan.md README.md .github/ISSUE_TEMPLATE/bug.yml .github/workflows/cla.yml \
-  .github/workflows/zizmor.yml test/app_test.dart tool/generate_icons.py design/tokens.json; do
+  .github/workflows/zizmor.yml .github/workflows/ios-release.yml .github/scripts/release.py \
+  test/app_test.dart tool/generate_icons.py design/tokens.json; do
   expect "other: $p" other "$(echo "$p" | "$script" classify)"
 done
 

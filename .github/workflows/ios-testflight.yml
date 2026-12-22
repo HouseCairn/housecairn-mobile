@@ -7,21 +7,18 @@
 #   included. It checks the committed export options and says in the run
 #   summary whether this run uploads, and why not. It never reads a secret.
 # - `upload` runs only on `main`, and only when the repository variable
-#   TESTFLIGHT_UPLOAD is "true". Until then it is skipped, never failed. It is
-#   the only job that enters the `testflight` environment, so that environment
-#   is never created by a run (GitHub creates a missing environment that a job
-#   references) and its secrets never reach a pull request.
+#   TESTFLIGHT_UPLOAD is "true". Until then it is skipped, never failed. It
+#   calls .github/workflows/ios-sign.yml (mode `testflight`), which builds,
+#   signs and uploads, and whose job is the only one that enters the
+#   `testflight` environment, so that environment is never created by a run
+#   (GitHub creates a missing environment that a job references) and its
+#   secrets never reach a pull request. ios-release.yml calls the same
+#   workflow for the build of a version tag (ADR 0021).
 #
-# Signing: the archive is built unsigned; `xcodebuild -exportArchive` signs it
-# with a cloud-managed distribution certificate and uploads it, authenticated
-# by an App Store Connect API key (-allowProvisioningUpdates with
-# -authenticationKeyPath, -authenticationKeyID, -authenticationKeyIssuerID).
-# No certificate, profile or keychain on the runner. The key is written to a
-# file readable by the job's user only and removed at the end of its step and
-# again at the end of the job, failed or not; it is never printed.
-#
-# Secrets of the `testflight` environment: ASC_KEY_ID, ASC_ISSUER_ID,
-# ASC_KEY_P8 (text of the .p8 file), APPLE_TEAM_ID.
+# Signing, the secrets of the `testflight` environment and the key handling
+# are described in ios-sign.yml. The build number is the run number of this
+# workflow (`github.run_number`), counted per workflow file: never rename this
+# file (ADR 0009), and release builds number themselves from it (ADR 0021).
 #
 # Repository variable HC_HOSTED_RELAY: the address of the hosted relay
 # (https://host[:port], no path), the default relay of a distributed build
@@ -32,10 +29,9 @@
 # (.github/scripts/check-hosted-relay.sh). It is never written in the
 # repository.
 #
-# No third-party action and no cache in the upload job: Flutter comes from its
-# official archive (.github/scripts/install-flutter.sh, SHA-256 checked), the
-# rest is xcodebuild, xcrun and plutil of Xcode. Every action is pinned to a
-# full commit SHA. None of these jobs is a required check of `main`.
+# No third-party action and no cache in the upload job (ios-sign.yml). Every
+# action is pinned to a full commit SHA. None of these jobs is a required
+# check of `main`.
 name: iOS TestFlight
 
 on:
@@ -61,6 +57,7 @@ on:
       - .github/scripts/check_testflight_config.py
       - .github/scripts/check-hosted-relay.sh
       - .github/workflows/ios-testflight.yml
+      - .github/workflows/ios-sign.yml
   workflow_dispatch:
 
 permissions:
@@ -142,130 +139,11 @@ jobs:
     name: TestFlight upload
     needs: plan
     if: needs.plan.outputs.upload == 'true'
-    runs-on: macos-26
-    timeout-minutes: 60
-    environment: testflight
+    # Builds, signs and uploads in the `testflight` environment
+    # (ios-sign.yml); the same workflow builds the release of a version tag.
     permissions:
       contents: read
-    env:
-      # App Store Connect takes iOS builds made with Xcode 26 or later. The
-      # path is pinned so that a change of the image's default Xcode does not
-      # change the build; update it with the runner image.
-      XCODE_APP: /Applications/Xcode_26.6.app
-      BUILD_NUMBER: ${{ github.run_number }}
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: The four secrets of the environment are set
-        # Uploads are enabled (see the plan job): a missing secret is a
-        # configuration error, and the job fails instead of skipping.
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          missing=""
-          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
-            if [ -z "${!name}" ]; then missing="$missing $name"; fi
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::Missing secrets of the testflight environment:$missing"
-            exit 1
-          fi
-          echo "The four secrets are set."
-      - name: Select Xcode (26 or later)
-        run: |
-          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
-          xcodebuild -version
-          major=$(xcodebuild -version | sed -n 's/^Xcode \([0-9][0-9]*\).*/\1/p')
-          test "${major:-0}" -ge 26
-      - name: Install Flutter (pinned, checksum verified, no cache)
-        run: .github/scripts/install-flutter.sh "$RUNNER_TEMP/flutter-archives"
-      - name: Get the locked packages
-        run: flutter pub get --enforce-lockfile
-      - name: Configure the Xcode project (build number, default relay)
-        # HC_HOSTED_RELAY is checked again in the job that builds (the plan
-        # job already refused an empty or malformed value). Flutter writes the
-        # define into ios/Flutter/Generated.xcconfig (DART_DEFINES), which the
-        # archive below compiles with.
-        env:
-          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
-        run: |
-          .github/scripts/check-hosted-relay.sh
-          flutter build ios --release --config-only --no-codesign \
-            --build-number "$BUILD_NUMBER" \
-            --dart-define=HC_HOSTED_RELAY="$HC_HOSTED_RELAY"
-      - name: The project builds with the hosted relay as default (DART_DEFINES)
-        env:
-          HC_HOSTED_RELAY: ${{ vars.HC_HOSTED_RELAY }}
-        run: |
-          python3 - <<'EOF'
-          import base64, os, re, sys
-          text = open("ios/Flutter/Generated.xcconfig", encoding="utf-8").read()
-          found = re.search(r"^DART_DEFINES=(.*)$", text, re.M)
-          items = found.group(1).split(",") if found else []
-          defines = [base64.b64decode(item).decode() for item in items if item]
-          relay = [d for d in defines if d.startswith("HC_HOSTED_RELAY=")]
-          expected = "HC_HOSTED_RELAY=" + os.environ["HC_HOSTED_RELAY"]
-          if relay != [expected]:
-              print(f"::error::Generated.xcconfig does not define HC_HOSTED_RELAY once, with the checked address: {relay}")
-              sys.exit(1)
-          print("DART_DEFINES holds " + expected)
-          EOF
-      - name: Archive, unsigned (signing happens at export)
-        run: |
-          xcodebuild archive \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
-            -configuration Release \
-            -destination generic/platform=iOS \
-            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO
-      - name: The archive is app.housecairn.mobile with this build number
-        run: |
-          plist="$RUNNER_TEMP/Runner.xcarchive/Products/Applications/Runner.app/Info.plist"
-          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
-          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")
-          build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")
-          echo "Bundle id $bundle, version $version, build $build"
-          test "$bundle" = "app.housecairn.mobile"
-          test "$build" = "$BUILD_NUMBER"
-      - name: Sign with cloud signing and upload to App Store Connect
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          umask 077
-          trap 'rm -rf "$RUNNER_TEMP/asc-key" "$RUNNER_TEMP/ExportOptions.plist"' EXIT
-          mkdir -p "$RUNNER_TEMP/asc-key"
-          key="$RUNNER_TEMP/asc-key/AuthKey_${ASC_KEY_ID}.p8"
-          printf '%s\n' "$ASC_KEY_P8" > "$key"
-          chmod 600 "$key"
-          cp ios/ExportOptions-testflight.plist "$RUNNER_TEMP/ExportOptions.plist"
-          plutil -insert teamID -string "$APPLE_TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$key" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-      - name: Remove the key, whatever happened
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/asc-key" "$RUNNER_TEMP/ExportOptions.plist"
-      - name: Summary
-        env:
-          SHA: ${{ github.sha }}
-        run: |
-          {
-            echo "### TestFlight"
-            echo
-            echo "Build **$BUILD_NUMBER** of commit \`$SHA\` uploaded to App Store Connect."
-            echo "Apple processes it before it can be tested."
-          } >> "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/ios-sign.yml
+    with:
+      mode: testflight
+      build-number: ${{ github.run_number }}
