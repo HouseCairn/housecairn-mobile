@@ -738,7 +738,7 @@ answer 402 (section 3.5).
 | `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes; 403 for a batch of another device than the token's, of a removed device, of an epoch that is neither the current one nor the one before, or whose signature does not verify; 413 for a batch over the size the relay takes, or over the quota of the space; 400 for a batch that is malformed |
 | `GET /v1/spaces/{s}/batches?after=pos&limit=n` | | `{"batches": [{"pos", "data": b64}], "more": bool}`; 410 if `after < oldest_pos`: load the snapshot |
 | `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created; 403 for a snapshot that fails the same checks of the writer as a batch; 413 for a snapshot over the size the relay takes, or that leaves the space over its quota; 400 for a snapshot that is malformed, or whose `covers` is past the `pos` the relay has given |
-| `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest; 404 when the space has no snapshot |
+| `GET /v1/spaces/{s}/snapshot` | | octet-stream, the one with the greatest `covers` (the most recent when two are equal); 404 when the space has no snapshot |
 | `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the size of a blob or over the quota; 400 for an id, a magic or a size that is not a blob's |
 | `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream; 404 if unknown |
 | `GET /v1/spaces/{s}/blobs?after=id&limit=n` | | `{"blobs": [{"id", "size", "created": unix}], "more": bool}`, in id order |
@@ -749,8 +749,9 @@ token and is not removed, `epoch` is the current one or the one before it (rotat
 progress), signature, size and quota. It never decrypts. `pos` grows by one per accepted batch
 of a space and never repeats.
 
-Retention: the relay keeps the two latest snapshots, and every batch with `pos` greater than the
-`covers` of the older one; it MAY drop older batches 30 days after a newer snapshot arrives.
+Retention: the relay keeps the two snapshots with the greatest `covers` and serves the first, and
+every batch with `pos` greater than the smaller of the two `covers`; it MAY drop the other batches
+30 days after the newer of the two snapshots arrived.
 
 Blob format, upload order and deletion: section 2.9. The relay checks the magic and the size of
 a blob, never its content. `usage` in `GET …/head` is `{"bytes": n, "limit": n}`, the sum of
