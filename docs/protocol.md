@@ -706,7 +706,7 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | Method and path | Body | Answer |
 | --- | --- | --- |
 | `GET /v1/info` | | `{"protocols": [1], "features": […], "entitlement_required": bool, "push": {"apns": bool, "fcm": bool}, "limits": {…}}`; a push gateway (section 3.5) answers `{"protocols": [1], "features": ["wake"], "push", "limits"}`, without `entitlement_required` |
-| `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists, or if the recovery key of the genesis is already the one of another space; 400 for a genesis or an envelope that does not verify |
+| `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists, or if the recovery key of the genesis is already the one of another space; 400 for a body, a genesis or an envelope that is malformed, for more than 64 envelopes, or for a push target the relay refuses (section 3.5); 403 for a genesis or an envelope that does not verify (signer, signature, `prev`, type); 413 for a record over `record_bytes`, or for too many envelopes for one device and one epoch |
 | `POST /v1/auth/challenge` | `{"space", "device"}` | `{"nonce": b64(32), "expires": unix}`; 404 for an unknown space |
 | `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 401 if removed or unknown |
 
