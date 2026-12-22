@@ -761,7 +761,7 @@ that is per family, all homes together ([ADR 0005](adr/0005-relay-server.md)).
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `PUT /v1/spaces/{s}/push` | `{"platform": "apns" or "fcm", "token", "sandbox": bool}`, or `{"platform": "unifiedpush", "endpoint", "keys": {"p256dh", "auth"}}` | 204 |
+| `PUT /v1/spaces/{s}/push` | `{"platform": "apns" or "fcm", "token", "sandbox": bool}`, or `{"platform": "unifiedpush", "endpoint", "keys": {"p256dh", "auth"}}` | 204; 400 for a target the relay refuses (a platform it does not know, a token or keys that are not of that platform, an endpoint that is not an https URL of a public push server on port 443) |
 | `DELETE /v1/spaces/{s}/push` | | 204 |
 | `POST /v1/spaces/{s}/entitlement` | `{"store": "apple", "jws"}` or `{"store": "google", "product", "token"}` | `{"state", "expires"}` |
 | `POST /v1/stores/apple` | App Store Server Notification V2 | 200; 400 for a notification that does not verify; 404 when this relay does not take the store (it asks for no payment, or the store is not set up); 503 when the store cannot be reached |
