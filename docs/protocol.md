@@ -726,7 +726,7 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes |
+| `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes; 403 for a batch of another device than the token's, of a removed device, of an epoch that is neither the current one nor the one before, or whose signature does not verify; 413 for a batch over the size the relay takes, or over the quota of the space; 400 for a batch that is malformed |
 | `GET /v1/spaces/{s}/batches?after=pos&limit=n` | | `{"batches": [{"pos", "data": b64}], "more": bool}`; 410 if `after < oldest_pos`: load the snapshot |
 | `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created |
 | `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest; 404 when the space has no snapshot |
