@@ -704,9 +704,9 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `GET /v1/info` | | `{"protocols": [1], "features": […], "entitlement_required": bool, "push": {"apns": bool, "fcm": bool}, "limits": {…}}` |
-| `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists |
-| `POST /v1/auth/challenge` | `{"space", "device"}` | `{"nonce": b64(32), "expires": unix}` |
+| `GET /v1/info` | | `{"protocols": [1], "features": […], "entitlement_required": bool, "push": {"apns": bool, "fcm": bool}, "limits": {…}}`; a push gateway (section 3.5) answers `{"protocols": [1], "features": ["wake"], "push", "limits"}`, without `entitlement_required` |
+| `POST /v1/spaces` | `{"space", "genesis": record, "envelopes": [envelope], "push": optional}` | 201 `{"space"}`; 409 if the id exists, or if the recovery key of the genesis is already the one of another space; 400 for a genesis or an envelope that does not verify |
+| `POST /v1/auth/challenge` | `{"space", "device"}` | `{"nonce": b64(32), "expires": unix}`; 404 for an unknown space |
 | `POST /v1/auth/token` | `{"space", "device", "nonce", "sig": sign("hcauth1" || space || device || nonce)}` | `{"token", "expires_in": 3600}`; 401 if removed or unknown |
 
 ### 3.2 Space
@@ -716,7 +716,7 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | `GET /v1/spaces/{s}/head` | | `{"pos", "log": n, "epoch", "snapshot_covers", "oldest_pos", "usage": {…}, "entitlement": {…}}` |
 | `GET /v1/spaces/{s}/log?after=n` | | `{"records": [...]}` |
 | `POST /v1/spaces/{s}/log` | record | 201; 409 if `n` is not next; 403 if the signer may not |
-| `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 |
+| `POST /v1/spaces/{s}/keys` | `{"envelopes": [...]}` | 201 when at least one envelope is new to the relay; 200 when none is (all already stored, nothing created); 400, 403 (signer not an admin, or bad signature) or 413 (too many envelopes for one device and one epoch) for an envelope refused |
 | `GET /v1/spaces/{s}/keys` | | envelopes for the calling device, every epoch |
 | `DELETE /v1/spaces/{s}` | | 204; admin only; erases everything at once |
 | `GET /v1/recovery/{id}` (no token) | | `{"space"}` of the space whose current recovery key has the device id `id`; 404 otherwise. Added by lot 5b, so that the recovery code alone finds its space; `id` is derived from the seed (section 2.1) and the answer gives nothing the log does not already show. |
@@ -727,8 +727,8 @@ callbacks need `Authorization: Bearer <token>`; the token names one device of on
 | --- | --- | --- |
 | `POST /v1/spaces/{s}/batches` | octet-stream batch | 201 `{"pos"}`; 200 with the same `pos` if the same `(device, seq)` and bytes exist; 409 if `(device, seq)` exists with other bytes |
 | `GET /v1/spaces/{s}/batches?after=pos&limit=n` | | `{"batches": [{"pos", "data": b64}], "more": bool}`; 410 if `after < oldest_pos`: load the snapshot |
-| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201 |
-| `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest |
+| `PUT /v1/spaces/{s}/snapshot` | octet-stream snapshot | 201; 200 for the same bytes of the same device already stored, nothing created |
+| `GET /v1/spaces/{s}/snapshot` | | octet-stream, the latest; 404 when the space has no snapshot |
 | `PUT /v1/spaces/{s}/blobs/{id}` | octet-stream blob | 201; 200 if the same bytes exist; 409 if it exists with other bytes; 413 over the quota |
 | `GET /v1/spaces/{s}/blobs/{id}` | | octet-stream |
 | `GET /v1/spaces/{s}/blobs?after=id&limit=n` | | `{"blobs": [{"id", "size", "created": unix}], "more": bool}`, in id order |
@@ -751,10 +751,10 @@ that is per family, all homes together ([ADR 0005](adr/0005-relay-server.md)).
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/invites` (inviter's token) | `{"invite", "proof", "expires"}` (at most 15 min) | 201 |
+| `POST /v1/invites` (inviter's token) | `{"invite", "proof", "expires"}` (at most 15 min) | 201; 403 if the caller is not an admin; 409 if the invitation id exists; 429 over the invitations of the day for the space (with `limit` and `retry_after`, section 3.6) |
 | `POST /v1/invites/{i}/claim` (no token) | `{"proof", "nonce", "box"}` | 202; 404 if unknown, used or expired; one claim only |
-| `GET /v1/invites/{i}` (inviter's token) | | `{"state": "waiting" or "claimed", "nonce", "box"}` |
-| `DELETE /v1/invites/{i}` | | 204 |
+| `GET /v1/invites/{i}` (inviter's token) | | `{"state": "waiting"}` only, or `{"state": "claimed", "nonce", "box"}`; 404 if the invitation is unknown, expired, or the one of another device |
+| `DELETE /v1/invites/{i}` | | 204; 404 if unknown, expired, or the one of another device |
 
 ### 3.5 Push and entitlement
 
@@ -763,13 +763,20 @@ that is per family, all homes together ([ADR 0005](adr/0005-relay-server.md)).
 | `PUT /v1/spaces/{s}/push` | `{"platform": "apns" or "fcm", "token", "sandbox": bool}`, or `{"platform": "unifiedpush", "endpoint", "keys": {"p256dh", "auth"}}` | 204 |
 | `DELETE /v1/spaces/{s}/push` | | 204 |
 | `POST /v1/spaces/{s}/entitlement` | `{"store": "apple", "jws"}` or `{"store": "google", "product", "token"}` | `{"state", "expires"}` |
-| `POST /v1/stores/apple` | App Store Server Notification V2 | 200 |
-| `POST /v1/stores/google` | Pub/Sub push of a Real-time developer notification | 200 |
+| `POST /v1/stores/apple` | App Store Server Notification V2 | 200; 400 for a notification that does not verify; 404 when this relay does not take the store (it asks for no payment, or the store is not set up); 503 when the store cannot be reached |
+| `POST /v1/stores/google` | Pub/Sub push of a Real-time developer notification | 200; 400 for a push that does not parse; 401 without an OIDC token; 403 when the OIDC token does not verify; 404 when this relay does not take the store (as above); 503 when the store cannot be reached |
 
 Wake-up payloads carry nothing: APNs `{"aps": {"content-available": 1}}`, FCM a data message
 with no key, UnifiedPush a Web Push message (RFC 8030, `aes128gcm` of RFC 8291) whose plaintext
 is empty. A relay without push credentials MAY forward APNs and FCM to a push gateway with
 `POST <gateway>/v1/wake {"platform", "token", "sandbox"}`; it wakes UnifiedPush itself.
+
+**Push gateway** (`RELAY_MODE=gateway`). A gateway serves only `GET /v1/info` (section 3.1) and
+`POST /v1/wake` with `{"platform": "apns" or "fcm", "token", "sandbox"}`, without a token of a
+space, limited per address of a relay and per push token. It answers 204 with no content; 400 for
+a body that does not parse; 404 when it does not wake that platform; 410 when the push service says
+the token is gone; 429 over the wake-ups of the hour for that token (with `limit` and
+`retry_after`); 503 when the push service did not take the wake-up.
 
 **UnifiedPush** (lot 6e4b, ADR 0019; the relay's side is `docs/unifiedpush.md` of the relay).
 `GET /v1/info` adds `"unifiedpush": bool` to `push`, and `"vapid"`, the relay's VAPID public key
