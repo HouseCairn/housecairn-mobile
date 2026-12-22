@@ -761,8 +761,8 @@ that is per family, all homes together ([ADR 0005](adr/0005-relay-server.md)).
 
 | Method and path | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/invites` (inviter's token) | `{"invite", "proof", "expires"}` (at most 15 min) | 201; 403 if the caller is not an admin; 409 if the invitation id exists; 429 over the invitations of the day for the space (with `limit` and `retry_after`, section 3.6) |
-| `POST /v1/invites/{i}/claim` (no token) | `{"proof", "nonce", "box"}` | 202; 404 if unknown, used or expired; one claim only |
+| `POST /v1/invites` (inviter's token) | `{"invite", "proof", "expires"}` (`expires` optional, at most 15 min ahead; 15 min when absent) | 201; 400 for a malformed body, or an `expires` in the past or more than 15 min ahead; 403 if the caller is not an admin; 409 if the invitation id exists; 429 over the invitations of the day for the space (with `limit` and `retry_after`, section 3.6) |
+| `POST /v1/invites/{i}/claim` (no token) | `{"proof", "nonce", "box"}` | 202; 404 if unknown, used or expired, or if the proof is not the invitation's (the same answer for all); 400 for a malformed body; 413 for a `box` over `invite_box_bytes`; one claim only |
 | `GET /v1/invites/{i}` (inviter's token) | | `{"state": "waiting"}` only, or `{"state": "claimed", "nonce", "box"}`; 404 if the invitation is unknown, expired, or the one of another device |
 | `DELETE /v1/invites/{i}` | | 204; 404 if unknown, expired, or the one of another device |
 
@@ -784,9 +784,10 @@ is empty. A relay without push credentials MAY forward APNs and FCM to a push ga
 **Push gateway** (`RELAY_MODE=gateway`). A gateway serves only `GET /v1/info` (section 3.1) and
 `POST /v1/wake` with `{"platform": "apns" or "fcm", "token", "sandbox"}`, without a token of a
 space, limited per address of a relay and per push token. It answers 204 with no content; 400 for
-a body that does not parse; 404 when it does not wake that platform; 410 when the push service says
-the token is gone; 429 over the wake-ups of the hour for that token (with `limit` and
-`retry_after`); 503 when the push service did not take the wake-up.
+a body that does not parse, or a platform other than `apns` and `fcm`; 404 when it does not wake that
+platform; 410 when the push service says the token is gone; 429 over the wake-ups of the hour for
+that token, or over the requests of the hour from the address of the relay calling (with `limit`
+and `retry_after`); 503 when the push service did not take the wake-up.
 
 **UnifiedPush** (lot 6e4b, ADR 0019; the relay's side is `docs/unifiedpush.md` of the relay).
 `GET /v1/info` adds `"unifiedpush": bool` to `push`, and `"vapid"`, the relay's VAPID public key
