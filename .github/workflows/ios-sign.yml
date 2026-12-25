@@ -11,8 +11,15 @@
 #   SHA-256 is the output `ipa-sha256`.
 #
 # Only called (workflow_call), never triggered by itself. Its job is the only
-# one of the repository that enters the `testflight` environment, whose
-# secrets are read here and never passed by the callers.
+# one of the repository that enters the `testflight` environment. The values
+# of the environment's secrets reach this job only, but GitHub gives a called
+# workflow only the secrets its caller passes, even when the called job sets
+# `environment`: a secret not passed resolves to an empty string. Each caller
+# therefore passes the four secrets below by name (not `secrets: inherit`, so
+# no other secret of the repository or organization reaches this job), and
+# they are declared `required` so that a caller which forgets one is refused
+# by GitHub. check_testflight_config.py checks both sides on every pull
+# request.
 #
 # Signing: the archive is built unsigned; `xcodebuild -exportArchive` signs it
 # with a cloud-managed distribution certificate, authenticated by an App Store
@@ -54,6 +61,19 @@ on:
         required: false
         type: string
         default: ""
+    secrets:
+      ASC_KEY_ID:
+        description: "Key ID of the App Store Connect API key"
+        required: true
+      ASC_ISSUER_ID:
+        description: "Issuer ID of the App Store Connect API key"
+        required: true
+      ASC_KEY_P8:
+        description: "Text of the .p8 file of the App Store Connect API key"
+        required: true
+      APPLE_TEAM_ID:
+        description: "Apple team ID, added to the export options at run time"
+        required: true
     outputs:
       ipa-sha256:
         description: "SHA-256 of the signed .ipa (release mode only)"

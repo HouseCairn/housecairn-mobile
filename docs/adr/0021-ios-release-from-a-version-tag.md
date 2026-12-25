@@ -32,7 +32,19 @@ before); `release` writes the signed `.ipa` to disk (`ios/ExportOptions-release.
 id, version, build number and signature, then uploads that same file with
 `xcrun altool --upload-app` (the API key, as `xcodebuild` uses it). The file uploaded is the file
 attested and attached to the release. Its job is still the only one that enters the
-`testflight` environment; the callers pass no secret.
+`testflight` environment.
+
+**The callers pass the four secrets by name.** GitHub gives a called workflow only the secrets
+its caller passes, even when the called job sets `environment`; a secret that is not passed
+resolves to an empty string ("Reuse workflows", GitHub Docs: "The caller workflow must still
+pass the secret"). Each caller therefore passes `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`
+and `APPLE_TEAM_ID` as `NAME: ${{ secrets.NAME }}`: they exist in the `testflight` environment
+only, and the called job, which enters it, receives their values. Not `secrets: inherit`, which
+would also hand any future repository or organization secret to that job. `ios-sign.yml`
+declares the four under `on.workflow_call.secrets` with `required: true`, so GitHub refuses a
+caller that forgets one, and `check_testflight_config.py` fails a pull request in which a caller
+does not pass exactly these four or `ios-sign.yml` reads another secret. The first version of
+this lot passed none, and every upload stopped at the step that checks the secrets.
 
 **The tag is the version.** `ios-release.yml` runs on a pushed tag `v*.*.*` only. Its `plan`
 job fails unless the tag is `v` followed by the version name of `pubspec.yaml` (`1.0.0` for
