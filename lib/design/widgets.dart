@@ -321,7 +321,12 @@ class HcPill extends StatelessWidget {
         horizontal: HcComponent.pillPaddingX,
         vertical: HcComponent.pillPaddingY,
       ),
-      child: Text(label, style: HcText.pill.copyWith(color: tone.foreground)),
+      // A word of the label is never cut in two (À racheter on 320 px at
+      // twice the size): the label comes down until it fits.
+      child: HcWholeWords(
+        label,
+        style: HcText.pill.copyWith(color: tone.foreground),
+      ),
     ),
   );
 }

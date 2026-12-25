@@ -108,10 +108,8 @@ void main() {
       expect(
         find.text(
           t(
-            'The materials are calculated from the stock items of the task: '
-                'quantity times unit price.',
-            'Le matériel est calculé à partir des articles de la tâche : '
-                'quantité fois prix unitaire.',
+            'Materials = quantity × unit price of the task\'s stock items.',
+            'Fournitures = quantité × prix unitaire des articles de la tâche.',
           ),
         ),
         findsOneWidget,

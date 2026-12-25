@@ -87,8 +87,7 @@ const _words = {
     conflict: 'Cet achat n’a pas pu être activé. Touchez Restaurer, ou contactez-nous.',
     waiting: 'Merci ! Votre abonnement sera actif d’ici quelques minutes.',
     manage: 'Gérer l’abonnement dans la boutique d’applications',
-    nothing:
-        'Aucun achat à restaurer sur ce compte de la boutique d’applications.',
+    nothing: 'Aucun achat à restaurer sur ce compte.',
     title: 'Abonnement',
     service: 'La synchronisation du foyer',
   ),
