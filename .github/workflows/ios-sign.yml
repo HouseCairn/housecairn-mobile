@@ -87,7 +87,7 @@ permissions: {}
 jobs:
   sign:
     name: Signed build
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     environment: testflight
     permissions:
@@ -96,10 +96,12 @@ jobs:
       ipa-sha256: ${{ steps.ipa.outputs.sha256 }}
       ipa-name: ${{ steps.ipa.outputs.name }}
     env:
-      # App Store Connect takes iOS builds made with Xcode 26 or later. The
-      # path is pinned so that a change of the image's default Xcode does not
-      # change the build; update it with the runner image.
-      XCODE_APP: /Applications/Xcode_26.6.app
+      # From April 2027 App Store Connect takes only iOS builds made with the
+      # iOS 27 SDK (Xcode 27) or later: builds of Xcode 26 get the warning
+      # ITMS-90725 until then. The path is pinned so that a change of the
+      # image's default Xcode does not change the build; update it with the
+      # runner image.
+      XCODE_APP: /Applications/Xcode_27.2.app
       MODE: ${{ inputs.mode }}
       BUILD_NUMBER: ${{ inputs.build-number }}
       EXPECTED_VERSION: ${{ inputs.version }}
@@ -141,12 +143,12 @@ jobs:
             exit 1
           fi
           echo "The four secrets are set."
-      - name: Select Xcode (26 or later)
+      - name: Select Xcode (27 or later)
         run: |
           sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
           xcodebuild -version
           major=$(xcodebuild -version | sed -n 's/^Xcode \([0-9][0-9]*\).*/\1/p')
-          test "${major:-0}" -ge 26
+          test "${major:-0}" -ge 27
       - name: Install Flutter (pinned, checksum verified, no cache)
         run: .github/scripts/install-flutter.sh "$RUNNER_TEMP/flutter-archives"
       - name: Get the locked packages
@@ -195,10 +197,14 @@ jobs:
           bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
           version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")
           build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")
-          echo "Bundle id $bundle, version $version, build $build"
+          sdk=$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$plist")
+          echo "Bundle id $bundle, version $version, build $build, SDK $sdk"
           test "$bundle" = "app.housecairn.mobile"
           test "$build" = "$BUILD_NUMBER"
           if [ -n "$EXPECTED_VERSION" ]; then test "$version" = "$EXPECTED_VERSION"; fi
+          # The SDK App Store Connect checks (ITMS-90725): iOS 27 or later.
+          sdk_major=$(echo "$sdk" | sed -n 's/^iphoneos\([0-9][0-9]*\)\..*/\1/p')
+          test "${sdk_major:-0}" -ge 27
       - name: Sign with cloud signing and upload to App Store Connect
         if: inputs.mode == 'testflight'
         env:

@@ -579,15 +579,17 @@ jobs:
     name: iOS build (unsigned)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
-    # The Xcode of the TestFlight builds (ios-testflight.yml): `workmanager`
-    # (docs/adr/0018-background-sync.md) uses the iOS 26 SDK, which Xcode 16
-    # of macos-15 does not have.
-    runs-on: macos-26
+    # The image and the Xcode of the TestFlight builds (ios-sign.yml): App
+    # Store Connect requires the iOS 27 SDK from April 2027 (warning
+    # ITMS-90725), and `workmanager` (docs/adr/0018-background-sync.md) needs
+    # the iOS 26 SDK or later. The path is pinned so that a change of the
+    # image's default Xcode does not change the build.
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
-      XCODE_APP: /Applications/Xcode_26.6.app
+      XCODE_APP: /Applications/Xcode_27.2.app
     steps:
-      - name: Select Xcode 26.6
+      - name: Select Xcode 27.2
         run: |
           sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
           xcodebuild -version
@@ -615,6 +617,16 @@ jobs:
         run: |
           xcodebuild -version
           flutter build ios --release --no-codesign
+      - name: The .app is built with the iOS 27 SDK or later (DTSDKName, DTXcode)
+        # The SDK App Store Connect checks (ITMS-90725), read from the .app.
+        run: |
+          plist=build/ios/iphoneos/Runner.app/Info.plist
+          sdk=$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$plist")
+          xcode=$(/usr/libexec/PlistBuddy -c 'Print :DTXcode' "$plist")
+          xcode_build=$(/usr/libexec/PlistBuddy -c 'Print :DTXcodeBuild' "$plist")
+          echo "SDK: $sdk, DTXcode: $xcode, DTXcodeBuild: $xcode_build"
+          major=$(echo "$sdk" | sed -n 's/^iphoneos\([0-9][0-9]*\)\..*/\1/p')
+          test "${major:-0}" -ge 27
       - name: The iOS bundle id is app.housecairn.mobile (from the .app)
         run: |
           plist=build/ios/iphoneos/Runner.app/Info.plist
@@ -658,14 +670,14 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # The image and the Xcode of the required job above: `workmanager` needs
-    # the iOS 26 SDK, so on an older Xcode the build would fail before it
-    # reached the sodium hook this job watches.
-    runs-on: macos-26
+    # the iOS 26 SDK or later, so on an older Xcode the build would fail
+    # before it reached the sodium hook this job watches.
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
-      XCODE_APP: /Applications/Xcode_26.6.app
+      XCODE_APP: /Applications/Xcode_27.2.app
     steps:
-      - name: Select Xcode 26.6
+      - name: Select Xcode 27.2
         run: |
           sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
           xcodebuild -version
