@@ -104,7 +104,7 @@ Future<void> _continue(WidgetTester tester) async {
 void main() {
   final l10n = AppLocalizationsEn();
 
-  group('Family sync', () {
+  group('Household sync', () {
     testWidgets('from Settings, on a relay that asks for a subscription: '
         'the plans first, no address of the relay, then the ways in', (
       tester,

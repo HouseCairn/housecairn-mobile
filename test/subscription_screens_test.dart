@@ -68,7 +68,7 @@ const _words = {
     manage: 'Manage the subscription in the store',
     nothing: 'No purchase to restore on this store account.',
     title: 'Subscription',
-    service: 'Family sync',
+    service: 'Household sync',
   ),
   'fr': (
     monthly: '0,99 € par mois',
@@ -86,10 +86,10 @@ const _words = {
     notAsked: 'Aucun abonnement n’est nécessaire ici.',
     conflict: 'Cet achat n’a pas pu être activé. Touchez Restaurer, ou contactez-nous.',
     waiting: 'Merci ! Votre abonnement sera actif d’ici quelques minutes.',
-    manage: 'Gérer l’abonnement dans le magasin',
-    nothing: 'Aucun achat à restaurer sur ce compte du magasin.',
+    manage: 'Gérer l’abonnement dans la boutique d’applications',
+    nothing: 'Aucun achat à restaurer sur ce compte de la boutique d’applications.',
     title: 'Abonnement',
-    service: 'Synchronisation en famille',
+    service: 'Synchronisation du foyer',
   ),
 };
 
@@ -338,14 +338,14 @@ void main() {
           find.text(
             locale == 'en'
                 ? 'Manage the subscription in the store'
-                : 'Gérer l’abonnement dans le magasin',
+                : 'Gérer l’abonnement dans la boutique d’applications',
           ),
         );
         await tester.tap(
           find.text(
             locale == 'en'
                 ? 'Manage the subscription in the store'
-                : 'Gérer l’abonnement dans le magasin',
+                : 'Gérer l’abonnement dans la boutique d’applications',
           ),
         );
         await tester.pump();

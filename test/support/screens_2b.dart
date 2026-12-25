@@ -133,7 +133,7 @@ const labels = {
     rooms: 'Pièces',
     equipment: 'Équipements',
     more: 'Plus',
-    stock: 'Matériel',
+    stock: 'Stock',
     materials: 'FOURNITURES',
     projects: 'Projets',
     budget: 'Budget',

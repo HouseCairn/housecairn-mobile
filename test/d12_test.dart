@@ -403,7 +403,7 @@ void main() {
       final family = find.byKey(const Key('way-relay'));
       final title = find.descendant(
         of: family,
-        matching: find.text('Family sync'),
+        matching: find.text('Household sync'),
       );
       expect(tester.widget<Text>(title).style!.color, HcColors.textMuted);
       final mark = find.descendant(
@@ -419,7 +419,7 @@ void main() {
       // The way that can be chosen keeps the colour of the text.
       final alone = find.descendant(
         of: find.byKey(const Key('way-alone')),
-        matching: find.text('Alone on this phone'),
+        matching: find.text('On this phone only'),
       );
       expect(tester.widget<Text>(alone).style!.color, HcColors.text);
     });

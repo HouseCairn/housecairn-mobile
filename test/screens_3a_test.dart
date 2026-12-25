@@ -58,7 +58,7 @@ void main() {
       );
       // The filter: 2 in stock, threshold 2, flagged as the tab and the page
       // of the article say it: Low stock.
-      final low = t('Low stock', 'Stock bas');
+      final low = t('To buy', 'À racheter');
       expect(
         find.descendant(
           of: find.byKey(Key('article-${data.filter}')),

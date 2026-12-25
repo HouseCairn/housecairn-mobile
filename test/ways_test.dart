@@ -31,8 +31,8 @@ import 'support/sync_fixture.dart';
 const _words = {
   'en': (
     title: 'How do you want to use HouseCairn?',
-    alone: 'Alone on this phone',
-    family: 'Family sync',
+    alone: 'On this phone only',
+    family: 'Household sync',
     server: 'My HouseCairn server',
     later: 'Coming later',
     inUse: 'In use',
@@ -42,14 +42,14 @@ const _words = {
   ),
   'fr': (
     title: 'Comment voulez-vous utiliser HouseCairn\u00a0?',
-    alone: 'Seul sur ce téléphone',
-    family: 'Synchronisation en famille',
+    alone: 'Sur ce téléphone seulement',
+    family: 'Synchronisation du foyer',
     server: 'Mon serveur HouseCairn',
     later: 'Prévu plus tard',
     inUse: 'Utilisé',
     go: 'Continuer',
     more: 'Plus',
-    firstHome: 'Ma maison',
+    firstHome: 'Mon logement',
   ),
 };
 

@@ -264,7 +264,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('history-outcome')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text(t('Skipped', 'Ignorée')).last);
+        await tester.tap(find.text(t('Skipped', 'Passée')).last);
         await tester.pumpAndSettle();
         expect(
           tester
@@ -382,7 +382,7 @@ void main() {
 
         expect(find.byKey(const Key('stock-low')), findsNothing);
         expect(find.byType(CheckboxListTile), findsNothing);
-        final low = t('Low stock', 'Stock bas');
+        final low = t('To buy', 'À racheter');
         // The tab and the pill of the list say the same, as the article does.
         expect(_tab('stock-tabs', low), findsOneWidget);
         expect(_tab('stock-tabs', t('All', 'Tous')), findsOneWidget);

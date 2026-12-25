@@ -118,7 +118,7 @@ void main() {
         t('When', 'Quand'),
         t('How to do it', 'Comment faire'),
         t('Details', 'Détails'),
-        t('Materials', 'Fournitures'),
+        t('Materials', 'Il faut'),
       ]);
       expect(sawDuration, isTrue, reason: 'the duration as the web says it');
     });

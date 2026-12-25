@@ -94,7 +94,7 @@ void main() {
       await type(tester, 'equipment-search', 'nothing');
       await tester.pumpAndSettle();
       expect(
-        find.text(t('No item matches.', 'Aucun élément ne correspond.')),
+        find.text(t('No item matches.', 'Aucun équipement ne correspond.')),
         findsOneWidget,
       );
       await type(tester, 'equipment-search', '');
@@ -112,7 +112,7 @@ void main() {
       final (state, data) = await start(tester);
       await openEquipment(tester);
       expect(find.byKey(const Key('equipment-add')), findsOneWidget);
-      expect(find.text(t('Add an item', 'Ajouter un élément')), findsOneWidget);
+      expect(find.text(t('Add an item', 'Ajouter un équipement')), findsOneWidget);
       // Filtered on the cellar: the form starts with that room.
       await tapKey(tester, 'equipment-room');
       await tester.tap(find.text('Main cellar').last);

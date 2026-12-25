@@ -121,7 +121,7 @@ void main() {
           hasLength(1),
           reason: 'the first home, made at start',
         );
-        expect(state.homes.single.name, t('My home', 'Ma maison'));
+        expect(state.homes.single.name, t('My home', 'Mon logement'));
         expect(selector(), findsNothing);
         await tapAdd(tester, 'today-add');
         await tester.pumpAndSettle();
@@ -240,12 +240,12 @@ void main() {
         await scrollToSee(
           tester,
           find.text(
-            t('Bring this home back', 'Remettre ce logement en service'),
+            t('Restore this home', 'Réactiver ce logement'),
           ),
         );
         await tester.tap(
           find.text(
-            t('Bring this home back', 'Remettre ce logement en service'),
+            t('Restore this home', 'Réactiver ce logement'),
           ),
         );
         await tester.pumpAndSettle();
@@ -390,7 +390,7 @@ void main() {
           await tester.pumpAndSettle();
           check('row menu');
           await tester.tap(
-            find.text(t('Skip this time', 'Ignorer cette fois')),
+            find.text(t('Skip this time', 'Passer cette fois')),
           );
           await tester.pumpAndSettle();
           check('after skip');

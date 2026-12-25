@@ -157,7 +157,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('history-outcome')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t('Skipped', 'Ignorée')).last);
+      await tester.tap(find.text(t('Skipped', 'Passée')).last);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('filters-sheet-title')), findsOneWidget);
       expect(
@@ -398,7 +398,7 @@ void main() {
       await tester.tap(find.byKey(const Key('task-item')));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(t('Add an item…', 'Ajouter un élément…')).last,
+        find.text(t('Add an item…', 'Ajouter un équipement…')).last,
       );
       await tester.pumpAndSettle();
       await tester.enterText(

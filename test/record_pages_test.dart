@@ -104,9 +104,9 @@ void main() {
       // included (`rooms/room_detail.html`).
       expect(headings(tester), [
         t('Room memory', 'Mémoire de la pièce'),
-        t('Stock', 'Matériel'),
+        t('Stock', 'Stock'),
         t('Photos', 'Photos'),
-        t('Items', 'Éléments'),
+        t('Items', 'Équipements'),
         t('Tasks', 'Tâches'),
       ]);
       // Report a problem: a secondary button as wide as its label.
@@ -393,7 +393,7 @@ void main() {
           await tester.tap(
             find.descendant(
               of: find.byKey(const Key('rooms-tabs')),
-              matching: find.text(t('Stock', 'Matériel')),
+              matching: find.text(t('Stock', 'Stock')),
             ),
           );
           await tester.pumpAndSettle();

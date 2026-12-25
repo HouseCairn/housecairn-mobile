@@ -752,7 +752,7 @@ final screens = <Screen>[
     measure: (t) => measure(
       t,
       rowTitle: 'Chaudière',
-      add: 'Ajouter un élément',
+      add: 'Ajouter un équipement',
       field: true,
     ),
   ),
