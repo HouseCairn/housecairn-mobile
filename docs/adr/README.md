@@ -15,7 +15,7 @@ repository (`docs/adr/` there).
 | [0006](0006-subscription.md) | Subscription: purchases checked by the relay | accepted, amended by 0008 |
 | [0007](0007-license.md) | License: AGPL-3.0-only, with the NOTICE and CLA of the project | accepted |
 | [0008](0008-several-homes-one-family-space.md) | Several homes in v1: one encrypted space per family | proposed |
-| [0009](0009-early-testflight-builds.md) | TestFlight builds from `main`, from lot 1b on | proposed |
+| [0009](0009-early-testflight-builds.md) | TestFlight builds from `main`, from lot 1b on | proposed, amended by 0021 |
 | [0010](0010-three-ways-to-use-the-app.md) | Three ways to use the app: alone, family sync through the relay, a Housecairn server | accepted |
 | [0011](0011-design-from-the-web-app.md) | The look of the web application, adapted to the phone | proposed |
 | [0012](0012-files-with-a-server.md) | Photos and files with a Housecairn server | proposed, amends 0010 |
@@ -27,3 +27,4 @@ repository (`docs/adr/` there).
 | [0018](0018-background-sync.md) | Sync with the family in the background, through `workmanager` | proposed, amends 0001 |
 | [0019](0019-wake-up-push.md) | The wake-up push: UnifiedPush first, FCM otherwise, APNs on iOS | proposed, amends 0001 and 0018 |
 | [0020](0020-app-lock.md) | The optional lock of the app (the system's biometrics or code), and the recovery code step | proposed, amends 0001 |
+| [0021](0021-ios-release-from-a-version-tag.md) | The iOS release is built from a version tag, with provenance | proposed, amends 0009 |
