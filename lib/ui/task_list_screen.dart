@@ -357,7 +357,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                   text: entry.whereAndWho,
                   pills: [
                     HcPill(
-                      '${entry.occurrence.status == 'done' ? l10n.actionDone : l10n.historyOutcomeSkipped}'
+                      '${entry.occurrence.status == 'done' ? l10n.actionDone : l10n.historySkipped}'
                       ' · ${formatDay(context, entry.closedOn)}',
                       tone: entry.occurrence.status == 'done'
                           ? HcPillTone.success

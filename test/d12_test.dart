@@ -134,7 +134,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('ENVELOPE ${DateTime.now().year}'), findsOneWidget);
+      expect(find.text('BUDGET ${DateTime.now().year}'), findsOneWidget);
     });
 
     testWidgets('Projects', (tester) async {
@@ -144,10 +144,7 @@ void main() {
         tester.widget(find.byKey(const Key('projects-envelope-heading'))),
         isA<HcSectionHeading>(),
       );
-      expect(
-        find.text('BUDGET ENVELOPE ${DateTime.now().year}'),
-        findsOneWidget,
-      );
+      expect(find.text('YEARLY BUDGET ${DateTime.now().year}'), findsOneWidget);
     });
   });
 
@@ -288,7 +285,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final (locale, words) in [('en', 'Reports'), ('fr', 'Signalements')]) {
+    for (final (locale, words) in [
+      ('en', 'Problems'),
+      ('fr', 'Problèmes signalés'),
+    ]) {
       testWidgets('M3: Reports says how many wait ($locale)', (tester) async {
         await startLot3b(tester, locale: locale);
         await openSection(tester, labels[locale]!.more);
@@ -303,7 +303,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('more-reports')),
-          matching: find.text('Reports'),
+          matching: find.text('Problems'),
         ),
         findsOneWidget,
       );
@@ -320,7 +320,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key('more-reports')),
-            matching: find.text('Reports'),
+            matching: find.text('Problems'),
           ),
           findsOneWidget,
         );

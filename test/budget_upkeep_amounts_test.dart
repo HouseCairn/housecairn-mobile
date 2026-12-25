@@ -11,18 +11,16 @@ import 'support/arb.dart';
 import 'support/lot3b.dart';
 import 'support/screens_2b.dart';
 
-/// The tab Upkeep of Budget shows no Committed nor Used: committed is the sum
+/// The tab Upkeep of Budget shows no Committed: committed is the sum
 /// of the accepted quotes of a budget line of a project, so a task of the
-/// upkeep has none, and its Used is its Paid. The projects keep the three
-/// amounts. Only the rows change, and the gauge of the upkeep says paid
-/// (its used is its paid); no figure is worked out otherwise.
+/// upkeep has none. The projects keep Committed. Only the rows change, and the
+/// gauge of the upkeep says paid; no figure is worked out otherwise.
 void main() {
   for (final MapEntry(key: locale, value: l) in labels.entries) {
     String t(String en, String fr) => locale == 'en' ? en : fr;
     final planned = t('Planned', 'Prévu');
     final committed = t('Committed', 'Engagé');
     final paid = t('Paid', 'Payé');
-    final used = t('Used', 'Consommé');
 
     Future<void> start(WidgetTester tester) async {
       await onPhone(tester);
@@ -53,9 +51,7 @@ void main() {
               .last,
         );
 
-    testWidgets('the upkeep shows no Committed nor Used, $locale', (
-      tester,
-    ) async {
+    testWidgets('the upkeep shows no Committed, $locale', (tester) async {
       await start(tester);
       await budgetTab(tester, l, 3);
       await showTotal(tester, 'budget-tasks-total');
@@ -63,16 +59,15 @@ void main() {
       expect(inFacts(planned), findsWidgets);
       expect(inFacts(paid), findsWidgets);
       expect(inFacts(committed), findsNothing);
-      expect(inFacts(used), findsNothing);
     });
 
-    testWidgets('the projects keep Committed and Used, $locale', (
+    testWidgets('the projects keep Committed, with no Used row, $locale', (
       tester,
     ) async {
       await start(tester);
       await budgetTab(tester, l, 2);
       await showTotal(tester, 'budget-projects-total');
-      for (final text in [planned, committed, paid, used]) {
+      for (final text in [planned, committed, paid]) {
         expect(inFacts(text), findsWidgets, reason: text);
       }
     });
@@ -115,7 +110,7 @@ void main() {
       expect(arbMessages(locale)['upkeepInfo'], isNot(matches(usedWords)));
     });
 
-    testWidgets('the gauge of the projects still says used, $locale', (
+    testWidgets('the gauge of the projects says committed, $locale', (
       tester,
     ) async {
       await start(tester);
@@ -126,9 +121,9 @@ void main() {
       for (final (gauge, amounts) in shown) {
         expect(
           gauge.text,
-          t('${gauge.percent} % used', '${gauge.percent} % consommé'),
+          t('${gauge.percent} % committed', '${gauge.percent} % engagé'),
         );
-        expect(gauge.label, used);
+        expect(gauge.label, committed);
         expect(gauge.percent, budget.usedPercent(amounts));
       }
     });

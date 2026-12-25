@@ -157,7 +157,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('history-outcome')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t('Skipped', 'Passée')).last);
+      await tester.tap(find.text(t('Skipped', 'Passées')).last);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('filters-sheet-title')), findsOneWidget);
       expect(
@@ -286,8 +286,8 @@ void main() {
       expect(
         find.text(
           t(
-            'Empty: the planned amount is used.',
-            'Vide : le montant prévu est utilisé.',
+            'Leave empty to use the planned amount.',
+            'Laissez vide pour reprendre le prévu.',
           ),
         ),
         findsOneWidget,
@@ -451,8 +451,8 @@ void main() {
       expect(
         find.text(
           t(
-            'The task, its history and its files disappear from the screens.',
-            'La tâche, son historique et ses fichiers disparaissent des écrans.',
+            'The task, its history and its files are deleted.',
+            'La tâche, son historique et ses fichiers sont supprimés.',
           ),
         ),
         findsOneWidget,

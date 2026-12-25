@@ -134,7 +134,12 @@ void main() {
         await tester.pump(autosavePause);
         await tester.pumpAndSettle();
         expect(
-          find.text(t('This no longer exists.', "Cela n'existe plus.")),
+          find.text(
+            t(
+              'This was deleted meanwhile. Go back to the list.',
+              'Cela a été supprimé entre-temps. Revenez à la liste.',
+            ),
+          ),
           findsOneWidget,
         );
         // What was typed is still in the field, and nothing is said saved.

@@ -183,7 +183,7 @@ void main() {
     );
 
     // Each card keeps its words whole with its ⓘ beside the line, the
-    // longest title included ("Synchronisation en famille").
+    // longest title included ("Synchronisation du foyer").
     testWidgets('the three ways at the first start, 320 px x2 ($locale)', (
       tester,
     ) async {

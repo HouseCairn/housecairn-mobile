@@ -264,7 +264,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('history-outcome')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text(t('Skipped', 'Passée')).last);
+        await tester.tap(find.text(t('Skipped', 'Passées')).last);
         await tester.pumpAndSettle();
         expect(
           tester

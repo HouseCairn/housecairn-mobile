@@ -119,11 +119,10 @@ class AmountFacts extends StatelessWidget {
   /// Shows Still to pay too (the table of the projects).
   final bool? toPay;
 
-  /// Shows Committed and Used. Off for the upkeep: committed is the sum of
+  /// Shows Committed. Off for the upkeep: committed is the sum of
   /// the accepted quotes of a budget line of a project, so a task of the
-  /// upkeep has none, and its Used is then its Paid. Only the rows go, and
-  /// the gauge says paid rather than used; the amounts and the gauge are
-  /// worked out as before.
+  /// upkeep has none. Only the rows go, and the gauge says paid rather than
+  /// committed; the amounts and the gauge are worked out as before.
   final bool committed;
 
   /// The columns of the budget lines of a project
@@ -161,7 +160,6 @@ class AmountFacts extends StatelessWidget {
         if (committed)
           HcValueRow(l10n.amountCommitted, m(a.committed), dense: true),
         HcValueRow(l10n.amountPaid, m(a.paid), dense: true),
-        if (committed) HcValueRow(l10n.amountUsed, m(a.engaged), dense: true),
         if (used != null)
           HcProgress(
             key: const Key('amount-gauge'),
@@ -208,7 +206,7 @@ class AmountCard extends StatelessWidget {
   /// The amounts of a budget line of a project ([AmountFacts.lines]).
   final bool lines;
 
-  /// Shows Committed and Used ([AmountFacts.committed]).
+  /// Shows Committed ([AmountFacts.committed]).
   final bool committed;
 
   /// Draws the chevron of a row after the title: the card opens something

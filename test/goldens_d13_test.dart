@@ -93,7 +93,7 @@ void main() {
             await tester.tap(find.byKey(const Key('hc-sheet-done')));
           } else {
             await tester.tap(
-              find.text(locale == 'en' ? 'Skipped' : 'Passée').last,
+              find.text(locale == 'en' ? 'Skipped' : 'Passées').last,
             );
           }
           await tester.pumpAndSettle();

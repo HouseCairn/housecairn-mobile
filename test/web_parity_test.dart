@@ -725,7 +725,7 @@ final screens = <Screen>[
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('rooms-tabs')),
-          matching: find.text('Matériel'),
+          matching: find.text('Stock'),
         ),
       );
       await tester.pumpAndSettle();
@@ -834,6 +834,12 @@ const adaptations = <String, ({double app, String why})>{
   // and a line height of 1.5); the text inside has the same size.
   'field_height': (app: 48, why: 'touch target of 48 dp'),
 };
+
+/// Words the app already says as the shared lexicon does, ahead of the web
+/// release this reference was measured on: the reference is a measure of
+/// that release and is not edited by hand. Remove an entry when the measure
+/// is taken again at a web release that says the new word.
+const _aheadOfTheWeb = <String, String>{'Ignorée': 'Passée'};
 
 /// Measures one side lacks on purpose, `<screen>.<measure>`, with the reason.
 const absences = <String, String>{
@@ -1188,7 +1194,14 @@ void main() {
                 );
               }
             }
-            if (ar['pills'].toString() != (wr['pills'] as List).toString()) {
+            final webPills = [
+              for (final pill in wr['pills'] as List)
+                _aheadOfTheWeb.entries.fold<String>(
+                  pill as String,
+                  (text, e) => text.replaceFirst(e.key, e.value),
+                ),
+            ];
+            if (ar['pills'].toString() != webPills.toString()) {
               failures.add(
                 'section $i row $k pills: app ${ar['pills']}, web ${wr['pills']}',
               );

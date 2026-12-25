@@ -112,7 +112,10 @@ void main() {
       final (state, data) = await start(tester);
       await openEquipment(tester);
       expect(find.byKey(const Key('equipment-add')), findsOneWidget);
-      expect(find.text(t('Add an item', 'Ajouter un équipement')), findsOneWidget);
+      expect(
+        find.text(t('Add an item', 'Ajouter un équipement')),
+        findsOneWidget,
+      );
       // Filtered on the cellar: the form starts with that room.
       await tapKey(tester, 'equipment-room');
       await tester.tap(find.text('Main cellar').last);
@@ -172,21 +175,15 @@ void main() {
       expect(find.byKey(const Key('equipment-add')), findsNothing);
     });
 
-    testWidgets('Equipment empty: with rooms the short text sits above the '
-        'button, with no room the long text and no button, $locale', (
-      tester,
-    ) async {
+    testWidgets('Equipment empty: with a room the text sits above the '
+        'button, with no room the text and no button, $locale', (tester) async {
       final (state, _) = await start(tester);
       final id = await state.repository.createHome(name: 'Bare home');
       Future<HomeRow> reread() async =>
           (await state.repository.homes()).firstWhere((h) => h.id == id);
-      final short = t('No item yet.', 'Aucun élément pour l\'instant.');
-      final long = t(
-        'No item yet. Add one from the page of a room.',
-        'Aucun élément pour l\'instant. Ajoutez-en un depuis la page d\'une '
-            'pièce.',
-      );
-      // No room yet: the long text points to the page of a room.
+      // The same short text with or without a room; only the button differs.
+      final short = t('No item yet.', 'Pas encore d’équipement.');
+      // No room yet: the text, and no button.
       await openScreen(
         tester,
         HcScaffold(
@@ -194,7 +191,7 @@ void main() {
           body: EquipmentList(home: await reread(), tabs: const SizedBox()),
         ),
       );
-      expect(find.text(long), findsOneWidget);
+      expect(find.text(short), findsOneWidget);
       expect(find.byKey(const Key('equipment-add')), findsNothing);
       // A room and no item: the short text, and the button under it.
       await state.repository.createRoom(id, name: 'Bare room');
@@ -206,7 +203,6 @@ void main() {
         ),
       );
       expect(find.text(short), findsOneWidget);
-      expect(find.text(long), findsNothing);
       expect(find.byKey(const Key('equipment-add')), findsOneWidget);
     });
 

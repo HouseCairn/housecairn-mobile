@@ -111,7 +111,7 @@ void main() {
       final level = tester.widget<HcFigure>(
         find.byKey(const Key('article-level')),
       );
-      expect((level.figure, level.unit), ('2', t('pieces', 'pièces')));
+      expect((level.figure, level.unit), ('2', t('units', 'unités')));
       expect(find.text(t('€12.50', '12,50\u00a0€')), findsOneWidget);
       await type(tester, 'movement-quantity', '3');
       await tapKey(tester, 'movement-entry');
@@ -122,7 +122,12 @@ void main() {
       await type(tester, 'movement-quantity', '9');
       await tapKey(tester, 'movement-exit');
       expect(
-        find.text(t('Only 5 in stock.', "Il n'y en a que 5 en stock.")),
+        find.text(
+          t(
+            'Only 5 in stock: lower the quantity.',
+            'Seulement 5 en stock : baissez la quantité.',
+          ),
+        ),
         findsOneWidget,
       );
       expect(
@@ -134,10 +139,10 @@ void main() {
       expect(await state.repository.stockLevel(data.filter), Decimal.one);
       await reveal(
         tester,
-        find.text(t('Inventory · -4 pieces', 'Inventaire · -4 pièces')),
+        find.text(t('Inventory · -4 units', 'Inventaire · -4 unités')),
       );
       expect(
-        find.text(t('Inventory · -4 pieces', 'Inventaire · -4 pièces')),
+        find.text(t('Inventory · -4 units', 'Inventaire · -4 unités')),
         findsOneWidget,
       );
     });
@@ -198,8 +203,8 @@ void main() {
       expect(
         find.textContaining(
           t(
-            'Not enough in stock, the stock is at zero: Main filter (1 piece).',
-            'Stock insuffisant, le stock est à zéro : Main filter (1 pièce).',
+            'Not enough in stock: Main filter (1 unit) now at zero.',
+            'Stock insuffisant : Main filter (1 unité) à zéro.',
           ),
         ),
         findsOneWidget,

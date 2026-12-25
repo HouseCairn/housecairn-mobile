@@ -128,7 +128,8 @@ final screens3a =
             tester,
             TaskScreen(homeId: data.main, taskId: data.service),
           );
-          final heading = find.text(l.materials);
+          // The section, not its heading: the heading is drawn in capitals.
+          final heading = find.byType(TaskMaterialsSection);
           await tester.scrollUntilVisible(
             heading,
             300,

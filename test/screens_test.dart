@@ -239,14 +239,10 @@ void main() {
         await tester.pumpAndSettle();
         await scrollToSee(
           tester,
-          find.text(
-            t('Restore this home', 'Réactiver ce logement'),
-          ),
+          find.text(t('Restore this home', 'Réactiver ce logement')),
         );
         await tester.tap(
-          find.text(
-            t('Restore this home', 'Réactiver ce logement'),
-          ),
+          find.text(t('Restore this home', 'Réactiver ce logement')),
         );
         await tester.pumpAndSettle();
         expect(state.activeHomes, hasLength(2));
@@ -389,9 +385,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           check('row menu');
-          await tester.tap(
-            find.text(t('Skip this time', 'Passer cette fois')),
-          );
+          await tester.tap(find.text(t('Skip this time', 'Passer cette fois')));
           await tester.pumpAndSettle();
           check('after skip');
 

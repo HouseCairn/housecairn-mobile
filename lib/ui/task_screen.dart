@@ -269,7 +269,7 @@ class _TaskPageState extends State<TaskPage> {
                   [
                     closed.status == 'done'
                         ? l10n.actionDone
-                        : l10n.historyOutcomeSkipped,
+                        : l10n.historySkipped,
                     if (closed.completedOn != null)
                       formatDay(context, Day.parse(closed.completedOn!)),
                   ].join(' · '),
