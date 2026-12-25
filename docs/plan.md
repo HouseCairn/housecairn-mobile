@@ -121,7 +121,8 @@ system's large text size.
 ([ADR 0009](adr/0009-early-testflight-builds.md)): the workflow `ios-testflight.yml`, with a
 `TestFlight plan` job on every event and a `TestFlight upload` job on `main` only; unsigned
 archive, cloud signing and upload by `xcodebuild -exportArchive` with an App Store Connect API
-key; Xcode 26 on a macOS 26 runner; build number from the run number; export options committed
+key; Xcode 26 on a macOS 26 runner (Xcode 27.2 on the `xcode-27` image since 2026-12-25,
+ADR 0009); build number from the run number; export options committed
 without any account identifier, and checked on every pull request. No change to the app. A
 separate lot rather than a part of lot 2: it is CI and supply chain work, reviewed as such, and
 lot 2 is the largest lot.

@@ -68,9 +68,16 @@ by Apple for automated distribution
 ([Distribute apps in Xcode with cloud signing, WWDC21](https://developer.apple.com/videos/play/wwdc2021/10204/)).
 No gem and no other tool is installed.
 
-**Xcode 26**: App Store Connect accepts iOS builds made with Xcode 26 or later (same Apple
-page). The job runs on `macos-26` and selects `/Applications/Xcode_26.6.app` by its path, then
-checks the major version.
+**Xcode 27** (amended on 2026-12-25; first Xcode 26 on `macos-26`): from April 2027 App Store
+Connect takes only iOS builds made with the iOS 27 SDK, included in Xcode 27 or later; the
+build of 2026-12-25, made with the iOS 26.5 SDK, was accepted with the warning ITMS-90725
+that says so. The job runs on GitHub's `xcode-27` image (macOS 27, arm64) and selects
+`/Applications/Xcode_27.2.app` by its path, the newest stable Xcode of the image
+([image README](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md),
+read on 2026-12-25), then checks that the major version is 27 or later and that the archive
+was built with an `iphoneos27` SDK or later (`DTSDKName`). The unsigned iOS build of CI uses
+the same image and the same Xcode. The deployment target stays iOS 15.0, within the range of
+Xcode 27 (iOS 15 to 27).
 
 **Build number** = `github.run_number` of this workflow, given to
 `flutter build ios --config-only --no-codesign --build-number` (the runner has no signing
@@ -131,9 +138,9 @@ Family sync says it is not available in this build.
   upload job, which runs only on `main`; its exposure is the main risk of this lot.
 - A rerun of an upload that already reached App Store Connect is refused for its duplicate build
   number; a new run gets a new number.
-- The unsigned iOS build of lot 1 runs on `macos-15` with that image's default Xcode, the upload
-  on Xcode 26: a change that builds there may still fail here. Aligning the two is left to a
-  later change of the lot 1 workflow.
+- The unsigned iOS build of lot 1 ran on `macos-15` with that image's default Xcode, the upload
+  on Xcode 26: a change that built there could still fail here. Lot 6e4 aligned the two
+  ([ADR 0018](0018-background-sync.md)); both now run on `xcode-27` with Xcode 27.2.
 - An unsigned archive carries no entitlements. When a lot adds one (push notifications, lot 6),
   the job embeds the entitlements file before the export.
 - None of this is exercised before the first enabled run: the plan job runs on every pull

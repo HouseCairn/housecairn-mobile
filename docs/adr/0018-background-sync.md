@@ -137,4 +137,6 @@ an app opened rarely it can be once a day or less, and with "Background App Refr
   `macos-15` (Xcode 16.4) to `macos-26` with Xcode 26.6, the Xcode the TestFlight builds already
   use (`ios-testflight.yml`). The diagnostic Flutter 3.50 build moves with it (`macos-26`,
   Xcode 26.6): on `macos-15` it would fail on `workmanager` before it reached the `sodium` hook it
-  watches. It is not a required check and its outcome is reported, not enforced.
+  watches. It is not a required check and its outcome is reported, not enforced. Since
+  2026-12-25 the three macOS jobs run on the `xcode-27` image with Xcode 27.2, for the iOS 27 SDK
+  App Store Connect requires from April 2027 ([ADR 0009](0009-early-testflight-builds.md)).
