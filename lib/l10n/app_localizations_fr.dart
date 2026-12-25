@@ -46,7 +46,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutSourceLink =>
-      'Code source et signalement de sécurité sur GitHub.';
+      'Code source et signalements de sécurité sur GitHub.';
 
   @override
   String get aboutAi => 'Développé avec un agent IA, sous revue humaine.';
@@ -158,7 +158,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dueOn(String date) {
-    return 'Échéance : $date';
+    return 'Pour le $date';
   }
 
   @override
@@ -173,7 +173,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionMore => 'Autres actions';
 
   @override
-  String get actionSkip => 'Ignorer cette fois';
+  String get actionSkip => 'Passer cette fois';
 
   @override
   String get actionPostpone => 'Reporter';
@@ -185,7 +185,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String skippedMessage(String title) {
-    return 'Ignorée : $title';
+    return 'Passée cette fois : $title';
   }
 
   @override
@@ -213,7 +213,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskClearDate => 'Retirer la date';
 
   @override
-  String get repeat => 'Répétition';
+  String get repeat => 'Répéter';
 
   @override
   String get repeatOnce => 'Une fois';
@@ -275,7 +275,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get historySkipped => 'Ignorée';
+  String get historySkipped => 'Passée';
 
   @override
   String get save => 'Enregistrer';
@@ -314,11 +314,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeArchive => 'Archiver ce logement';
 
   @override
-  String get homeUnarchive => 'Remettre ce logement en service';
+  String get homeUnarchive => 'Réactiver ce logement';
 
   @override
   String get homeArchivedNotice =>
-      'Ce logement est archivé : il est en lecture seule.';
+      'Ce logement est archivé : réactivez-le pour le modifier.';
 
   @override
   String get homeDelete => 'Supprimer ce logement';
@@ -336,16 +336,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeDeleteConfirm => 'Supprimer définitivement';
 
   @override
-  String get firstHomeName => 'Ma maison';
+  String get firstHomeName => 'Mon logement';
 
   @override
   String get errTitleRequired => 'Donnez-lui un nom ou un titre.';
 
   @override
-  String get errTooLong => 'Ce texte est trop long.';
+  String get errTooLong => 'Ce texte est trop long : raccourcissez-le.';
 
   @override
-  String get errIntervalOutOfRange => 'Cet intervalle est hors limites.';
+  String get errIntervalOutOfRange =>
+      'Choisissez un intervalle d\'au moins 1, et de 50 ans au plus.';
 
   @override
   String get errSeasonMonths =>
@@ -366,33 +367,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errPastDate => 'Choisissez une date qui n\'est pas passée.';
 
   @override
-  String get errAlreadyClosed => 'Cette occurrence est déjà clôturée.';
+  String get errAlreadyClosed =>
+      'Déjà faite ou passée cette fois : actualisez la liste.';
 
   @override
   String get errNotClosed =>
-      'Seule une tâche marquée comme faite ou ignorée peut être annulée.';
+      'Seule une tâche faite ou passée peut être annulée.';
 
   @override
   String get errNextChanged =>
-      'L\'occurrence suivante a été modifiée depuis : l\'annulation n\'est plus possible.';
+      'La tâche a changé depuis : impossible d\'annuler.';
 
   @override
   String get errHomeArchived =>
-      'Ce logement est archivé : il est en lecture seule.';
+      'Ce logement est archivé : réactivez-le pour le modifier.';
 
   @override
   String get errLastActiveHome =>
-      'Le dernier logement actif ne peut être ni archivé ni supprimé.';
+      'Gardez au moins un logement actif : ajoutez-en un autre d\'abord.';
 
   @override
   String get errNameMismatch => 'Tapez le nom exact du logement.';
 
   @override
   String get errCurrencyInvalid =>
-      'Utilisez un code ISO 4217, par exemple EUR.';
+      'Utilisez un code de devise à 3 lettres, par exemple EUR.';
 
   @override
-  String get errNotFound => 'Cela n\'existe plus.';
+  String get errNotFound =>
+      'Cela a été supprimé entre-temps. Revenez à la liste.';
 
   @override
   String get dueToday => 'Aujourd\'hui';
@@ -442,10 +445,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get roomKindOther => 'Autre';
 
   @override
-  String get itemKindEquipment => 'Équipement';
+  String get itemKindEquipment => 'Appareil';
 
   @override
-  String get itemKindSurface => 'Surface';
+  String get itemKindSurface => 'Revêtement';
 
   @override
   String get tradePlumber => 'Plombier';
@@ -514,7 +517,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasks => 'Tâches';
 
   @override
-  String get tasksEmpty => 'Aucune tâche pour l\'instant.';
+  String get tasksEmpty => 'Pas encore de tâche.';
 
   @override
   String get addRoom => 'Ajouter une pièce';
@@ -526,15 +529,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get room => 'Pièce';
 
   @override
-  String get roomsEmpty => 'Aucune pièce pour l\'instant.';
+  String get roomsEmpty => 'Pas encore de pièce.';
 
   @override
   String roomSummary(String kind, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count éléments',
-      one: '$count élément',
+      other: '$count équipements',
+      one: '$count équipement',
     );
     return '$kind · $_temp0';
   }
@@ -547,7 +550,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteRoomBody =>
-      'La pièce, ses éléments et leurs photos sont supprimés de ce téléphone. Ses tâches sont conservées, sans pièce.';
+      'La pièce, ses équipements et leurs photos sont supprimés de ce téléphone. Ses tâches restent, sans pièce.';
 
   @override
   String get roomMemory => 'Mémoire de la pièce';
@@ -581,29 +584,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoryNotes => 'Notes de mémoire';
 
   @override
-  String get items => 'Éléments';
+  String get items => 'Équipements';
 
   @override
-  String get addItem => 'Ajouter un élément';
+  String get addItem => 'Ajouter un équipement';
 
   @override
-  String get itemsEmpty => 'Aucun élément dans cette pièce pour l\'instant.';
+  String get itemsEmpty => 'Pas encore d\'équipement dans cette pièce.';
 
   @override
-  String get newItem => 'Nouvel élément';
+  String get newItem => 'Nouvel équipement';
 
   @override
   String get item => 'Élément';
 
   @override
-  String get editItem => 'Modifier l\'élément';
+  String get editItem => 'Modifier l\'équipement';
 
   @override
-  String get deleteItem => 'Supprimer l\'élément';
+  String get deleteItem => 'Supprimer l\'équipement';
 
   @override
   String get deleteItemBody =>
-      'L\'élément et ses photos sont supprimés de ce téléphone. Ses tâches sont conservées, sans élément.';
+      'L\'équipement et ses photos sont supprimés de ce téléphone. Ses tâches restent, sans équipement.';
 
   @override
   String get itemBrand => 'Marque';
@@ -640,7 +643,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maintenanceContract => 'Contrat d\'entretien';
 
   @override
-  String get contractProvider => 'Prestataire';
+  String get contractProvider => 'Intervenant';
 
   @override
   String get contractNone => 'Aucun';
@@ -679,7 +682,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get photoPick => 'Choisir dans la galerie';
 
   @override
-  String get photosEmpty => 'Aucune photo pour l\'instant.';
+  String get photosEmpty => 'Pas encore de photo.';
 
   @override
   String photoLabel(String category) {
@@ -713,8 +716,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contractors => 'Intervenants';
 
   @override
-  String get contractorsEmpty =>
-      'Aucun intervenant. Ajoutez ceux qui travaillent chez vous.';
+  String get contractorsEmpty => 'Pas encore d\'intervenant.';
 
   @override
   String get addContractor => 'Ajouter un intervenant';
@@ -761,10 +763,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteContractorBody =>
-      'L\'intervenant est supprimé de ce téléphone. Les éléments et les tâches qui le citaient sont conservés, sans intervenant.';
+      'L\'intervenant est supprimé de ce téléphone. Ses tâches et équipements restent, sans intervenant.';
 
   @override
-  String get addFromTemplate => 'Ajouter depuis un modèle';
+  String get addFromTemplate => 'Ajouter des tâches courantes';
 
   @override
   String get templatesIntro =>
@@ -783,7 +785,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get templatesAdd => 'Ajouter les tâches';
 
   @override
-  String get templatesNoneTicked => 'Cochez au moins un modèle.';
+  String get templatesNoneTicked => 'Cochez au moins une tâche.';
 
   @override
   String templatesAdded(int count) {
@@ -850,12 +852,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String templateMaterial(String list) {
-    return 'Matériel : $list.';
+    return 'Il faut : $list.';
   }
 
   @override
   String templateSource(String title, String url) {
-    return 'Intervalle d\'après : $title, $url';
+    return 'Fréquence d\'après : $title, $url';
   }
 
   @override
@@ -921,7 +923,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez une adresse web qui commence par http:// ou https://.';
 
   @override
-  String get errTooManyLinks => '10 liens au plus.';
+  String get errTooManyLinks => '10 liens au plus : retirez-en un d\'abord.';
 
   @override
   String get errTradeOther => 'Dites de quel métier il s\'agit.';
@@ -930,18 +932,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errChoiceInvalid => 'Choisissez une valeur dans la liste.';
 
   @override
-  String get errNotInHome => 'Cela n\'est pas dans ce logement.';
+  String get errNotInHome =>
+      'Cela appartient à un autre logement : choisissez-en un de ce logement.';
 
   @override
-  String get errTooManyPhotos => '30 photos au plus ici.';
+  String get errTooManyPhotos =>
+      '30 photos au plus ici : supprimez-en une d\'abord.';
 
   @override
   String get errPhotoUnreadable =>
-      'Ce fichier n\'est pas une photo que l\'application sait lire.';
+      'Ce fichier n\'est pas une photo lisible. Choisissez une photo JPEG, PNG ou WebP.';
 
   @override
   String get errPhotoTooLarge =>
-      'Cette photo est trop grande (20 Mio au plus).';
+      'Cette photo dépasse 20 Mo : choisissez-en une plus petite.';
 
   @override
   String get errQuantityInvalid =>
@@ -953,7 +957,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String errStockShort(String available) {
-    return 'Il n\'y en a que $available en stock.';
+    return 'Seulement $available en stock : baissez la quantité.';
   }
 
   @override
@@ -966,7 +970,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errTooManyMaterials => 'Une tâche liste 50 articles au plus.';
 
   @override
-  String get stock => 'Matériel';
+  String get stock => 'Stock';
 
   @override
   String get stockSearch => 'Rechercher par nom, référence ou fournisseur';
@@ -975,7 +979,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stockTabAll => 'Tous';
 
   @override
-  String get stockEmpty => 'Aucun article pour l\'instant.';
+  String get stockEmpty => 'Pas encore d\'article.';
 
   @override
   String get stockNoMatch => 'Aucun article ne correspond.';
@@ -994,10 +998,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteArticleBody =>
-      'L\'article, ses fournisseurs et ses mouvements disparaissent des écrans.';
+      'L\'article, ses fournisseurs et ses mouvements sont supprimés.';
 
   @override
-  String get articleLowStock => 'Stock bas';
+  String get articleLowStock => 'À racheter';
 
   @override
   String get articleThreshold => 'Seuil';
@@ -1037,13 +1041,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Seulement avec l\'unité Autre. Exemple : sac.';
 
   @override
-  String get articleCompatible => 'Éléments compatibles';
+  String get articleCompatible => 'Équipements compatibles';
 
   @override
-  String get articleCompatibleHelp => 'Ex. : la chaudière d’un filtre.';
+  String get articleCompatibleHelp =>
+      'L\'équipement concerné, ex. la chaudière.';
 
   @override
-  String get articleNoCompatible => 'Aucun élément compatible choisi.';
+  String get articleNoCompatible => 'Aucun équipement compatible choisi.';
 
   @override
   String get articleTasks => 'Demandé par des tâches';
@@ -1052,7 +1057,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unitNone => 'Aucune';
 
   @override
-  String get unitPieceChoice => 'Pièce';
+  String get unitPieceChoice => 'Unité';
 
   @override
   String get unitLitreChoice => 'Litre';
@@ -1077,8 +1082,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'pièces',
-      one: 'pièce',
+      other: 'unités',
+      one: 'unité',
     );
     return '$_temp0';
   }
@@ -1170,7 +1175,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movements => 'Mouvements';
 
   @override
-  String get movementsEmpty => 'Aucun mouvement pour l\'instant.';
+  String get movementsEmpty => 'Pas encore de mouvement.';
 
   @override
   String get movementEntry => 'Entrée';
@@ -1190,7 +1195,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get suppliers => 'Fournisseurs';
 
   @override
-  String get suppliersEmpty => 'Aucun fournisseur pour l\'instant.';
+  String get suppliersEmpty => 'Pas encore de fournisseur.';
 
   @override
   String get addSupplier => 'Ajouter un fournisseur';
@@ -1227,7 +1232,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get materials => 'Fournitures';
+  String get materials => 'Il faut';
 
   @override
   String get materialsEmpty => 'Aucun article demandé.';
@@ -1257,11 +1262,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get materialsNoArticle =>
-      'Le matériel de ce logement n\'a encore aucun article : ajoutez-en un dans Pièces, Matériel.';
+      'Ce logement n\'a encore aucun article : ajoutez-en un dans Pièces, Stock.';
 
   @override
   String stockShortAfterDone(String list) {
-    return 'Stock insuffisant, le stock est à zéro : $list.';
+    return 'Stock insuffisant : $list à zéro.';
   }
 
   @override
@@ -1277,7 +1282,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get waysGroup => 'Synchronisation';
 
   @override
-  String get wayAloneTitle => 'Seul sur ce téléphone';
+  String get wayAloneTitle => 'Sur ce téléphone seulement';
 
   @override
   String get wayAloneText => 'Tout reste sur ce téléphone.';
@@ -1287,7 +1292,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rien ne quitte le téléphone, sauf le code-barres d’un produit si vous autorisez la recherche. Vous pourrez partager plus tard.';
 
   @override
-  String get wayFamilyTitle => 'Synchronisation en famille';
+  String get wayFamilyTitle => 'Synchronisation du foyer';
 
   @override
   String get wayFamilyText =>
@@ -1319,15 +1324,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errDecimalMark =>
-      'Saisissez un nombre avec un point comme séparateur décimal, par exemple 12.5.';
+      'Saisissez un nombre avec une virgule décimale, par exemple 12,5.';
 
   @override
   String get errQuoteNeedsLine =>
-      'Choisissez la ligne de budget où le devis est engagé.';
+      'Choisissez le poste sur lequel le devis est engagé.';
 
   @override
   String get errNotInProject =>
-      'Cette ligne de budget n\'est pas dans ce projet.';
+      'Ce poste est dans un autre projet : choisissez-en un de ce projet.';
 
   @override
   String get errValidityBeforeDate =>
@@ -1347,11 +1352,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errReportNotOpen =>
-      'Seul un signalement ouvert peut être transformé en tâche.';
+      'Seul un problème ouvert peut devenir une tâche.';
 
   @override
-  String get errReportNotClosed =>
-      'Seul un signalement classé peut être rouvert.';
+  String get errReportNotClosed => 'Seul un problème classé peut être rouvert.';
 
   @override
   String get projectInProgress => 'En cours';
@@ -1424,14 +1428,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get amountPaid => 'Payé';
 
   @override
-  String get amountGap => 'Écart';
+  String get amountGap => 'Reste';
 
   @override
-  String get amountUsed => 'Consommé';
+  String get amountUsed => 'Engagé';
 
   @override
   String percentUsed(int percent) {
-    return '$percent % consommé';
+    return '$percent % engagé';
   }
 
   @override
@@ -1447,14 +1451,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String envelopeOfYear(int year) {
-    return 'Enveloppe budgétaire $year';
+    return 'Budget de l\'année $year';
   }
 
   @override
-  String get envelopeNone => 'Aucune enveloppe fixée pour cette année.';
+  String get envelopeNone => 'Aucun budget fixé pour cette année.';
 
   @override
-  String get envelope => 'Enveloppe';
+  String get envelope => 'Budget de l\'année';
 
   @override
   String get envelopePlannedActive => 'Prévu pour les projets en cours';
@@ -1463,19 +1467,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get envelopePaidSoFar => 'Payé jusqu\'ici';
 
   @override
-  String get envelopeLeft => 'Reste dans l\'enveloppe';
+  String get envelopeLeft => 'Reste sur l\'année';
 
   @override
   String overTheEnvelope(String amount) {
-    return '$amount (au-delà de l\'enveloppe)';
+    return '$amount (au-delà du budget de l\'année)';
   }
 
   @override
-  String get envelopeSet => 'Fixer l\'enveloppe';
+  String get envelopeSet => 'Fixer le budget de l\'année';
 
   @override
-  String get projectsEmpty =>
-      'Aucun projet. Lancez-en un, comme refaire la salle de bain.';
+  String get projectsEmpty => 'Pas encore de projet.';
 
   @override
   String get projectsNoneInTab => 'Aucun projet dans cet onglet.';
@@ -1511,33 +1514,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteProjectBody =>
-      'Le projet, ses lignes de budget, devis, liens et fichiers disparaissent des écrans ; ses tâches restent.';
+      'Le projet, ses postes, devis, liens et fichiers sont supprimés. Ses tâches restent.';
 
   @override
   String get budgetHeading => 'Budget';
 
   @override
-  String get linesEmpty => 'Aucune ligne de budget.';
+  String get linesEmpty => 'Pas encore de poste.';
 
   @override
   String get total => 'Total';
 
   @override
   String get committedInfo =>
-      'La somme des devis acceptés. L’écart est le prévu moins le plus élevé de l’engagé et du payé.';
+      'Engagé : la somme des devis acceptés. Reste : le prévu moins le plus élevé de l\'engagé et du payé.';
 
   @override
-  String get addLine => 'Ajouter une ligne de budget';
+  String get addLine => 'Ajouter un poste';
 
   @override
-  String get editLine => 'Modifier la ligne de budget';
+  String get editLine => 'Modifier le poste';
 
   @override
-  String get deleteLine => 'Supprimer la ligne de budget';
+  String get deleteLine => 'Supprimer le poste';
 
   @override
-  String get deleteLineBody =>
-      'Ses devis acceptés reviennent à Reçu, engagés sur rien.';
+  String get deleteLineBody => 'Ses devis acceptés repassent à Reçu.';
 
   @override
   String get lineLabel => 'Libellé';
@@ -1563,7 +1565,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quotes => 'Devis';
 
   @override
-  String get quotesEmpty => 'Aucun devis pour l\'instant.';
+  String get quotesEmpty => 'Pas encore de devis.';
 
   @override
   String get noContractor => 'Aucun intervenant';
@@ -1578,7 +1580,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get committedOnHelp =>
-      'La ligne de budget sur laquelle un devis accepté est engagé.';
+      'Le poste sur lequel un devis accepté est engagé.';
 
   @override
   String filesCount(int count) {
@@ -1593,7 +1595,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addLineToAccept =>
-      'Ajoutez une ligne de budget pour accepter un devis : son montant y est engagé.';
+      'Ajoutez un poste pour accepter un devis : son montant y est engagé.';
 
   @override
   String get addQuote => 'Ajouter un devis';
@@ -1605,8 +1607,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteQuote => 'Supprimer le devis';
 
   @override
-  String get deleteQuoteBody =>
-      'Le devis et ses fichiers disparaissent des écrans.';
+  String get deleteQuoteBody => 'Le devis et ses fichiers sont supprimés.';
 
   @override
   String get amount => 'Montant';
@@ -1625,7 +1626,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quoteFilesEmpty =>
-      'Aucun fichier pour l\'instant : joignez le PDF du devis.';
+      'Pas encore de fichier : joignez le PDF du devis.';
 
   @override
   String get attachQuoteFile => 'Joindre un PDF ou une photo';
@@ -1643,8 +1644,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasksHeading => 'Tâches';
 
   @override
-  String get projectTasksEmpty =>
-      'Aucune tâche dans ce projet pour l\'instant.';
+  String get projectTasksEmpty => 'Pas encore de tâche dans ce projet.';
 
   @override
   String get taskDoneLabel => 'Fait';
@@ -1659,7 +1659,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inspiration => 'Inspiration';
 
   @override
-  String get linksEmpty => 'Aucun lien pour l\'instant.';
+  String get linksEmpty => 'Pas encore de lien.';
 
   @override
   String get addLinkButton => 'Ajouter le lien';
@@ -1691,7 +1691,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get priorityLow => 'Basse';
 
   @override
-  String get annualEnvelope => 'Enveloppe annuelle';
+  String get annualEnvelope => 'Budget de l\'année';
 
   @override
   String get envelopeHelp =>
@@ -1720,14 +1720,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String envelopeYear(int year) {
-    return 'Enveloppe $year';
+    return 'Budget $year';
   }
 
   @override
-  String get envelopeNoneSummary => 'Pas d’enveloppe cette année.';
+  String get envelopeNoneSummary => 'Pas de budget cette année.';
 
   @override
-  String get spent => 'Dépensé';
+  String get spent => 'Payé ou engagé';
 
   @override
   String get left => 'Reste';
@@ -1738,16 +1738,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get spentAgainst => 'Dépensé par rapport à l\'enveloppe ou au prévu';
+  String get spentAgainst => 'Par rapport au budget de l\'année ou au prévu';
 
   @override
   String percentSpent(int percent) {
-    return '$percent % dépensé';
+    return '$percent % payé ou engagé';
   }
 
   @override
   String percentSpentOver(int percent) {
-    return '$percent % dépensé : budget dépassé';
+    return '$percent % : budget dépassé';
   }
 
   @override
@@ -1761,7 +1761,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String plansExceed(String amount) {
-    return '$amount (le prévu dépasse l\'enveloppe)';
+    return '$amount (le prévu dépasse le budget de l\'année)';
   }
 
   @override
@@ -1771,7 +1771,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get spentInfo =>
-      'Dépensé : le plus élevé de l’engagé et du payé, ligne par ligne.';
+      'Payé ou engagé : le plus élevé des deux, poste par poste.';
 
   @override
   String byNature(int year) {
@@ -1828,11 +1828,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String upkeepInfo(int year) {
-    return 'Les tâches hors projet, avec leurs occurrences de $year : faites, ouverte, et à venir d’ici la fin de l’année. Une tâche ouverte sans date compte cette année. La jauge montre la part du prévu qui est payée.';
+    return 'Les tâches hors projet, pour $year : les fois faites, celle en cours et celles à venir d\'ici la fin de l\'année. Une tâche ouverte sans date compte cette année. La jauge montre la part du prévu déjà payée.';
   }
 
   @override
-  String get projectsEmptyShort => 'Aucun projet pour l\'instant.';
+  String get projectsEmptyShort => 'Pas encore de projet.';
 
   @override
   String countedIn(int year) {
@@ -1846,16 +1846,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get projectsInfo =>
-      'Chaque projet compte dans l’année où il commence. Le prévu, ce sont ses lignes de budget, plus ce que ses tâches prévoient au-delà d’une ligne de même nature. Un projet abandonné ne prévoit plus rien : ce qui a été payé apparaît comme dépensé.';
+      'Chaque projet compte l\'année où il commence. Le prévu : ses postes, plus ce que ses tâches prévoient au-delà. Un projet abandonné ne prévoit plus rien ; ce qui a été payé reste payé.';
 
   @override
   String get upkeepEmpty => 'Donnez une estimation à une tâche pour commencer.';
 
   @override
-  String get estimateEachTime => 'Estimation par fois';
+  String get estimateEachTime => 'Estimation à chaque fois';
 
   @override
-  String get materialsFromStock => 'matériel depuis le stock';
+  String get materialsFromStock => 'fournitures du stock';
 
   @override
   String get costAYear => 'Coût par an';
@@ -1913,13 +1913,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get seeReports => 'Voir les signalements';
+  String get seeReports => 'Voir les problèmes';
 
   @override
   String get reportProblem => 'Signaler un problème';
 
   @override
-  String get reports => 'Signalements';
+  String get reports => 'Problèmes signalés';
 
   @override
   String get reportsOpen => 'Ouverts';
@@ -1980,7 +1980,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reopen => 'Rouvrir';
 
   @override
-  String get sendReport => 'Envoyer le signalement';
+  String get sendReport => 'Signaler le problème';
 
   @override
   String get whatIsWrong => 'Qu\'est-ce qui ne va pas ?';
@@ -1992,14 +1992,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get photoChosen => 'Photo ajoutée : en choisir une autre';
 
   @override
-  String get materialBudget => 'Budget matériel';
+  String get materialBudget => 'Budget fournitures';
 
   @override
-  String get labourBudget => 'Budget main d\'œuvre';
+  String get labourBudget => 'Budget main-d\'œuvre';
 
   @override
   String taskBudgetHelp(String currency) {
-    return 'Coût par fois, en $currency.';
+    return 'Coût à chaque fois, en $currency.';
   }
 
   @override
@@ -2036,7 +2036,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String materialsPlanned(String amount) {
-    return 'Matériel prévu : $amount';
+    return 'Fournitures prévues : $amount';
   }
 
   @override
@@ -2044,16 +2044,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get otherCostsHelpPlanned =>
-      'Vide : le montant prévu est utilisé. Le stock est déjà compté.';
+      'Laissez vide pour reprendre le prévu. Le stock est déjà compté.';
 
   @override
   String get otherCostsHelp => 'Le stock est déjà compté.';
 
   @override
-  String get costHelpPlanned => 'Vide : le montant prévu est utilisé.';
+  String get costHelpPlanned => 'Laissez vide pour reprendre le prévu.';
 
   @override
-  String get realCostEstimated => 'Estimation jusqu’à la prochaine synchro.';
+  String get realCostEstimated =>
+      'Estimation jusqu\'à la prochaine synchronisation.';
 
   @override
   String get paintArticle => 'Peinture restante en stock';
@@ -2116,7 +2117,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchClear => 'Effacer la recherche';
 
   @override
-  String get tasksSearchLabel => 'Rechercher par tâche, pièce ou élément';
+  String get tasksSearchLabel => 'Rechercher par tâche, pièce ou équipement';
 
   @override
   String get historyFilters => 'Filtres';
@@ -2125,7 +2126,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historySearch => 'Rechercher';
 
   @override
-  String get historyAllItems => 'Tous les éléments';
+  String get historyAllItems => 'Tous les équipements';
 
   @override
   String get historyEveryone => 'Tout le monde';
@@ -2134,13 +2135,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyOutcome => 'Résultat';
 
   @override
-  String get historyDoneOrSkipped => 'Faites ou ignorées';
+  String get historyDoneOrSkipped => 'Faites ou passées';
 
   @override
   String get historyOutcomeDone => 'Faites';
 
   @override
-  String get historyOutcomeSkipped => 'Ignorée';
+  String get historyOutcomeSkipped => 'Passées';
 
   @override
   String get historyFrom => 'Du';
@@ -2192,7 +2193,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taskDeleteBody =>
-      'La tâche, son historique et ses fichiers disparaissent des écrans.';
+      'La tâche, son historique et ses fichiers sont supprimés.';
 
   @override
   String get taskDuration => 'Durée estimée';
@@ -2207,7 +2208,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unitHours => 'heures';
 
   @override
-  String get taskHideDays => 'Masquer jusqu\'à ce nombre de jours avant';
+  String get taskHideDays => 'L\'afficher ce nombre de jours avant';
 
   @override
   String get taskHideDaysHelp => '0 affiche la tâche dès qu\'elle existe.';
@@ -2216,8 +2217,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errHideDays => 'Indiquez un nombre de jours de 0 à 365.';
 
   @override
-  String get errDuration =>
-      'Indiquez une durée d\'au moins 1 et d\'un an au plus.';
+  String get errDuration => 'Indiquez une durée de 1 minute à 1 an.';
 
   @override
   String get taskProcedure => 'Comment faire';
@@ -2235,13 +2235,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskNewRoomKind => 'Type de pièce';
 
   @override
-  String get taskAddItem => 'Ajouter un élément…';
+  String get taskAddItem => 'Ajouter un équipement…';
 
   @override
-  String get taskNewItem => 'Nouvel élément';
+  String get taskNewItem => 'Nouvel équipement';
 
   @override
-  String get taskNewItemName => 'Nom du nouvel élément';
+  String get taskNewItemName => 'Nom du nouvel équipement';
 
   @override
   String get taskAddContractor => 'Ajouter un intervenant…';
@@ -2273,13 +2273,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskWhen => 'Quand';
 
   @override
-  String get taskPhotosOfItem => 'Photos de l\'élément';
+  String get taskPhotosOfItem => 'Photos de l\'équipement';
 
   @override
   String get taskPhotosOfRoom => 'Photos de la pièce';
 
   @override
-  String get taskAllPhotosOfItem => 'Toutes les photos de l\'élément';
+  String get taskAllPhotosOfItem => 'Toutes les photos de l\'équipement';
 
   @override
   String get taskAllPhotosOfRoom => 'Toutes les photos de la pièce';
@@ -2335,11 +2335,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskCostReal => 'Réel';
 
   @override
-  String get taskMaterialsFromStock => 'Matériel, depuis le stock';
+  String get taskMaterialsFromStock => 'Fournitures, du stock';
 
   @override
   String get taskMaterialsFromStockHelp =>
-      'Le matériel est calculé à partir des articles de la tâche : quantité fois prix unitaire.';
+      'Fournitures = quantité × prix unitaire des articles de la tâche.';
 
   @override
   String taskMaterialFromStockField(String amount) {
@@ -2548,14 +2548,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get itemsAllEmpty =>
-      'Aucun élément pour l\'instant. Ajoutez-en un depuis la page d\'une pièce.';
+  String get itemsAllEmpty => 'Pas encore d\'équipement.';
 
   @override
-  String get itemsEmptyShort => 'Aucun élément pour l\'instant.';
+  String get itemsEmptyShort => 'Pas encore d\'équipement.';
 
   @override
-  String get itemsNoMatch => 'Aucun élément ne correspond.';
+  String get itemsNoMatch => 'Aucun équipement ne correspond.';
 
   @override
   String get itemManufacturerWarranty => 'Garantie constructeur';
@@ -2577,7 +2576,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Garantie : nom du fabricant ou du magasin';
 
   @override
-  String get warrantyStartsOn => 'Garantie : départ le';
+  String get warrantyStartsOn => 'Garantie : début le';
 
   @override
   String get warrantyMonthsChoice => 'mois';
@@ -2623,7 +2622,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Exemple : Acme, ou le magasin où vous l\'avez acheté.';
 
   @override
-  String get warrantyStartsOnHelp => 'Vide : à partir de la date d\'achat.';
+  String get warrantyStartsOnHelp =>
+      'Laissez vide pour partir de la date d\'achat.';
 
   @override
   String get warrantyEndsOnHelp => 'Calculée d’après le départ et la durée.';
@@ -2661,21 +2661,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connectez-vous sur la page de votre serveur dans le navigateur, puis revenez ici.';
 
   @override
-  String get serverConfirmTitle => 'Confirmation';
+  String get serverConfirmTitle => 'Se connecter à ce serveur';
 
   @override
   String get serverSeesEverything =>
       'Ce serveur, ses administrateurs et ses sauvegardes voient tout de ces logements. Continuez seulement si vous lui faites confiance.';
 
   @override
-  String get serverHomesHeading => 'Logements de cet accès';
+  String get serverHomesHeading => 'Logements partagés avec ce téléphone';
 
   @override
   String get serverNoHomes =>
-      'Cet accès ne couvre aucun logement. Choisissez-en au moins un sur la page du serveur.';
+      'Vous n\'avez partagé aucun logement avec ce téléphone. Choisissez-en au moins un sur la page du serveur.';
 
   @override
-  String get serverReadOnly => 'Lecture seule';
+  String get serverReadOnly => 'Consultation';
 
   @override
   String get serverNotEncrypted => 'Non chiffré';
@@ -2693,11 +2693,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverMobileAppOff =>
-      'Ce serveur n\'autorise pas l\'application mobile. Son administrateur peut l\'activer dans les réglages de l\'instance.';
+      'Ce serveur n\'autorise pas l\'application mobile. Demandez à son administrateur de l\'activer.';
 
   @override
   String get serverSignInCancelled =>
-      'La connexion a été annulée sur la page du serveur.';
+      'Connexion annulée sur la page du serveur. Reconnectez-vous pour continuer.';
 
   @override
   String get serverSignInFailed => 'La connexion n\'a pas abouti. Réessayez.';
@@ -2716,11 +2716,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverCertificate =>
-      'Le certificat de ce serveur n\'est pas valide. L\'application ne s\'y connecte pas.';
+      'Le certificat de ce serveur n\'est pas valide : l\'application ne s\'y connecte pas. Demandez à son administrateur de le corriger.';
 
   @override
   String get serverOtherHost =>
-      'Le serveur a renvoyé l\'application vers une autre adresse. L\'application ne parle qu\'à l\'adresse que vous avez saisie.';
+      'Le serveur renvoie vers une autre adresse. Saisissez plutôt celle-ci.';
 
   @override
   String get serverUnreachable =>
@@ -2734,7 +2734,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverBothSides =>
-      'Les deux ont des logements. Garder ceux du téléphone les ajoute au serveur ; garder ceux du serveur les retire du téléphone.';
+      'Les deux ont des logements. Garder ceux du téléphone : ils sont ajoutés au serveur. Garder ceux du serveur : ceux du téléphone sont retirés.';
 
   @override
   String get serverSendHomes => 'Envoyer mes logements';
@@ -2782,11 +2782,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errReadOnlyHome =>
-      'Lecture seule : vous ne pouvez pas modifier ce logement.';
+      'Consultation : vous ne pouvez pas modifier ce logement.';
 
   @override
   String get errOwnersOnly =>
-      'Seul un propriétaire peut archiver ou rétablir ce logement.';
+      'Seul un gestionnaire peut archiver ou réactiver ce logement.';
 
   @override
   String get errDeleteOnServer =>
@@ -2802,7 +2802,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wayLeaveServerText =>
-      'Ce téléphone garde une copie mais ne se synchronise plus ; son accès est révoqué.';
+      'Ce téléphone garde une copie, ne se synchronise plus et est déconnecté.';
 
   @override
   String wayLeaveServerUnsent(int count) {
@@ -2833,7 +2833,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsServerDisconnectText =>
-      'Révoque l\'accès de ce téléphone. Vos logements y restent.';
+      'Déconnecte ce téléphone. Vos logements y restent.';
 
   @override
   String get settingsServerDisconnectTitle => 'Se déconnecter de ce serveur ?';
@@ -2843,7 +2843,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String settingsServerReconnectDropped(String names) {
-    return 'Ces logements ne font pas partie de l\'accès choisi et quitteront ce téléphone à la prochaine synchronisation : $names';
+    return 'Ces logements ne sont plus partagés avec ce téléphone et le quitteront à la prochaine synchronisation : $names';
   }
 
   @override
@@ -2865,11 +2865,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncUnreachable =>
-      'Le serveur est injoignable. Vos modifications restent sur ce téléphone jusqu’à la prochaine synchro.';
+      'Le serveur est injoignable. Vos modifications restent sur ce téléphone jusqu’à la prochaine synchronisation.';
 
   @override
   String get syncFailed =>
-      'Échec de la dernière synchro. Nouvel essai automatique.';
+      'Échec de la dernière synchronisation. Nouvel essai automatique.';
 
   @override
   String get syncRefusedTitle => 'Modifications refusées par le serveur';
@@ -2904,7 +2904,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedReference =>
-      'Elle désigne un élément qui n\'est pas dans ce logement sur le serveur.';
+      'Elle désigne quelque chose d\'absent de ce logement sur le serveur. Touchez « Ne plus envoyer ».';
 
   @override
   String get syncRefusedClock =>
@@ -2912,7 +2912,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedIdTaken =>
-      'Le serveur a déjà un autre élément avec le même identifiant.';
+      'Cette modification en contredit une du serveur. Touchez « Ne plus envoyer » pour garder la version du serveur.';
 
   @override
   String get syncRefusedMalformed =>
@@ -2930,7 +2930,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRefusedTooLarge =>
-      'Cette modification est trop grande pour le serveur.';
+      'Cette modification est trop grande pour le serveur. Raccourcissez-la, puis renvoyez.';
 
   @override
   String get syncRefusedDevice =>
@@ -2946,7 +2946,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String syncRefusedOther(String code) {
-    return 'Le serveur a refusé cette modification (code $code).';
+    return 'Le serveur a refusé cette modification (code $code). Touchez « Ne plus envoyer » ou demandez à son administrateur.';
   }
 
   @override
@@ -2969,7 +2969,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncHomeNoRight =>
-      'Cet accès ne peut pas créer de logement. Déconnectez, puis reconnectez-vous en gardant ceux du téléphone.';
+      'Cette connexion ne peut pas ajouter de logement. Déconnectez-vous, puis reconnectez-vous en gardant ceux du téléphone.';
 
   @override
   String syncHomeRefused(String code) {
@@ -2984,8 +2984,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count informations sur la synchronisation',
-      one: '1 information sur la synchronisation',
+      other: '$count messages de synchronisation',
+      one: '1 message de synchronisation',
     );
     return '$_temp0';
   }
@@ -3024,7 +3024,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesRefusedTooLarge =>
-      'Un fichier dépasse la taille acceptée par le serveur. Il reste sur ce téléphone.';
+      'Un fichier dépasse la taille acceptée par le serveur. Il reste sur ce téléphone ; envoyez-en un plus petit.';
 
   @override
   String get filesRefusedQuota =>
@@ -3044,7 +3044,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesRefusedConflict =>
-      'Le serveur a déjà un autre fichier sous le même nom.';
+      'Le serveur a déjà un autre fichier de ce nom. Demandez à son administrateur.';
 
   @override
   String get filesRefusedSeveral =>
@@ -3107,7 +3107,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addAttachments => 'Ajouter des photos ou des fichiers';
 
   @override
-  String get attachmentsEmpty => 'Aucun fichier pour l\'instant.';
+  String get attachmentsEmpty => 'Pas encore de fichier.';
 
   @override
   String get attachmentPickFile => 'Choisir un fichier (PDF ou photo)';
@@ -3140,7 +3140,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fileOpenFailed =>
-      'Aucune app de ce téléphone n\'ouvre ce fichier.';
+      'Aucune application de ce téléphone n\'ouvre ce fichier.';
 
   @override
   String fileSizeBytes(int count) {
@@ -3208,7 +3208,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guideCatchUpText =>
-      'Les scénarios précédents ne sont pas tous faits. Le guide peut ajouter ce qu\'ils créent au logement d\'exemple, pour que vous commenciez ici.';
+      'Les scénarios précédents ne sont pas tous faits. Le guide peut en ajouter le résultat au logement d\'exemple pour commencer ici.';
 
   @override
   String get guideCatchUpNoHome =>
@@ -3352,14 +3352,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get labelsReadOnly =>
-      'Vous pouvez imprimer les étiquettes qui existent ; les membres qui peuvent modifier en créent de nouvelles.';
+      'Vous pouvez imprimer les étiquettes existantes ; un gestionnaire ou un membre en crée.';
 
   @override
   String get labelsPrint => 'Imprimer les étiquettes';
 
   @override
   String get labelsEmpty =>
-      'Rien à étiqueter : ajoutez d’abord des pièces, des éléments ou des articles.';
+      'Rien à étiqueter : ajoutez d’abord des pièces, des équipements ou des articles.';
 
   @override
   String get labelsChoose => 'Choisissez les objets dans la liste.';
@@ -3368,7 +3368,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelSectionRooms => 'Pièces';
 
   @override
-  String get labelSectionItems => 'Éléments';
+  String get labelSectionItems => 'Équipements';
 
   @override
   String get labelSectionArticles => 'Articles';
@@ -3449,17 +3449,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get barcodeScan => 'Scanner';
 
   @override
-  String get barcodeScanLabel => 'Scanner le code-barres avec la caméra';
+  String get barcodeScanLabel => 'Scanner le code-barres avec l’appareil photo';
 
   @override
   String get barcodeScanTitle => 'Scanner un code-barres';
 
   @override
-  String get barcodeScanHint => 'Tenez le code-barres devant la caméra.';
+  String get barcodeScanHint => 'Tenez le code-barres devant l’appareil photo.';
 
   @override
   String get barcodeNoCamera =>
-      'Aucune caméra n\'est utilisable. Saisissez les chiffres sous les barres.';
+      'Aucun appareil photo n\'est utilisable. Saisissez les chiffres sous les barres.';
 
   @override
   String get barcodeLooking => 'Recherche de ce code…';
@@ -3515,7 +3515,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get barcodeServerUnavailable =>
-      'Code gardé. Ce serveur ne cherche pas encore les codes.';
+      'Code gardé. Ce serveur ne cherche pas les codes : mettez-le à jour.';
 
   @override
   String photoBy(String author) {
@@ -3584,7 +3584,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String errNewArticleInStock(String name) {
-    return '$name est déjà dans le matériel de ce logement : choisissez-le dans la liste.';
+    return '$name est déjà dans le stock de ce logement : choisissez-le dans la liste.';
   }
 
   @override
@@ -3593,14 +3593,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get roomStockEmpty =>
-      'Aucun article pour cette pièce pour l\'instant.';
+  String get roomStockEmpty => 'Pas encore d\'article pour cette pièce.';
 
   @override
-  String get itemMaterials => 'Matériel';
+  String get itemMaterials => 'Articles';
 
   @override
-  String get itemStockEmpty => 'Aucun article lié pour l\'instant.';
+  String get itemStockEmpty => 'Pas encore d\'article lié.';
 
   @override
   String itemStockUnitPrice(String price) {
@@ -3623,14 +3622,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get itemStockLinkIntro =>
-      'Cochez les articles qui conviennent à cet élément.';
+      'Cochez les articles qui conviennent à cet équipement.';
 
   @override
   String get itemStockLinkAction => 'Lier';
 
   @override
   String get itemStockLinkNone =>
-      'Tous les articles du logement conviennent déjà à cet élément.';
+      'Tous les articles du logement conviennent déjà à cet équipement.';
 
   @override
   String get itemStockNoneTicked => 'Cochez au moins un article.';
@@ -3640,7 +3639,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyInviteHelp =>
-      'Sur l’autre téléphone : Rejoindre une famille, puis scannez. Valable 15 minutes.';
+      'Sur l\'autre téléphone : Rejoindre un foyer, puis scanner. Valable 15 minutes.';
 
   @override
   String get familyInviteQrLabel => 'QR code de l\'invitation';
@@ -3654,7 +3653,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyInviteTypeCode =>
-      'Saisissez le code à 6 chiffres de l’autre téléphone. Aucun code affiché ? N’ajoutez rien.';
+      'Saisissez le code à 6 chiffres affiché sur l\'autre téléphone. Aucun code ? N\'ajoutez pas ce téléphone.';
 
   @override
   String get familyCodeLabel => 'Code à six chiffres';
@@ -3664,14 +3663,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyInviteAdded =>
-      'Téléphone ajouté. Il reçoit vos logements à sa prochaine synchro.';
+      'Téléphone ajouté. Il reçoit vos logements à sa prochaine synchronisation.';
 
   @override
-  String get familyJoinTitle => 'Rejoindre une famille';
+  String get familyJoinTitle => 'Rejoindre un foyer';
 
   @override
   String get familyJoinHelp =>
-      'Sur un téléphone de la famille, choisissez Inviter un téléphone, puis scannez le code affiché.';
+      'Sur un téléphone du foyer, choisissez Inviter un téléphone, puis scannez le code affiché.';
 
   @override
   String get familyJoinScan => 'Scanner le code';
@@ -3687,10 +3686,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez ce code sur le téléphone qui vous a invité.';
 
   @override
-  String get familyJoinDone => 'Je l\'ai saisi, ouvrir la famille';
+  String get familyJoinDone => 'Je l\'ai saisi, ouvrir le foyer';
 
   @override
-  String get familyDevicesTitle => 'Téléphones de la famille';
+  String get familyDevicesTitle => 'Téléphones du foyer';
 
   @override
   String get familyThisPhone => 'Ce téléphone';
@@ -3708,7 +3707,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyRemoveConfirm =>
-      'Ce téléphone ne lira plus rien de nouveau de la famille. Ce qu\'il contient déjà y reste. Le retirer ?';
+      'Ce téléphone ne lira plus rien de nouveau du foyer. Ce qu\'il contient déjà y reste. Le retirer ?';
 
   @override
   String get familyCancel => 'Annuler';
@@ -3718,14 +3717,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce n\'est pas le code affiché par l\'autre téléphone. Rien n\'a été ajouté.';
 
   @override
-  String get familyNotFound => 'Aucune famille ne correspond à ce code.';
+  String get familyNotFound => 'Aucun foyer ne correspond à ce code.';
 
   @override
   String get familyRelayRefused => 'Le relais a refusé. Réessayez plus tard.';
 
   @override
   String get familyDamaged =>
-      'Ce n\'est pas une invitation valide, ou ce téléphone n\'est pas encore ajouté.';
+      'Cette invitation n\'est pas valide, ou ce téléphone n\'est pas encore ajouté. Demandez une nouvelle invitation.';
 
   @override
   String get familyFailed => 'Cela n\'a pas fonctionné. Réessayez.';
@@ -3741,11 +3740,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recoveryCodeWritten => 'Je l\'ai noté';
 
   @override
-  String get recoverTitle => 'Récupérer la famille';
+  String get recoverTitle => 'Récupérer le foyer';
 
   @override
   String get recoverHelp =>
-      'Saisissez le code de récupération que vous avez noté. Ce téléphone devient admin de la famille.';
+      'Saisissez le code de récupération que vous avez noté. Ce téléphone devient admin du foyer.';
 
   @override
   String get recoveryCodeLabel => 'Code de récupération';
@@ -3763,13 +3762,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recoveryCodeInfo =>
-      'Avec ce seul code, un nouveau téléphone retrouve la famille. Une capture ou une copie peut être lue par d’autres applications ou partir dans une sauvegarde en ligne. Gardez-le sur papier ou dans un gestionnaire de mots de passe.';
+      'Avec ce seul code, un nouveau téléphone retrouve le foyer. Une capture ou une copie peut être lue par d’autres applications ou partir dans une sauvegarde en ligne. Gardez-le sur papier ou dans un gestionnaire de mots de passe.';
 
   @override
   String get whoAreYouTitle => 'Qui êtes-vous ?';
 
   @override
-  String get whoAreYouHelp => 'Votre nom s’affiche sur ce que vous terminez.';
+  String get whoAreYouHelp =>
+      'Votre nom s\'affiche sur ce que vous marquez fait.';
 
   @override
   String get whoAreYouNewLabel => 'Ou ajoutez-vous, prénom';
@@ -3884,7 +3884,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupImportInfoFamily =>
-      'Dans une famille, un logement du fichier s’ajoute comme copie, à côté des vôtres, et chaque téléphone de la famille le reçoit. Rien n’est remplacé sur ce téléphone.';
+      'Dans un foyer, un logement du fichier s’ajoute comme copie, à côté des vôtres, et chaque téléphone du foyer le reçoit. Rien n’est remplacé sur ce téléphone.';
 
   @override
   String get backupImportChooseCopy =>
@@ -3914,28 +3914,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskAssignedNobody => 'Personne';
 
   @override
-  String get familyStartTitle => 'Créer un espace familial';
+  String get familyStartTitle => 'Créer un espace du foyer';
 
   @override
   String get familyStartText => 'Vous noterez un code de récupération.';
 
   @override
   String get familyJoinRowText =>
-      'Scannez l’invitation qu’affiche un autre téléphone de la famille.';
+      'Scannez l’invitation qu’affiche un autre téléphone du foyer.';
 
   @override
   String get familyRecoverRowText => 'Avec votre code de récupération.';
 
   @override
-  String get familySyncTitle => 'Synchronisation avec la famille';
+  String get familySyncTitle => 'Synchronisation avec le foyer';
 
   @override
   String get familySyncRemoved =>
-      'Ce téléphone a quitté la famille. Vos logements restent ici.';
+      'Ce téléphone a quitté le foyer. Vos logements restent ici.';
 
   @override
   String get familySyncQuotaFull =>
-      'Espace familial plein. Les modifications attendent sur ce téléphone.';
+      'Espace du foyer plein. Les modifications attendent sur ce téléphone.';
 
   @override
   String get familySyncUnreachable =>
@@ -3943,11 +3943,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familySyncPaused =>
-      'Synchro en pause un instant. Touchez « Synchroniser maintenant » ou rouvrez l’application.';
+      'Synchronisation en pause un instant. Touchez « Synchroniser maintenant » ou rouvrez l’application.';
 
   @override
   String get familyLeaveOtherWayFirst =>
-      'Revenez d’abord à « Seul sur ce téléphone ».';
+      'Revenez d\'abord à « Sur ce téléphone seulement ».';
 
   @override
   String familySyncWaiting(int count) {
@@ -3973,10 +3973,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familyRelayNotInBuild =>
-      'Synchro en famille indisponible dans cette version.';
+      'Synchronisation du foyer indisponible dans cette version.';
 
   @override
-  String get familyLeaveTitle => 'Quitter la famille';
+  String get familyLeaveTitle => 'Quitter le foyer';
 
   @override
   String get familyLeaveText =>
@@ -3987,14 +3987,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pour revenir : une invitation ou le code de récupération.';
 
   @override
-  String get familyLeaveConfirm => 'Quitter la famille';
+  String get familyLeaveConfirm => 'Quitter le foyer';
 
   @override
-  String get pushWakeTitle => 'Synchro immédiate';
+  String get pushWakeTitle => 'Synchronisation immédiate';
 
   @override
   String get pushWakeInfo =>
-      'Quand un autre téléphone de la famille se synchronise, celui-ci est réveillé aussitôt, par Apple, Google ou un distributeur UnifiedPush. Sans eux, il se synchronise environ toutes les 15 minutes et à l’ouverture. Avec plusieurs distributeurs installés, touchez la ligne pour en choisir un.';
+      'Quand un autre téléphone du foyer se synchronise, celui-ci est réveillé aussitôt, par Apple, Google ou un distributeur UnifiedPush. Sans eux, il se synchronise environ toutes les 15 minutes et à l’ouverture. Avec plusieurs distributeurs installés, touchez la ligne pour en choisir un.';
 
   @override
   String pushWakeUnifiedPush(String distributor) {
@@ -4009,7 +4009,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pushWakeNone =>
-      'Désactivée : synchro environ toutes les 15 minutes et à l’ouverture.';
+      'Désactivée : synchronisation environ toutes les 15 minutes et à l’ouverture.';
 
   @override
   String get pushChooseDistributor => 'Choisir le distributeur';
@@ -4022,7 +4022,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionRowActive =>
-      'Abonné. La synchronisation en famille est active.';
+      'Abonné. La synchronisation du foyer est active.';
 
   @override
   String get subscriptionRowReadOnly =>
@@ -4030,16 +4030,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String subscriptionStateActive(String date) {
-    return 'Abonné. La synchronisation en famille est active jusqu’au $date.';
+    return 'Abonné. La synchronisation du foyer est active jusqu’au $date.';
   }
 
   @override
   String get subscriptionStateActiveNoDate =>
-      'Abonné. La synchronisation en famille est active.';
+      'Abonné. La synchronisation du foyer est active.';
 
   @override
   String get subscriptionStateGrace =>
-      'Paiement refusé : mettez à jour votre paiement dans le magasin.';
+      'Paiement refusé : mettez à jour votre moyen de paiement dans l\'App Store ou Google Play.';
 
   @override
   String get subscriptionStateExpired => 'Abonnement terminé : lecture seule.';
@@ -4068,7 +4068,7 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '1 jour',
       zero: 'moins d’un jour',
     );
-    return 'Espace familial supprimé dans $_temp0. Vos téléphones gardent leurs données.';
+    return 'Espace du foyer supprimé dans $_temp0. Vos téléphones gardent leurs données.';
   }
 
   @override
@@ -4077,7 +4077,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionIntro =>
-      'Synchronisation en famille : les téléphones du foyer à jour, chiffrés de bout en bout.';
+      'La synchronisation du foyer garde ses téléphones à jour, chiffrée de bout en bout.';
 
   @override
   String get subscriptionNotAsked => 'Aucun abonnement n’est nécessaire ici.';
@@ -4088,14 +4088,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionStoreUnavailable =>
-      'Le magasin n’est pas disponible sur ce téléphone pour le moment.';
+      'La boutique d’applications n’est pas disponible sur ce téléphone pour le moment.';
 
   @override
   String get subscriptionNoOffers =>
-      'Le magasin ne propose aucun abonnement pour le moment.';
+      'La boutique d’applications ne propose aucun abonnement pour le moment.';
 
   @override
-  String get subscriptionLoading => 'Lecture des offres du magasin…';
+  String get subscriptionLoading =>
+      'Lecture des offres de la boutique d’applications…';
 
   @override
   String get subscriptionRetry => 'Réessayer';
@@ -4105,7 +4106,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionContinueHelp =>
-      'Vous rejoignez une famille déjà abonnée ? Continuez.';
+      'Vous rejoignez un foyer déjà abonné ? Continuez.';
 
   @override
   String subscriptionPer(String price, String period) {
@@ -4220,26 +4221,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get subscriptionRestoreHelp => 'Déjà abonné sur un autre téléphone ?';
 
   @override
-  String get subscriptionManage => 'Gérer l’abonnement dans le magasin';
+  String get subscriptionManage =>
+      'Gérer l’abonnement dans la boutique d’applications';
 
   @override
   String get subscriptionRenewal =>
-      'Paiement par le magasin. Renouvellement automatique à chaque période, sauf résiliation dans le magasin avant sa fin.';
+      'Paiement par la boutique d’applications. Renouvellement automatique à chaque période, sauf résiliation dans la boutique d’applications avant sa fin.';
 
   @override
   String get subscriptionMessageSubscribed =>
-      'Merci. La synchronisation en famille est active pour cet espace familial.';
+      'Merci. La synchronisation du foyer est active pour cet espace du foyer.';
 
   @override
   String get subscriptionMessagePending =>
-      'Le magasin confirme encore l’achat. La synchronisation en famille s’active dès qu’il l’a fait.';
+      'La boutique d’applications confirme encore l’achat. La synchronisation du foyer s’active dès qu’il l’a fait.';
 
   @override
   String get subscriptionMessageCanceled => 'Achat annulé.';
 
   @override
   String get subscriptionMessageNothingToRestore =>
-      'Aucun achat à restaurer sur ce compte du magasin.';
+      'Aucun achat à restaurer sur ce compte de la boutique d’applications.';
 
   @override
   String get subscriptionMessageConflict =>
@@ -4261,18 +4263,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionMessageNeedsFamily =>
-      'Achat reçu. Il paiera votre espace familial dès que vous l’aurez créé ou rejoint.';
+      'Achat reçu. Il paiera votre espace du foyer dès que vous l’aurez créé ou rejoint.';
 
   @override
-  String get subscriptionNoticeTitle => 'Synchronisation en famille';
+  String get subscriptionNoticeTitle => 'Synchronisation du foyer';
 
   @override
   String get subscriptionNoticeSevenDays =>
-      'Espace familial supprimé dans 7 jours sans renouvellement. Vos téléphones gardent leurs données.';
+      'Espace du foyer supprimé dans 7 jours sans renouvellement. Vos téléphones gardent leurs données.';
 
   @override
   String get subscriptionNoticeOneDay =>
-      'Espace familial supprimé demain sans renouvellement. Vos téléphones gardent leurs données.';
+      'Espace du foyer supprimé demain sans renouvellement. Vos téléphones gardent leurs données.';
 
   @override
   String get familySyncReadOnly =>
@@ -4294,7 +4296,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recoveryCodeLost =>
-      'Si vous perdez ce code et tous vos téléphones, les données familiales sont perdues.';
+      'Si vous perdez ce code et tous vos téléphones, les données du foyer sont perdues.';
 
   @override
   String get recoveryCodeNewTitle => 'Créer un nouveau code de récupération ?';
@@ -4330,10 +4332,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesCannotContent =>
-      'Vos logements : leur nombre et leurs noms, les pièces, les équipements, les tâches, les notes, le budget, les artisans et les photos.';
+      'Vos logements : leur nombre et leurs noms, les pièces, les équipements, les tâches, les notes, le budget, les intervenants et les photos.';
 
   @override
-  String get relaySeesCannotNames => 'Les noms des membres de votre famille.';
+  String get relaySeesCannotNames => 'Les noms des membres de votre foyer.';
 
   @override
   String get relaySeesCannotForge =>
@@ -4344,7 +4346,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesSeesSpace =>
-      'Que votre espace familial existe, combien de téléphones il compte, et quand un téléphone est ajouté ou retiré.';
+      'Que votre espace du foyer existe, combien de téléphones il compte, et quand un téléphone est ajouté ou retiré.';
 
   @override
   String get relaySeesSeesRhythm =>
@@ -4360,14 +4362,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesSeesSubscription =>
-      'Si vous êtes abonné, par quel magasin, jusqu’à quand. Le magasin ne reçoit jamais l’identifiant de votre famille.';
+      'Si vous êtes abonné, par quelle boutique d’applications, jusqu’à quand. La boutique d’applications ne reçoit jamais l’identifiant de votre foyer.';
 
   @override
   String get relaySeesCanHeading => 'Il peut quand même';
 
   @override
   String get relaySeesCanHarm =>
-      'Ne plus répondre, supprimer l’espace familial, ou retenir des modifications de sorte que deux téléphones diffèrent un temps.';
+      'Ne plus répondre, supprimer l’espace du foyer, ou retenir des modifications de sorte que deux téléphones diffèrent un temps.';
 
   @override
   String get relaySeesOwnServer =>

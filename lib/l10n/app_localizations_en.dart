@@ -183,7 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String skippedMessage(String title) {
-    return 'Skipped: $title';
+    return 'Skipped this time: $title';
   }
 
   @override
@@ -312,10 +312,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeArchive => 'Archive this home';
 
   @override
-  String get homeUnarchive => 'Bring this home back';
+  String get homeUnarchive => 'Restore this home';
 
   @override
-  String get homeArchivedNotice => 'This home is archived: it is read only.';
+  String get homeArchivedNotice =>
+      'This home is archived: restore it to change it.';
 
   @override
   String get homeDelete => 'Delete this home';
@@ -339,10 +340,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errTitleRequired => 'Give it a name or a title.';
 
   @override
-  String get errTooLong => 'This text is too long.';
+  String get errTooLong => 'This text is too long: shorten it.';
 
   @override
-  String get errIntervalOutOfRange => 'This interval is out of range.';
+  String get errIntervalOutOfRange =>
+      'Choose an interval of at least 1, and at most 50 years.';
 
   @override
   String get errSeasonMonths =>
@@ -362,31 +364,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errPastDate => 'Choose a date that is not in the past.';
 
   @override
-  String get errAlreadyClosed => 'This occurrence is already closed.';
+  String get errAlreadyClosed =>
+      'Already done or skipped this time: refresh the list.';
 
   @override
   String get errNotClosed =>
-      'Only a task that was marked done or skipped can be undone.';
+      'Only a task marked done or skipped can be undone.';
 
   @override
   String get errNextChanged =>
-      'The next occurrence has been changed since: it cannot be undone any more.';
+      'The task changed since: this can no longer be undone.';
 
   @override
-  String get errHomeArchived => 'This home is archived: it is read only.';
+  String get errHomeArchived =>
+      'This home is archived: restore it to change it.';
 
   @override
   String get errLastActiveHome =>
-      'The last active home can be neither archived nor deleted.';
+      'Keep at least one active home: add another one first.';
 
   @override
   String get errNameMismatch => 'Type the exact name of the home.';
 
   @override
-  String get errCurrencyInvalid => 'Use an ISO 4217 code, such as EUR.';
+  String get errCurrencyInvalid => 'Use a 3-letter currency code, such as EUR.';
 
   @override
-  String get errNotFound => 'This no longer exists.';
+  String get errNotFound => 'This was deleted meanwhile. Go back to the list.';
 
   @override
   String get dueToday => 'Today';
@@ -634,7 +638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maintenanceContract => 'Maintenance contract';
 
   @override
-  String get contractProvider => 'Provider';
+  String get contractProvider => 'Contractor';
 
   @override
   String get contractNone => 'None';
@@ -707,8 +711,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contractors => 'Contractors';
 
   @override
-  String get contractorsEmpty =>
-      'No contractor yet. Add the people who work on your home.';
+  String get contractorsEmpty => 'No contractor yet.';
 
   @override
   String get addContractor => 'Add a contractor';
@@ -741,7 +744,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contractorCall => 'Call';
 
   @override
-  String get contractorWrite => 'Send an e-mail';
+  String get contractorWrite => 'Send an email';
 
   @override
   String get contractorNoTasks => 'No task is linked to this contractor.';
@@ -754,10 +757,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteContractorBody =>
-      'The contractor is deleted from this phone. The items and tasks that named them are kept, with no contractor.';
+      'The contractor is deleted from this phone. Their tasks and items stay, with no contractor.';
 
   @override
-  String get addFromTemplate => 'Add from a template';
+  String get addFromTemplate => 'Add common tasks';
 
   @override
   String get templatesIntro =>
@@ -776,7 +779,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get templatesAdd => 'Add the tasks';
 
   @override
-  String get templatesNoneTicked => 'Tick at least one template.';
+  String get templatesNoneTicked => 'Tick at least one task.';
 
   @override
   String templatesAdded(int count) {
@@ -843,12 +846,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String templateMaterial(String list) {
-    return 'Material: $list.';
+    return 'What you need: $list.';
   }
 
   @override
   String templateSource(String title, String url) {
-    return 'Interval from: $title, $url';
+    return 'How often, per: $title, $url';
   }
 
   @override
@@ -914,7 +917,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a web address that starts with http:// or https://.';
 
   @override
-  String get errTooManyLinks => 'At most 10 links.';
+  String get errTooManyLinks => '10 links at most: remove one first.';
 
   @override
   String get errTradeOther => 'Say which trade.';
@@ -923,16 +926,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errChoiceInvalid => 'Choose a value from the list.';
 
   @override
-  String get errNotInHome => 'This is not in this home.';
+  String get errNotInHome =>
+      'This belongs to another home: choose one from this home.';
 
   @override
-  String get errTooManyPhotos => 'At most 30 photos here.';
+  String get errTooManyPhotos => '30 photos at most here: delete one first.';
 
   @override
-  String get errPhotoUnreadable => 'This file is not a photo the app can read.';
+  String get errPhotoUnreadable =>
+      'This file is not a photo the app can read. Choose a JPEG, PNG or WebP photo.';
 
   @override
-  String get errPhotoTooLarge => 'This photo is too large (20 MiB at most).';
+  String get errPhotoTooLarge =>
+      'This photo is over 20 MB: choose a smaller one.';
 
   @override
   String get errQuantityInvalid => 'Give a number, with at most two decimals.';
@@ -942,7 +948,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String errStockShort(String available) {
-    return 'Only $available in stock.';
+    return 'Only $available in stock: lower the quantity.';
   }
 
   @override
@@ -984,10 +990,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteArticleBody =>
-      'The stock item, its suppliers and its movements disappear from the screens.';
+      'The stock item, its suppliers and its movements are deleted.';
 
   @override
-  String get articleLowStock => 'Low stock';
+  String get articleLowStock => 'To buy';
 
   @override
   String get articleThreshold => 'Threshold';
@@ -1029,7 +1035,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get articleCompatible => 'Compatible items';
 
   @override
-  String get articleCompatibleHelp => 'E.g. the boiler a filter fits.';
+  String get articleCompatibleHelp => 'The equipment it fits, e.g. the boiler.';
 
   @override
   String get articleNoCompatible => 'No compatible item chosen.';
@@ -1041,7 +1047,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitNone => 'None';
 
   @override
-  String get unitPieceChoice => 'Piece';
+  String get unitPieceChoice => 'Each';
 
   @override
   String get unitLitreChoice => 'Litre';
@@ -1066,8 +1072,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'pieces',
-      one: 'piece',
+      other: 'units',
+      one: 'unit',
     );
     return '$_temp0';
   }
@@ -1217,7 +1223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get materials => 'Materials';
+  String get materials => 'What you need';
 
   @override
   String get materialsEmpty => 'No stock item needed.';
@@ -1246,11 +1252,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get materialsNoArticle =>
-      'The stock of this home has no item yet: add one in Rooms, Stock.';
+      'This home has no stock item yet: add one in Rooms, Stock.';
 
   @override
   String stockShortAfterDone(String list) {
-    return 'Not enough in stock, the stock is at zero: $list.';
+    return 'Not enough in stock: $list now at zero.';
   }
 
   @override
@@ -1266,7 +1272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waysGroup => 'Sync';
 
   @override
-  String get wayAloneTitle => 'Alone on this phone';
+  String get wayAloneTitle => 'On this phone only';
 
   @override
   String get wayAloneText => 'Everything stays on this phone.';
@@ -1276,7 +1282,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing leaves the phone, except a product’s barcode when you allow the lookup. You can start sharing later.';
 
   @override
-  String get wayFamilyTitle => 'Family sync';
+  String get wayFamilyTitle => 'Household sync';
 
   @override
   String get wayFamilyText =>
@@ -1315,7 +1321,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the budget line the quote is committed on.';
 
   @override
-  String get errNotInProject => 'This budget line is not in this project.';
+  String get errNotInProject =>
+      'This budget line is in another project: choose one from this project.';
 
   @override
   String get errValidityBeforeDate =>
@@ -1334,10 +1341,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errOnePlace => 'Choose one place.';
 
   @override
-  String get errReportNotOpen => 'Only an open report can be made into a task.';
+  String get errReportNotOpen =>
+      'Only an open problem can be made into a task.';
 
   @override
-  String get errReportNotClosed => 'Only a closed report can be reopened.';
+  String get errReportNotClosed => 'Only a closed problem can be reopened.';
 
   @override
   String get projectInProgress => 'In progress';
@@ -1410,14 +1418,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountPaid => 'Paid';
 
   @override
-  String get amountGap => 'Gap';
+  String get amountGap => 'Left';
 
   @override
-  String get amountUsed => 'Used';
+  String get amountUsed => 'Committed';
 
   @override
   String percentUsed(int percent) {
-    return '$percent % used';
+    return '$percent % committed';
   }
 
   @override
@@ -1433,14 +1441,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String envelopeOfYear(int year) {
-    return 'Budget envelope $year';
+    return 'Yearly budget $year';
   }
 
   @override
-  String get envelopeNone => 'No envelope set for this year.';
+  String get envelopeNone => 'No yearly budget set.';
 
   @override
-  String get envelope => 'Envelope';
+  String get envelope => 'Yearly budget';
 
   @override
   String get envelopePlannedActive => 'Planned for the projects going on';
@@ -1449,19 +1457,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopePaidSoFar => 'Paid so far';
 
   @override
-  String get envelopeLeft => 'Left in the envelope';
+  String get envelopeLeft => 'Left this year';
 
   @override
   String overTheEnvelope(String amount) {
-    return '$amount (over the envelope)';
+    return '$amount (over the yearly budget)';
   }
 
   @override
-  String get envelopeSet => 'Set the envelope';
+  String get envelopeSet => 'Set the yearly budget';
 
   @override
-  String get projectsEmpty =>
-      'No project yet. Start one, like redoing the bathroom.';
+  String get projectsEmpty => 'No project yet.';
 
   @override
   String get projectsNoneInTab => 'No project in this tab.';
@@ -1497,7 +1504,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteProjectBody =>
-      'The project, its budget lines, quotes, links and files disappear from the screens; its tasks stay.';
+      'The project, its budget lines, quotes, links and files are deleted. Its tasks stay.';
 
   @override
   String get budgetHeading => 'Budget';
@@ -1510,7 +1517,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get committedInfo =>
-      'The sum of the accepted quotes. The gap is the planned amount less the more of committed and paid.';
+      'Committed is the sum of accepted quotes. Left is planned minus the higher of committed and paid.';
 
   @override
   String get addLine => 'Add a budget line';
@@ -1522,8 +1529,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteLine => 'Delete the budget line';
 
   @override
-  String get deleteLineBody =>
-      'Its accepted quotes go back to Received, committed on nothing.';
+  String get deleteLineBody => 'Its accepted quotes go back to Received.';
 
   @override
   String get lineLabel => 'Label';
@@ -1591,8 +1597,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteQuote => 'Delete the quote';
 
   @override
-  String get deleteQuoteBody =>
-      'The quote and its files disappear from the screens.';
+  String get deleteQuoteBody => 'The quote and its files are deleted.';
 
   @override
   String get amount => 'Amount';
@@ -1675,7 +1680,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priorityLow => 'Low';
 
   @override
-  String get annualEnvelope => 'Annual envelope';
+  String get annualEnvelope => 'Yearly budget';
 
   @override
   String get envelopeHelp => 'What you plan to spend on work this year.';
@@ -1703,14 +1708,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String envelopeYear(int year) {
-    return 'Envelope $year';
+    return 'Budget $year';
   }
 
   @override
-  String get envelopeNoneSummary => 'No envelope this year.';
+  String get envelopeNoneSummary => 'No yearly budget.';
 
   @override
-  String get spent => 'Spent';
+  String get spent => 'Paid or committed';
 
   @override
   String get left => 'Left';
@@ -1721,16 +1726,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spentAgainst => 'Spent against the envelope or the plans';
+  String get spentAgainst => 'Against the yearly budget or the plans';
 
   @override
   String percentSpent(int percent) {
-    return '$percent % spent';
+    return '$percent % paid or committed';
   }
 
   @override
   String percentSpentOver(int percent) {
-    return '$percent % spent: over budget';
+    return '$percent %: over budget';
   }
 
   @override
@@ -1744,7 +1749,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String plansExceed(String amount) {
-    return '$amount (the plans exceed the envelope)';
+    return '$amount (the plans exceed the yearly budget)';
   }
 
   @override
@@ -1754,7 +1759,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spentInfo =>
-      'Spent is the more of committed and paid, line by line.';
+      'Paid or committed: the higher of the two, budget line by budget line.';
 
   @override
   String byNature(int year) {
@@ -1810,7 +1815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String upkeepInfo(int year) {
-    return 'Tasks in no project, with their occurrences of $year: done, open, and still to come before the year ends. An open task with no date counts this year. The gauge is the share of the planned amount paid.';
+    return 'Tasks outside projects, for $year: times done, the open one, and those due before the year ends. An open task with no date counts this year. The gauge shows how much of planned is paid.';
   }
 
   @override
@@ -1828,7 +1833,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectsInfo =>
-      'Each project counts in the year it starts. Planned is its budget lines, plus what its tasks plan beyond a line of the same nature. An abandoned project plans nothing: what was paid shows as spent.';
+      'Each project counts in the year it starts. Planned is its budget lines, plus what its tasks plan beyond them. An abandoned project plans nothing; what was paid stays paid.';
 
   @override
   String get upkeepEmpty => 'Give a task an estimate to start.';
@@ -1895,13 +1900,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get seeReports => 'See the reports';
+  String get seeReports => 'See the problems';
 
   @override
   String get reportProblem => 'Report a problem';
 
   @override
-  String get reports => 'Reports';
+  String get reports => 'Problems';
 
   @override
   String get reportsOpen => 'Open';
@@ -1962,7 +1967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reopen => 'Reopen';
 
   @override
-  String get sendReport => 'Send the report';
+  String get sendReport => 'Report the problem';
 
   @override
   String get whatIsWrong => 'What is wrong?';
@@ -1974,7 +1979,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoChosen => 'Photo added: choose another';
 
   @override
-  String get materialBudget => 'Material budget';
+  String get materialBudget => 'Materials budget';
 
   @override
   String get labourBudget => 'Labour budget';
@@ -2026,13 +2031,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otherCostsHelpPlanned =>
-      'Empty: the planned amount is used. Stock is already counted.';
+      'Leave empty to use the planned amount. Stock is already counted.';
 
   @override
   String get otherCostsHelp => 'Stock is already counted.';
 
   @override
-  String get costHelpPlanned => 'Empty: the planned amount is used.';
+  String get costHelpPlanned => 'Leave empty to use the planned amount.';
 
   @override
   String get realCostEstimated => 'Estimate until the next sync.';
@@ -2174,7 +2179,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskDeleteBody =>
-      'The task, its history and its files disappear from the screens.';
+      'The task, its history and its files are deleted.';
 
   @override
   String get taskDuration => 'Estimated duration';
@@ -2189,7 +2194,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitHours => 'hours';
 
   @override
-  String get taskHideDays => 'Hide until this many days before';
+  String get taskHideDays => 'Show it this many days before';
 
   @override
   String get taskHideDaysHelp => '0 shows the task as soon as it exists.';
@@ -2198,8 +2203,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errHideDays => 'Give a number of days from 0 to 365.';
 
   @override
-  String get errDuration =>
-      'Give a duration of at least 1 and at most one year.';
+  String get errDuration => 'Give a duration from 1 minute to 1 year.';
 
   @override
   String get taskProcedure => 'How to do it';
@@ -2317,11 +2321,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskCostReal => 'Real';
 
   @override
-  String get taskMaterialsFromStock => 'Materials, from the stock';
+  String get taskMaterialsFromStock => 'Materials, from stock';
 
   @override
   String get taskMaterialsFromStockHelp =>
-      'The materials are calculated from the stock items of the task: quantity times unit price.';
+      'Materials = quantity × unit price of the task\'s stock items.';
 
   @override
   String taskMaterialFromStockField(String amount) {
@@ -2530,7 +2534,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get itemsAllEmpty => 'No item yet. Add one from the page of a room.';
+  String get itemsAllEmpty => 'No item yet.';
 
   @override
   String get itemsEmptyShort => 'No item yet.';
@@ -2604,7 +2608,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Example: Acme, or the shop where you bought it.';
 
   @override
-  String get warrantyStartsOnHelp => 'Empty: from the purchase date.';
+  String get warrantyStartsOnHelp =>
+      'Leave empty to start on the purchase date.';
 
   @override
   String get warrantyEndsOnHelp => 'Calculated from start and duration.';
@@ -2614,7 +2619,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverAddressHelp =>
-      'Your HouseCairn address (web app or Home Assistant add-on). You sign in in the browser.';
+      'Your HouseCairn address (web app or Home Assistant app). You sign in in the browser.';
 
   @override
   String get serverAddressLabel => 'Address of the server';
@@ -2649,14 +2654,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This server, its admins and its backups see everything in these homes. Continue only if you trust it.';
 
   @override
-  String get serverHomesHeading => 'Homes of this access';
+  String get serverHomesHeading => 'Homes shared with this phone';
 
   @override
   String get serverNoHomes =>
-      'This access covers no home. Choose at least one on your server\'s page.';
+      'You shared no home with this phone. Choose at least one on your server\'s page.';
 
   @override
-  String get serverReadOnly => 'Read only';
+  String get serverReadOnly => 'View only';
 
   @override
   String get serverNotEncrypted => 'Not encrypted';
@@ -2674,11 +2679,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverMobileAppOff =>
-      'This server does not allow the mobile app. Its administrator can turn it on in the instance settings.';
+      'This server does not allow the mobile app. Ask its administrator to turn it on.';
 
   @override
   String get serverSignInCancelled =>
-      'The sign-in was cancelled on the server\'s page.';
+      'Sign-in cancelled on the server\'s page. Sign in again to connect.';
 
   @override
   String get serverSignInFailed => 'The sign-in did not finish. Try again.';
@@ -2697,11 +2702,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverCertificate =>
-      'The certificate of this server is not valid. The app does not connect to it.';
+      'This server\'s certificate is not valid, so the app won\'t connect. Ask its administrator to fix it.';
 
   @override
   String get serverOtherHost =>
-      'The server sent the app to another address. The app talks only to the address you typed.';
+      'The server sent the app to another address. Type that address instead.';
 
   @override
   String get serverUnreachable =>
@@ -2715,7 +2720,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverBothSides =>
-      'Both have homes. Keeping this phone\'s adds them to the server; keeping the server\'s removes them from this phone.';
+      'Both have homes. Keep this phone\'s: they are added to the server. Keep the server\'s: this phone\'s are removed.';
 
   @override
   String get serverSendHomes => 'Send my homes';
@@ -2762,10 +2767,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server did not take this phone\'s homes. Nothing has changed.';
 
   @override
-  String get errReadOnlyHome => 'Read only: you can’t change this home.';
+  String get errReadOnlyHome => 'View only: you can\'t change this home.';
 
   @override
-  String get errOwnersOnly => 'Only an owner can archive or restore this home.';
+  String get errOwnersOnly =>
+      'Only a manager can archive or restore this home.';
 
   @override
   String get errDeleteOnServer => 'Delete it on your server’s web page.';
@@ -2779,7 +2785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wayLeaveServerText =>
-      'This phone keeps a copy but stops syncing; its access is revoked.';
+      'This phone keeps a copy, stops syncing and is signed out.';
 
   @override
   String wayLeaveServerUnsent(int count) {
@@ -2809,7 +2815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsServerDisconnectText =>
-      'Revoke the access of this phone. Your homes stay on it.';
+      'Sign this phone out. Your homes stay on it.';
 
   @override
   String get settingsServerDisconnectTitle => 'Disconnect from this server?';
@@ -2819,7 +2825,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsServerReconnectDropped(String names) {
-    return 'These homes are not in the access you chose and will leave this phone at the next sync: $names';
+    return 'These homes are no longer shared with this phone and leave it at the next sync: $names';
   }
 
   @override
@@ -2879,7 +2885,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncRefusedReference =>
-      'It names something that is not in this home on the server.';
+      'It names something missing from this home on the server. Tap “Stop sending”.';
 
   @override
   String get syncRefusedClock =>
@@ -2887,7 +2893,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncRefusedIdTaken =>
-      'The server already has another row with the same id.';
+      'This change clashes with one on the server. Tap “Stop sending” to keep the server\'s version.';
 
   @override
   String get syncRefusedMalformed =>
@@ -2904,7 +2910,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get syncRefusedTooLarge => 'This change is too large for the server.';
+  String get syncRefusedTooLarge =>
+      'This change is too large for the server. Shorten it, then send again.';
 
   @override
   String get syncRefusedDevice =>
@@ -2920,7 +2927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncRefusedOther(String code) {
-    return 'The server refused this change (code $code).';
+    return 'The server refused this change (code $code). Tap “Stop sending” or ask its administrator.';
   }
 
   @override
@@ -2943,7 +2950,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncHomeNoRight =>
-      'This access may not create homes. Disconnect, then connect again and keep this phone\'s homes.';
+      'This sign-in can\'t add homes. Disconnect, then sign in again and keep this phone\'s homes.';
 
   @override
   String syncHomeRefused(String code) {
@@ -2958,8 +2965,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count things to read about the sync',
-      one: '1 thing to read about the sync',
+      other: '$count sync messages',
+      one: '1 sync message',
     );
     return '$_temp0';
   }
@@ -2998,7 +3005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesRefusedTooLarge =>
-      'A file is larger than the server takes. It stays on this phone.';
+      'A file is larger than the server accepts. It stays on this phone; send a smaller one.';
 
   @override
   String get filesRefusedQuota =>
@@ -3018,7 +3025,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesRefusedConflict =>
-      'The server already holds another file under the same name.';
+      'The server already has another file with this name. Ask its administrator.';
 
   @override
   String get filesRefusedSeveral => 'The server did not take some files.';
@@ -3178,7 +3185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideCatchUpText =>
-      'The earlier scenarios are not all done. The guide can add what they make to the example home, so that you can start here.';
+      'Earlier scenarios are not all done. The guide can add their results to the example home, so you can start here.';
 
   @override
   String get guideCatchUpNoHome =>
@@ -3320,7 +3327,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelsReadOnly =>
-      'You can print the labels that exist; members who can edit make new ones.';
+      'You can print existing labels; a manager or member makes new ones.';
 
   @override
   String get labelsPrint => 'Print the labels';
@@ -3478,7 +3485,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barcodeServerUnavailable =>
-      'Code kept. This server can’t look codes up yet.';
+      'Code kept. This server can\'t look codes up: update it.';
 
   @override
   String photoBy(String author) {
@@ -3557,7 +3564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomStockEmpty => 'No stock item for this room yet.';
 
   @override
-  String get itemMaterials => 'Materials';
+  String get itemMaterials => 'Stock items';
 
   @override
   String get itemStockEmpty => 'No stock item linked to this yet.';
@@ -3599,7 +3606,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyInviteHelp =>
-      'On the other phone: Join a family, then scan. Valid 15 minutes.';
+      'On the other phone, tap Join a household, then scan. Valid 15 minutes.';
 
   @override
   String get familyInviteQrLabel => 'QR code of the invitation';
@@ -3613,7 +3620,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyInviteTypeCode =>
-      'Type the 6-digit code shown on the other phone. No code there? Add nothing.';
+      'Type the 6-digit code shown on the other phone. No code shown? Don\'t add this phone.';
 
   @override
   String get familyCodeLabel => 'Six-digit code';
@@ -3626,11 +3633,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Phone added. It gets your homes at its next sync.';
 
   @override
-  String get familyJoinTitle => 'Join a family';
+  String get familyJoinTitle => 'Join a household';
 
   @override
   String get familyJoinHelp =>
-      'On a phone of the family, choose Invite a phone, then scan the code it shows.';
+      'On a phone of the household, choose Invite a phone, then scan the code it shows.';
 
   @override
   String get familyJoinScan => 'Scan the code';
@@ -3646,10 +3653,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type this code on the phone that invited you.';
 
   @override
-  String get familyJoinDone => 'I typed it, open the family';
+  String get familyJoinDone => 'I typed it, open the household';
 
   @override
-  String get familyDevicesTitle => 'Phones of the family';
+  String get familyDevicesTitle => 'Phones of the household';
 
   @override
   String get familyThisPhone => 'This phone';
@@ -3667,7 +3674,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyRemoveConfirm =>
-      'This phone will read nothing new of the family. What it already holds stays on it. Remove it?';
+      'This phone will read nothing new of the household. What it already holds stays on it. Remove it?';
 
   @override
   String get familyCancel => 'Cancel';
@@ -3677,14 +3684,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is not the code the other phone shows. Nothing was added.';
 
   @override
-  String get familyNotFound => 'No family was found for this code.';
+  String get familyNotFound => 'No household was found for this code.';
 
   @override
   String get familyRelayRefused => 'The relay refused it. Try again later.';
 
   @override
   String get familyDamaged =>
-      'This is not a valid invitation, or this phone is not added yet.';
+      'This invitation is not valid, or this phone is not added yet. Ask for a new invitation.';
 
   @override
   String get familyFailed => 'That did not work. Try again.';
@@ -3700,11 +3707,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recoveryCodeWritten => 'I wrote it down';
 
   @override
-  String get recoverTitle => 'Recover the family';
+  String get recoverTitle => 'Recover the household';
 
   @override
   String get recoverHelp =>
-      'Type the recovery code you wrote down. This phone becomes an admin of the family.';
+      'Type the recovery code you wrote down. This phone becomes an admin of the household.';
 
   @override
   String get recoveryCodeLabel => 'Recovery code';
@@ -3721,7 +3728,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryCodeInfo =>
-      'With this code alone, a new phone gets the family back. A screenshot or a copy can be read by other apps or end up in an online backup. Keep it on paper or in a password manager.';
+      'With this code alone, a new phone gets the household back. A screenshot or a copy can be read by other apps or end up in an online backup. Keep it on paper or in a password manager.';
 
   @override
   String get whoAreYouTitle => 'Who are you?';
@@ -3841,7 +3848,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupImportInfoFamily =>
-      'In a family, a home of the file is added as a copy, next to yours, and every phone of the family receives it. Nothing on this phone is replaced.';
+      'In a household, a home of the file is added as a copy, next to yours, and every phone of the household receives it. Nothing on this phone is replaced.';
 
   @override
   String get backupImportChooseCopy => 'Add one home of the file as a copy.';
@@ -3869,28 +3876,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskAssignedNobody => 'Nobody';
 
   @override
-  String get familyStartTitle => 'Start a family space';
+  String get familyStartTitle => 'Start a household space';
 
   @override
   String get familyStartText => 'You’ll write down a recovery code.';
 
   @override
   String get familyJoinRowText =>
-      'Scan the invitation another phone of the family shows.';
+      'Scan the invitation another phone of the household shows.';
 
   @override
   String get familyRecoverRowText => 'With your recovery code.';
 
   @override
-  String get familySyncTitle => 'Sync with the family';
+  String get familySyncTitle => 'Sync with the household';
 
   @override
   String get familySyncRemoved =>
-      'This phone left the family. Your homes stay here.';
+      'This phone left the household. Your homes stay here.';
 
   @override
   String get familySyncQuotaFull =>
-      'Family space full. Changes wait on this phone.';
+      'Household space full. Changes wait on this phone.';
 
   @override
   String get familySyncUnreachable =>
@@ -3902,7 +3909,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyLeaveOtherWayFirst =>
-      'Switch back to “Alone on this phone” first.';
+      'Switch back to “On this phone only” first.';
 
   @override
   String familySyncWaiting(int count) {
@@ -3928,10 +3935,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyRelayNotInBuild =>
-      'Family sync is not available in this build.';
+      'Household sync is not available in this version of the app.';
 
   @override
-  String get familyLeaveTitle => 'Leave the family';
+  String get familyLeaveTitle => 'Leave the household';
 
   @override
   String get familyLeaveText => 'This phone keeps its data but stops syncing.';
@@ -3941,14 +3948,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'To come back: an invitation or the recovery code.';
 
   @override
-  String get familyLeaveConfirm => 'Leave the family';
+  String get familyLeaveConfirm => 'Leave the household';
 
   @override
   String get pushWakeTitle => 'Instant sync';
 
   @override
   String get pushWakeInfo =>
-      'When another phone of the family syncs, this one is woken at once, through Apple, Google or a UnifiedPush distributor. Without one, it syncs about every 15 minutes and when opened. With several distributors installed, tap the row to choose one.';
+      'When another phone of the household syncs, this one is woken at once, through Apple, Google or a UnifiedPush distributor. Without one, it syncs about every 15 minutes and when opened. With several distributors installed, tap the row to choose one.';
 
   @override
   String pushWakeUnifiedPush(String distributor) {
@@ -3975,7 +3982,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionRowNone => 'Not subscribed yet.';
 
   @override
-  String get subscriptionRowActive => 'Subscribed. Family sync is on.';
+  String get subscriptionRowActive => 'Subscribed. Household sync is on.';
 
   @override
   String get subscriptionRowReadOnly =>
@@ -3983,15 +3990,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String subscriptionStateActive(String date) {
-    return 'Subscribed. Family sync is on until $date.';
+    return 'Subscribed. Household sync is on until $date.';
   }
 
   @override
-  String get subscriptionStateActiveNoDate => 'Subscribed. Family sync is on.';
+  String get subscriptionStateActiveNoDate =>
+      'Subscribed. Household sync is on.';
 
   @override
   String get subscriptionStateGrace =>
-      'Payment failed. Update your payment method in the store.';
+      'Payment failed. Update your payment method in the App Store or Google Play.';
 
   @override
   String get subscriptionStateExpired => 'Subscription ended: read only.';
@@ -4019,7 +4027,7 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 day',
       zero: 'less than a day',
     );
-    return 'Family space deleted in $_temp0. Your phones keep their data.';
+    return 'Household space deleted in $_temp0. Your phones keep their data.';
   }
 
   @override
@@ -4028,14 +4036,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionIntro =>
-      'Family sync keeps your household’s phones up to date, end-to-end encrypted.';
+      'Household sync keeps your household\'s phones up to date, end-to-end encrypted.';
 
   @override
   String get subscriptionNotAsked => 'No subscription is needed here.';
 
   @override
   String get subscriptionNoStore =>
-      'No in-app purchase in this build. To sync, use a HouseCairn server.';
+      'No in-app purchase in this version. To sync, use a HouseCairn server.';
 
   @override
   String get subscriptionStoreUnavailable =>
@@ -4056,7 +4064,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionContinueHelp =>
-      'Joining a family that already subscribes? Continue.';
+      'Joining a household that already subscribes? Continue.';
 
   @override
   String subscriptionPer(String price, String period) {
@@ -4179,11 +4187,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionMessageSubscribed =>
-      'Thank you. Family sync is on for this family space.';
+      'Thank you. Household sync is on for this household space.';
 
   @override
   String get subscriptionMessagePending =>
-      'The store is still confirming the purchase. Family sync turns on once it does.';
+      'The store is still confirming the purchase. Household sync turns on once it does.';
 
   @override
   String get subscriptionMessageCanceled => 'Purchase cancelled.';
@@ -4212,18 +4220,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscriptionMessageNeedsFamily =>
-      'Purchase received. It will pay for your family space once you start or join it.';
+      'Purchase received. It will pay for your household space once you start or join it.';
 
   @override
-  String get subscriptionNoticeTitle => 'Family sync';
+  String get subscriptionNoticeTitle => 'Household sync';
 
   @override
   String get subscriptionNoticeSevenDays =>
-      'Family space deleted in 7 days unless renewed. Your phones keep their data.';
+      'Household space deleted in 7 days unless renewed. Your phones keep their data.';
 
   @override
   String get subscriptionNoticeOneDay =>
-      'Family space deleted tomorrow unless renewed. Your phones keep their data.';
+      'Household space deleted tomorrow unless renewed. Your phones keep their data.';
 
   @override
   String get familySyncReadOnly =>
@@ -4245,7 +4253,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryCodeLost =>
-      'If you lose this code and every phone, your family data is lost.';
+      'If you lose this code and every phone, your household\'s data is lost.';
 
   @override
   String get recoveryCodeNewTitle => 'Make a new recovery code?';
@@ -4283,7 +4291,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your homes: how many there are and their names, the rooms, items, tasks, notes, budget, contractors and photos.';
 
   @override
-  String get relaySeesCannotNames => 'The names of the people of your family.';
+  String get relaySeesCannotNames =>
+      'The names of the members of your household.';
 
   @override
   String get relaySeesCannotForge =>
@@ -4294,7 +4303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesSeesSpace =>
-      'That your family space exists, how many phones it has, and when a phone is added or removed.';
+      'That your household space exists, how many phones it has, and when a phone is added or removed.';
 
   @override
   String get relaySeesSeesRhythm =>
@@ -4310,14 +4319,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relaySeesSeesSubscription =>
-      'Whether you subscribe, through which store, until when. The store never gets your family’s ID.';
+      'Whether you subscribe, through which store, until when. The store never gets your household’s ID.';
 
   @override
   String get relaySeesCanHeading => 'It can still';
 
   @override
   String get relaySeesCanHarm =>
-      'Stop answering, delete the family space, or hold back changes so that two phones differ for a while.';
+      'Stop answering, delete the household space, or hold back changes so that two phones differ for a while.';
 
   @override
   String get relaySeesOwnServer =>
