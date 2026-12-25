@@ -18,12 +18,12 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   # The controls of iOS on an iPhone (design lot D5, lib/design/adaptive.dart).
-  cupertino_ui: ^1.1.6
-  drift: ^2.35.4
+  cupertino_ui: ^1.1.8
+  drift: ^2.36.0
   drift_flutter: ^0.3.1
   sqlite3: ^3.9.3
   intl: any
-  uuid: ^4.6.0
+  uuid: ^4.7.0
   image_picker: ^1.2.4
   flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
@@ -32,7 +32,7 @@ dependencies:
   yaml: ^3.1.4
   url_launcher: ^6.3.3
   decimal: ^3.2.7
-  file_picker: 13.3.2
+  file_picker: 13.6.3
   crypto: ^3.0.6
   flutter_secure_storage: 11.2.0
   package_info_plus: 10.2.2
@@ -67,7 +67,7 @@ dependencies:
   # app-facing package and the two platform halves whose types the product
   # lists need (the prices, the free trial). Android's half is not in the
   # `foss` build (android/stubs/in_app_purchase_android).
-  in_app_purchase: 3.3.1
+  in_app_purchase: 3.3.2
   in_app_purchase_android: 0.5.5
   in_app_purchase_storekit: 0.4.17
   # The optional lock of the app (docs/adr/0020-app-lock.md, lot 8): the

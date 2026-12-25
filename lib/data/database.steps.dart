@@ -31,7 +31,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -51,7 +51,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -79,7 +79,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -109,7 +109,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -131,7 +131,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -155,7 +155,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -188,7 +188,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -214,7 +214,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -225,7 +225,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -1138,7 +1138,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1158,7 +1158,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1186,7 +1186,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1216,7 +1216,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1238,7 +1238,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1262,7 +1262,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1295,7 +1295,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1321,7 +1321,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1348,7 +1348,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1367,7 +1367,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1386,7 +1386,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1408,7 +1408,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1431,7 +1431,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1451,7 +1451,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1472,7 +1472,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -1483,7 +1483,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -1905,7 +1905,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1925,7 +1925,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1954,7 +1954,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1984,7 +1984,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2006,7 +2006,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2030,7 +2030,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2065,7 +2065,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2092,7 +2092,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2119,7 +2119,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2138,7 +2138,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2157,7 +2157,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2179,7 +2179,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2202,7 +2202,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2222,7 +2222,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2243,7 +2243,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2268,7 +2268,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2287,7 +2287,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2309,7 +2309,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2334,7 +2334,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2358,7 +2358,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2378,7 +2378,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2397,7 +2397,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2416,7 +2416,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2442,7 +2442,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -2453,7 +2453,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -3168,7 +3168,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3188,7 +3188,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3217,7 +3217,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3253,7 +3253,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3275,7 +3275,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3299,7 +3299,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3334,7 +3334,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3361,7 +3361,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3388,7 +3388,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3407,7 +3407,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3426,7 +3426,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3448,7 +3448,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3471,7 +3471,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3491,7 +3491,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3512,7 +3512,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3537,7 +3537,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3556,7 +3556,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3578,7 +3578,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3603,7 +3603,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3627,7 +3627,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3647,7 +3647,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3666,7 +3666,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3685,7 +3685,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3711,7 +3711,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -3722,7 +3722,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -3935,7 +3935,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3955,7 +3955,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -3984,7 +3984,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4020,7 +4020,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4042,7 +4042,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4066,7 +4066,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4101,7 +4101,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4128,7 +4128,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4155,7 +4155,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4174,7 +4174,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4193,7 +4193,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4215,7 +4215,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4238,7 +4238,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4258,7 +4258,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4279,7 +4279,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4304,7 +4304,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4323,7 +4323,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4345,7 +4345,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4370,7 +4370,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4394,7 +4394,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4414,7 +4414,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4433,7 +4433,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4452,7 +4452,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4478,7 +4478,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -4489,7 +4489,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -4511,7 +4511,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -4522,7 +4522,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -4533,7 +4533,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -4544,7 +4544,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -4770,7 +4770,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4790,7 +4790,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4819,7 +4819,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4855,7 +4855,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4877,7 +4877,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4901,7 +4901,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4936,7 +4936,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4963,7 +4963,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -4990,7 +4990,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5009,7 +5009,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5028,7 +5028,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5050,7 +5050,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5073,7 +5073,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5093,7 +5093,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5114,7 +5114,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5139,7 +5139,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5158,7 +5158,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5180,7 +5180,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5205,7 +5205,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5229,7 +5229,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5249,7 +5249,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5268,7 +5268,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5287,7 +5287,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5313,7 +5313,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -5324,7 +5324,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -5346,7 +5346,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -5357,7 +5357,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -5368,7 +5368,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -5379,7 +5379,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -5399,7 +5399,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -5519,7 +5519,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5539,7 +5539,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5568,7 +5568,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5604,7 +5604,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5626,7 +5626,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5650,7 +5650,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5685,7 +5685,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5712,7 +5712,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5739,7 +5739,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5758,7 +5758,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5777,7 +5777,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5799,7 +5799,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5822,7 +5822,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5842,7 +5842,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5863,7 +5863,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5888,7 +5888,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5907,7 +5907,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5929,7 +5929,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5954,7 +5954,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5978,7 +5978,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -5998,7 +5998,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6017,7 +6017,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6036,7 +6036,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6062,7 +6062,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -6073,7 +6073,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -6095,7 +6095,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -6106,7 +6106,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -6117,7 +6117,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -6128,7 +6128,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -6148,7 +6148,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -6159,7 +6159,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'file_sync',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(file_id)'],
+      tableConstraints: ['PRIMARY KEY (file_id)'],
       columns: [
         _column_132,
         _column_8,
@@ -6362,7 +6362,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6382,7 +6382,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6411,7 +6411,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6447,7 +6447,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6469,7 +6469,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6493,7 +6493,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6528,7 +6528,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6555,7 +6555,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6582,7 +6582,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6601,7 +6601,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6620,7 +6620,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6642,7 +6642,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6665,7 +6665,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6685,7 +6685,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6706,7 +6706,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6731,7 +6731,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6750,7 +6750,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6772,7 +6772,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6797,7 +6797,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6821,7 +6821,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6841,7 +6841,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6860,7 +6860,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6879,7 +6879,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -6905,7 +6905,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -6916,7 +6916,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -6938,7 +6938,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -6949,7 +6949,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -6960,7 +6960,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -6971,7 +6971,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -6991,7 +6991,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -7002,7 +7002,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'file_sync',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(file_id)'],
+      tableConstraints: ['PRIMARY KEY (file_id)'],
       columns: [
         _column_132,
         _column_8,
@@ -7023,7 +7023,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'task_attachments',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7181,7 +7181,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7202,7 +7202,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7231,7 +7231,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7267,7 +7267,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7289,7 +7289,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7313,7 +7313,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7348,7 +7348,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7375,7 +7375,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7402,7 +7402,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7421,7 +7421,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7440,7 +7440,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7462,7 +7462,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7485,7 +7485,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7505,7 +7505,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7526,7 +7526,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7551,7 +7551,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7570,7 +7570,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7592,7 +7592,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7617,7 +7617,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7641,7 +7641,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7661,7 +7661,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7680,7 +7680,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7699,7 +7699,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7725,7 +7725,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -7736,7 +7736,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -7758,7 +7758,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -7769,7 +7769,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -7780,7 +7780,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -7791,7 +7791,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -7811,7 +7811,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -7822,7 +7822,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'file_sync',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(file_id)'],
+      tableConstraints: ['PRIMARY KEY (file_id)'],
       columns: [
         _column_132,
         _column_8,
@@ -7843,7 +7843,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'task_attachments',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -7867,7 +7867,7 @@ final class Schema10 extends i0.VersionedSchema {
       entityName: 'step_ticks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id, step_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id, step_id)'],
       columns: [_column_8, _column_140, _column_141],
       attachedDatabase: database,
     ),
@@ -8046,7 +8046,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8067,7 +8067,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8096,7 +8096,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8132,7 +8132,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8154,7 +8154,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8178,7 +8178,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8213,7 +8213,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8240,7 +8240,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8267,7 +8267,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8286,7 +8286,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8305,7 +8305,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8327,7 +8327,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8350,7 +8350,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8370,7 +8370,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8391,7 +8391,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8416,7 +8416,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8435,7 +8435,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8457,7 +8457,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8482,7 +8482,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8506,7 +8506,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8526,7 +8526,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8545,7 +8545,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8564,7 +8564,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8590,7 +8590,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -8601,7 +8601,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -8623,7 +8623,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -8634,7 +8634,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -8645,7 +8645,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -8656,7 +8656,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -8676,7 +8676,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -8687,7 +8687,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'file_sync',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(file_id)'],
+      tableConstraints: ['PRIMARY KEY (file_id)'],
       columns: [
         _column_132,
         _column_8,
@@ -8708,7 +8708,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'task_attachments',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8732,7 +8732,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'step_ticks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id, step_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id, step_id)'],
       columns: [_column_8, _column_140, _column_141],
       attachedDatabase: database,
     ),
@@ -8743,7 +8743,7 @@ final class Schema11 extends i0.VersionedSchema {
       entityName: 'labels',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8926,7 +8926,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8947,7 +8947,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -8976,7 +8976,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9013,7 +9013,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9036,7 +9036,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9060,7 +9060,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9095,7 +9095,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9122,7 +9122,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9151,7 +9151,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9170,7 +9170,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9189,7 +9189,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9211,7 +9211,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9234,7 +9234,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9254,7 +9254,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9275,7 +9275,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9300,7 +9300,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9319,7 +9319,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9341,7 +9341,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9366,7 +9366,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9390,7 +9390,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9410,7 +9410,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9429,7 +9429,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9448,7 +9448,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9474,7 +9474,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -9485,7 +9485,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -9507,7 +9507,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -9518,7 +9518,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -9529,7 +9529,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -9540,7 +9540,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -9560,7 +9560,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -9571,7 +9571,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'file_sync',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(file_id)'],
+      tableConstraints: ['PRIMARY KEY (file_id)'],
       columns: [
         _column_132,
         _column_8,
@@ -9592,7 +9592,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'task_attachments',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9616,7 +9616,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'step_ticks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id, step_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id, step_id)'],
       columns: [_column_8, _column_140, _column_141],
       attachedDatabase: database,
     ),
@@ -9627,7 +9627,7 @@ final class Schema12 extends i0.VersionedSchema {
       entityName: 'labels',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9916,7 +9916,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9937,7 +9937,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -9966,7 +9966,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10003,7 +10003,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10026,7 +10026,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10050,7 +10050,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10085,7 +10085,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10114,7 +10114,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10143,7 +10143,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10162,7 +10162,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10181,7 +10181,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10203,7 +10203,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10226,7 +10226,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10246,7 +10246,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10268,7 +10268,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10293,7 +10293,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10312,7 +10312,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10334,7 +10334,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10359,7 +10359,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10383,7 +10383,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10403,7 +10403,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10422,7 +10422,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10441,7 +10441,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10467,7 +10467,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -10478,7 +10478,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -10500,7 +10500,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -10511,7 +10511,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -10522,7 +10522,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -10533,7 +10533,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -10553,7 +10553,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -10564,7 +10564,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'file_sync',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(file_id)'],
+      tableConstraints: ['PRIMARY KEY (file_id)'],
       columns: [
         _column_132,
         _column_8,
@@ -10585,7 +10585,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'task_attachments',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10609,7 +10609,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'step_ticks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id, step_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id, step_id)'],
       columns: [_column_8, _column_140, _column_141],
       attachedDatabase: database,
     ),
@@ -10620,7 +10620,7 @@ final class Schema13 extends i0.VersionedSchema {
       entityName: 'labels',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10839,7 +10839,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10860,7 +10860,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10889,7 +10889,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10926,7 +10926,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'photos',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10949,7 +10949,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'contractors',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -10973,7 +10973,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11009,7 +11009,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'occurrences',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11039,7 +11039,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'articles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11068,7 +11068,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'article_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11087,7 +11087,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'article_items',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11106,7 +11106,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'suppliers',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11128,7 +11128,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'movements',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11151,7 +11151,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'task_materials',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11171,7 +11171,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'material_draws',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11193,7 +11193,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'projects',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11218,7 +11218,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'project_rooms',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11237,7 +11237,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'budget_lines',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11259,7 +11259,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'quotes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11284,7 +11284,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'project_files',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11308,7 +11308,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'project_links',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11328,7 +11328,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'project_tasks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11347,7 +11347,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'annual_envelopes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11366,7 +11366,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'reports',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11392,7 +11392,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'field_clock',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field)'],
       columns: [_column_63, _column_64, _column_65, _column_66, _column_67],
       attachedDatabase: database,
     ),
@@ -11403,7 +11403,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'local_settings',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_69],
       attachedDatabase: database,
     ),
@@ -11425,7 +11425,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'extra',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_128, _column_130],
       attachedDatabase: database,
     ),
@@ -11436,7 +11436,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'pending',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY("key")'],
+      tableConstraints: ['PRIMARY KEY ("key")'],
       columns: [_column_68, _column_63, _column_128, _column_129],
       attachedDatabase: database,
     ),
@@ -11447,7 +11447,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'purged_homes',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id)'],
       columns: [_column_8],
       attachedDatabase: database,
     ),
@@ -11458,7 +11458,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'other_versions',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id, field, hlc, device)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id, field, hlc, device)'],
       columns: [
         _column_63,
         _column_64,
@@ -11478,7 +11478,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'server_seen',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity, row_id)'],
+      tableConstraints: ['PRIMARY KEY (entity, row_id)'],
       columns: [_column_63, _column_64, _column_8],
       attachedDatabase: database,
     ),
@@ -11489,7 +11489,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'file_sync',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(file_id)'],
+      tableConstraints: ['PRIMARY KEY (file_id)'],
       columns: [
         _column_132,
         _column_8,
@@ -11510,7 +11510,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'task_attachments',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -11534,7 +11534,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'step_ticks',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(home_id, step_id)'],
+      tableConstraints: ['PRIMARY KEY (home_id, step_id)'],
       columns: [_column_8, _column_140, _column_141],
       attachedDatabase: database,
     ),
@@ -11545,7 +11545,7 @@ final class Schema14 extends i0.VersionedSchema {
       entityName: 'labels',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,

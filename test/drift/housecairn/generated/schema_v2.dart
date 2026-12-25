@@ -140,7 +140,7 @@ class Homes extends Table with TableInfo<Homes, HomesData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -686,7 +686,7 @@ class Rooms extends Table with TableInfo<Rooms, RoomsData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -1449,7 +1449,7 @@ class Items extends Table with TableInfo<Items, ItemsData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -2175,7 +2175,7 @@ class Photos extends Table with TableInfo<Photos, PhotosData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -2715,7 +2715,7 @@ class Contractors extends Table with TableInfo<Contractors, ContractorsData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -3414,7 +3414,7 @@ class Tasks extends Table with TableInfo<Tasks, TasksData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -4273,7 +4273,7 @@ class Occurrences extends Table with TableInfo<Occurrences, OccurrencesData> {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -4825,7 +4825,7 @@ class FieldClock extends Table with TableInfo<FieldClock, FieldClockData> {
 
   @override
   List<String> get customConstraints => const [
-    'PRIMARY KEY(entity, row_id, field)',
+    'PRIMARY KEY (entity, row_id, field)',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -5097,7 +5097,7 @@ class LocalSettings extends Table
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY("key")'];
+  List<String> get customConstraints => const ['PRIMARY KEY ("key")'];
   @override
   bool get dontWriteConstraints => true;
 }
