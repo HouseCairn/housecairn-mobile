@@ -16,9 +16,9 @@
 #   attempt of this workflow. T.R.A is above every TestFlight build sent so far
 #   and below the next one (.github/scripts/release.py).
 # - `build`: .github/workflows/ios-sign.yml in mode `release`, the same build
-#   and signing as TestFlight, in the `testflight` environment (its secrets
-#   stay there); the signed .ipa is uploaded to App Store Connect and kept as
-#   an artifact for one day.
+#   and signing as TestFlight, in the `testflight` environment (its four
+#   secrets passed by name, their values given to that job only); the signed
+#   .ipa is uploaded to App Store Connect and kept as an artifact for one day.
 # - `release` (Linux, no secret of the environment): checks the .ipa against
 #   the SHA-256 given by `build`, attests its provenance
 #   (actions/attest-build-provenance, Sigstore) and creates the release of
@@ -78,7 +78,7 @@ jobs:
             exit 1
           fi
           echo "The tagged commit $GITHUB_SHA is on main."
-      - name: Export options and Info.plist are as expected
+      - name: Export options, Info.plist and the secrets passed to ios-sign.yml are as expected
         run: python3 .github/scripts/check_testflight_config.py
       - name: Address of the hosted relay (required)
         env:
@@ -115,6 +115,14 @@ jobs:
       mode: release
       build-number: ${{ needs.plan.outputs.build-number }}
       version: ${{ needs.plan.outputs.version }}
+    # A called workflow gets only the secrets its caller passes, even in its
+    # own environment. These four exist in the `testflight` environment only;
+    # the called job, which enters it, receives their values (ios-sign.yml).
+    secrets:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
   release:
     name: Provenance and GitHub release
