@@ -302,33 +302,43 @@ enum HcPillTone {
 
 /// A pill (`.pill`): a short state, such as the date of a task.
 class HcPill extends StatelessWidget {
-  const HcPill(this.label, {super.key, this.tone = HcPillTone.neutral});
+  const HcPill(
+    this.label, {
+    super.key,
+    this.tone = HcPillTone.neutral,
+    this.wholeWords = false,
+  });
 
   final String label;
   final HcPillTone tone;
 
+  /// A word of the label is never cut in two (À racheter on 320 px at twice
+  /// the size): the label comes down in size until it fits. Reads the width of
+  /// its line, so not where intrinsic sizes are asked.
+  final bool wholeWords;
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: tone.background,
-      border: tone.background == null
-          ? Border.all(color: HcColors.borderStrong)
-          : null,
-      borderRadius: BorderRadius.circular(HcRadius.pill),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: HcComponent.pillPaddingX,
-        vertical: HcComponent.pillPaddingY,
+  Widget build(BuildContext context) {
+    final style = HcText.pill.copyWith(color: tone.foreground);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tone.background,
+        border: tone.background == null
+            ? Border.all(color: HcColors.borderStrong)
+            : null,
+        borderRadius: BorderRadius.circular(HcRadius.pill),
       ),
-      // A word of the label is never cut in two (À racheter on 320 px at
-      // twice the size): the label comes down until it fits.
-      child: HcWholeWords(
-        label,
-        style: HcText.pill.copyWith(color: tone.foreground),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: HcComponent.pillPaddingX,
+          vertical: HcComponent.pillPaddingY,
+        ),
+        child: wholeWords
+            ? HcWholeWords(label, style: style)
+            : Text(label, style: style),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The empty state of a list (`.empty`): a dashed frame, centred muted text.

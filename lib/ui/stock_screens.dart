@@ -146,6 +146,7 @@ class _StockListState extends State<StockList> {
                               HcPill(
                                 l10n.articleLowStock,
                                 tone: HcPillTone.warning,
+                                wholeWords: true,
                               ),
                           ],
                           onTap: () => Navigator.of(context).push(
@@ -1470,7 +1471,11 @@ class ItemStockSection extends StatelessWidget {
                     ].join(' · '),
                     pills: [
                       if (entry.low)
-                        HcPill(l10n.articleLowStock, tone: HcPillTone.warning),
+                        HcPill(
+                          l10n.articleLowStock,
+                          tone: HcPillTone.warning,
+                          wholeWords: true,
+                        ),
                     ],
                     onTap: () => open(
                       ArticleScreen(
