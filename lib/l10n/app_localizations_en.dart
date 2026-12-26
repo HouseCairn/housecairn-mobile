@@ -4633,6 +4633,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toBuyPutInStock => 'Put back in stock';
 
   @override
+  String get toBuySub =>
+      'What is missing, and what the tasks of the next 30 days ask for.';
+
+  @override
+  String get toBuyShare => 'Share the list';
+
+  @override
+  String get toBuyShareHint =>
+      'Plain text, to send in a message. The household already sees the list in the app.';
+
+  @override
+  String toBuyShareHead(String home) {
+    return 'To buy for the home ($home)';
+  }
+
+  @override
+  String get toBuyShareSend => 'Share';
+
+  @override
+  String get stockTabLow => 'Low stock';
+
+  @override
   String get taskRowLongPressHint => 'Postpone or skip';
 
   @override

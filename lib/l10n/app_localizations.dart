@@ -7490,6 +7490,42 @@ abstract class AppLocalizations {
   /// **'Put back in stock'**
   String get toBuyPutInStock;
 
+  /// Line under the title To buy in Stock. Mock-up wording, without the part about what the household added by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'What is missing, and what the tasks of the next 30 days ask for.'**
+  String get toBuySub;
+
+  /// Button under To buy in Stock: opens the sheet that shares the list as plain text. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the list'**
+  String get toBuyShare;
+
+  /// Line of the sheet that shares the list to buy. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text, to send in a message. The household already sees the list in the app.'**
+  String get toBuyShareHint;
+
+  /// First line of the text of the list shared; {home} is the name of the home.
+  ///
+  /// In en, this message translates to:
+  /// **'To buy for the home ({home})'**
+  String toBuyShareHead(String home);
+
+  /// Button of the sheet of the list: opens the share sheet of the system.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get toBuyShareSend;
+
+  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock): Stock bas.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get stockTabLow;
+
   /// What a long press on a row of tasks does, said by screen readers after the row ("double tap and hold to postpone or skip"). Mobile only: the web has these two actions on the page of the task.
   ///
   /// In en, this message translates to:

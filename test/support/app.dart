@@ -61,6 +61,7 @@ Future<AppState> pumpApp(
   Notifier? notifier,
   UrlOpener? openUrl,
   FileOpener? openFile,
+  TextSharer? shareText,
   OpenFactsHttp Function()? openFactsHttp,
   bool firstStart = false,
   Store? store,
@@ -99,6 +100,7 @@ Future<AppState> pumpApp(
     openUrl: openUrl ?? (_) async => true,
     openFile:
         openFile ?? (_, {required name, required type, origin}) async => true,
+    shareText: shareText ?? (_, {origin}) async => true,
     store: store,
     relayClients: relayClients,
     installMark: installMark,

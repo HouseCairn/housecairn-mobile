@@ -21,19 +21,23 @@ Future<Decimal?> showBoughtSheet(
   BuildContext context, {
   required String name,
   required Decimal proposed,
-}) {
-  Widget sheet(BuildContext context) =>
-      BoughtSheet(name: name, proposed: proposed);
+}) => showHcSheet<Decimal>(
+  context,
+  (context) => BoughtSheet(name: name, proposed: proposed),
+);
+
+/// Shows [sheet] as the mock-up's sheets are: the sheet of iOS from the bottom
+/// on an iPhone, the bottom sheet of Material on Android, over the bar too.
+Future<T?> showHcSheet<T>(BuildContext context, WidgetBuilder sheet) {
   if (hcCupertino(Theme.of(context).platform)) {
-    return showCupertinoModalPopup<Decimal>(
+    return showCupertinoModalPopup<T>(
       context: context,
       useRootNavigator: true,
       builder: (BuildContext context) =>
           Material(type: MaterialType.transparency, child: sheet(context)),
     );
   }
-  // Over the bar too, as the mock-up's sheet is over the whole screen.
-  return showModalBottomSheet<Decimal>(
+  return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
     showDragHandle: true,

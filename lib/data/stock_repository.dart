@@ -148,12 +148,16 @@ class ToBuyRow {
   /// A quantity to start from: once bought and the tasks due soon have taken
   /// their share, the article is above its threshold and so leaves the list
   /// (`Row.proposed`).
-  Decimal get proposed {
-    var covering = needed - level;
-    final limit = threshold;
-    if (limit != null) covering += limit + Decimal.one;
-    return covering > Decimal.one ? covering : Decimal.one;
-  }
+  Decimal get proposed => proposedPurchase(needed, level, threshold);
+}
+
+/// The quantity to start from when [needed] is asked of an article that has
+/// [level] left and the stock threshold [threshold]: enough to cover the need
+/// and to end above the threshold, one at least.
+Decimal proposedPurchase(Decimal needed, Decimal level, Decimal? threshold) {
+  var covering = needed - level;
+  if (threshold != null) covering += threshold + Decimal.one;
+  return covering > Decimal.one ? covering : Decimal.one;
 }
 
 /// An article the stock could not give in full when a task was marked done
