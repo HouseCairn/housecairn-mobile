@@ -49,7 +49,6 @@ class _BudgetScreenState extends State<BudgetScreen> {
         3 => l10n.budgetOfUpkeep,
         _ => l10n.navBudget,
       },
-      brand: true,
       belowTitle: const HomeSelector(),
       actions: const [HelpButton(page: HelpPages.budget)],
       body: home == null

@@ -17,7 +17,6 @@ import 'package:housecairn_mobile/ui/task_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/app.dart';
-import 'support/fixture.dart';
 import 'support/sync_fixture.dart' show dumpOf;
 
 /// The heading of a section, which draws its text in capitals.

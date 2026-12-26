@@ -99,8 +99,15 @@ void main() {
         expect(line.top, greaterThanOrEqualTo(title.bottom));
         // At the left, in line with the title.
         expect(line.left, closeTo(title.left, HcSpace.s1 + 1));
-        // The bar keeps the whole brand, name included, and the help button.
-        expect(find.byKey(const Key('brand-name')), findsOneWidget);
+        // The bar of a root keeps the whole brand, name included; the screens
+        // of Home, opened from it, are not roots and carry no brand. Both
+        // keep the help button.
+        expect(
+          find.byKey(const Key('brand-name')),
+          label == 'Projects' || label == 'Budget'
+              ? findsNothing
+              : findsOneWidget,
+        );
         expect(find.byKey(const Key('help-button')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
