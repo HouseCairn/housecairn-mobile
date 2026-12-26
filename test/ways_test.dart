@@ -39,7 +39,7 @@ const _words = {
     go: 'Continue',
     more: 'More',
     firstHome: 'My home',
-    nameTitle: 'What is your home called?',
+    nameTitle: "Your home's upkeep, remembered for you.",
   ),
   'fr': (
     title: 'Comment voulez-vous utiliser HouseCairn\u00a0?',
@@ -51,7 +51,7 @@ const _words = {
     go: 'Continuer',
     more: 'Plus',
     firstHome: 'Mon logement',
-    nameTitle: 'Comment s’appelle votre logement\u00a0?',
+    nameTitle: "L'entretien de votre maison, sans rien avoir à retenir.",
   ),
 };
 

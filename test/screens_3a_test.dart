@@ -49,7 +49,12 @@ void main() {
         'its currency, $locale', (tester) async {
       final (state, data) = await start(tester);
       await openStock(tester, data);
-      expect(find.text('Main filter'), findsOneWidget);
+      // What is low is also in the section To buy, above All stock: the
+      // list is read through its own rows.
+      expect(find.byKey(Key('to-buy-${data.filter}')), findsOneWidget);
+      await reveal(tester, find.byKey(Key('article-${data.filter}')));
+      expect(inList('Main filter'), findsOneWidget);
+      await reveal(tester, find.text('White paint'));
       expect(find.text('White paint'), findsOneWidget);
       expect(find.text('Second filter'), findsNothing);
       expect(
@@ -67,6 +72,7 @@ void main() {
         findsOneWidget,
       );
       // Low stock, then All again, then a search by the supplier's name.
+      await reveal(tester, find.byKey(const Key('stock-tabs')));
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('stock-tabs')),
@@ -75,7 +81,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('White paint'), findsNothing);
-      expect(find.text('Main filter'), findsOneWidget);
+      expect(inList('Main filter'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('stock-tabs')),
@@ -86,15 +92,15 @@ void main() {
       await type(tester, 'stock-search', 'main shop');
       await tester.pumpAndSettle();
       expect(find.text('White paint'), findsNothing);
-      expect(find.text('Main filter'), findsOneWidget);
+      expect(inList('Main filter'), findsOneWidget);
       // The other home: its own article, in CHF.
       await state.choose(data.base.homes.second);
       await tester.pumpAndSettle();
       await type(tester, 'stock-search', '');
       await tester.pumpAndSettle();
-      expect(find.text('Second filter'), findsOneWidget);
+      expect(inList('Second filter'), findsOneWidget);
       expect(find.text('Main filter'), findsNothing);
-      await tester.tap(find.text('Second filter'));
+      await tester.tap(inList('Second filter'));
       await tester.pumpAndSettle();
       await reveal(tester, find.text(t('CHF\u00a012.50', '12,50\u00a0CHF')));
       expect(find.text(t('CHF\u00a012.50', '12,50\u00a0CHF')), findsWidgets);
@@ -186,12 +192,11 @@ void main() {
       await repo.postpone(occurrence.id, repo.today());
       await state.refresh();
       await tester.pumpAndSettle();
-      final done = find.descendant(
-        of: find.ancestor(
+      final done = doneOf(
+        find.ancestor(
           of: find.text('Service the boiler'),
           matching: find.byType(HcTaskRow),
         ),
-        matching: find.widgetWithText(FilledButton, t('Done', 'Fait')),
       );
       // Under the title and the selector of the home, the row may be below
       // the first screen.

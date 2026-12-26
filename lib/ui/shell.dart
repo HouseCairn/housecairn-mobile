@@ -157,14 +157,30 @@ class _ShellState extends State<Shell> {
                             if (i == _addSlot)
                               NavigationDestination(
                                 key: const Key('nav-add'),
-                                icon: const HcIcon(HcIcons.add),
+                                icon: const _AddButton(),
                                 label: label,
                               )
                             else if (icon == HcIcons.stock)
-                              _StockDestination(
+                              _CountDestination(
                                 key: const Key('nav-stock'),
+                                badgeKey: const Key('nav-stock-badge'),
                                 icon: icon,
                                 label: label,
+                                count: (state, home) => state.repository
+                                    .toBuyRows(home)
+                                    .then((rows) => rows.length),
+                                hint: l10n.navStockToBuy,
+                              )
+                            else if (icon == HcIcons.today)
+                              _CountDestination(
+                                key: const Key('nav-today'),
+                                badgeKey: const Key('nav-today-badge'),
+                                icon: icon,
+                                label: label,
+                                count: (state, home) => state.repository
+                                    .todaySummary(homeId: home)
+                                    .then((summary) => summary.late),
+                                hint: l10n.summaryOverdue,
                               )
                             else
                               NavigationDestination(
@@ -185,22 +201,70 @@ class _ShellState extends State<Shell> {
   }
 }
 
-/// The destination of Stock with the number of articles to buy on its icon,
-/// as the web's bar (`shell/navigation.html`, web ADR 0108): a badge from one
-/// article on, nothing at zero, 99+ past 99. The count is spoken once, as the
-/// hint of the destination (\"Stock, Tab 4 of 5, 2 to buy\"): the badge itself
-/// says nothing, so that the label of the bar and the count do not repeat.
-class _StockDestination extends StatefulWidget {
-  const _StockDestination({super.key, required this.icon, required this.label});
+/// The "+" of the bar: a round button of the primary colour that stands out
+/// of the bar, as the mock-up's (`.fab`). The tap is the
+/// one of its destination.
+class _AddButton extends StatelessWidget {
+  const _AddButton();
 
+  /// How far the button stands out above the bar.
+  static const _raise = 8.0;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: const Offset(0, -_raise),
+    child: DecoratedBox(
+      key: const Key('nav-add-button'),
+      decoration: const BoxDecoration(
+        color: HcColors.primary,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x591F3A3D),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: const SizedBox.square(
+        dimension: HcLayout.addButton,
+        child: Center(child: HcIcon(HcIcons.add, color: HcColors.textInverse)),
+      ),
+    ),
+  );
+}
+
+/// A destination of the bar with a number on its icon, as the web's bar
+/// (`shell/navigation.html`, web ADR 0108): a badge from one on, nothing at
+/// zero, 99+ past 99. Stock counts the articles to buy, To do the tasks
+/// overdue (the badge of the mock-up). The count is spoken once, as the hint
+/// of the destination ("Stock, Tab 4 of 5, 2 to buy"): the badge itself says
+/// nothing, so that the label of the bar and the count do not repeat.
+class _CountDestination extends StatefulWidget {
+  const _CountDestination({
+    super.key,
+    required this.badgeKey,
+    required this.icon,
+    required this.label,
+    required this.count,
+    required this.hint,
+  });
+
+  final Key badgeKey;
   final HcIcons icon;
   final String label;
 
+  /// The count for a home of the current state.
+  final Future<int> Function(AppState state, String homeId) count;
+
+  /// What the count is, spoken: "2 to buy".
+  final String Function(int count) hint;
+
   @override
-  State<_StockDestination> createState() => _StockDestinationState();
+  State<_CountDestination> createState() => _CountDestinationState();
 }
 
-class _StockDestinationState extends State<_StockDestination> {
+class _CountDestinationState extends State<_CountDestination> {
   Future<int>? _count;
   (int, String?)? _for;
 
@@ -212,16 +276,11 @@ class _StockDestinationState extends State<_StockDestination> {
     final key = (state.revision, home?.id);
     if (_for == key) return;
     _for = key;
-    _count = home == null
-        ? Future.value(0)
-        : state.repository
-              .articles(home.id, low: true)
-              .then((entries) => entries.length);
+    _count = home == null ? Future.value(0) : widget.count(state, home.id);
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return FutureBuilder<int>(
       future: _count,
       builder: (context, snapshot) {
@@ -231,10 +290,10 @@ class _StockDestinationState extends State<_StockDestination> {
           icon: count == 0
               ? icon
               : Semantics(
-                  hint: l10n.navStockToBuy(count),
+                  hint: widget.hint(count),
                   child: ExcludeSemantics(
                     child: Badge(
-                      key: const Key('nav-stock-badge'),
+                      key: widget.badgeKey,
                       label: Text(count > 99 ? '99+' : '$count'),
                       child: icon,
                     ),

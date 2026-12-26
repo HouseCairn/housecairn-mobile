@@ -93,13 +93,13 @@ void main() {
         final l = labels[locale]!;
         final expected = locale == 'en'
             ? [
-                ('Budget', null),
+                ('Costs', null),
                 ('Budget by room', 'rule-rooms'),
                 ('Budget by project', 'rule-projects'),
                 ('Budget of the upkeep', 'rule-upkeep'),
               ]
             : [
-                ('Budget', null),
+                ('Coûts', null),
                 ('Budget par pièce', 'rule-rooms'),
                 ('Budget par projet', 'rule-projects'),
                 ("Budget de l'entretien", 'rule-upkeep'),

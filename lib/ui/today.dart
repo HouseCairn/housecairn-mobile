@@ -12,7 +12,7 @@ import 'open_task_row.dart';
 import 'state.dart';
 import 'report_screens.dart';
 import 'task_list_screen.dart';
-import 'task_screen.dart';
+import 'stock_screens.dart' show StockScreen;
 import 'help_button.dart';
 
 /// Today (docs/spec.md, "Screens of v1"): overdue, today, coming up within a
@@ -38,6 +38,11 @@ class TodayScreen extends StatefulWidget {
 class _TodayScreenState extends State<TodayScreen> {
   List<TodayEntry>? _entries;
   List<TodayEntry> _season = const [];
+  TodaySummary? _summary;
+  int _toBuy = 0;
+
+  /// The first task due soon that needs an article to buy, named in the line.
+  String? _toBuyFor;
   int _reports = 0;
   int _revision = -1;
 
@@ -60,6 +65,17 @@ class _TodayScreenState extends State<TodayScreen> {
     final reports = current == null
         ? 0
         : await state.repository.reportsWaiting(current);
+    final summary = await state.repository.todaySummary(homeId: homeId);
+    final toBuyRows = current == null
+        ? const <ToBuyRow>[]
+        : await state.repository.toBuyRows(current);
+    final toBuy = toBuyRows.length;
+    final toBuyFor = toBuyRows
+        .where((row) => row.needs.isNotEmpty)
+        .firstOrNull
+        ?.needs
+        .first
+        .title;
     if (mounted) {
       setState(() {
         // A task of a season that is on, without a date, is in the section In
@@ -71,6 +87,9 @@ class _TodayScreenState extends State<TodayScreen> {
         ];
         _season = season;
         _reports = reports;
+        _summary = summary;
+        _toBuy = toBuy;
+        _toBuyFor = toBuyFor;
       });
     }
   }
@@ -85,10 +104,11 @@ class _TodayScreenState extends State<TodayScreen> {
     final named = example == null && state.todayAllHomes;
     // The home of the page: the example home, or the current one.
     final home = example ?? state.current?.id;
+    final week = today.addDays(todaySummaryDays);
     final groups = <String, List<TodayEntry>>{
       l10n.todayOverdue: [],
-      l10n.todayToday: [],
-      l10n.todayComingUp: [],
+      l10n.todayThisWeek: [],
+      l10n.todayLater: [],
       l10n.todayNoDate: [],
       l10n.seasonSection: _season,
     };
@@ -98,41 +118,50 @@ class _TodayScreenState extends State<TodayScreen> {
           ? l10n.todayNoDate
           : due < today
           ? l10n.todayOverdue
-          : due == today
-          ? l10n.todayToday
-          : l10n.todayComingUp;
+          : due <= week
+          ? l10n.todayThisWeek
+          : l10n.todayLater;
       groups[group]!.add(entry);
     }
+    final summary = _summary;
     return HcScaffold(
       title: l10n.navToday,
       brand: example == null,
-      belowTitle: example == null
-          ? const HomeSelector(withAllHomes: true)
-          : ExampleHomeBanner(homeId: example),
+      brandBar: example == null ? const HomeSwitch(withAllHomes: true) : null,
+      belowTitle: example == null ? null : ExampleHomeBanner(homeId: example),
       actions: const [HelpButton(page: HelpPages.today)],
       body: entries == null
           ? const SizedBox.shrink()
           : HcScreenList(
               children: [
-                // The open reports of the current home, under the title, as
-                // the web's `open_reports_line` (`reports/_today.html`).
-                if (home != null)
+                // The state of the home in one sentence (`tasks/_summary.html`):
+                // not across homes, which have no single state.
+                if (home != null && !named && summary != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: HcSpace.s3),
-                    child: TodayReports(count: _reports, homeId: home),
+                    padding: const EdgeInsets.only(top: HcSpace.s2),
+                    child: HcStateBanner(
+                      key: const Key('today-summary'),
+                      title: summary.late > 0
+                          ? l10n.summaryOverdue(summary.late)
+                          : l10n.summaryUpToDate,
+                      line: l10n.summaryWeek(summary.week),
+                      shareOnTime: summary.shareOnTime,
+                      late: summary.late > 0,
+                    ),
                   ),
-                // Today beside All, the list of every task of the home
-                // (`tab_bar "today"`); across homes there is no such list.
-                if (home != null && !named)
+                // What is to buy, one line that opens Stock
+                // (`tasks/_to_buy_notice.html`).
+                if (home != null && !named && _toBuy > 0 && example == null)
                   Padding(
                     padding: const EdgeInsets.only(top: HcSpace.s3),
-                    child: HcTabs(
-                      key: const Key('today-tabs'),
-                      labels: [l10n.navToday, l10n.tasksTabAll],
-                      current: 0,
-                      onSelect: (_) =>
+                    child: HcNotice(
+                      key: const Key('today-to-buy'),
+                      text: _toBuyFor == null
+                          ? l10n.toBuyLine(_toBuy)
+                          : l10n.toBuyBefore(_toBuy, _toBuyFor!),
+                      onTap: () =>
                           Navigator.of(context)
-                              .push(hcRoute(TaskListScreen(homeId: home))),
+                              .push(hcRoute(const StockScreen())),
                     ),
                   ),
                 if (entries.isEmpty && _season.isEmpty) ...[
@@ -147,9 +176,8 @@ class _TodayScreenState extends State<TodayScreen> {
                 for (final MapEntry(key: heading, value: rows)
                     in groups.entries)
                   if (rows.isNotEmpty) ...[
-                    // The count after the title, as the web's `h2`.
                     HcSectionHeading(
-                      '$heading (${rows.length})',
+                      heading,
                       danger: heading == l10n.todayOverdue,
                     ),
                     HcCardList(
@@ -163,14 +191,25 @@ class _TodayScreenState extends State<TodayScreen> {
                       ],
                     ),
                   ],
-                // After the list, as on the web (`tasks/today.html`).
+                // The other views of the section and the report of a
+                // problem come after what is to do: nothing here is the
+                // first gesture of a day (the "+" adds a task).
                 if (home != null)
-                  HcAddButton(
-                    key: const Key('today-add'),
-                    label: l10n.addTask,
-                    onPressed: () =>
-                        Navigator.of(context)
-                            .push(hcRoute(TaskScreen(homeId: home))),
+                  Padding(
+                    padding: const EdgeInsets.only(top: HcSpace.s6),
+                    child: TodayReports(count: _reports, homeId: home),
+                  ),
+                if (home != null && !named)
+                  Padding(
+                    padding: const EdgeInsets.only(top: HcSpace.s3),
+                    child: HcTabs(
+                      key: const Key('today-tabs'),
+                      labels: [l10n.navToday, l10n.tasksTabAll],
+                      current: 0,
+                      onSelect: (_) =>
+                          Navigator.of(context)
+                              .push(hcRoute(TaskListScreen(homeId: home))),
+                    ),
                   ),
               ],
             ),

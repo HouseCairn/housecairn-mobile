@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/repository.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -245,7 +246,10 @@ class _TaskPageState extends State<TaskPage> {
   String _money(String amount) =>
       moneyIn(context, _currency, budget.readMoney(amount));
 
-  /// Pills, title, place and the row of actions: the head of the page.
+  /// Place, title, pills and the actions: the head of the page. The place
+  /// is a line of links above the title (room › item), Done is the one
+  /// primary button at the full width, Postpone and Skip side by side under
+  /// it; Edit is the action of the bar.
   Widget _head(AppLocalizations l10n, bool writable) {
     final task = _task!;
     final today = AppScope.of(context).repository.today();
@@ -256,6 +260,35 @@ class _TaskPageState extends State<TaskPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (room != null || item != null)
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (room != null)
+                  HcLink(
+                    room.name,
+                    key: const Key('task-room-link'),
+                    onTap: () => _open(
+                      RoomScreen(homeId: widget.homeId, roomId: room.id),
+                    ),
+                  ),
+                if (room != null && item != null)
+                  Text(' › ', style: HcText.rowText),
+                if (item != null)
+                  HcLink(
+                    item.name,
+                    key: const Key('task-item-link'),
+                    onTap: () => _open(
+                      ItemScreen(homeId: widget.homeId, itemId: item.id),
+                    ),
+                  ),
+              ],
+            ),
+          Semantics(
+            header: true,
+            child: Text(task.title, style: HcText.pageTitle),
+          ),
+          const SizedBox(height: HcSpace.s2),
           Wrap(
             spacing: HcSpace.s2,
             runSpacing: HcSpace.s1,
@@ -287,98 +320,74 @@ class _TaskPageState extends State<TaskPage> {
               else if (task.priority == 'low')
                 HcPill(l10n.taskLowPriority, tone: HcPillTone.ghost),
               if (task.repeatMode != recurrence.once)
-                HcPill(repeatSummary(context, task), tone: HcPillTone.info),
+                HcPill(repeatSummary(context, task), tone: HcPillTone.success),
             ],
           ),
-          // The project the task belongs to, above its title as the web's
-          // line (`projects/_task_link.html`).
-          if (_project case final project?) ...[
-            const SizedBox(height: HcSpace.s2),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: HcSpace.s1,
-              children: [
-                Text(l10n.taskPartOfProject, style: HcText.bodySmall),
-                HcLink(
-                  project.title,
-                  key: const Key('task-project-link'),
-                  onTap: () => _open(
-                    ProjectScreen(homeId: widget.homeId, projectId: project.id),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: HcSpace.s2),
-          Semantics(
-            header: true,
-            child: Text(task.title, style: HcText.pageTitle),
-          ),
-          if (room != null || item != null)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (room != null)
-                  HcLink(
-                    room.name,
-                    key: const Key('task-room-link'),
-                    onTap: () => _open(
-                      RoomScreen(homeId: widget.homeId, roomId: room.id),
-                    ),
-                  ),
-                if (room != null && item != null)
-                  Text(' · ', style: HcText.rowText),
-                if (item != null)
-                  HcLink(
-                    item.name,
-                    key: const Key('task-item-link'),
-                    onTap: () => _open(
-                      ItemScreen(homeId: widget.homeId, itemId: item.id),
-                    ),
-                  ),
-              ],
-            ),
           if (writable) ...[
             const SizedBox(height: HcSpace.s3),
-            // One primary action, then the secondary ones, on lines that
-            // wrap (design/patterns.md of the web, Record page).
-            Wrap(
-              spacing: HcSpace.s2,
-              runSpacing: HcSpace.s2,
-              children: [
-                if (current != null) ...[
-                  FilledButton(
-                    key: const Key('task-done'),
-                    onPressed: () => markDone(context, current.id, task.title),
-                    child: Text(l10n.actionDone),
-                  ),
-                  OutlinedButton(
-                    key: const Key('task-postpone'),
-                    onPressed: () => postponeOccurrence(context, current.id),
-                    child: Text(l10n.actionPostpone),
-                  ),
-                  OutlinedButton(
-                    key: const Key('task-skip'),
-                    onPressed: () =>
-                        markSkipped(context, current.id, task.title),
-                    child: Text(l10n.actionSkip),
-                  ),
-                ] else if (closed != null)
-                  OutlinedButton(
-                    key: const Key('task-undo'),
-                    onPressed: () => undoOccurrence(context, closed.id),
-                    child: Text(l10n.undo),
-                  ),
-                OutlinedButton(
-                  key: const Key('task-edit'),
-                  onPressed: _edit,
-                  child: Text(l10n.taskEditTask),
+            if (current != null) ...[
+              FilledButton.icon(
+                key: const Key('task-done'),
+                onPressed: () => markDone(context, current.id, task.title),
+                icon: const HcIcon(HcIcons.check),
+                label: Text(l10n.actionDone),
+              ),
+              const SizedBox(height: HcSpace.s2),
+              // The two buttons as high as the higher one: a label that wraps
+              // (Skip this time on a narrow phone) does not leave the other
+              // one shorter.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('task-postpone'),
+                        onPressed: () =>
+                            postponeOccurrence(context, current.id),
+                        child: Text(
+                          l10n.actionPostpone,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: HcSpace.s2),
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('task-skip'),
+                        onPressed: () =>
+                            markSkipped(context, current.id, task.title),
+                        child: Text(
+                          l10n.actionSkip,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ] else if (closed != null)
+              OutlinedButton(
+                key: const Key('task-undo'),
+                onPressed: () => undoOccurrence(context, closed.id),
+                child: Text(l10n.undo),
+              ),
           ],
         ],
       ),
+    );
+  }
+
+  /// The project the task belongs to, as a band under its head
+  /// (`projects/_task_link.html`).
+  Widget _projectBand(AppLocalizations l10n) {
+    final project = _project;
+    if (project == null) return const SizedBox.shrink();
+    return HcBand(
+      key: const Key('task-project-link'),
+      title: l10n.partOfProjectTitle(project.title),
+      onTap: () =>
+          _open(ProjectScreen(homeId: widget.homeId, projectId: project.id)),
     );
   }
 
@@ -771,15 +780,21 @@ class _TaskPageState extends State<TaskPage> {
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: task?.title,
       drawsTitle: false,
-      actions: const [HelpButton(page: HelpPages.task)],
+      actions: actionsOrHelp([
+        if (writable)
+          HcBarAction(
+            key: const Key('task-edit'),
+            label: l10n.edit,
+            onPressed: _edit,
+          ),
+      ], HelpPages.task),
       body: task == null
           ? const SizedBox.shrink()
           : HcScreenList(
               children: [
                 _head(l10n, writable),
+                _projectBand(l10n),
                 ?_reported(l10n),
-                _when(l10n),
-                if (_members.isNotEmpty) _assignment(l10n, writable),
                 TaskMaterialsSection(
                   homeId: widget.homeId,
                   taskId: widget.taskId,
@@ -796,6 +811,8 @@ class _TaskPageState extends State<TaskPage> {
                       ),
                     ),
                   ),
+                _when(l10n),
+                if (_members.isNotEmpty) _assignment(l10n, writable),
                 ?details,
                 ?cost,
                 _placePhotos(l10n),

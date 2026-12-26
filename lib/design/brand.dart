@@ -66,3 +66,49 @@ class HcBrand extends StatelessWidget {
     );
   }
 }
+
+/// The cairn drawn large, the illustration of the first start (the mock-up's
+/// `welcome-art`, 150 by 120): three stones, the highest one the roof, drawn
+/// with the palette of the brand so that it stays sharp at any size, where the
+/// icon of the bar is a bitmap made for 40. Read as nothing: the brand name
+/// beside it says it.
+class HcCairnArt extends StatelessWidget {
+  const HcCairnArt({super.key});
+
+  /// The size of the mock-up's drawing.
+  static const width = 150.0;
+  static const height = 120.0;
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+    child: CustomPaint(size: Size(width, height), painter: _CairnPainter()),
+  );
+}
+
+class _CairnPainter extends CustomPainter {
+  const _CairnPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / HcCairnArt.width;
+    Rect oval(double cx, double cy, double rx, double ry) => Rect.fromCenter(
+      center: Offset(cx * k, cy * k),
+      width: 2 * rx * k,
+      height: 2 * ry * k,
+    );
+    canvas
+      ..drawOval(oval(75, 100, 60, 14), Paint()..color = HcColors.sage)
+      ..drawOval(oval(75, 72, 42, 13), Paint()..color = HcColors.stone)
+      ..drawPath(
+        Path()
+          ..moveTo(40 * k, 56 * k)
+          ..lineTo(75 * k, 18 * k)
+          ..lineTo(110 * k, 56 * k)
+          ..close(),
+        Paint()..color = HcColors.sand,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CairnPainter old) => false;
+}

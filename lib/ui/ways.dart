@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
 import '../design/brand.dart';
+import '../design/icons.dart';
 import '../design/info.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
@@ -20,6 +21,8 @@ import 'server_screens.dart';
 import 'server_sync.dart';
 import 'barcode_field.dart' show BarcodeLookupRow;
 import 'family_setup.dart';
+import 'guide_screens.dart';
+import 'parts.dart' show runChange;
 import 'state.dart';
 
 /// The words of one way to use the app (docs/adr/0010), from the ARB files:
@@ -89,6 +92,33 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
     }
   }
 
+  /// Makes the example home of the guide, filled with all its scenarios
+  /// (once: a phone has one), and opens the guide on it. No home of its own
+  /// is made: Back leads here, to make it.
+  Future<void> _example(AppState state) async {
+    if (_starting) return;
+    setState(() => _starting = true);
+    try {
+      final content = await state.guideContent();
+      if (!mounted) return;
+      final language = guideLanguage(context, content.guide);
+      final done = await runChange(context, (r) async {
+        final home =
+            (await r.exampleHome())?.id ??
+            await r.createExampleHome(content.guide, language: language);
+        await r.fillExample(
+          content.guide,
+          home,
+          upTo: content.guide.scenarios.length,
+          language: language,
+        );
+      });
+      if (done && mounted) openGuide(context);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -99,52 +129,104 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: ListView(
+              // Not a lazy list: the form of the name must exist whatever the
+              // text size, or Create my home, outside the list, would find
+              // no form to check when the field is out of view.
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   HcSpace.s4,
                   HcSpace.s6,
                   HcSpace.s4,
                   HcSpace.s2,
                 ),
-                children: [
-                  const Center(child: HcBrand(key: Key('first-home-brand'))),
-                  const SizedBox(height: HcSpace.s4),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.firstHomeTitle,
-                      key: const Key('first-home-title'),
-                      textAlign: TextAlign.center,
-                      style: HcText.pageTitle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: HcBrand(key: Key('first-home-brand')),
                     ),
-                  ),
-                  const SizedBox(height: HcSpace.s4),
-                  Form(
-                    key: _form,
-                    child: HcField(
-                      label: l10n.firstHomeField,
-                      child: TextFormField(
-                        key: const Key('first-home-name'),
-                        controller: _name,
-                        autofocus: true,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _continue(state),
-                        validator: (value) => (value ?? '').trim().isEmpty
-                            ? l10n.errTitleRequired
-                            : null,
+                    const SizedBox(height: HcSpace.s4),
+                    Center(
+                      child: const HcCairnArt(key: Key('first-home-mark')),
+                    ),
+                    const SizedBox(height: HcSpace.s4),
+                    Text(
+                      l10n.welcomeKicker,
+                      style: HcText.body.copyWith(color: HcColors.textMuted),
+                    ),
+                    // The promise of the app, the title of the page.
+                    Semantics(
+                      header: true,
+                      // A word of the title is never cut in two at twice the
+                      // text size: it comes down until it fits.
+                      child: HcWholeWords(
+                        l10n.promiseTitle,
+                        key: const Key('first-home-title'),
+                        style: HcText.pageTitle,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: HcSpace.s4),
+                    for (final line in [
+                      l10n.promiseWhat,
+                      l10n.promiseOneTap,
+                      l10n.promiseBuy,
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: HcSpace.s2),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const HcIcon(
+                              HcIcons.check,
+                              color: HcColors.success,
+                            ),
+                            const SizedBox(width: HcSpace.s3),
+                            Expanded(child: Text(line, style: HcText.body)),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: HcSpace.s4),
+                    Form(
+                      key: _form,
+                      child: HcField(
+                        label: l10n.firstHomeField,
+                        child: TextFormField(
+                          key: const Key('first-home-name'),
+                          controller: _name,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _continue(state),
+                          validator: (value) => (value ?? '').trim().isEmpty
+                              ? l10n.errTitleRequired
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             // Always in reach, whatever the text size: outside the list.
             Padding(
               padding: const EdgeInsets.all(HcSpace.s4),
-              child: FilledButton(
-                key: const Key('first-home-continue'),
-                onPressed: _starting ? null : () => _continue(state),
-                child: Text(l10n.waysContinue),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton(
+                    key: const Key('first-home-continue'),
+                    onPressed: _starting ? null : () => _continue(state),
+                    child: Text(l10n.createMyHome),
+                  ),
+                  const SizedBox(height: HcSpace.s2),
+                  // The example home of the guide, to look around before
+                  // making one's own (the mock-up's second button).
+                  OutlinedButton(
+                    key: const Key('first-home-example'),
+                    onPressed: _starting ? null : () => _example(state),
+                    child: Text(l10n.seeExampleHome),
+                  ),
+                ],
               ),
             ),
           ],

@@ -10,9 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/domain/day.dart';
+import 'package:housecairn_mobile/ui/stock_screens.dart'
+    show TaskMaterialsSection;
 import 'package:housecairn_mobile/ui/task_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'screens_2b_test.dart' show reveal;
 import 'support/app.dart';
 import 'support/fakes.dart';
 import 'support/lot2b.dart';
@@ -66,35 +69,53 @@ void main() {
       tester,
     ) async {
       await monthly(tester);
-      // No field: the page is not a form.
-      expect(find.byType(TextField), findsNothing);
+      // No field of the task: the page is not a form (What you need holds the
+      // small form that adds a material, and only that).
+      expect(
+        find.byType(TextField).evaluate().length,
+        find
+            .descendant(
+              of: find.byType(TaskMaterialsSection),
+              matching: find.byType(TextField),
+            )
+            .evaluate()
+            .length,
+      );
       expect(find.byKey(const Key('task-save')), findsNothing);
-      // The pills, the title, the place as a link, the actions in order.
-      expect(find.text(t('Every month', 'Tous les mois')), findsWidgets);
-      expect(find.text('Clean the filter'), findsOneWidget);
+      // The place as a link above the title, then Done on the full width and
+      // Postpone beside Skip; Edit is the action of the bar, above them all.
       expect(find.byKey(const Key('task-room-link')), findsOneWidget);
+      expect(find.text('Clean the filter'), findsOneWidget);
+      expect(find.text(t('Every month', 'Tous les mois')), findsWidgets);
       final order = [
+        'task-edit',
         'task-done',
         'task-postpone',
         'task-skip',
-        'task-edit',
       ].map((k) => tester.getTopLeft(find.byKey(Key(k))));
       final xs = [for (final o in order) o.dx + o.dy * 10000];
-      expect(xs, [...xs]..sort(), reason: 'Done, Postpone, Skip, Edit');
+      expect(xs, [...xs]..sort(), reason: 'Edit, Done, Postpone, Skip');
+      expect(
+        tester.getSize(find.byKey(const Key('task-done'))).width,
+        greaterThan(
+          2 * tester.getSize(find.byKey(const Key('task-postpone'))).width - 1,
+        ),
+        reason: 'Done on the full width, the other two side by side',
+      );
       expect(
         tester.widget(find.byKey(const Key('task-done'))),
         isA<FilledButton>(),
         reason: 'Done is the primary action',
       );
-      expect(find.text(t('Edit the task', 'Modifier la tâche')), findsOne);
-      // The values of When and Details, as label and value rows.
-      expect(find.text(t('Due on', 'Échéance')), findsOneWidget);
-      expect(find.text(t('Then', 'Ensuite')), findsOneWidget);
       expect(
-        find.text(t('2 days before the date', '2 jours avant la date')),
+        find.descendant(
+          of: find.byKey(const Key('task-edit')),
+          matching: find.text(t('Edit', 'Modifier')),
+        ),
         findsOneWidget,
       );
-      // The sections, in the order of the web.
+      // The sections, in the order of the mock-up: what you need and how to
+      // do it come before the dates.
       // The list is built as it scrolls: the headings are read on the way.
       final list = find
           .descendant(
@@ -103,24 +124,34 @@ void main() {
           )
           .first;
       final headings = <String>[];
-      var sawDuration = false;
+      // The values of When and Details, as label and value rows, and the
+      // duration as the web says it, read on the way.
+      final wanted = {
+        t('Due on', 'Échéance'),
+        t('Then', 'Ensuite'),
+        t('2 days before the date', '2 jours avant la date'),
+        '1 h 30',
+      };
+      final seen = <String>{};
       for (var i = 0; i < 20; i++) {
         for (final h in tester.widgetList<HcSectionHeading>(
           find.byType(HcSectionHeading),
         )) {
           if (!headings.contains(h.text)) headings.add(h.text);
         }
-        sawDuration |= find.text('1 h 30').evaluate().isNotEmpty;
+        for (final w in wanted) {
+          if (find.text(w).evaluate().isNotEmpty) seen.add(w);
+        }
         await tester.drag(list, const Offset(0, -300));
         await tester.pumpAndSettle();
       }
       expect(headings.take(4), [
-        t('When', 'Quand'),
         t('What you need', 'Il faut'),
         t('How to do it', 'Comment faire'),
+        t('When', 'Quand'),
         t('Details', 'Détails'),
       ]);
-      expect(sawDuration, isTrue, reason: 'the duration as the web says it');
+      expect(seen, wanted);
     });
 
     testWidgets('Done closes the occurrence and makes the next one, counted '
@@ -169,6 +200,10 @@ void main() {
       await tester.pumpAndSettle();
       open = (await repository.openOccurrencesOf(id)).single;
       expect(open.postponedFrom, today.iso);
+      await reveal(
+        tester,
+        find.text(t('Postponed from', 'Reportée depuis le')),
+      );
       expect(
         find.text(t('Postponed from', 'Reportée depuis le')),
         findsOneWidget,

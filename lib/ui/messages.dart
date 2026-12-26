@@ -97,6 +97,17 @@ String formatDay(BuildContext context, Day day) {
       .format(DateTime(day.year, day.month, day.day));
 }
 
+/// A day of a row, as the mock-up writes it: the weekday, the day and the
+/// month ("lun. 28 déc."), the year only when it is not that of [today].
+String formatDayInRow(BuildContext context, Day day, Day today) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final date = DateTime(day.year, day.month, day.day);
+  return (day.year == today.year
+          ? DateFormat.MMMEd(locale)
+          : DateFormat.yMMMEd(locale))
+      .format(date);
+}
+
 /// [Day] as the date pickers of Material take it.
 DateTime asDateTime(Day day) => DateTime(day.year, day.month, day.day);
 
@@ -116,10 +127,11 @@ Widget duePill(
   if (late == 0) return HcPill(l10n.dueToday, tone: HcPillTone.warning);
   if (postponed) {
     return HcPill(
-      l10n.postponedTo(formatDay(context, due)),
+      l10n.postponedTo(formatDayInRow(context, due, today)),
       tone: HcPillTone.info,
     );
   }
-  // The date alone, as the web writes it (`|day`, "21 nov. 2026").
-  return HcPill(formatDay(context, due), tone: HcPillTone.sand);
+  // The date alone, as the mock-up writes it ("lun. 28 déc."; the web adds
+  // the year, `|day`).
+  return HcPill(formatDayInRow(context, due, today), tone: HcPillTone.sand);
 }

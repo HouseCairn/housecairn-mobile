@@ -261,6 +261,7 @@ void main() {
       await openRooms(tester, t('Rooms', 'Pièces'));
       await tester.tap(find.text('Main cellar').last);
       await tester.pumpAndSettle();
+      await openRoomActions(tester);
       await reveal(tester, find.byKey(const Key('item-add')));
       await tapKey(tester, 'item-add');
       await type(tester, 'item-name', 'Water softener');
@@ -274,6 +275,7 @@ void main() {
         'Main cellar',
       );
       expect(find.byType(ItemScreen), findsNothing);
+      await reveal(tester, find.text('Water softener'));
       expect(find.text('Water softener'), findsOneWidget);
     });
 

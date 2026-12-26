@@ -127,8 +127,9 @@ way whose lot is not merged yet is shown, disabled. What each way guarantees, th
 them and what the screen says are in ADR 0010.
 
 The first start has two screens ([ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-start.md)).
-The first shows the logo and "What is your home called?" with one field that starts with the
-default name ("My home"); Continue stores `sync_mode` = `alone` in `local_settings` (never
+The first shows the promise of the app ("Your home's upkeep, remembered for you."), its three
+lines ([ADR 0023](adr/0023-screens-of-the-validated-mock-up.md)) and one field for the name of the
+home, which starts with the default name ("My home"); Create my home stores `sync_mode` = `alone` in `local_settings` (never
 synced; absent means alone) and makes that home. The second shows the three ways, "Alone on this
 phone" selected, each with its line and its ⓘ; the third says that the server stores the homes
 and can read them, that everything of the phone is kept on it, and that a one-time purchase
@@ -228,11 +229,14 @@ The bar at the bottom has five entries, as the web's ([ADR 0022](adr/0022-naviga
 form that exists (a task, a problem to report, a piece of equipment, a project, something to
 restock); Stock carries the number of articles to buy. Projects and Budget are rows of Home.
 
-1. **Today**: overdue, coming up within the horizon (1 week by default, `tasks/models.py:421-426`),
+1. **To do** (Today): the state of the home in one sentence (a ring, what is overdue, what falls
+   within the week) and one line for what is to buy, then overdue, this week and later within the
+   horizon (two months by default, `DEFAULT_HORIZON` of `tasks/agenda.py`), without a date,
    in season, and open reports, of the current home or of **All homes**; with All homes each row
-   names its home. Grouped by urgency, room or home (or person, with sync). Done is one tap,
-   with an undo bar; skip and postpone from the same row. In season lists the tasks of a season
-   that is on, due beyond the week or without a date (`tasks/agenda.py`, `today_sections`). On one
+   names its home. Done is one round button, with an undo bar; skip and postpone on a long press
+   of the row, as actions for screen readers and on the page of the task
+   ([ADR 0023](adr/0023-screens-of-the-validated-mock-up.md)). In season lists the tasks of a season
+   that is on, due beyond the horizon or without a date (`tasks/agenda.py`, `today_sections`). On one
    home, a tab **All** opens the list of every task (the hidden ones on demand, 30 to a page)
    and, under Done, the history with its real cost (`tasks/task_list.html`). Both lists have the
    tabs **To do** and **Done**, a search field and a sheet **Filters (n)** (web `design/patterns.md`,

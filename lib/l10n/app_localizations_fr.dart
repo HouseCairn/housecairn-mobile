@@ -4561,4 +4561,199 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get secretStateShown => 'Affiché';
+
+  @override
+  String homeSummary(int rooms, int late) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rooms,
+      locale: localeName,
+      other: '$rooms pièces',
+      one: '$rooms pièce',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      late,
+      locale: localeName,
+      other: '$late en retard',
+      zero: 'rien en retard',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get navCosts => 'Coûts';
+
+  @override
+  String get tileNothingPlanned => 'Rien de prévu';
+
+  @override
+  String summaryOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choses en retard',
+      one: '$count chose en retard',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get summaryUpToDate => 'Tout est à jour';
+
+  @override
+  String summaryWeek(int count) {
+    return '$count à faire cette semaine';
+  }
+
+  @override
+  String get stateOfHome => 'État du logement';
+
+  @override
+  String get todayThisWeek => 'Cette semaine';
+
+  @override
+  String get todayLater => 'Plus tard';
+
+  @override
+  String toBuyLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles à racheter',
+      one: '$count article à racheter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toBuyBefore(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles à racheter, dont un pour « $title »',
+      one: '1 article à racheter pour « $title »',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockIntro =>
+      'Ce que la maison garde pour son entretien : filtres, piles, ampoules, produits.';
+
+  @override
+  String get toBuyTitle => 'À racheter';
+
+  @override
+  String get stockAllTitle => 'Tout le stock';
+
+  @override
+  String get toBuyBought => 'Acheté';
+
+  @override
+  String toBuyBoughtLabel(String name) {
+    return '$name acheté';
+  }
+
+  @override
+  String get toBuyAdded => 'Ajouté au stock.';
+
+  @override
+  String toBuyGet(String quantity) {
+    return 'à prendre : $quantity';
+  }
+
+  @override
+  String toBuyInStock(String amount) {
+    return '$amount en stock';
+  }
+
+  @override
+  String get toBuyRunningLow => 'Bientôt épuisé';
+
+  @override
+  String toBuyFor(String title, String day) {
+    return 'Pour « $title », $day';
+  }
+
+  @override
+  String get addTaskHere => 'Ajouter une tâche ici';
+
+  @override
+  String get toBuyForRoom => 'À racheter pour cette pièce';
+
+  @override
+  String get toBuyHowMany => 'Combien en avez-vous acheté ?';
+
+  @override
+  String get toBuyPutInStock => 'Remettre en stock';
+
+  @override
+  String get toBuySub =>
+      'Ce qui manque, et ce que demandent les tâches des 30 prochains jours.';
+
+  @override
+  String get toBuyShare => 'Partager la liste';
+
+  @override
+  String get toBuyShareHint =>
+      'Texte simple, à envoyer par message. Le foyer voit déjà la liste dans l\'appli.';
+
+  @override
+  String toBuyShareHead(String home) {
+    return 'À racheter pour la maison ($home)';
+  }
+
+  @override
+  String get toBuyShareSend => 'Partager';
+
+  @override
+  String get stockTabLow => 'Stock bas';
+
+  @override
+  String get taskRowLongPressHint => 'Reporter ou passer';
+
+  @override
+  String get moreActions => 'Autres actions';
+
+  @override
+  String partOfProjectTitle(String title) {
+    return 'Fait partie du projet : $title';
+  }
+
+  @override
+  String projectTasksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches',
+      one: '$count tâche',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noTaskYet => 'Pas encore de tâche.';
+
+  @override
+  String get welcomeKicker => 'Bienvenue';
+
+  @override
+  String get promiseTitle =>
+      'L\'entretien de votre maison, sans rien avoir à retenir.';
+
+  @override
+  String get promiseWhat =>
+      'Ce qu\'il faut faire, pièce par pièce, au bon moment';
+
+  @override
+  String get promiseOneTap =>
+      'Fait en un geste, la prochaine fois se planifie seule';
+
+  @override
+  String get promiseBuy => 'Ce qu\'il faut racheter avant d\'en manquer';
+
+  @override
+  String get createMyHome => 'Créer mon logement';
+
+  @override
+  String get seeExampleHome => 'Voir une maison d\'exemple';
 }

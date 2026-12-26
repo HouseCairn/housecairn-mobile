@@ -7345,6 +7345,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shown'**
   String get secretStateShown;
+
+  /// Line under the title of Home: how many rooms, and what is overdue. Web catalogue (rooms): « %(counter)s pièce · %(count)s en retard », rien en retard.
+  ///
+  /// In en, this message translates to:
+  /// **'{rooms, plural, one{{rooms} room} other{{rooms} rooms}} · {late, plural, =0{nothing overdue} other{{late} overdue}}'**
+  String homeSummary(int rooms, int late);
+
+  /// The costs of the home: a view of Home and the title of its screen. Web catalogue: Coûts.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get navCosts;
+
+  /// Line of a room tile in Home when the room has no dated task. Web catalogue: Rien de prévu.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get tileNothingPlanned;
+
+  /// Title of the state banner of To do when something is overdue. Web catalogue (tasks): %(counter)s chose en retard.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} thing overdue} other{{count} things overdue}}'**
+  String summaryOverdue(int count);
+
+  /// Title of the state banner of To do when nothing is overdue. Web catalogue (tasks): Tout est à jour.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is up to date'**
+  String get summaryUpToDate;
+
+  /// Line of the state banner of To do: the tasks due within a week. Web catalogue (tasks): %(counter)s à faire cette semaine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to do this week'**
+  String summaryWeek(int count);
+
+  /// Name of the state banner of To do, for screen readers. Web catalogue (tasks): État du logement.
+  ///
+  /// In en, this message translates to:
+  /// **'State of the home'**
+  String get stateOfHome;
+
+  /// Section of To do: what falls from today to a week from now. Web catalogue (tasks): Cette semaine.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get todayThisWeek;
+
+  /// Section of To do: what falls after the week. Web catalogue (tasks): Plus tard.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get todayLater;
+
+  /// Line under the state of the home in To do: what is to buy; it opens Stock. Web catalogue (tasks): %(counter)s article à racheter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} item to buy} other{{count} items to buy}}'**
+  String toBuyLine(int count);
+
+  /// Line under the state of the home in To do when a task due soon needs one of the articles to buy; it opens Stock. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 item to buy for “{title}”} other{{count} items to buy, one of them for “{title}”}}'**
+  String toBuyBefore(int count, String title);
+
+  /// Line under the title of Stock. Web catalogue (stock): Ce que la maison garde pour son entretien : filtres, piles, ampoules, produits.
+  ///
+  /// In en, this message translates to:
+  /// **'What the home keeps for its upkeep: filters, batteries, bulbs, products.'**
+  String get stockIntro;
+
+  /// Section at the top of Stock: what is to buy, with its count. Web catalogue (stock): À racheter.
+  ///
+  /// In en, this message translates to:
+  /// **'To buy'**
+  String get toBuyTitle;
+
+  /// Heading of the list of every article of Stock, under To buy. Web catalogue (stock): Tout le stock.
+  ///
+  /// In en, this message translates to:
+  /// **'All stock'**
+  String get stockAllTitle;
+
+  /// Button of a row of To buy: the quantity is in the stock. Web catalogue (stock): Acheté.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get toBuyBought;
+
+  /// Spoken label of the Bought button of a row of To buy; {name} is the article.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} bought'**
+  String toBuyBoughtLabel(String name);
+
+  /// Message after Bought, with Undo. Web catalogue (stock): Ajouté au stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to stock.'**
+  String get toBuyAdded;
+
+  /// Pill of a row of To buy: the quantity to get. Web catalogue (stock): à prendre : %(quantity)s.
+  ///
+  /// In en, this message translates to:
+  /// **'get {quantity}'**
+  String toBuyGet(String quantity);
+
+  /// Line of a row of To buy: what is left. Web catalogue (stock): %(stocked)s en stock.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in stock'**
+  String toBuyInStock(String amount);
+
+  /// Line of a row of To buy: the article is at or below its threshold. Web catalogue (stock): Bientôt épuisé.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low'**
+  String get toBuyRunningLow;
+
+  /// Line of a row of To buy: a task due soon needs the article. Web catalogue (stock): Pour « %(title)s », %(day)s.
+  ///
+  /// In en, this message translates to:
+  /// **'For “{title}”, {day}'**
+  String toBuyFor(String title, String day);
+
+  /// Button of a room or an item: a new task there. Web catalogue (rooms): Ajouter une tâche ici.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task here'**
+  String get addTaskHere;
+
+  /// Section of a room: what is to buy for it. Web catalogue (rooms): À racheter pour cette pièce.
+  ///
+  /// In en, this message translates to:
+  /// **'To buy for this room'**
+  String get toBuyForRoom;
+
+  /// Label of the quantity in the sheet that opens on Bought, in Stock or on a room. Mock-up wording; the web has the quantity in the row.
+  ///
+  /// In en, this message translates to:
+  /// **'How many did you buy?'**
+  String get toBuyHowMany;
+
+  /// Button of the sheet of Bought: puts the quantity bought in the stock. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back in stock'**
+  String get toBuyPutInStock;
+
+  /// Line under the title To buy in Stock. Mock-up wording, without the part about what the household added by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'What is missing, and what the tasks of the next 30 days ask for.'**
+  String get toBuySub;
+
+  /// Button under To buy in Stock: opens the sheet that shares the list as plain text. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the list'**
+  String get toBuyShare;
+
+  /// Line of the sheet that shares the list to buy. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text, to send in a message. The household already sees the list in the app.'**
+  String get toBuyShareHint;
+
+  /// First line of the text of the list shared; {home} is the name of the home.
+  ///
+  /// In en, this message translates to:
+  /// **'To buy for the home ({home})'**
+  String toBuyShareHead(String home);
+
+  /// Button of the sheet of the list: opens the share sheet of the system.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get toBuyShareSend;
+
+  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock): Stock bas.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get stockTabLow;
+
+  /// What a long press on a row of tasks does, said by screen readers after the row ("double tap and hold to postpone or skip"). Mobile only: the web has these two actions on the page of the task.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone or skip'**
+  String get taskRowLongPressHint;
+
+  /// Fold of a room or of a task that holds the actions that are not the first thing to do. Web catalogue: Autres actions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// Band of a room or of a task that leads to its project. Web catalogue (projects): Fait partie du projet : %(title)s.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the project: {title}'**
+  String partOfProjectTitle(String title);
+
+  /// Second half of the line of the band of a project on a room: how many tasks the project has. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} task} other{{count} tasks}}'**
+  String projectTasksCount(int count);
+
+  /// Shown under To do here when a room has no task. Web catalogue (rooms): Pas encore de tâche.
+  ///
+  /// In en, this message translates to:
+  /// **'No task for this yet.'**
+  String get noTaskYet;
+
+  /// Line above the promise on the first start. Web catalogue (core): Bienvenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get welcomeKicker;
+
+  /// The promise of the app, title of the first start. Web catalogue (core): L'entretien de votre maison, sans rien avoir à retenir.
+  ///
+  /// In en, this message translates to:
+  /// **'Your home\'s upkeep, remembered for you.'**
+  String get promiseTitle;
+
+  /// First line of the promise. Web catalogue (core).
+  ///
+  /// In en, this message translates to:
+  /// **'What to do, room by room, at the right time'**
+  String get promiseWhat;
+
+  /// Second line of the promise. Web catalogue (core).
+  ///
+  /// In en, this message translates to:
+  /// **'Done in one tap, the next time plans itself'**
+  String get promiseOneTap;
+
+  /// Third line of the promise. Web catalogue (core).
+  ///
+  /// In en, this message translates to:
+  /// **'What to buy before you run out'**
+  String get promiseBuy;
+
+  /// Primary button of the first start: makes the first home with the name typed. Web catalogue (core): Créer mon logement.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my home'**
+  String get createMyHome;
+
+  /// Second button of the first start: opens the guide on an example home, filled in, to look around before making one's own. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'See an example home'**
+  String get seeExampleHome;
 }
 
 class _AppLocalizationsDelegate

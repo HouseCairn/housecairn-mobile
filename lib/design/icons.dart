@@ -107,6 +107,13 @@ enum HcIcons {
     _P('M4 8.5 12 13l8-4.5'),
     _P('M12 13v7'),
   ]),
+
+  /// The bag of the line that says what is to buy in To do (`shop` of the
+  /// mock-up).
+  bag([
+    _P('M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z'),
+    _P('M9 8a3 3 0 0 1 6 0'),
+  ]),
   tasks([
     _P('M4 6.5 5.8 8.3 8.5 5'),
     _P('M11 6.5h9'),
@@ -141,9 +148,59 @@ enum HcIcons {
   /// Not in the web set, which has no app lock: a padlock, and the tick of
   /// the choice that is on, in the same stroke (lot 8).
   lock([_R(5, 11, 14, 9, 2), _P('M8 11V8a4 4 0 0 1 8 0v3')]),
-  check([_P('M4 12.5l5 5L20 6.5')]);
+  check([_P('M4 12.5l5 5L20 6.5')]),
+
+  /// The icon of a kind of room on its tile and its page (`room-<kind>` of
+  /// `components/icon.html`); [HcIcons.forRoom] picks one by its code.
+  roomKitchen([_R(4, 3, 16, 18, 2), _P('M4 10h16M8 6.5h1M8 13v4')]),
+  roomBathroom([
+    _P('M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z'),
+    _P('M6 12V6a2 2 0 0 1 4 0'),
+    _P('M7 19l-1 2M17 19l1 2'),
+  ]),
+  roomLiving([
+    _P('M4 13v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3'),
+    _P('M3 13h18v4H3zM5 17v2M19 17v2'),
+  ]),
+  roomBedroom([
+    _P('M3 18V8M3 14h18v4M21 18v-4a3 3 0 0 0-3-3h-7v3'),
+    _C(7, 11, 1.6),
+  ]),
+  roomHallway([_R(6, 3, 12, 18, 1), _C(14.5, 12, 0.9)]),
+  roomOffice([_R(3, 5, 18, 11, 1.5), _P('M8 20h8M12 16v4')]),
+  roomUtility([_R(4, 3, 16, 18, 2), _C(12, 13, 4.5), _P('M7 6.5h2')]),
+  roomGarage([_P('M3 10l9-6 9 6v10H3z'), _P('M7 20v-7h10v7M7 16h10')]),
+  roomCellar([_P('M4 19h4v-4h4v-4h4V7h4'), _P('M4 19h16')]),
+  roomAttic([_P('M3 20 12 5l9 15z'), _P('M9.5 20v-5h5v5')]),
+  roomOutdoor([
+    _P('M12 21v-8'),
+    _P('M12 13c-4 0-6-3-6-7 4 0 6 3 6 7zM12 13c4 0 6-3 6-7-4 0-6 3-6 7z'),
+  ]),
+  roomOther([
+    _R(4, 4, 7, 7, 1.5),
+    _R(13, 4, 7, 7, 1.5),
+    _R(4, 13, 7, 7, 1.5),
+    _R(13, 13, 7, 7, 1.5),
+  ]);
 
   const HcIcons(this.shapes);
+
+  /// The icon of the room kind [code] (`rooms/models.py` `RoomKind`); the
+  /// grid of four squares for a kind this version does not know.
+  static HcIcons forRoom(String code) => switch (code) {
+    'kitchen' => roomKitchen,
+    'bathroom' => roomBathroom,
+    'living' => roomLiving,
+    'bedroom' => roomBedroom,
+    'hallway' => roomHallway,
+    'office' => roomOffice,
+    'utility' => roomUtility,
+    'garage' => roomGarage,
+    'cellar' => roomCellar,
+    'attic' => roomAttic,
+    'outdoor' => roomOutdoor,
+    _ => roomOther,
+  };
 
   final List<Object> shapes;
 }

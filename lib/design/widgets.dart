@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'carnet.dart';
 import 'icons.dart';
 import 'page.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
+export 'carnet.dart';
 export 'page.dart';
 export 'secret_field.dart';
 
@@ -18,10 +21,18 @@ export 'secret_field.dart';
 /// The heading of a group of rows (`h2`): small capitals, muted, or in the
 /// danger colour for what is overdue (`.section-overdue`).
 class HcSectionHeading extends StatelessWidget {
-  const HcSectionHeading(this.text, {super.key, this.danger = false});
+  const HcSectionHeading(
+    this.text, {
+    super.key,
+    this.danger = false,
+    this.count,
+  });
 
   final String text;
   final bool danger;
+
+  /// A count after the heading, in a pill (To buy, 4); spoken after the text.
+  final int? count;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -33,12 +44,22 @@ class HcSectionHeading extends StatelessWidget {
     ),
     child: Semantics(
       header: true,
-      child: Text(
-        text.toUpperCase(),
-        semanticsLabel: text,
-        style: HcText.sectionHeading.copyWith(
-          color: danger ? HcColors.danger : HcColors.textMuted,
-        ),
+      child: Row(
+        children: [
+          Flexible(
+            child: Text(
+              text.toUpperCase(),
+              semanticsLabel: count == null ? text : '$text, $count',
+              style: HcText.sectionHeading.copyWith(
+                color: danger ? HcColors.danger : HcColors.textMuted,
+              ),
+            ),
+          ),
+          if (count != null) ...[
+            const SizedBox(width: HcSpace.s2),
+            ExcludeSemantics(child: HcPill('$count', tone: HcPillTone.danger)),
+          ],
+        ],
       ),
     ),
   );
@@ -205,9 +226,11 @@ class _RowBody extends StatelessWidget {
   );
 }
 
-/// A task in a list (`.task-row`): the row, which opens the task, and the
-/// Done button of one tap; overdue, the row is in the danger colour.
-/// [onMore] adds a menu button for the other actions of the row.
+/// A task in a list (`.task-row`): the row, which opens the task, and Done
+/// as a round button at its end ([HcDoneCircle]), in one tap; overdue, the
+/// round button is the strong one (the row is not tinted). [strongDone] says
+/// the task is due or late.
+/// [onLongPress] opens the other actions of the row (skip, postpone).
 class HcTaskRow extends StatelessWidget {
   const HcTaskRow({
     super.key,
@@ -216,10 +239,13 @@ class HcTaskRow extends StatelessWidget {
     this.pill,
     this.extraPills = const [],
     this.overdue = false,
+    this.strongDone = false,
     required this.doneLabel,
     this.onDone,
     this.onTap,
-    this.more,
+    this.onLongPress,
+    this.longPressHint,
+    this.actions = const {},
   });
 
   final String title;
@@ -229,54 +255,65 @@ class HcTaskRow extends StatelessWidget {
   /// Pills after [pill], on the same line when they fit.
   final List<Widget> extraPills;
   final bool overdue;
+  final bool strongDone;
   final String doneLabel;
   final VoidCallback? onDone;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
-  /// The menu of the other actions (skip, postpone), if any.
-  final Widget? more;
+  /// What the long press does, for screen readers ("Postpone or skip").
+  final String? longPressHint;
 
+  /// The other actions of the row by their label, for screen readers (the
+  /// long press has no equivalent for them).
+  final Map<String, VoidCallback> actions;
+
+  // The row is never tinted, late or not: a tinted row hides the fill of its
+  // late pill, whose text then looks pushed to the right of the title. What
+  // marks a late task is the pill, the strong Done circle and the section.
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: overdue ? HcColors.dangerSoft : HcColors.surface,
+    color: HcColors.surface,
     child: Row(
       children: [
         Expanded(
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: HcComponent.rowMinHeight,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  HcSpace.s4,
-                  HcSpace.s3,
-                  HcSpace.s2,
-                  HcSpace.s3,
+          child: Semantics(
+            onLongPressHint: onLongPress == null ? null : longPressHint,
+            customSemanticsActions: {
+              for (final MapEntry(key: label, value: run) in actions.entries)
+                CustomSemanticsAction(label: label): run,
+            },
+            child: InkWell(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: HcComponent.rowMinHeight,
                 ),
-                child: _RowBody(
-                  title: title,
-                  text: text,
-                  pills: [?pill, ...extraPills],
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    HcSpace.s4,
+                    HcSpace.s3,
+                    HcSpace.s2,
+                    HcSpace.s3,
+                  ),
+                  child: _RowBody(
+                    title: title,
+                    text: text,
+                    pills: [?pill, ...extraPills],
+                  ),
                 ),
               ),
             ),
           ),
         ),
         if (onDone != null)
-          FilledButton(
+          HcDoneCircle(
+            label: doneLabel,
             onPressed: onDone,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(
-                horizontal: HcSpace.s3,
-                vertical: HcSpace.s2,
-              ),
-              textStyle: HcText.buttonSmall,
-            ),
-            child: Text(doneLabel),
+            strong: strongDone || overdue,
           ),
-        if (more != null) more! else const SizedBox(width: HcSpace.s3),
+        const SizedBox(width: HcSpace.s3),
       ],
     ),
   );
@@ -513,10 +550,14 @@ class HcAddButton extends StatelessWidget {
     this.primary = true,
     this.block = true,
     this.gap = HcSpace.s3,
+    this.icon,
   });
 
   final String label;
   final VoidCallback onPressed;
+
+  /// An icon before the label (the plus of Add a task here).
+  final HcIcons? icon;
   final bool primary;
   final bool block;
 
@@ -527,9 +568,22 @@ class HcAddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = Text(label, textAlign: TextAlign.center);
-    final button = primary
-        ? FilledButton(onPressed: onPressed, child: child)
-        : OutlinedButton(onPressed: onPressed, child: child);
+    final glyph = icon;
+    final button = glyph == null
+        ? (primary
+              ? FilledButton(onPressed: onPressed, child: child)
+              : OutlinedButton(onPressed: onPressed, child: child))
+        : (primary
+              ? FilledButton.icon(
+                  onPressed: onPressed,
+                  icon: HcIcon(glyph),
+                  label: child,
+                )
+              : OutlinedButton.icon(
+                  onPressed: onPressed,
+                  icon: HcIcon(glyph),
+                  label: child,
+                ));
     return Padding(
       padding: EdgeInsets.only(top: gap),
       child: block
