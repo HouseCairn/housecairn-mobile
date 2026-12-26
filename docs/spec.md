@@ -115,8 +115,9 @@ vectors, [ADR 0001](adr/0001-flutter-stack-and-packages.md)):
 
 ## Ways to use the app
 
-At the first start the app offers three ways, one at a time per phone
-([ADR 0010](adr/0010-three-ways-to-use-the-app.md), maintainer's decision of 2026-11-14):
+After the first home is made, at the first start, the app offers three ways, one at a time per
+phone ([ADR 0010](adr/0010-three-ways-to-use-the-app.md), maintainer's decision of 2026-11-14,
+moved after the home by [ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-start.md)):
 **alone on this phone** (the default, no network but the lookup of a scanned barcode once
 allowed, [ADR 0015](adr/0015-barcode-lookup.md)), **family sync** through the end-to-end
 encrypted relay (with a subscription on the hosted relay), and **my Housecairn server** (an
@@ -125,16 +126,18 @@ the phone, which then also appear in its web pages; unlocked by a single in-app 
 way whose lot is not merged yet is shown, disabled. What each way guarantees, the moves between
 them and what the screen says are in ADR 0010.
 
-In the app of lot 2c only the first way exists. The first-start screen shows the logo and its
-title centred, as the first page of the web, then the three, "Alone on this phone" selected,
-the two others disabled with "Coming later", muted with their mark (a tap on them opens nothing);
-the third says that the server stores the homes and can read them, that everything of the phone
-is kept on it, and that a one-time purchase unlocks it, with no price. Choosing the first way
-stores `sync_mode` = `alone` in `local_settings` (never synced; absent means alone), then the
-first home is made. A phone that already has homes and no `sync_mode`, an install of a lot 2 build,
-never sees the screen and is alone. More shows the way in use and the other two, disabled. The
-transport of the later ways is the interface `SyncTransport` (`lib/sync/transport.dart`),
-defined and not implemented; the app opens no network connection.
+The first start has two screens ([ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-start.md)).
+The first shows the logo and "What is your home called?" with one field that starts with the
+default name ("My home"); Continue stores `sync_mode` = `alone` in `local_settings` (never
+synced; absent means alone) and makes that home. The second shows the three ways, "Alone on this
+phone" selected, each with its line and its ⓘ; the third says that the server stores the homes
+and can read them, that everything of the phone is kept on it, and that a one-time purchase
+unlocks it, with no price. Continue with the first way opens the app; with the second it opens
+Household sync over the app, and with the third the address of the server, which the move of More
+also opens. Going back from either leaves the phone alone, with its home; the second screen is
+not shown again, and More shows the way in use and the other two. A phone that already has homes
+and no `sync_mode`, an install of a lot 2 build, never sees either screen and is alone. The
+transport of the later ways is the interface `SyncTransport` (`lib/sync/transport.dart`).
 
 ## Homes
 
@@ -220,6 +223,11 @@ Mobile first, one hand, 360 px wide and up, system font size respected. From two
 on, the app bar shows the **home selector** ([Homes](#homes)); every screen below except Today,
 Homes and Settings shows the current home.
 
+The bar at the bottom has five entries, as the web's ([ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-start.md)):
+**To do**, **Home**, **+**, **Stock** and **More**. The **+** opens a sheet of five entries, each the
+form that exists (a task, a problem to report, a piece of equipment, a project, something to
+restock); Stock carries the number of articles to buy. Projects and Budget are rows of Home.
+
 1. **Today**: overdue, coming up within the horizon (1 week by default, `tasks/models.py:421-426`),
    in season, and open reports, of the current home or of **All homes**; with All homes each row
    names its home. Grouped by urgency, room or home (or person, with sync). Done is one tap,
@@ -274,12 +282,16 @@ Homes and Settings shows the current home.
 3. **Add from a template**: the bundled library, filtered by the equipment ticked. Each template
    says its interval in the words of the web ("every month · source") and links its source,
    which opens in the browser of the phone.
-4. **Rooms**: list in the household's order; a room shows its type, then **Report a problem**
-   (Where starts with the room), its memory (the short values as lines of label and value, with
-   **Edit the memory**, its own form as on the web), its stock (the stock items listed on the
-   room, fitting one of its items, or its paint left over, by name, with their quantity, where
-   they are and **Low stock**; `stock/services.py` `articles_of_room`), its photos, its items and
-   its tasks, in the order of the web (`rooms/room_detail.html`). **Edit** in the bar opens the type, the name and
+4. **Home** (the rooms): tiles in the household's order, each with its state (**N overdue**,
+   **Soon** within seven days, **Up to date**), its type and its items, and its next task with a
+   date (`rooms/overview.py`); under the title, the tasks overdue in the whole home; under the
+   tiles, **Also in this home** leads to Equipment, Projects and Budget. A room shows its type,
+   then **Report a problem** (Where starts with the room), what is **To do here** with its
+   buttons, its projects going on, its items, its memory (the short values as lines of label and
+   value, with **Edit the memory**, its own form as on the web), its stock (the stock items
+   listed on the room, fitting one of its items, or its paint left over, by name, with their
+   quantity, where they are and **Low stock**; `stock/services.py` `articles_of_room`) and its
+   photos, in the order of the web (`rooms/room_detail.html`). **Edit** in the bar opens the type, the name and
    the notes, in that order, with the help of the web; choosing a type fills the name in with the
    label of the type while the name is empty or still that of the previous type.
    Its tab **Equipment** lists every item of the home, by room then name, with its next task

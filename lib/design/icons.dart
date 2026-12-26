@@ -100,6 +100,27 @@ enum HcIcons {
   /// Not in the web set, which writes "+" in text: the same stroke.
   add([_P('M12 5v14'), _P('M5 12h14')]),
 
+  /// The stock of the bar and of the sheet of the Add button (`stock`), the
+  /// tasks (`tasks`) and the equipment (`item`) of that sheet.
+  stock([
+    _P('M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z'),
+    _P('M4 8.5 12 13l8-4.5'),
+    _P('M12 13v7'),
+  ]),
+  tasks([
+    _P('M4 6.5 5.8 8.3 8.5 5'),
+    _P('M11 6.5h9'),
+    _P('M4 12.5l1.8 1.8L8.5 11'),
+    _P('M11 12.5h9'),
+    _P('M4 18.5l1.8 1.8 2.7-3.3'),
+    _P('M11 18.5h9'),
+  ]),
+  item([
+    _P(
+      'M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z',
+    ),
+  ]),
+
   /// Not in the web set, whose date and list fields are drawn by the browser:
   /// the field of a date, the field of a list and the button that removes a
   /// date (design lot D5), in the same stroke.

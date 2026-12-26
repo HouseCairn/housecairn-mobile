@@ -104,16 +104,16 @@ abstract class AppLocalizations {
   /// **'HouseCairn'**
   String get appTitle;
 
-  /// Section of the bottom bar: what to do, and when. Web catalogue: Aujourd'hui.
+  /// Section of the bottom bar: what to do, and when. Web catalogue: À faire (section).
   ///
   /// In en, this message translates to:
-  /// **'Today'**
+  /// **'To do'**
   String get navToday;
 
-  /// Section of the bottom bar: where, and with what. Web catalogue: Pièces.
+  /// Section of the bottom bar: the rooms and what is in them. Web catalogue: Maison.
   ///
   /// In en, this message translates to:
-  /// **'Rooms'**
+  /// **'Home'**
   String get navRooms;
 
   /// Section of the bottom bar: which works. Web catalogue: Projets.
@@ -133,6 +133,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get navMore;
+
+  /// Centre of the bottom bar: opens the sheet of what can be added. Web catalogue: Ajouter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get navAdd;
+
+  /// Spoken label of Stock in the bottom bar when some articles are to buy; the count is also shown as a badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Stock, {count} to buy} other{Stock, {count} to buy}}'**
+  String navStockToBuy(int count);
+
+  /// First tab of Home: the rooms of the home. Web catalogue: Pièces.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get roomsTab;
+
+  /// Button that closes the sheet of the Add button.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get addSheetClose;
+
+  /// Entry of the Add sheet: a task. Web catalogue: Une tâche.
+  ///
+  /// In en, this message translates to:
+  /// **'A task'**
+  String get addEntryTask;
+
+  /// Line under the task entry of the Add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'To do once or on a schedule'**
+  String get addEntryTaskText;
+
+  /// Entry of the Add sheet: a problem to report.
+  ///
+  /// In en, this message translates to:
+  /// **'A problem to report'**
+  String get addEntryReport;
+
+  /// Line under the problem entry of the Add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is broken or leaking'**
+  String get addEntryReportText;
+
+  /// Entry of the Add sheet: a piece of equipment.
+  ///
+  /// In en, this message translates to:
+  /// **'A piece of equipment'**
+  String get addEntryItem;
+
+  /// Line under the equipment entry of the Add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Boiler, ventilation, washing machine…'**
+  String get addEntryItemText;
+
+  /// Entry of the Add sheet: a project.
+  ///
+  /// In en, this message translates to:
+  /// **'A project'**
+  String get addEntryProject;
+
+  /// Line under the project entry of the Add sheet; also the line of Projects in Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Several tasks and a budget'**
+  String get addEntryProjectText;
+
+  /// Entry of the Add sheet: a stock item to restock.
+  ///
+  /// In en, this message translates to:
+  /// **'Something to restock'**
+  String get addEntryArticle;
+
+  /// Line under the stock entry of the Add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter, batteries, bulbs… for the home'**
+  String get addEntryArticleText;
+
+  /// Heading of the rows under the rooms of Home: equipment, projects and budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Also in this home'**
+  String get homeAlsoHere;
+
+  /// Line of the Equipment row in Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Appliances and surfaces, with their warranty and tasks'**
+  String get homeEquipmentText;
+
+  /// Line of the Budget row in Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned, committed and paid'**
+  String get homeBudgetText;
+
+  /// Pill under the title of Home: tasks overdue in the whole home.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} task overdue} other{{count} tasks overdue}}'**
+  String homeOverdue(int count);
+
+  /// Pill of a room tile in Home: how many of its tasks are overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String tileOverdue(int count);
+
+  /// Pill of a room tile in Home: a task is due within a week.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get tileSoon;
+
+  /// Pill of a room tile in Home: its tasks are all later than a week.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get tileUpToDate;
+
+  /// Line of a room tile in Home: its next task with a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}, {day}'**
+  String tileNext(String title, String day);
+
+  /// Heading of the open tasks of a room, first on its page. Web catalogue: À faire ici.
+  ///
+  /// In en, this message translates to:
+  /// **'To do here'**
+  String get roomTodoHere;
+
+  /// Heading of the projects going on in a room, on its page.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get roomProjects;
+
+  /// Line under the pills of a task that belongs to a project; the project's name follows as a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the project'**
+  String get taskPartOfProject;
+
+  /// Title of the first-start screen: the name of the first home.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your home called?'**
+  String get firstHomeTitle;
+
+  /// Label of the field of the first-start screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the home'**
+  String get firstHomeField;
 
   /// Heading of the group Help of the More screen. Web catalogue: Aide.
   ///

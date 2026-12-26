@@ -16,6 +16,7 @@ const docsAddress = 'https://docs.housecairn.app';
 abstract final class HelpPages {
   static const today = 'screens/today/';
   static const rooms = 'screens/rooms/';
+  static const stock = 'screens/stock/';
   static const projects = 'screens/projects/';
   static const budget = 'screens/budget/';
   static const more = 'screens/more/';

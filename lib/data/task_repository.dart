@@ -603,3 +603,95 @@ extension TaskListsRepository on Repository {
     await db.transaction(() => _put('occurrences', id, changes));
   }
 }
+
+/// What a room tile of Home says about the room: late, soon or up to date,
+/// and the next task that has a date (`rooms/overview.py` of the web).
+class RoomState {
+  const RoomState({this.state = RoomStateKind.none, this.late = 0, this.next});
+
+  final RoomStateKind state;
+
+  /// How many of its open tasks are overdue.
+  final int late;
+
+  /// The open task with the nearest date: its title and its date.
+  final (String, Day)? next;
+}
+
+/// The state of a room (`LATE`, `SOON`, `OK` of the web); none when the room
+/// has no open task with a date.
+enum RoomStateKind { none, late, soon, ok }
+
+/// What the screen Home says: the state of each room and the arrears of the
+/// whole home.
+class HomeOverview {
+  const HomeOverview({this.rooms = const {}, this.late = 0});
+
+  final Map<String, RoomState> rooms;
+
+  /// Open tasks overdue in the whole home, with or without a room.
+  final int late;
+}
+
+/// A task due within this many days makes its room "soon"
+/// (`SOON_DAYS` of `rooms/overview.py`).
+const roomSoonDays = 7;
+
+extension HomeOverviewRepository on Repository {
+  /// The state of the rooms of [homeId]: its open occurrences that have a
+  /// date and are not hidden until a later day, the nearest first. A room is
+  /// late when its nearest one is past, soon within [roomSoonDays] days, up
+  /// to date after that.
+  Future<HomeOverview> homeOverview(String homeId) async {
+    final today = this.today();
+    final soonUntil = today.addDays(roomSoonDays);
+    final query =
+        db.select(db.occurrences).join([
+            innerJoin(db.tasks, db.tasks.id.equalsExp(db.occurrences.taskId)),
+          ])
+          ..where(
+            db.occurrences.deletedAt.isNull() &
+                db.tasks.deletedAt.isNull() &
+                db.occurrences.homeId.equalsValue(homeId) &
+                db.occurrences.status.isIn(openStatuses) &
+                db.occurrences.dueOn.isNotNull() &
+                (db.occurrences.visibleFrom.isNull() |
+                    db.occurrences.visibleFrom.isSmallerOrEqualValue(
+                      today.iso,
+                    )),
+          )
+          ..orderBy([
+            OrderingTerm.asc(db.occurrences.dueOn),
+            OrderingTerm.asc(db.tasks.title),
+            OrderingTerm.asc(db.occurrences.id),
+          ]);
+    final first = <String, (String, Day)>{};
+    final late = <String, int>{};
+    var lateTotal = 0;
+    for (final row in await query.get()) {
+      final task = row.readTable(db.tasks);
+      final due = Day.parse(row.readTable(db.occurrences).dueOn!);
+      final isLate = due.iso.compareTo(today.iso) < 0;
+      if (isLate) lateTotal++;
+      final room = task.roomId;
+      if (room == null) continue;
+      first.putIfAbsent(room, () => (task.title, due));
+      if (isLate) late[room] = (late[room] ?? 0) + 1;
+    }
+    return HomeOverview(
+      late: lateTotal,
+      rooms: {
+        for (final MapEntry(key: room, value: next) in first.entries)
+          room: RoomState(
+            state: next.$2.iso.compareTo(today.iso) < 0
+                ? RoomStateKind.late
+                : next.$2.iso.compareTo(soonUntil.iso) <= 0
+                ? RoomStateKind.soon
+                : RoomStateKind.ok,
+            late: late[room] ?? 0,
+            next: next,
+          ),
+      },
+    );
+  }
+}

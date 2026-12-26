@@ -21,13 +21,14 @@ void main() {
     );
   });
 
+  // The bar of web ADR 0104 (docs/adr/0022): To do, Home, "+", Stock, More.
   const sections = {
-    'en': ['Today', 'Rooms', 'Projects', 'Budget', 'More'],
-    'fr': ["Aujourd'hui", 'Pièces', 'Projets', 'Budget', 'Plus'],
+    'en': ['To do', 'Home', 'Add', 'Stock', 'More'],
+    'fr': ['À faire', 'Maison', 'Ajouter', 'Stock', 'Plus'],
   };
 
   for (final MapEntry(key: locale, value: labels) in sections.entries) {
-    testWidgets('five sections in the order of the design guide ($locale)', (
+    testWidgets('five entries of the bar, as the web ($locale)', (
       tester,
     ) async {
       await onPhone(tester);
@@ -37,13 +38,22 @@ void main() {
           .map((d) => d.label)
           .toList();
       expect(shown, labels);
-      // Today opens first.
+      // To do opens first.
       expect(find.widgetWithText(HcLargeTitle, labels.first), findsOneWidget);
-      for (final label in labels) {
+      // The sections open on their own screen; the "+" is not one.
+      for (final label in [labels[1], labels[3], labels[4], labels[0]]) {
         await tester.tap(destination(label));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(HcLargeTitle, label), findsOneWidget);
       }
+      await tester.tap(destination(labels[2]));
+      await tester.pumpAndSettle();
+      // The sheet over the section, which stays where it was.
+      expect(find.byKey(const Key('add-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('add-sheet-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('add-sheet')), findsNothing);
+      expect(find.widgetWithText(HcLargeTitle, labels.first), findsOneWidget);
     });
 
     for (final scale in [1.0, 2.0]) {
@@ -52,7 +62,7 @@ void main() {
       ) async {
         await onPhone(tester, textScale: scale);
         await pumpApp(tester, locale: locale);
-        for (final label in labels) {
+        for (final label in [labels[0], labels[1], labels[3], labels[4]]) {
           await tester.tap(destination(label));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: label);
@@ -106,7 +116,7 @@ void main() {
     await scrollMoreTo(tester, find.text('About'));
     await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
-    await tester.tap(destination('Today'));
+    await tester.tap(destination('To do'));
     await tester.pumpAndSettle();
     await tester.tap(destination('More'));
     await tester.pumpAndSettle();

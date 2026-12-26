@@ -1000,6 +1000,31 @@ class AppState extends ChangeNotifier {
     await refresh(firstHomeName: firstHomeName);
   }
 
+  /// Whether the three ways to use the app are still to be offered: set when
+  /// the first home is made at the first start, until the person has chosen
+  /// (docs/adr/0022). Not stored: a phone closed before the choice is alone,
+  /// with its home, and Plus offers the ways again.
+  bool waysToChoose = false;
+
+  /// The first start, first step: the first home, named [name], made with
+  /// the phone alone as every phone starts; the ways are offered next.
+  Future<void> startFirstHome(String name) async {
+    waysToChoose = true;
+    try {
+      await startAlone(name);
+    } on Object {
+      waysToChoose = false;
+      rethrow;
+    }
+  }
+
+  /// The ways were chosen, or left: the app opens.
+  void waysDone() {
+    if (!waysToChoose) return;
+    waysToChoose = false;
+    notifyListeners();
+  }
+
   // ---------- the third way: a Housecairn server (lot 4b) ----------
 
   Store get _store =>

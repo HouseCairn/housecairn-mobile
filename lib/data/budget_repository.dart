@@ -301,6 +301,29 @@ extension BudgetRepository on Repository {
     return committed;
   }
 
+  /// The projects going on that concern [roomId]: in progress, planned or an
+  /// idea, the ones going on first, then by title; at most twenty
+  /// (`projects` of the room page of the web).
+  Future<List<ProjectRow>> activeProjectsOfRoom(String roomId) async {
+    final links = await (db.select(
+      db.projectRooms,
+    )..where((l) => l.roomId.equalsValue(roomId) & l.deletedAt.isNull())).get();
+    final found = <ProjectRow>[];
+    for (final link in links) {
+      final project = await this.project(link.projectId);
+      if (project != null &&
+          const ['in_progress', 'planned', 'idea'].contains(project.status)) {
+        found.add(project);
+      }
+    }
+    int rank(ProjectRow p) => budget.projectStatuses.indexOf(p.status);
+    found.sort((a, b) {
+      final byStatus = rank(a).compareTo(rank(b));
+      return byStatus != 0 ? byStatus : a.title.compareTo(b.title);
+    });
+    return found.take(20).toList();
+  }
+
   /// The rooms a project concerns, in the household's order.
   Future<List<RoomRow>> roomsOfProject(String projectId) async {
     final links =

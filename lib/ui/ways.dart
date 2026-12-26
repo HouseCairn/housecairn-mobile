@@ -45,10 +45,121 @@ import 'state.dart';
   ),
 };
 
-/// The first-start screen: the three ways to use the app as three choices of
-/// equal weight, "Alone on this phone" selected and the only one active
-/// (docs/adr/0010, "What the screen says"). Choosing it stores the way and
-/// makes the first home.
+/// The first step of the first start: the name of the first home, one field
+/// that starts with the default name in the language of the phone. Continue
+/// makes the home, with the phone alone as every phone starts; the three ways
+/// to use the app come next ([WaysScreen], docs/adr/0022), once the person has
+/// something to keep.
+class FirstHomeScreen extends StatefulWidget {
+  const FirstHomeScreen({super.key});
+
+  @override
+  State<FirstHomeScreen> createState() => _FirstHomeScreenState();
+}
+
+class _FirstHomeScreenState extends State<FirstHomeScreen> {
+  final _form = GlobalKey<FormState>();
+  TextEditingController? _name;
+
+  /// Set while the first home is being made: Continue does nothing more
+  /// until then, so that two quick taps make one home.
+  bool _starting = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _name ??= TextEditingController(
+      text: AppLocalizations.of(context).firstHomeName,
+    );
+  }
+
+  @override
+  void dispose() {
+    _name?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _continue(AppState state) async {
+    if (_starting || !(_form.currentState?.validate() ?? false)) return;
+    setState(() => _starting = true);
+    try {
+      await state.startFirstHome(_name!.text.trim());
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  HcSpace.s4,
+                  HcSpace.s6,
+                  HcSpace.s4,
+                  HcSpace.s2,
+                ),
+                children: [
+                  const Center(child: HcBrand(key: Key('first-home-brand'))),
+                  const SizedBox(height: HcSpace.s4),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.firstHomeTitle,
+                      key: const Key('first-home-title'),
+                      textAlign: TextAlign.center,
+                      style: HcText.pageTitle,
+                    ),
+                  ),
+                  const SizedBox(height: HcSpace.s4),
+                  Form(
+                    key: _form,
+                    child: HcField(
+                      label: l10n.firstHomeField,
+                      child: TextFormField(
+                        key: const Key('first-home-name'),
+                        controller: _name,
+                        autofocus: true,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _continue(state),
+                        validator: (value) => (value ?? '').trim().isEmpty
+                            ? l10n.errTitleRequired
+                            : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Always in reach, whatever the text size: outside the list.
+            Padding(
+              padding: const EdgeInsets.all(HcSpace.s4),
+              child: FilledButton(
+                key: const Key('first-home-continue'),
+                onPressed: _starting ? null : () => _continue(state),
+                child: Text(l10n.waysContinue),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The second step of the first start: the three ways to use the app as
+/// three choices of equal weight, "Alone on this phone" selected
+/// (docs/adr/0010, "What the screen says"), offered once the first home
+/// exists (docs/adr/0022). Alone keeps going; Household sync opens its setup
+/// over the app; My HouseCairn server opens the address of the server. Going
+/// back from either leaves the phone alone, with its home, as Plus does.
 class WaysScreen extends StatefulWidget {
   const WaysScreen({super.key});
 
@@ -57,39 +168,29 @@ class WaysScreen extends StatefulWidget {
 }
 
 class _WaysScreenState extends State<WaysScreen> {
-  /// Set while the first home is being made: Continue does nothing more
-  /// until then, so that two quick taps make one home.
-  bool _starting = false;
-
   /// The way selected; Alone until another available one is tapped.
   SyncMode _selected = SyncMode.alone;
 
-  Future<void> _continue(AppState state, String firstHomeName) async {
-    if (_starting) return;
+  Future<void> _continue(AppState state) async {
     if (_selected == SyncMode.server) {
-      // The address, the sign-in and the confirmation (lot 4b): nothing is
-      // stored before the confirmation.
+      // The address, the sign-in and the confirmation (lot 4b), as the move
+      // of Plus does it: the way is taken only at the confirmation, and the
+      // homes of the phone are named there. Going back returns here.
       await Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const ServerAddressScreen()),
       );
       return;
     }
-    // The family on a relay (lot 7): the phone first starts as it does alone,
-    // with its first home, which is never lost whatever the person does next;
-    // Family sync then opens over the app (the plans, when the relay asks for
-    // a subscription), and the way is taken only when a family is started,
-    // joined or recovered. Going back from there leaves the phone alone, as
-    // Settings does.
+    // The family on a relay (lot 7): the phone is alone with its first home,
+    // which is never lost whatever the person does next; Family sync opens
+    // over the app (the plans, when the relay asks for a subscription), and
+    // the way is taken only when a family is started, joined or recovered.
+    // Going back from there leaves the phone alone, as Settings does.
     final navigator = Navigator.of(context);
     final family = _selected == SyncMode.relay;
-    setState(() => _starting = true);
-    try {
-      await state.startAlone(firstHomeName);
-      if (family) {
-        unawaited(navigator.push(hcRouteOf<void>(const FamilySyncScreen())));
-      }
-    } finally {
-      if (mounted) setState(() => _starting = false);
+    state.waysDone();
+    if (family) {
+      unawaited(navigator.push(hcRouteOf<void>(const FamilySyncScreen())));
     }
   }
 
@@ -145,9 +246,7 @@ class _WaysScreenState extends State<WaysScreen> {
               padding: const EdgeInsets.all(HcSpace.s4),
               child: FilledButton(
                 key: const Key('ways-continue'),
-                onPressed: _starting
-                    ? null
-                    : () => _continue(state, l10n.firstHomeName),
+                onPressed: () => _continue(state),
                 child: Text(l10n.waysContinue),
               ),
             ),

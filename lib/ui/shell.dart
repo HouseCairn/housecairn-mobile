@@ -1,21 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/repository.dart';
 import '../design/icons.dart';
 import '../design/page.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../l10n/app_localizations.dart';
+import 'add_sheet.dart';
 import 'sections.dart';
 import 'server_sync.dart';
+import 'state.dart';
 import 'subscription_screen.dart';
 
-/// The five sections of the design guide of Housecairn, in this order, in a
-/// bar at the bottom: Today, Rooms, Projects, Budget, More
-/// (web repository, docs/developer/design-guide.md, "Five sections").
-enum Section { today, rooms, projects, budget, more }
+/// The sections of the bar at the bottom, in this order: To do, Home, the "+"
+/// that is not a section but the sheet of what can be added, Stock, More
+/// (web ADR 0104, docs/adr/0022). Projects and Budget are views of Home, as
+/// on the web.
+enum Section { today, rooms, stock, more }
 
 /// The app shell: one navigator per section, so that each section keeps its
 /// own screens when another one is opened, and the bottom bar.
@@ -32,8 +38,32 @@ class _ShellState extends State<Shell> {
     for (final section in Section.values) section: GlobalKey<NavigatorState>(),
   };
 
-  void _select(int index) {
-    final section = Section.values[index];
+  /// The slot of the "+" in the bar, between Home and Stock.
+  static const _addSlot = 2;
+
+  /// The slot of a section in the bar: the "+" takes the third one.
+  static int _slotOf(Section section) =>
+      section.index >= _addSlot ? section.index + 1 : section.index;
+
+  /// What the "+" adds, for the current home: a sheet of five entries, then
+  /// the form of the one chosen, on the navigator of the section on screen,
+  /// so that Back returns there. Without a home, or on an archived one, which
+  /// nothing can be added to, it does nothing.
+  Future<void> _add() async {
+    final home = AppScope.of(context).current;
+    if (home == null || home.archivedAt != null) return;
+    final entry = await showAddSheet(context);
+    final navigator = _navigators[_current]!.currentState;
+    if (entry == null || navigator == null || !navigator.mounted) return;
+    await openAddEntry(navigator, entry, home.id);
+  }
+
+  void _select(int slot) {
+    if (slot == _addSlot) {
+      unawaited(_add());
+      return;
+    }
+    final section = Section.values[slot > _addSlot ? slot - 1 : slot];
     if (section == _current) {
       // A second tap on the current section goes back to its root.
       _navigators[section]!.currentState?.popUntil((route) => route.isFirst);
@@ -99,9 +129,9 @@ class _ShellState extends State<Shell> {
                   builder: (context, constraints) {
                     final destinations = [
                       (HcIcons.today, l10n.navToday),
-                      (HcIcons.rooms, l10n.navRooms),
-                      (HcIcons.projects, l10n.navProjects),
-                      (HcIcons.budget, l10n.navBudget),
+                      (HcIcons.home, l10n.navRooms),
+                      (HcIcons.add, l10n.navAdd),
+                      (HcIcons.stock, l10n.stock),
                       (HcIcons.more, l10n.navMore),
                     ];
                     // The rule of HcWholeWords: on a phone narrower than the
@@ -120,14 +150,27 @@ class _ShellState extends State<Shell> {
                     return MediaQuery(
                       data: MediaQuery.of(context).copyWith(textScaler: fitted),
                       child: NavigationBar(
-                        selectedIndex: _current.index,
+                        selectedIndex: _slotOf(_current),
                         onDestinationSelected: _select,
                         destinations: [
-                          for (final (icon, label) in destinations)
-                            NavigationDestination(
-                              icon: HcIcon(icon),
-                              label: label,
-                            ),
+                          for (final (i, (icon, label)) in destinations.indexed)
+                            if (i == _addSlot)
+                              NavigationDestination(
+                                key: const Key('nav-add'),
+                                icon: const HcIcon(HcIcons.add),
+                                label: label,
+                              )
+                            else if (icon == HcIcons.stock)
+                              NavigationDestination(
+                                key: const Key('nav-stock'),
+                                icon: _ToBuyBadge(icon: icon),
+                                label: label,
+                              )
+                            else
+                              NavigationDestination(
+                                icon: HcIcon(icon),
+                                label: label,
+                              ),
                         ],
                       ),
                     );
@@ -138,6 +181,60 @@ class _ShellState extends State<Shell> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The icon of Stock with the number of articles to buy, as the web's bar
+/// (`shell/navigation.html`, web ADR 0108): a badge from one article on,
+/// nothing at zero, 99+ past 99; said as "Stock, 2 to buy".
+class _ToBuyBadge extends StatefulWidget {
+  const _ToBuyBadge({required this.icon});
+
+  final HcIcons icon;
+
+  @override
+  State<_ToBuyBadge> createState() => _ToBuyBadgeState();
+}
+
+class _ToBuyBadgeState extends State<_ToBuyBadge> {
+  Future<int>? _count;
+  (int, String?)? _for;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = AppScope.of(context);
+    final home = state.current;
+    final key = (state.revision, home?.id);
+    if (_for == key) return;
+    _for = key;
+    _count = home == null
+        ? Future.value(0)
+        : state.repository
+              .articles(home.id, low: true)
+              .then((entries) => entries.length);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FutureBuilder<int>(
+      future: _count,
+      builder: (context, snapshot) {
+        final count = snapshot.data ?? 0;
+        final icon = HcIcon(widget.icon);
+        if (count == 0) return icon;
+        return Semantics(
+          label: l10n.navStockToBuy(count),
+          excludeSemantics: true,
+          child: Badge(
+            key: const Key('nav-stock-badge'),
+            label: Text(count > 99 ? '99+' : '$count'),
+            child: icon,
+          ),
+        );
+      },
     );
   }
 }
