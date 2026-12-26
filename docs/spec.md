@@ -236,7 +236,7 @@ restock); Stock carries the number of articles to buy. Projects and Budget are r
    names its home. Done is one round button, with an undo bar; skip and postpone on a long press
    of the row, as actions for screen readers and on the page of the task
    ([ADR 0023](adr/0023-screens-of-the-validated-mock-up.md)). In season lists the tasks of a season
-   that is on, due beyond the week or without a date (`tasks/agenda.py`, `today_sections`). On one
+   that is on, due beyond the horizon or without a date (`tasks/agenda.py`, `today_sections`). On one
    home, a tab **All** opens the list of every task (the hidden ones on demand, 30 to a page)
    and, under Done, the history with its real cost (`tasks/task_list.html`). Both lists have the
    tabs **To do** and **Done**, a search field and a sheet **Filters (n)** (web `design/patterns.md`,

@@ -192,14 +192,18 @@ Finder heading(String text) =>
 /// screen until it shows.
 Future<void> tapAdd(WidgetTester tester, String key) async {
   final button = find.byKey(Key(key));
-  await tester.scrollUntilVisible(
-    button,
-    200,
-    scrollable: find.byType(Scrollable).last,
-  );
-  // To the end of the list: the button is its last child, and only that
-  // shows all of it above the bottom bar at large text sizes.
-  await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
+  // The vertical list of the screen: a text field has a scrollable of its own,
+  // along its line.
+  final list = find
+      .byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      )
+      .last;
+  await tester.scrollUntilVisible(button, 200, scrollable: list);
+  // The button at the top edge of the list, as far as the list goes: above
+  // the bottom bar at large text sizes (a drag past the end would only bounce
+  // on iOS).
+  await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
   await tester.pumpAndSettle();

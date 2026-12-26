@@ -1059,6 +1059,28 @@ void main() {
     'rooms':
         'Home has room tiles since web ADR 0104; the pinned measure is the '
         'list of rooms',
+    // The screens of the validated mock-up (docs/adr/0023), which the web has
+    // drawn since its #274, after the pinned v0.7.0: the rows of tasks end in
+    // a round Done button, Today starts with the state of the home and has
+    // sections by week, Stock starts with what is to buy, a room is a page of
+    // bands and rows. Each is checked by the tests of its own screen
+    // (navigation_refonte, screens_3c, record_pages, task_page, screens_3a)
+    // until the pin moves to the release that has them.
+    'today':
+        'To do has the state banner, sections by week and the round Done '
+        'button of the mock-up; the pinned measure has the button Fait',
+    'tasks':
+        'The list of all the tasks has the rows of To do, with the round Done '
+        'button; the pinned measure has the button Fait',
+    'room':
+        'A room is the page of the mock-up (its rows of To do, bands, a fold '
+        'of other actions); the pinned measure is the page of its sections',
+    'item':
+        'The tasks of an item are the rows of To do, with the round Done '
+        'button; the pinned measure has the button Fait',
+    'stock':
+        'Stock has its line of introduction and the section To buy above All '
+        'stock; the pinned measure has the list only',
   };
 
   for (final screen in screens) {

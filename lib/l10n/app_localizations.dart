@@ -7478,6 +7478,24 @@ abstract class AppLocalizations {
   /// **'To buy for this room'**
   String get toBuyForRoom;
 
+  /// Label of the quantity in the sheet that opens on Bought, in Stock or on a room. Mock-up wording; the web has the quantity in the row.
+  ///
+  /// In en, this message translates to:
+  /// **'How many did you buy?'**
+  String get toBuyHowMany;
+
+  /// Button of the sheet of Bought: puts the quantity bought in the stock. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back in stock'**
+  String get toBuyPutInStock;
+
+  /// What a long press on a row of tasks does, said by screen readers after the row ("double tap and hold to postpone or skip"). Mobile only: the web has these two actions on the page of the task.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone or skip'**
+  String get taskRowLongPressHint;
+
   /// Fold of a room or of a task that holds the actions that are not the first thing to do. Web catalogue: Autres actions.
   ///
   /// In en, this message translates to:

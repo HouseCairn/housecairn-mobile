@@ -261,6 +261,7 @@ class TaskRows extends StatelessWidget {
     required this.writable,
     this.heading,
     this.withTemplates = true,
+    this.beforeAdd = const [],
   });
 
   final String homeId;
@@ -274,6 +275,10 @@ class TaskRows extends StatelessWidget {
   /// Whether the button that adds common tasks is here, or in the fold of
   /// the page.
   final bool withTemplates;
+
+  /// What comes under the list and above the add button: the bands of the
+  /// projects of a room, as the mock-up and the web draw them.
+  final List<Widget> beforeAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -294,6 +299,7 @@ class TaskRows extends StatelessWidget {
                   _taskRow(context, l10n, today, entry),
               ],
             ),
+          ...beforeAdd,
           // After the tasks, secondary and the width of the column, as on
           // the web (`rooms/room_detail.html`, `rooms/item_detail.html`).
           if (writable) ...[
@@ -466,17 +472,20 @@ class RoomScreen extends StatelessWidget {
                 writable: writable,
                 heading: l10n.roomTodoHere,
                 withTemplates: false,
+                // The projects going on in the room, as bands, before the
+                // button that adds a task.
+                beforeAdd: [
+                  for (final project in projects)
+                    HcBand(
+                      key: Key('room-project-${project.id}'),
+                      title: l10n.partOfProjectTitle(project.title),
+                      text: projectStatusLabel(l10n, project.status),
+                      onTap: () => open(
+                        ProjectScreen(homeId: homeId, projectId: project.id),
+                      ),
+                    ),
+                ],
               ),
-              // The projects going on in the room, as bands.
-              for (final project in projects)
-                HcBand(
-                  key: Key('room-project-${project.id}'),
-                  title: l10n.partOfProjectTitle(project.title),
-                  text: projectStatusLabel(l10n, project.status),
-                  onTap: () => open(
-                    ProjectScreen(homeId: homeId, projectId: project.id),
-                  ),
-                ),
               // What is to buy for the room, with Bought.
               if (home != null)
                 ToBuySection(

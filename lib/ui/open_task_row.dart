@@ -104,6 +104,7 @@ class OpenTaskRow extends StatelessWidget {
         context,
       ).push(hcRoute(TaskScreen(homeId: entry.home.id, taskId: entry.task.id))),
       onLongPress: menu,
+      longPressHint: l10n.taskRowLongPressHint,
       actions: {l10n.actionPostpone: postpone, l10n.actionSkip: skip},
     );
   }

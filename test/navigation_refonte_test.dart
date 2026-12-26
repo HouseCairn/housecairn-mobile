@@ -239,6 +239,8 @@ void main() {
           await back(tester);
           expect(screen, findsNothing, reason: key);
         }
+        await tester.ensureVisible(find.byKey(const Key('home-equipment')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('home-equipment')));
         await tester.pumpAndSettle();
         expect(find.byType(EquipmentList), findsOneWidget);
@@ -395,6 +397,11 @@ void main() {
           seed: (r) async {
             home = await r.createHome(name: 'Cottage');
             room = await r.createRoom(home, name: 'Kitchen');
+            // Memory is drawn when something is noted in it.
+            await r.updateRoom(
+              room,
+              const RoomInput(name: 'Kitchen', paintColour: 'Warm white'),
+            );
             await r.createItem(home, roomId: room, name: 'Oven');
             await r.createTask(
               home,
@@ -468,16 +475,22 @@ void main() {
         final link = find.byKey(const Key('task-project-link'));
         expect(link, findsOneWidget);
         expect(find.textContaining(w.partOf), findsOneWidget);
+        // A band under the head of the page, before what you need.
         expect(
           tester.getTopLeft(link).dy,
-          lessThan(tester.getTopLeft(find.text('Sand the walls').last).dy),
-          reason: 'above the title',
+          greaterThan(tester.getTopLeft(find.text('Sand the walls').last).dy),
+          reason: 'under the title',
+        );
+        expect(
+          tester.getTopLeft(link).dy,
+          lessThan(tester.getTopLeft(heading(w.needs)).dy),
+          reason: 'before what you need',
         );
         await tester.tap(link);
         await tester.pumpAndSettle();
         expect(find.byType(ProjectScreen), findsOneWidget);
         await back(tester);
-        // When, then what you need, then how to do it.
+        // What you need, then how to do it.
         final procedure = find.byKey(const Key('task-procedure-text'));
         expect(procedure, findsOneWidget);
         expect(

@@ -135,7 +135,9 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
                     // The promise of the app, the title of the page.
                     Semantics(
                       header: true,
-                      child: Text(
+                      // A word of the title is never cut in two at twice the
+                      // text size: it comes down until it fits.
+                      child: HcWholeWords(
                         l10n.promiseTitle,
                         key: const Key('first-home-title'),
                         style: HcText.pageTitle,

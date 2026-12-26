@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/design/filters.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'screens_2b_test.dart' show reveal;
 import 'support/app.dart';
 import 'support/fakes.dart';
 import 'support/goldens.dart';
@@ -119,6 +120,8 @@ void main() {
           await screens3a
               .firstWhere((s) => s.$1 == 'stock')
               .$2(tester, data, l);
+          // The tabs come under the line of the section and what is to buy.
+          await reveal(tester, find.byKey(const Key('stock-tabs')));
           await tester.tap(
             find.descendant(
               of: find.byKey(const Key('stock-tabs')),
@@ -126,6 +129,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
+          await reveal(tester, find.byKey(const Key('stock-search')));
           await _search(tester, 'stock-search', 'FILT');
           await expectLater(
             find.byType(MaterialApp),

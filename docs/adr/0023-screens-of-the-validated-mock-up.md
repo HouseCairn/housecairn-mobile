@@ -18,7 +18,7 @@ this week"), then one line when something is to buy, which opens Stock. The sect
 Overdue, This week, Later (a week is seven days from today), then No date and In season. Each row
 shows the room and the item, a pill with the date and, for a task that comes back, a pill with how
 often. **Done is a round button**, stronger when the task is due or late, and its label is read by
-screen readers. The big Add a task button is gone, the "+" adds; the tabs and Report a problem sit
+screen readers; a late row is not tinted, its pill, its round button and its section say it. The big Add a task button is gone, the "+" adds; the tabs and Report a problem sit
 under the lists. Skip and Postpone are on a long press of the row and as actions for screen readers,
 and as buttons on the page of the task. Today looks two months ahead, as the web does
 (`DEFAULT_HORIZON`), instead of one week.
@@ -30,14 +30,14 @@ titled Costs, as on the web.
 
 **Stock.** A line says what it is. **To buy** is the first section: what ran low and what the tasks
 due within thirty days need more than there is, each with where, how much is left, why and a quantity
-to get, and **Bought**, which enters that quantity in the ledger, with an undo that takes it back by
-an exit. The count of the badge of the bar and of the line of To do is the length of that list. What
+to get, and **Bought**, which opens a sheet that asks how many were bought, the quantity to get first;
+**Put back in stock** enters it in the ledger, with an undo that takes it back by an exit. The count of the badge of the bar and of the line of To do is the length of that list. What
 the web adds by hand (an article asked for with a quantity) needs a field that the phone does not
 store yet and is not here.
 
 **A room** has the icon of its kind before its name; its tasks are the rows of To do, its projects are
 bands, what is to buy for it comes next, and the empty sections are not drawn. Every other action is in
-one fold. **A task** shows its place as a line of links above its title, Done at the full width,
+one fold, closed as the web's (Other actions). **A task** shows its place as a line of links above its title, Done at the full width,
 Postpone and Skip side by side, the other actions in a fold, its project as a band, what it needs
 before how to do it.
 
@@ -50,3 +50,8 @@ The phone and the web say the same things in the same order. A person who has be
 web sees nothing new on the phone, and the other way round. The costs: a longer horizon makes To do
 longer on a home with many tasks, and the rows lose the menu button, whose two actions are one long
 press away.
+
+The measure of the web that `test/web_parity_test.dart` compares the app with is the one of v0.7.0,
+which has none of these screens. To do, the list of all the tasks, a room, an item and Stock are
+listed in its `ahead`, as Home is, and the tests of their own screens check them until the pin moves
+to the release that has them.

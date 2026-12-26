@@ -253,6 +253,7 @@ void main() {
       ) async {
         await start(tester);
         await tapText(tester, 'Main kitchen');
+        await openRoomActions(tester);
         await tapKey(tester, 'item-add');
         await type(tester, 'item-name', 'Fridge');
         await tapKey(tester, 'item-link-add');
@@ -383,6 +384,7 @@ void main() {
         await tester.tap(destination(l.navRooms));
         await tester.pumpAndSettle();
         await tapText(tester, 'Main kitchen');
+        await openRoomActions(tester);
         await tapText(tester, l.addFromTemplate);
         expect(find.byType(TemplatesScreen), findsOneWidget);
         // Nothing ticked: a message, nothing added.
@@ -421,6 +423,7 @@ void main() {
           await tester.tap(destination(l.navRooms));
           await tester.pumpAndSettle();
           await tapText(tester, 'Main kitchen');
+          await openRoomActions(tester);
           await tapText(tester, l.addFromTemplate);
           final boiler = find.byKey(const Key('template-boiler-service'));
           expect(

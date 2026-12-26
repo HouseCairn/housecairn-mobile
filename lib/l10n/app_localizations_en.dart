@@ -4627,6 +4627,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toBuyForRoom => 'To buy for this room';
 
   @override
+  String get toBuyHowMany => 'How many did you buy?';
+
+  @override
+  String get toBuyPutInStock => 'Put back in stock';
+
+  @override
+  String get taskRowLongPressHint => 'Postpone or skip';
+
+  @override
   String get moreActions => 'More actions';
 
   @override

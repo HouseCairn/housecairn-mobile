@@ -402,16 +402,16 @@ void main() {
 
           await openMore(tester, l.more, l.homes);
           check('Homes');
+          // The undo bar of "Skip this time" covers the rows and the Delete
+          // button at the large scale: close it so the taps reach them.
+          ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+              .removeCurrentSnackBar();
+          await tester.pumpAndSettle();
           await tester.ensureVisible(find.text('Second home'));
           await tester.pumpAndSettle();
           await tester.tap(find.text('Second home'));
           await tester.pumpAndSettle();
           check('Home');
-          // The undo bar of "Skip this time" covers the Delete button at the
-          // large scale: close it so the tap really opens the dialog.
-          ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
-              .removeCurrentSnackBar();
-          await tester.pumpAndSettle();
           await scrollToSee(
             tester,
             find.text(t('Delete this home', 'Supprimer ce logement')),

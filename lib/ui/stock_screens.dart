@@ -22,6 +22,7 @@ import '../domain/labels.dart';
 import '../l10n/app_localizations.dart';
 import 'autosave.dart';
 import 'barcode_field.dart';
+import 'bought_sheet.dart';
 import 'item_screens.dart';
 import 'label_screens.dart';
 import 'messages.dart';
@@ -259,7 +260,13 @@ class _ToBuySectionState extends State<ToBuySection> {
     final l10n = AppLocalizations.of(context);
     final state = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final quantity = row.proposed;
+    // The sheet asks how many were bought, the proposed quantity first.
+    final quantity = await showBoughtSheet(
+      context,
+      name: row.article.name,
+      proposed: row.proposed,
+    );
+    if (quantity == null || !mounted) return;
     try {
       await state.repository.boughtArticle(row.article.id, quantity);
     } on Refused {

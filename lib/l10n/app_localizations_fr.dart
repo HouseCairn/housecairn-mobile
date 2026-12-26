@@ -4670,6 +4670,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toBuyForRoom => 'À racheter pour cette pièce';
 
   @override
+  String get toBuyHowMany => 'Combien en avez-vous acheté ?';
+
+  @override
+  String get toBuyPutInStock => 'Remettre en stock';
+
+  @override
+  String get taskRowLongPressHint => 'Reporter ou passer';
+
+  @override
   String get moreActions => 'Autres actions';
 
   @override

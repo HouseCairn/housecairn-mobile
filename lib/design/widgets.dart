@@ -228,7 +228,8 @@ class _RowBody extends StatelessWidget {
 
 /// A task in a list (`.task-row`): the row, which opens the task, and Done
 /// as a round button at its end ([HcDoneCircle]), in one tap; overdue, the
-/// row is in the danger colour. [strongDone] says the task is due or late.
+/// round button is the strong one (the row is not tinted). [strongDone] says
+/// the task is due or late.
 /// [onLongPress] opens the other actions of the row (skip, postpone).
 class HcTaskRow extends StatelessWidget {
   const HcTaskRow({
@@ -243,6 +244,7 @@ class HcTaskRow extends StatelessWidget {
     this.onDone,
     this.onTap,
     this.onLongPress,
+    this.longPressHint,
     this.actions = const {},
   });
 
@@ -259,17 +261,24 @@ class HcTaskRow extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
+  /// What the long press does, for screen readers ("Postpone or skip").
+  final String? longPressHint;
+
   /// The other actions of the row by their label, for screen readers (the
   /// long press has no equivalent for them).
   final Map<String, VoidCallback> actions;
 
+  // The row is never tinted, late or not: a tinted row hides the fill of its
+  // late pill, whose text then looks pushed to the right of the title. What
+  // marks a late task is the pill, the strong Done circle and the section.
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: overdue ? HcColors.dangerSoft : HcColors.surface,
+    color: HcColors.surface,
     child: Row(
       children: [
         Expanded(
           child: Semantics(
+            onLongPressHint: onLongPress == null ? null : longPressHint,
             customSemanticsActions: {
               for (final MapEntry(key: label, value: run) in actions.entries)
                 CustomSemanticsAction(label: label): run,

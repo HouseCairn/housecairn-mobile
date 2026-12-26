@@ -333,28 +333,38 @@ class _TaskPageState extends State<TaskPage> {
                 label: Text(l10n.actionDone),
               ),
               const SizedBox(height: HcSpace.s2),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('task-postpone'),
-                      onPressed: () => postponeOccurrence(context, current.id),
-                      child: Text(
-                        l10n.actionPostpone,
-                        textAlign: TextAlign.center,
+              // The two buttons as high as the higher one: a label that wraps
+              // (Skip this time on a narrow phone) does not leave the other
+              // one shorter.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('task-postpone'),
+                        onPressed: () =>
+                            postponeOccurrence(context, current.id),
+                        child: Text(
+                          l10n.actionPostpone,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: HcSpace.s2),
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('task-skip'),
-                      onPressed: () =>
-                          markSkipped(context, current.id, task.title),
-                      child: Text(l10n.actionSkip, textAlign: TextAlign.center),
+                    const SizedBox(width: HcSpace.s2),
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('task-skip'),
+                        onPressed: () =>
+                            markSkipped(context, current.id, task.title),
+                        child: Text(
+                          l10n.actionSkip,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ] else if (closed != null)
               OutlinedButton(
