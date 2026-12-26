@@ -25,7 +25,9 @@ the "+" is not a section and never stays selected.
   rows to Equipment, Projects and Budget, which open as screens of Home, with their own help and
   their own tabs. The stock left the tabs of Home.
 - **Stock** is the stock of the current home, at the root of a section. Its icon carries the number
-  of articles to buy from one on (99+ past 99), said as "Stock, 2 to buy"; nothing at zero.
+  of articles to buy from one on (99+ past 99); nothing at zero. A screen reader says the label of
+  the destination once, then the count as its hint ("Stock", "Tab 4 of 5", "2 to buy"): the badge
+  says nothing of its own, so that the word is not repeated.
 - **More** keeps its rows.
 
 **The "+" opens a sheet of five entries**, in the web's order: a task, a problem to report, a piece
@@ -50,8 +52,13 @@ the same three choices, now shown once the person has a home to keep:
 
 The choice screen is not stored: it is shown once, after the first home, and never again. A phone
 that has homes and no stored way (an install of lot 2) never sees either screen and is alone,
-as before. The server way keeps its rule: nothing is stored before its confirmation, which names
-the homes of the phone that go to the server.
+as before. The server way keeps its rule: nothing is stored before its confirmation. At the first
+start the confirmation treats the phone as empty when the ways are still being chosen, its only
+home is the one just named and nothing was added to it, and the server has homes: Connect brings
+the server's homes in place of that home, with no export and no word to type, as on a phone with
+no home. A phone whose home has received anything keeps the confirmation of ADR 0010, which names
+the homes of the phone and asks to keep them or the server's. With no home on the server, the
+phone's own home is what it can send, and the confirmation says so as before.
 
 ## Consequences
 

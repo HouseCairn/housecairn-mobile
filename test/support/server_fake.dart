@@ -13,7 +13,6 @@ import 'package:housecairn_mobile/domain/templates.dart';
 import 'package:housecairn_mobile/sync/server_address.dart';
 import 'package:housecairn_mobile/sync/server_http.dart';
 import 'package:housecairn_mobile/sync/server_sign_in.dart';
-import 'package:housecairn_mobile/l10n/app_localizations.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -191,40 +190,6 @@ class OnServer {
   final List<Uri> opened;
 }
 
-/// The confirmation of a phone that has a home (since the first step of the
-/// first start, docs/adr/0022): keeps the server's homes, exports nothing,
-/// types the word that removes the phone's.
-Future<void> keepServerHomes(WidgetTester tester, String locale) async {
-  Future<void> tap(String key) async {
-    final button = find.byKey(Key(key));
-    if (button.hitTestable().evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        button,
-        100,
-        scrollable: find
-            .byWidgetPredicate(
-              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-            )
-            .hitTestable()
-            .last,
-      );
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-    }
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-  }
-
-  await tap('server-keep-server');
-  await tap('server-export-skip');
-  await tester.enterText(
-    find.byKey(const Key('server-remove-word')),
-    lookupAppLocalizations(Locale(locale)).serverRemoveWord,
-  );
-  await tester.pumpAndSettle();
-  await tap('server-remove-go');
-}
-
 /// Starts the app in [locale] at its first start, then connects it to
 /// [FakeServer] at `https://housecairn.example.com` as the person does:
 /// My Housecairn server, the address, the sign-in in the browser, Connect.
@@ -284,11 +249,7 @@ Future<OnServer> startOnServer(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('server-sign-in')));
   await tester.pumpAndSettle();
-  if (find.byKey(const Key('server-connect')).evaluate().isEmpty) {
-    await keepServerHomes(tester, locale);
-  } else {
-    await tester.tap(find.byKey(const Key('server-connect')));
-    await tester.pumpAndSettle();
-  }
+  await tester.tap(find.byKey(const Key('server-connect')));
+  await tester.pumpAndSettle();
   return OnServer(state, server, store, opened);
 }

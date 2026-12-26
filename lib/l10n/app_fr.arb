@@ -7,7 +7,7 @@
   "navBudget": "Budget",
   "navMore": "Plus",
   "navAdd": "Ajouter",
-  "navStockToBuy": "{count, plural, one{Stock, {count} à racheter} other{Stock, {count} à racheter}}",
+  "navStockToBuy": "{count, plural, one{{count} à racheter} other{{count} à racheter}}",
   "roomsTab": "Pièces",
   "addSheetClose": "Fermer",
   "addEntryTask": "Une tâche",

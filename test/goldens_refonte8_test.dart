@@ -9,6 +9,7 @@
 //   flutter test --update-goldens test/goldens_refonte8_test.dart
 // and review every changed image in the pull request.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/ui/task_screen.dart';
@@ -155,6 +156,25 @@ void main() {
           TaskScreen(homeId: data.home, taskId: data.task),
         );
       }, contrast: false);
+
+      // The sheet of the iPhone: the sheet of iOS from the bottom.
+      testWidgets('add_sheet_ios, $name', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        try {
+          await onPhone(tester, textScale: scale);
+          await pumpApp(tester, locale: locale, seed: _Data.seed);
+          await tester.tap(destination(w.add));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('add-sheet')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/add_sheet_ios_$name.png'),
+          );
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
 
       testWidgets('first home, $name', (tester) async {
         final semantics = tester.ensureSemantics();

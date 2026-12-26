@@ -246,6 +246,23 @@ extension ServerSettings on Repository {
     return written;
   }
 
+  /// Whether [homeId] holds nothing but itself: no row of any table of a
+  /// home, deleted ones included. The first home of the first start, named
+  /// and never filled (docs/adr/0022).
+  Future<bool> homeIsUntouched(String homeId) async {
+    final key = uuidBytes(homeId);
+    for (final table in homeTables) {
+      final rows = await db
+          .customSelect(
+            'SELECT 1 FROM $table WHERE home_id = ? LIMIT 1',
+            variables: [Variable<Uint8List>(key)],
+          )
+          .get();
+      if (rows.isNotEmpty) return false;
+    }
+    return true;
+  }
+
   /// "Keep the server's homes": every home of this phone is erased, rows,
   /// clocks, files and what the sync keeps of them, after the person was
   /// offered an export and typed the confirmation. The example home of the

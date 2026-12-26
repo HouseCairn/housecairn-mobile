@@ -40,7 +40,11 @@ void main() {
 
       testWidgets('ways, $name', (tester) async {
         await onPhone(tester, textScale: scale);
-        await pumpApp(tester, locale: locale, firstStart: true);
+        // The second step of the first start: the first home is named, then
+        // the three ways are shown (docs/adr/0022).
+        await pumpWays(tester, locale: locale);
+        expect(find.byKey(const Key('ways-title')), findsOneWidget);
+        await precacheImages(tester);
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/ways_$name.png'),
@@ -49,7 +53,9 @@ void main() {
 
       testWidgets('ways end, $name', (tester) async {
         await onPhone(tester, textScale: scale);
-        await pumpApp(tester, locale: locale, firstStart: true);
+        await pumpWays(tester, locale: locale);
+        expect(find.byKey(const Key('ways-title')), findsOneWidget);
+        await precacheImages(tester);
         await toEnd(tester);
         await expectLater(
           find.byType(MaterialApp),

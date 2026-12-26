@@ -161,9 +161,9 @@ class _ShellState extends State<Shell> {
                                 label: label,
                               )
                             else if (icon == HcIcons.stock)
-                              NavigationDestination(
+                              _StockDestination(
                                 key: const Key('nav-stock'),
-                                icon: _ToBuyBadge(icon: icon),
+                                icon: icon,
                                 label: label,
                               )
                             else
@@ -185,19 +185,22 @@ class _ShellState extends State<Shell> {
   }
 }
 
-/// The icon of Stock with the number of articles to buy, as the web's bar
-/// (`shell/navigation.html`, web ADR 0108): a badge from one article on,
-/// nothing at zero, 99+ past 99; said as "Stock, 2 to buy".
-class _ToBuyBadge extends StatefulWidget {
-  const _ToBuyBadge({required this.icon});
+/// The destination of Stock with the number of articles to buy on its icon,
+/// as the web's bar (`shell/navigation.html`, web ADR 0108): a badge from one
+/// article on, nothing at zero, 99+ past 99. The count is spoken once, as the
+/// hint of the destination (\"Stock, Tab 4 of 5, 2 to buy\"): the badge itself
+/// says nothing, so that the label of the bar and the count do not repeat.
+class _StockDestination extends StatefulWidget {
+  const _StockDestination({super.key, required this.icon, required this.label});
 
   final HcIcons icon;
+  final String label;
 
   @override
-  State<_ToBuyBadge> createState() => _ToBuyBadgeState();
+  State<_StockDestination> createState() => _StockDestinationState();
 }
 
-class _ToBuyBadgeState extends State<_ToBuyBadge> {
+class _StockDestinationState extends State<_StockDestination> {
   Future<int>? _count;
   (int, String?)? _for;
 
@@ -224,15 +227,20 @@ class _ToBuyBadgeState extends State<_ToBuyBadge> {
       builder: (context, snapshot) {
         final count = snapshot.data ?? 0;
         final icon = HcIcon(widget.icon);
-        if (count == 0) return icon;
-        return Semantics(
-          label: l10n.navStockToBuy(count),
-          excludeSemantics: true,
-          child: Badge(
-            key: const Key('nav-stock-badge'),
-            label: Text(count > 99 ? '99+' : '$count'),
-            child: icon,
-          ),
+        return NavigationDestination(
+          icon: count == 0
+              ? icon
+              : Semantics(
+                  hint: l10n.navStockToBuy(count),
+                  child: ExcludeSemantics(
+                    child: Badge(
+                      key: const Key('nav-stock-badge'),
+                      label: Text(count > 99 ? '99+' : '$count'),
+                      child: icon,
+                    ),
+                  ),
+                ),
+          label: widget.label,
         );
       },
     );

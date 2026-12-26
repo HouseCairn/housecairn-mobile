@@ -140,10 +140,10 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get navAdd;
 
-  /// Spoken label of Stock in the bottom bar when some articles are to buy; the count is also shown as a badge.
+  /// Spoken hint of Stock in the bottom bar, after its label, when some articles are to buy; the count is also shown as a badge.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{Stock, {count} to buy} other{Stock, {count} to buy}}'**
+  /// **'{count, plural, one{{count} to buy} other{{count} to buy}}'**
   String navStockToBuy(int count);
 
   /// First tab of Home: the rooms of the home. Web catalogue: Pièces.

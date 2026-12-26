@@ -4,6 +4,8 @@
 // of Home and the pages of a room and of a task in the order of the web
 // (docs/adr/0022, web ADR 0104).
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoModalPopupRoute;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/design/page.dart';
@@ -16,6 +18,7 @@ import 'package:housecairn_mobile/ui/stock_screens.dart';
 import 'package:housecairn_mobile/ui/task_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'screens_2b_test.dart' show type;
 import 'support/app.dart';
 import 'support/sync_fixture.dart' show dumpOf;
 
@@ -267,18 +270,109 @@ void main() {
           find.descendant(of: badge, matching: find.text('2')),
           findsOneWidget,
         );
+        // Said once: the label is that of the destination, the count its
+        // hint, and no node repeats the word (web: one aria-label).
         final handle = tester.ensureSemantics();
+        final spoken = tester.getSemantics(find.byKey(const Key('nav-stock')));
+        expect(spoken.label.split('\n').first, w.stock);
         expect(
-          find.bySemanticsLabel(
-            RegExp(locale == 'en' ? '2 to buy' : '2 à racheter'),
-          ),
-          findsOneWidget,
+          RegExp(w.stock).allMatches(spoken.label).length,
+          1,
+          reason: spoken.label,
         );
+        expect(spoken.hint, locale == 'en' ? '2 to buy' : '2 à racheter');
         handle.dispose();
         await tester.tap(destination(w.stock));
         await tester.pumpAndSettle();
         expect(find.text('Filter'), findsOneWidget);
       });
+    });
+
+    group('the badge of Stock past 99 ($locale)', () {
+      testWidgets('reads 99+ and says the exact count', (tester) async {
+        await onPhone(tester);
+        final state = await pumpApp(tester, locale: locale);
+        final home = state.current!.id;
+        for (var i = 0; i < 100; i++) {
+          await state.repository.addArticle(
+            home,
+            ArticleInput(name: 'Article $i', unit: 'piece', threshold: '2'),
+          );
+        }
+        await state.refresh();
+        await tester.pumpAndSettle();
+        final badge = find.byKey(const Key('nav-stock-badge'));
+        expect(
+          find.descendant(of: badge, matching: find.text('99+')),
+          findsOneWidget,
+        );
+        final handle = tester.ensureSemantics();
+        final spoken = tester.getSemantics(find.byKey(const Key('nav-stock')));
+        expect(spoken.hint, locale == 'en' ? '100 to buy' : '100 à racheter');
+        handle.dispose();
+      });
+    });
+
+    group('the sheet of the "+" on iOS ($locale)', () {
+      testWidgets('opens as the sheet of iOS, an entry opens its form, '
+          'Close and Back return', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        try {
+          await onPhone(tester, height: 900);
+          await pumpApp(tester, locale: locale);
+          await tester.tap(destination(w.add));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('add-sheet')), findsOneWidget);
+          expect(
+            ModalRoute.of(tester.element(find.byKey(const Key('add-sheet')))),
+            isA<CupertinoModalPopupRoute<Object?>>(),
+          );
+          // Close, then nothing is left on screen.
+          await tester.tap(find.byKey(const Key('add-sheet-close')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('add-sheet')), findsNothing);
+          // An entry opens its form, Back returns to To do.
+          await tester.tap(destination(w.add));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('add-entry-report')));
+          await tester.pumpAndSettle();
+          expect(find.byType(ReportFormScreen), findsOneWidget);
+          // The form of a report leaves by its own button on iOS: Back of
+          // the system, as the swipe from the edge, returns to the section.
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expect(find.byType(ReportFormScreen), findsNothing);
+          expect(find.widgetWithText(HcLargeTitle, w.todo), findsOneWidget);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    });
+
+    group('a form that makes a record goes on to its page ($locale)', () {
+      for (final (entry, title, name, page) in [
+        ('article', 'article-name', 'Fuse 10 A', ArticleScreen),
+        ('project', 'project-title', 'New fence', ProjectScreen),
+      ]) {
+        testWidgets('$entry: saving opens its page, Back returns to the '
+            'section', (tester) async {
+          await onPhone(tester, height: 900);
+          await pumpApp(tester, locale: locale);
+          await tester.tap(destination(w.add));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(Key('add-entry-$entry')));
+          await tester.pumpAndSettle();
+          await type(tester, title, name);
+          await tester.tap(
+            find.text(locale == 'en' ? 'Save' : 'Enregistrer').last,
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(page), findsOneWidget);
+          await back(tester);
+          expect(find.byType(page), findsNothing);
+          expect(find.widgetWithText(HcLargeTitle, w.todo), findsOneWidget);
+        });
+      }
     });
 
     group('the pages of a room and of a task ($locale)', () {
