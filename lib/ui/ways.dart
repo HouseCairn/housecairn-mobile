@@ -100,76 +100,85 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: ListView(
+              // Not a lazy list: the form of the name must exist whatever the
+              // text size, or Create my home, outside the list, would find
+              // no form to check when the field is out of view.
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   HcSpace.s4,
                   HcSpace.s6,
                   HcSpace.s4,
                   HcSpace.s2,
                 ),
-                children: [
-                  const Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: HcBrand(key: Key('first-home-brand')),
-                  ),
-                  const SizedBox(height: HcSpace.s4),
-                  Center(
-                    child: Image.asset(
-                      'assets/brand/housecairn-icon.png',
-                      key: const Key('first-home-mark'),
-                      width: HcComponent.aboutLogo * 2,
-                      height: HcComponent.aboutLogo * 2,
-                      excludeFromSemantics: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: HcBrand(key: Key('first-home-brand')),
                     ),
-                  ),
-                  const SizedBox(height: HcSpace.s4),
-                  Text(
-                    l10n.welcomeKicker,
-                    style: HcText.body.copyWith(color: HcColors.textMuted),
-                  ),
-                  // The promise of the app, the title of the page.
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.promiseTitle,
-                      key: const Key('first-home-title'),
-                      style: HcText.pageTitle,
-                    ),
-                  ),
-                  const SizedBox(height: HcSpace.s4),
-                  for (final line in [
-                    l10n.promiseWhat,
-                    l10n.promiseOneTap,
-                    l10n.promiseBuy,
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: HcSpace.s2),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const HcIcon(HcIcons.check, color: HcColors.success),
-                          const SizedBox(width: HcSpace.s3),
-                          Expanded(child: Text(line, style: HcText.body)),
-                        ],
+                    const SizedBox(height: HcSpace.s4),
+                    Center(
+                      child: Image.asset(
+                        'assets/brand/housecairn-icon.png',
+                        key: const Key('first-home-mark'),
+                        width: HcComponent.aboutLogo * 2,
+                        height: HcComponent.aboutLogo * 2,
+                        excludeFromSemantics: true,
                       ),
                     ),
-                  const SizedBox(height: HcSpace.s4),
-                  Form(
-                    key: _form,
-                    child: HcField(
-                      label: l10n.firstHomeField,
-                      child: TextFormField(
-                        key: const Key('first-home-name'),
-                        controller: _name,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _continue(state),
-                        validator: (value) => (value ?? '').trim().isEmpty
-                            ? l10n.errTitleRequired
-                            : null,
+                    const SizedBox(height: HcSpace.s4),
+                    Text(
+                      l10n.welcomeKicker,
+                      style: HcText.body.copyWith(color: HcColors.textMuted),
+                    ),
+                    // The promise of the app, the title of the page.
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.promiseTitle,
+                        key: const Key('first-home-title'),
+                        style: HcText.pageTitle,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: HcSpace.s4),
+                    for (final line in [
+                      l10n.promiseWhat,
+                      l10n.promiseOneTap,
+                      l10n.promiseBuy,
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: HcSpace.s2),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const HcIcon(
+                              HcIcons.check,
+                              color: HcColors.success,
+                            ),
+                            const SizedBox(width: HcSpace.s3),
+                            Expanded(child: Text(line, style: HcText.body)),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: HcSpace.s4),
+                    Form(
+                      key: _form,
+                      child: HcField(
+                        label: l10n.firstHomeField,
+                        child: TextFormField(
+                          key: const Key('first-home-name'),
+                          controller: _name,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _continue(state),
+                          validator: (value) => (value ?? '').trim().isEmpty
+                              ? l10n.errTitleRequired
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             // Always in reach, whatever the text size: outside the list.

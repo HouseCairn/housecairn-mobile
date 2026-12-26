@@ -127,7 +127,7 @@ void main() {
         );
         expect(state.homes.single.name, t('My home', 'Mon logement'));
         expect(selector(), findsNothing);
-        await tapAdd(tester, 'today-add');
+        await openNewTask(tester);
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('task-title')),
@@ -136,7 +136,17 @@ void main() {
         await saveTask(tester);
         expect(find.text('Fix the tap'), findsOneWidget);
 
-        await tester.tap(find.widgetWithText(FilledButton, t('Done', 'Fait')));
+        // Done is the round button at the end of the row, named for screen
+        // readers.
+        final row = find.ancestor(
+          of: find.text('Fix the tap'),
+          matching: find.byType(HcTaskRow),
+        );
+        expect(
+          tester.widget<HcDoneCircle>(doneOf(row)).label,
+          t('Done', 'Fait'),
+        );
+        await tester.tap(doneOf(row));
         await tester.pumpAndSettle();
         expect(find.text('Fix the tap'), findsNothing);
         final undo = find.descendant(
@@ -155,7 +165,7 @@ void main() {
     ) async {
       await onPhone(tester);
       final state = await pumpApp(tester, locale: locale);
-      await tapAdd(tester, 'today-add');
+      await openNewTask(tester);
       await tester.pumpAndSettle();
       await saveTask(tester);
       expect(
@@ -375,18 +385,15 @@ void main() {
           expect(sawNextDates, isTrue, reason: 'the next dates');
           await back(tester);
 
-          await tapAdd(tester, 'today-add');
+          await openNewTask(tester);
           await tester.pumpAndSettle();
           check('New task');
           await back(tester);
           await tester.pumpAndSettle();
 
-          await tester.tap(
-            find
-                .byTooltip(t('More actions', 'Autres actions'))
-                .hitTestable()
-                .first,
-          );
+          // Skip and Postpone: on a long press of the row (and as actions for
+          // screen readers).
+          await tester.longPress(find.byType(HcTaskRow).hitTestable().first);
           await tester.pumpAndSettle();
           check('row menu');
           await tester.tap(find.text(t('Skip this time', 'Passer cette fois')));

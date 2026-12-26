@@ -600,7 +600,6 @@ class RoomScreen extends StatelessWidget {
               HcFoldSection(
                 key: const Key('room-more-actions'),
                 title: l10n.moreActions,
-                open: true,
                 children: [
                   RecordActions(
                     children: [

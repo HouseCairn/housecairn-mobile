@@ -165,7 +165,7 @@ void main() {
   });
 
   group('In season on Today', () {
-    test('lists a task of a season that is on, beyond the week', () async {
+    test('lists a task of a season that is on, beyond the horizon', () async {
       final main = await r.seasonEntries(homeId: data.main);
       expect(titles(main), ['Treat the terrace']);
       final all = await r.seasonEntries();
@@ -176,49 +176,46 @@ void main() {
       expect(
         titles(await r.todayEntries(homeId: data.main)),
         isNot(contains('Treat the terrace')),
-        reason: 'due beyond the week: not in the other sections',
+        reason: 'due beyond the horizon: not in the other sections',
       );
     });
 
-    test(
-      'leaves out a season that is over, a hidden task, a task in the week',
-      () async {
-        await r.createTask(
-          data.main,
-          TaskInput(
-            title: 'Out of season',
-            dueOn: testToday.addDays(20),
-            season: 'custom',
-            seasonStartMonth: 6,
-            seasonEndMonth: 7,
-          ),
-        );
-        await r.createTask(
-          data.main,
-          TaskInput(
-            title: 'Hidden in season',
-            dueOn: testToday.addDays(40),
-            hideDaysBefore: 5,
-            season: 'custom',
-            seasonStartMonth: testToday.month,
-            seasonEndMonth: testToday.month,
-          ),
-        );
-        await r.createTask(
-          data.main,
-          TaskInput(
-            title: 'This week in season',
-            dueOn: testToday.addDays(3),
-            season: 'custom',
-            seasonStartMonth: testToday.month,
-            seasonEndMonth: testToday.month,
-          ),
-        );
-        expect(titles(await r.seasonEntries(homeId: data.main)), [
-          'Treat the terrace',
-        ]);
-      },
-    );
+    test('leaves out a season that is over, a hidden task, a task within the horizon', () async {
+      await r.createTask(
+        data.main,
+        TaskInput(
+          title: 'Out of season',
+          dueOn: testToday.addDays(todayHorizonDays + 20),
+          season: 'custom',
+          seasonStartMonth: 6,
+          seasonEndMonth: 7,
+        ),
+      );
+      await r.createTask(
+        data.main,
+        TaskInput(
+          title: 'Hidden in season',
+          dueOn: testToday.addDays(todayHorizonDays + 40),
+          hideDaysBefore: 5,
+          season: 'custom',
+          seasonStartMonth: testToday.month,
+          seasonEndMonth: testToday.month,
+        ),
+      );
+      await r.createTask(
+        data.main,
+        TaskInput(
+          title: 'This week in season',
+          dueOn: testToday.addDays(3),
+          season: 'custom',
+          seasonStartMonth: testToday.month,
+          seasonEndMonth: testToday.month,
+        ),
+      );
+      expect(titles(await r.seasonEntries(homeId: data.main)), [
+        'Treat the terrace',
+      ]);
+    });
 
     test('keeps a task in season without a date', () async {
       await r.createTask(
