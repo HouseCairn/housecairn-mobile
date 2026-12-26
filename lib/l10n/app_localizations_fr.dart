@@ -390,8 +390,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errNameMismatch => 'Tapez le nom exact du logement.';
 
   @override
-  String get errCurrencyInvalid =>
-      'Utilisez un code de devise à 3 lettres, par exemple EUR.';
+  String get errCurrencyInvalid => 'Utilisez un code à 3 lettres, comme EUR.';
 
   @override
   String get errNotFound =>
@@ -2734,7 +2733,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverBothSides =>
-      'Les deux ont des logements. Garder ceux du téléphone : ils sont ajoutés au serveur. Garder ceux du serveur : ceux du téléphone sont retirés.';
+      'Les deux ont des logements. Garder ceux du téléphone : ils rejoignent le serveur. Garder ceux du serveur : on retire ceux du téléphone.';
 
   @override
   String get serverSendHomes => 'Envoyer mes logements';
@@ -2946,7 +2945,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String syncRefusedOther(String code) {
-    return 'Le serveur a refusé cette modification (code $code). Touchez « Ne plus envoyer » ou demandez à son administrateur.';
+    return 'Le serveur a refusé cette modification (code $code). Touchez « Ne plus envoyer » ou contactez l’administrateur.';
   }
 
   @override
@@ -3935,7 +3934,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get familySyncQuotaFull =>
-      'Espace du foyer plein. Les modifications attendent sur ce téléphone.';
+      'Espace du foyer plein : modifications gardées sur ce téléphone.';
 
   @override
   String get familySyncUnreachable =>
@@ -4241,7 +4240,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get subscriptionMessageNothingToRestore =>
-      'Aucun achat à restaurer sur ce compte de la boutique d’applications.';
+      'Aucun achat à restaurer sur ce compte.';
 
   @override
   String get subscriptionMessageConflict =>
@@ -4332,7 +4331,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesCannotContent =>
-      'Vos logements : leur nombre et leurs noms, les pièces, les équipements, les tâches, les notes, le budget, les intervenants et les photos.';
+      'Vos logements : leur nombre et leurs noms, pièces, équipements, tâches, notes, budget, intervenants et photos.';
 
   @override
   String get relaySeesCannotNames => 'Les noms des membres de votre foyer.';
@@ -4362,7 +4361,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesSeesSubscription =>
-      'Si vous êtes abonné, par quelle boutique d’applications, jusqu’à quand. La boutique d’applications ne reçoit jamais l’identifiant de votre foyer.';
+      'Si vous êtes abonné, par quelle boutique d’applications, jusqu’à quand. Elle ne reçoit jamais l’identifiant de votre foyer.';
 
   @override
   String get relaySeesCanHeading => 'Il peut quand même';
