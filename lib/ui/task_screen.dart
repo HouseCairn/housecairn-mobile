@@ -26,6 +26,7 @@ import 'occurrence_actions.dart';
 import 'occurrence_screen.dart';
 import 'parts.dart';
 import 'photos.dart';
+import 'project_screens.dart' show ProjectScreen;
 import 'report_screens.dart' show ReportScreen;
 import 'rooms.dart';
 import 'guide_screens.dart';
@@ -38,8 +39,9 @@ export 'task_form_screen.dart' show TaskFormScreen;
 /// A task (docs/spec.md, "Screens of v1"; `tasks/task_detail.html`). An
 /// existing task opens on its page, to read, as on the web: its pills, its
 /// title, its place, the row of actions (Done, Postpone, Skip this time or
-/// Undo, then Edit the task), then When, How to do it, Details, Cost,
-/// Materials, the photos of its place, its Photos and files and its History.
+/// Undo, then Edit the task), then When, What you need, How to do it,
+/// Details, Cost, the photos of its place, its Photos and files and its
+/// History, in the order of the web.
 /// The form opens from
 /// Edit the task; without [taskId], this is the form of a new task, which
 /// opens as a sheet on iOS (lot D4).
@@ -152,6 +154,7 @@ class _TaskPageState extends State<TaskPage> {
   RoomRow? _room;
   ItemRow? _item;
   ContractorRow? _contractor;
+  ProjectRow? _project;
   String _currency = '';
   OccurrenceRow? _current;
   OccurrenceRow? _lastClosed;
@@ -194,6 +197,7 @@ class _TaskPageState extends State<TaskPage> {
     final contractor = task.contractorId == null
         ? null
         : await repository.contractor(task.contractorId!);
+    final project = await repository.projectOfTask(widget.taskId);
     final open = await repository.openOccurrencesOf(widget.taskId);
     final all = await repository.occurrencesOf(widget.taskId);
     final ledger = await repository.ledger(widget.homeId);
@@ -209,6 +213,7 @@ class _TaskPageState extends State<TaskPage> {
       _room = room;
       _item = item;
       _contractor = contractor;
+      _project = project;
       _currency = home?.currency ?? '';
       _current = open.isEmpty ? null : open.first;
       _lastClosed = closed.isEmpty ? null : closed.first;
@@ -285,6 +290,25 @@ class _TaskPageState extends State<TaskPage> {
                 HcPill(repeatSummary(context, task), tone: HcPillTone.info),
             ],
           ),
+          // The project the task belongs to, above its title as the web's
+          // line (`projects/_task_link.html`).
+          if (_project case final project?) ...[
+            const SizedBox(height: HcSpace.s2),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: HcSpace.s1,
+              children: [
+                Text(l10n.taskPartOfProject, style: HcText.bodySmall),
+                HcLink(
+                  project.title,
+                  key: const Key('task-project-link'),
+                  onTap: () => _open(
+                    ProjectScreen(homeId: widget.homeId, projectId: project.id),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: HcSpace.s2),
           Semantics(
             header: true,
@@ -756,6 +780,11 @@ class _TaskPageState extends State<TaskPage> {
                 ?_reported(l10n),
                 _when(l10n),
                 if (_members.isNotEmpty) _assignment(l10n, writable),
+                TaskMaterialsSection(
+                  homeId: widget.homeId,
+                  taskId: widget.taskId,
+                  writable: writable,
+                ),
                 if (task.procedure.trim().isNotEmpty)
                   _section(
                     l10n.taskProcedure,
@@ -769,11 +798,6 @@ class _TaskPageState extends State<TaskPage> {
                   ),
                 ?details,
                 ?cost,
-                TaskMaterialsSection(
-                  homeId: widget.homeId,
-                  taskId: widget.taskId,
-                  writable: writable,
-                ),
                 _placePhotos(l10n),
                 AttachmentSection(
                   homeId: widget.homeId,

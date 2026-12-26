@@ -16,6 +16,7 @@ import '../domain/day.dart';
 import '../domain/gtin.dart';
 import '../domain/stock.dart' as stock;
 import 'guide_screens.dart';
+import 'home_selector.dart';
 import 'help_button.dart';
 import '../domain/labels.dart';
 import '../l10n/app_localizations.dart';
@@ -37,8 +38,8 @@ import 'task_screen.dart';
 String localeOf(BuildContext context) =>
     Localizations.localeOf(context).toLanguageTag();
 
-/// The tabs of the section Rooms, as on the web (`{% tab_bar "rooms" %}`):
-/// Rooms and Stock.
+/// The tabs of Home, as on the web (`{% tab_bar "rooms" %}`): Rooms and
+/// Equipment. The stock left them for an entry of the bar of its own.
 class RoomsTabs extends StatelessWidget {
   const RoomsTabs({super.key, required this.current, required this.onSelect});
 
@@ -50,10 +51,34 @@ class RoomsTabs extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return HcTabs(
       key: const Key('rooms-tabs'),
-      // Rooms, Equipment and Stock, in the web's order (`tab_bar "rooms"`).
-      labels: [l10n.navRooms, l10n.equipmentTab, l10n.stock],
+      labels: [l10n.roomsTab, l10n.equipmentTab],
       current: current,
       onSelect: onSelect,
+    );
+  }
+}
+
+/// The section Stock of the bar (web ADR 0104): the stock of the current
+/// home, one tap from anywhere.
+class StockScreen extends StatelessWidget {
+  const StockScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final home = AppScope.of(context).current;
+    return HcScaffold(
+      title: l10n.stock,
+      brand: true,
+      belowTitle: const HomeSelector(),
+      actions: const [HelpButton(page: HelpPages.stock)],
+      body: home == null
+          ? const SizedBox.shrink()
+          : StockList(
+              key: ValueKey('stock-${home.id}'),
+              home: home,
+              tabs: const SizedBox.shrink(),
+            ),
     );
   }
 }

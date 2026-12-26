@@ -53,9 +53,9 @@ class HousecairnApp extends StatelessWidget {
   }
 }
 
-/// Reads the homes once the language is known. At the first start it shows
-/// the three ways to use the app; the first home, named in that language, is
-/// made when the person chooses one (docs/spec.md, "Homes"; ADR 0010).
+/// Reads the homes once the language is known. At the first start it asks
+/// the name of the first home, then shows the three ways to use the app
+/// (docs/spec.md, "Homes"; ADR 0010, docs/adr/0022).
 class _FirstStart extends StatefulWidget {
   const _FirstStart({required this.child});
 
@@ -131,7 +131,12 @@ class _FirstStartState extends State<_FirstStart> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     if (!state.loaded || !state.opened) return const Scaffold();
-    if (state.firstStart) return const WaysScreen();
+    // The first start: the name of the first home, then the three ways to
+    // use the app, once the home exists (docs/adr/0022).
+    if (state.firstStart) return const FirstHomeScreen();
+    if (state.waysToChoose && state.syncMode == SyncMode.alone) {
+      return const WaysScreen();
+    }
     // The recovery code of a family started on an earlier run, never
     // confirmed: shown again before anything else, until it is.
     if (state.recoveryCodeToShow case final code?

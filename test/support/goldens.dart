@@ -46,6 +46,25 @@ class TolerantComparator extends LocalFileComparator {
     result.dispose();
     throw FlutterError(error);
   }
+
+  /// `--update-goldens` writes the golden files that no longer match, and
+  /// leaves alone those that match within the tolerance: a run on another
+  /// machine does not rewrite an image of a screen nobody changed.
+  @override
+  Future<void> update(Uri golden, Uint8List imageBytes) async {
+    try {
+      final result = await GoldenFileComparator.compareLists(
+        imageBytes,
+        await getGoldenBytes(golden),
+      );
+      final same = result.passed || result.diffPercent <= tolerance;
+      result.dispose();
+      if (same) return;
+    } on Object {
+      // No golden file yet, or one that cannot be read: written.
+    }
+    await super.update(golden, imageBytes);
+  }
 }
 
 /// Uses [TolerantComparator] for the golden files of the running test file,

@@ -970,6 +970,8 @@ class AppState extends ChangeNotifier {
       await repository.createHome(name: firstHomeName);
     }
     syncMode = stored ?? SyncMode.alone;
+    // The ways are offered once: a phone that took one has chosen.
+    if (syncMode != SyncMode.alone) waysToChoose = false;
     barcodeLookupAllowed = await repository.barcodeLookupAllowed();
     serverAddressShown = syncMode == SyncMode.server
         ? (await serverAddress())?.display
@@ -998,6 +1000,52 @@ class AppState extends ChangeNotifier {
   Future<void> startAlone(String firstHomeName) async {
     await repository.setSyncMode(SyncMode.alone);
     await refresh(firstHomeName: firstHomeName);
+  }
+
+  /// Whether the three ways to use the app are still to be offered: set when
+  /// the first home is made at the first start, until the person has chosen
+  /// (docs/adr/0022). Not stored: a phone closed before the choice is alone,
+  /// with its home, and Plus offers the ways again.
+  bool waysToChoose = false;
+
+  /// The home made by the first step of the first start, until the ways are
+  /// left; `null` after, and on a phone that never made one.
+  String? _firstHomeId;
+
+  /// Whether the phone is still the empty phone the first start made: the
+  /// ways are being chosen, and its only home is the one just named, with
+  /// nothing in it. Then the confirmation of a server that has homes treats
+  /// the phone as empty (docs/adr/0022); a phone that added anything keeps
+  /// the choice between its homes and the server's.
+  Future<bool> phoneIsFresh() async {
+    final id = _firstHomeId;
+    if (!waysToChoose || id == null) return false;
+    final mine = await repository.homes();
+    return mine.length == 1 &&
+        mine.single.id == id &&
+        await repository.homeIsUntouched(id);
+  }
+
+  /// The first start, first step: the first home, named [name], made with
+  /// the phone alone as every phone starts; the ways are offered next.
+  Future<void> startFirstHome(String name) async {
+    waysToChoose = true;
+    try {
+      await startAlone(name);
+      final made = await repository.homes();
+      _firstHomeId = made.length == 1 ? made.single.id : null;
+    } on Object {
+      waysToChoose = false;
+      rethrow;
+    }
+  }
+
+  /// The ways were chosen, or left: the app opens.
+  void waysDone() {
+    if (!waysToChoose) return;
+    waysToChoose = false;
+    _firstHomeId = null;
+    notifyListeners();
   }
 
   // ---------- the third way: a Housecairn server (lot 4b) ----------

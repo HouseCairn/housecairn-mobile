@@ -13,10 +13,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'HouseCairn';
 
   @override
-  String get navToday => 'Today';
+  String get navToday => 'To do';
 
   @override
-  String get navRooms => 'Rooms';
+  String get navRooms => 'Home';
 
   @override
   String get navProjects => 'Projects';
@@ -26,6 +26,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navMore => 'More';
+
+  @override
+  String get navAdd => 'Add';
+
+  @override
+  String navStockToBuy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to buy',
+      one: '$count to buy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get roomsTab => 'Rooms';
+
+  @override
+  String get addSheetClose => 'Close';
+
+  @override
+  String get addEntryTask => 'A task';
+
+  @override
+  String get addEntryTaskText => 'To do once or on a schedule';
+
+  @override
+  String get addEntryReport => 'A problem to report';
+
+  @override
+  String get addEntryReportText => 'Something is broken or leaking';
+
+  @override
+  String get addEntryItem => 'A piece of equipment';
+
+  @override
+  String get addEntryItemText => 'Boiler, ventilation, washing machine…';
+
+  @override
+  String get addEntryProject => 'A project';
+
+  @override
+  String get addEntryProjectText => 'Several tasks and a budget';
+
+  @override
+  String get addEntryArticle => 'Something to restock';
+
+  @override
+  String get addEntryArticleText => 'Filter, batteries, bulbs… for the home';
+
+  @override
+  String get homeAlsoHere => 'Also in this home';
+
+  @override
+  String get homeEquipmentText =>
+      'Appliances and surfaces, with their warranty and tasks';
+
+  @override
+  String get homeBudgetText => 'Planned, committed and paid';
+
+  @override
+  String homeOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks overdue',
+      one: '$count task overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tileOverdue(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String get tileSoon => 'Soon';
+
+  @override
+  String get tileUpToDate => 'Up to date';
+
+  @override
+  String tileNext(String title, String day) {
+    return 'Next: $title, $day';
+  }
+
+  @override
+  String get roomTodoHere => 'To do here';
+
+  @override
+  String get roomProjects => 'Projects';
+
+  @override
+  String get taskPartOfProject => 'Part of the project';
+
+  @override
+  String get firstHomeTitle => 'What is your home called?';
+
+  @override
+  String get firstHomeField => 'Name of the home';
 
   @override
   String get moreHelpGroup => 'Help';

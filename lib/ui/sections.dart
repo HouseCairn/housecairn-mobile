@@ -10,17 +10,16 @@ import '../l10n/app_localizations.dart';
 import 'about.dart';
 import 'app_lock_screens.dart';
 import 'backup_rows.dart';
-import 'budget_screens.dart';
 import 'contractor_screens.dart';
 import 'guide_screens.dart';
 import 'homes_screen.dart';
 import 'label_screens.dart';
-import 'project_screens.dart';
 import 'report_screens.dart';
 import 'reminders_row.dart';
 import 'rooms.dart';
 import 'shell.dart';
 import 'state.dart';
+import 'stock_screens.dart' show StockScreen;
 import 'today.dart';
 import 'ways.dart';
 import 'help_button.dart';
@@ -29,8 +28,7 @@ import 'help_button.dart';
 Widget sectionRoot(Section section) => switch (section) {
   Section.today => const TodayScreen(),
   Section.rooms => const RoomsScreen(),
-  Section.projects => const ProjectsScreen(),
-  Section.budget => const BudgetScreen(),
+  Section.stock => const StockScreen(),
   Section.more => const MoreScreen(),
 };
 

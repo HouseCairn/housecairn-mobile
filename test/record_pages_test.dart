@@ -103,11 +103,12 @@ void main() {
       // The sections of the web, in its order, the stock of the room
       // included (`rooms/room_detail.html`).
       expect(headings(tester), [
+        t('To do here', 'À faire ici'),
+        t('Projects', 'Projets'),
+        t('Items', 'Équipements'),
         t('Room memory', 'Mémoire de la pièce'),
         t('Stock', 'Stock'),
         t('Photos', 'Photos'),
-        t('Items', 'Équipements'),
-        t('Tasks', 'Tâches'),
       ]);
       // Report a problem: a secondary button as wide as its label.
       final button = find.byKey(const Key('room-report'));
@@ -132,6 +133,7 @@ void main() {
       // The cellar has no memory yet.
       final cellar = data.base.base.cellar;
       await openScreen(tester, RoomScreen(homeId: data.main, roomId: cellar));
+      await reveal(tester, find.byKey(const Key('room-memory')));
       expect(
         find.text(
           t(
@@ -389,14 +391,7 @@ void main() {
         debugDefaultTargetPlatformOverride = platform;
         try {
           final (state, data) = await start(tester);
-          await openRooms(tester, t('Rooms', 'Pièces'));
-          await tester.tap(
-            find.descendant(
-              of: find.byKey(const Key('rooms-tabs')),
-              matching: find.text(t('Stock', 'Stock')),
-            ),
-          );
-          await tester.pumpAndSettle();
+          await openStock(tester);
           await tapAdd(tester, 'article-add');
           await type(tester, 'article-name', 'Fuse 10 A');
           await tester.tap(find.text(t('Save', 'Enregistrer')).last);

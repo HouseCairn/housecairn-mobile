@@ -164,10 +164,18 @@ class _ServerAddressScreenState extends State<ServerAddressScreen> {
     try {
       await state.signInToServer(address);
       final homes = await state.serverHomesOffered(address);
+      // The empty phone of the first start, facing homes of the server: it
+      // is treated as empty (docs/adr/0022). With no home on the server the
+      // phone's own home is what it can send.
+      final fresh = homes.isNotEmpty && await state.phoneIsFresh();
       if (!mounted) return;
       await navigator.push(
         MaterialPageRoute<void>(
-          builder: (_) => ServerConfirmScreen(address: address, homes: homes),
+          builder: (_) => ServerConfirmScreen(
+            address: address,
+            homes: homes,
+            freshPhone: fresh,
+          ),
         ),
       );
     } on Object catch (e) {
@@ -260,11 +268,17 @@ class ServerConfirmScreen extends StatefulWidget {
     required this.address,
     required this.homes,
     this.reconnect = false,
+    this.freshPhone = false,
   });
 
   final ServerAddress address;
   final List<ServerHome> homes;
   final bool reconnect;
+
+  /// The phone is the empty one of the first start (its only home is the one
+  /// just named, with nothing in it): the screen is that of an empty phone,
+  /// and Connect brings the server's homes in place of that home.
+  final bool freshPhone;
 
   @override
   State<ServerConfirmScreen> createState() => _ServerConfirmScreenState();
@@ -297,6 +311,9 @@ class _ServerConfirmScreenState extends State<ServerConfirmScreen> {
   Future<void> _connect() => _run(
     (state) => widget.reconnect
         ? state.confirmSignInAgain()
+        : widget.freshPhone
+        // The home just named is empty: it goes, the server's come.
+        ? state.keepServerHomes(widget.address)
         : state.startServer(widget.address),
   );
 
@@ -371,7 +388,7 @@ class _ServerConfirmScreenState extends State<ServerConfirmScreen> {
         : const <String>[];
     // The homes of this phone, on a move from the first way (lot 4c): kept
     // on the server, or removed for the server's when it has some.
-    final mine = widget.reconnect
+    final mine = widget.reconnect || widget.freshPhone
         ? const <HomeRow>[]
         : AppScope.of(context).homes;
     final both = mine.isNotEmpty && widget.homes.isNotEmpty;

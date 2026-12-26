@@ -116,9 +116,9 @@ void main() {
       }
       expect(headings.take(4), [
         t('When', 'Quand'),
+        t('What you need', 'Il faut'),
         t('How to do it', 'Comment faire'),
         t('Details', 'Détails'),
-        t('What you need', 'Il faut'),
       ]);
       expect(sawDuration, isTrue, reason: 'the duration as the web says it');
     });

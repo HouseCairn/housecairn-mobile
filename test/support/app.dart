@@ -137,6 +137,30 @@ GuideContent readGuideFiles() => GuideContent(
   parseGlossary(File('design/glossary.json').readAsStringSync()),
 );
 
+/// The first start up to its second step: the first home is named (its
+/// default name) and made, and the three ways are shown (docs/adr/0022).
+Future<AppState> pumpWays(
+  WidgetTester tester, {
+  String locale = 'en',
+  Future<void> Function(Repository repository)? seed,
+}) async {
+  final state = await pumpApp(
+    tester,
+    locale: locale,
+    firstStart: true,
+    seed: seed,
+  );
+  await nameFirstHome(tester);
+  return state;
+}
+
+/// Continue on the first screen of the first start: the home is made with
+/// the name in the field, and the ways follow.
+Future<void> nameFirstHome(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('first-home-continue')));
+  await tester.pumpAndSettle();
+}
+
 Finder destination(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 

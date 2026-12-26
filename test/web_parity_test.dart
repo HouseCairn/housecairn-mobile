@@ -721,14 +721,7 @@ final screens = <Screen>[
   (
     name: 'stock',
     open: (tester, demo) async {
-      await openRooms(tester, 'Pièces');
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const Key('rooms-tabs')),
-          matching: find.text('Stock'),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await openStock(tester);
     },
     measure: (t) =>
         measure(t, rowTitle: 'Filtre de VMC', add: 'Ajouter un article'),
@@ -1059,171 +1052,191 @@ void main() {
     });
   });
 
-  for (final screen in screens) {
-    testWidgets('${screen.name} renders as the web at 390 px', (tester) async {
-      await onPhone(tester, width: 390, height: 844);
-      final demo = Demo(webToday);
-      final state = await pumpApp(
-        tester,
-        locale: 'fr',
-        seed: demo.seed,
-        notifier: FakeNotifier(),
-      );
-      await state.choose(demo.home);
-      await tester.pumpAndSettle();
-      await screen.open(tester, demo);
-      final app = results[screen.name] = await screen.measure(tester);
-      if (capture) {
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('../build/parity/app_${screen.name}.png'),
-        );
-      }
-      final w = web[screen.name] as Map<String, dynamic>;
-      final failures = <String>[];
-      // A measure taken on one side only is a failure, unless `absences`
-      // names it with its reason: a screen that lacks what the web has, or
-      // has what the web lacks, is not the same screen.
-      void compare(String key, Object? appValue, Object? webValue, double tol) {
-        if (appValue == null && webValue == null) return;
-        final absent = absences['${screen.name}.$key'];
-        if (appValue == null || webValue == null) {
-          if (absent == null) {
-            failures.add(
-              '$key: measured on one side only (app $appValue, web $webValue)',
-            );
-          }
-          return;
-        }
-        if (absent != null) {
-          failures.add(
-            '$key: listed in `absences` ($absent) but measured on both sides',
-          );
-          return;
-        }
-        final expected =
-            screenAdaptations['${screen.name}.$key']?.app ??
-            adaptations[key]?.app ??
-            (webValue as num).toDouble();
-        final actual = (appValue as num).toDouble();
-        if ((actual - expected).abs() > tol) {
-          failures.add('$key: app $actual, expected $expected (web $webValue)');
-        }
-      }
+  // Screens the app draws as the web of a later release does, which the pinned
+  // measure does not know: measured again when the pin moves to a release that
+  // has them (docs/adr/0022).
+  const ahead = {
+    'rooms':
+        'Home has room tiles since web ADR 0104; the pinned measure is the '
+        'list of rooms',
+  };
 
-      for (final key in [
-        'h1_font',
-        'h2_font',
-        'row_title_font',
-        'row_text_font',
-        'pill_font',
-        'done_font',
-        'add_font',
-        'label_font',
-      ]) {
-        compare(key, app[key], w[key], fontTolerance);
-      }
-      for (final key in [
-        'h2_weight',
-        'row_title_weight',
-        'row_text_weight',
-        'pill_weight',
-      ]) {
-        compare(key, app[key], w[key], 0);
-      }
-      for (final key in ['row_title_line', 'row_text_line']) {
-        compare(key, app[key], w[key], fontTolerance);
-      }
-      for (final key in [
-        'nav_height',
-        'content_left',
-        'field_height',
-        'row_height',
-      ]) {
-        compare(key, app[key], w[key], boxTolerance);
-      }
-      if (w['done_button'] != null) {
-        final a = app['done_button']! as Map<String, Object?>;
-        final b = w['done_button'] as Map<String, dynamic>;
-        compare('done_button.h', a['h'], b['h'], boxTolerance);
-        compare('done_button.w', a['w'], b['w'], 4);
-      }
-      if (w['add_button'] != null) {
-        expect(app['add_button'], isNotNull, reason: 'no add button');
-        final a = app['add_button']! as Map<String, Object?>;
-        final b = w['add_button'] as Map<String, dynamic>;
-        compare('add_button.x', a['x'], b['x'], boxTolerance);
-        // A label's width depends on the shaping of the font (a variable font on
-        // the web, static weights in the app): 4 px.
-        compare('add_button.w', a['w'], b['w'], 4);
-        compare('add_button.h', a['h'], b['h'], boxTolerance);
-        compare('add_gap', app['add_gap'], w['add_gap'], boxTolerance);
-        if (app['add_in_flow'] != true) {
-          failures.add('add_button: floating, the web has it after the list');
-        }
-      }
-      // What the list shows, section by section: the words and the heights.
-      final webSections = w['sections'] as List<dynamic>;
-      final appSections = app['sections']! as List<Map<String, Object?>>;
-      if (webSections.length != appSections.length) {
-        failures.add(
-          'sections: ${appSections.length} in the app, ${webSections.length} on the web',
+  for (final screen in screens) {
+    testWidgets(
+      '${screen.name} renders as the web at 390 px',
+      skip: ahead.containsKey(screen.name),
+      (tester) async {
+        await onPhone(tester, width: 390, height: 844);
+        final demo = Demo(webToday);
+        final state = await pumpApp(
+          tester,
+          locale: 'fr',
+          seed: demo.seed,
+          notifier: FakeNotifier(),
         );
-      } else {
-        for (final (i, ws) in webSections.indexed) {
-          final as = appSections[i];
-          if (as['heading'] != ws['heading']) {
+        await state.choose(demo.home);
+        await tester.pumpAndSettle();
+        await screen.open(tester, demo);
+        final app = results[screen.name] = await screen.measure(tester);
+        if (capture) {
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('../build/parity/app_${screen.name}.png'),
+          );
+        }
+        final w = web[screen.name] as Map<String, dynamic>;
+        final failures = <String>[];
+        // A measure taken on one side only is a failure, unless `absences`
+        // names it with its reason: a screen that lacks what the web has, or
+        // has what the web lacks, is not the same screen.
+        void compare(
+          String key,
+          Object? appValue,
+          Object? webValue,
+          double tol,
+        ) {
+          if (appValue == null && webValue == null) return;
+          final absent = absences['${screen.name}.$key'];
+          if (appValue == null || webValue == null) {
+            if (absent == null) {
+              failures.add(
+                '$key: measured on one side only (app $appValue, web $webValue)',
+              );
+            }
+            return;
+          }
+          if (absent != null) {
             failures.add(
-              'section $i heading: app "${as['heading']}", web "${ws['heading']}"',
+              '$key: listed in `absences` ($absent) but measured on both sides',
+            );
+            return;
+          }
+          final expected =
+              screenAdaptations['${screen.name}.$key']?.app ??
+              adaptations[key]?.app ??
+              (webValue as num).toDouble();
+          final actual = (appValue as num).toDouble();
+          if ((actual - expected).abs() > tol) {
+            failures.add(
+              '$key: app $actual, expected $expected (web $webValue)',
             );
           }
-          final webRows = ws['rows'] as List<dynamic>;
-          final appRows = as['rows']! as List<Map<String, Object?>>;
-          if (webRows.length != appRows.length) {
-            failures.add(
-              'section $i: ${appRows.length} rows in the app, ${webRows.length} on the web',
-            );
-            continue;
+        }
+
+        for (final key in [
+          'h1_font',
+          'h2_font',
+          'row_title_font',
+          'row_text_font',
+          'pill_font',
+          'done_font',
+          'add_font',
+          'label_font',
+        ]) {
+          compare(key, app[key], w[key], fontTolerance);
+        }
+        for (final key in [
+          'h2_weight',
+          'row_title_weight',
+          'row_text_weight',
+          'pill_weight',
+        ]) {
+          compare(key, app[key], w[key], 0);
+        }
+        for (final key in ['row_title_line', 'row_text_line']) {
+          compare(key, app[key], w[key], fontTolerance);
+        }
+        for (final key in [
+          'nav_height',
+          'content_left',
+          'field_height',
+          'row_height',
+        ]) {
+          compare(key, app[key], w[key], boxTolerance);
+        }
+        if (w['done_button'] != null) {
+          final a = app['done_button']! as Map<String, Object?>;
+          final b = w['done_button'] as Map<String, dynamic>;
+          compare('done_button.h', a['h'], b['h'], boxTolerance);
+          compare('done_button.w', a['w'], b['w'], 4);
+        }
+        if (w['add_button'] != null) {
+          expect(app['add_button'], isNotNull, reason: 'no add button');
+          final a = app['add_button']! as Map<String, Object?>;
+          final b = w['add_button'] as Map<String, dynamic>;
+          compare('add_button.x', a['x'], b['x'], boxTolerance);
+          // A label's width depends on the shaping of the font (a variable font on
+          // the web, static weights in the app): 4 px.
+          compare('add_button.w', a['w'], b['w'], 4);
+          compare('add_button.h', a['h'], b['h'], boxTolerance);
+          compare('add_gap', app['add_gap'], w['add_gap'], boxTolerance);
+          if (app['add_in_flow'] != true) {
+            failures.add('add_button: floating, the web has it after the list');
           }
-          for (final (k, wr) in webRows.indexed) {
-            final ar = appRows[k];
-            for (final field in ['title', 'text']) {
-              if (ar[field] != wr[field]) {
+        }
+        // What the list shows, section by section: the words and the heights.
+        final webSections = w['sections'] as List<dynamic>;
+        final appSections = app['sections']! as List<Map<String, Object?>>;
+        if (webSections.length != appSections.length) {
+          failures.add(
+            'sections: ${appSections.length} in the app, ${webSections.length} on the web',
+          );
+        } else {
+          for (final (i, ws) in webSections.indexed) {
+            final as = appSections[i];
+            if (as['heading'] != ws['heading']) {
+              failures.add(
+                'section $i heading: app "${as['heading']}", web "${ws['heading']}"',
+              );
+            }
+            final webRows = ws['rows'] as List<dynamic>;
+            final appRows = as['rows']! as List<Map<String, Object?>>;
+            if (webRows.length != appRows.length) {
+              failures.add(
+                'section $i: ${appRows.length} rows in the app, ${webRows.length} on the web',
+              );
+              continue;
+            }
+            for (final (k, wr) in webRows.indexed) {
+              final ar = appRows[k];
+              for (final field in ['title', 'text']) {
+                if (ar[field] != wr[field]) {
+                  failures.add(
+                    'section $i row $k $field: app "${ar[field]}", web "${wr[field]}"',
+                  );
+                }
+              }
+              final webPills = [
+                for (final pill in wr['pills'] as List)
+                  _aheadOfTheWeb.entries.fold<String>(
+                    pill as String,
+                    (text, e) => text.replaceFirst(e.key, e.value),
+                  ),
+              ];
+              if (ar['pills'].toString() != webPills.toString()) {
                 failures.add(
-                  'section $i row $k $field: app "${ar[field]}", web "${wr[field]}"',
+                  'section $i row $k pills: app ${ar['pills']}, web ${wr['pills']}',
                 );
               }
-            }
-            final webPills = [
-              for (final pill in wr['pills'] as List)
-                _aheadOfTheWeb.entries.fold<String>(
-                  pill as String,
-                  (text, e) => text.replaceFirst(e.key, e.value),
-                ),
-            ];
-            if (ar['pills'].toString() != webPills.toString()) {
-              failures.add(
-                'section $i row $k pills: app ${ar['pills']}, web ${wr['pills']}',
+              final wraps = menuWraps.contains(wr['title']);
+              if (wraps && ar['title_lines'] != 2) {
+                failures.add(
+                  'section $i row $k: listed in `menuWraps`, but its title has ${ar['title_lines']} line(s)',
+                );
+              }
+              // Rows after the first have the border of the list above them.
+              compare(
+                'section $i row $k height',
+                ar['height'],
+                (wr['height'] as num) +
+                    (wraps ? HcFont.sizeBase * HcComponent.rowLineHeight : 0),
+                boxTolerance,
               );
             }
-            final wraps = menuWraps.contains(wr['title']);
-            if (wraps && ar['title_lines'] != 2) {
-              failures.add(
-                'section $i row $k: listed in `menuWraps`, but its title has ${ar['title_lines']} line(s)',
-              );
-            }
-            // Rows after the first have the border of the list above them.
-            compare(
-              'section $i row $k height',
-              ar['height'],
-              (wr['height'] as num) +
-                  (wraps ? HcFont.sizeBase * HcComponent.rowLineHeight : 0),
-              boxTolerance,
-            );
           }
         }
-      }
-      expect(failures, isEmpty, reason: failures.join('\n'));
-    });
+        expect(failures, isEmpty, reason: failures.join('\n'));
+      },
+    );
   }
 }

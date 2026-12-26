@@ -86,14 +86,7 @@ final screens3a =
       (
         'stock',
         (tester, data, l) async {
-          await openRooms(tester, l.rooms);
-          await tester.tap(
-            find.descendant(
-              of: find.byKey(const Key('rooms-tabs')),
-              matching: find.text(l.stock),
-            ),
-          );
-          await tester.pumpAndSettle();
+          await openStock(tester);
         },
       ),
       (

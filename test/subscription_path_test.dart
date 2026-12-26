@@ -126,6 +126,7 @@ void main() {
       tester,
     ) async {
       final (state, _, _) = await _app(tester, firstStart: true);
+      await nameFirstHome(tester);
       await tester.tap(find.byKey(const Key('way-relay')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('ways-continue')));

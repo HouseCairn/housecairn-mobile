@@ -228,6 +228,8 @@ Future<OnServer> startOnServer(
   );
   await tester.pumpWidget(HousecairnApp(state: state, locale: Locale(locale)));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('first-home-continue')));
+  await tester.pumpAndSettle();
   // Built only once in view with the largest text: the list is lazy.
   await tester.scrollUntilVisible(
     find.byKey(const Key('way-server')),

@@ -18,10 +18,9 @@ import 'support/platform_override.dart';
 /// on the roots only, and the help link to the page of the documentation.
 void main() {
   const roots = [
-    ('en', 'Today', 'screens/today/'),
-    ('en', 'Rooms', 'screens/rooms/'),
-    ('en', 'Projects', 'screens/projects/'),
-    ('en', 'Budget', 'screens/budget/'),
+    ('en', 'To do', 'screens/today/'),
+    ('en', 'Home', 'screens/rooms/'),
+    ('en', 'Stock', 'screens/stock/'),
     ('en', 'More', 'screens/more/'),
   ];
 
@@ -39,7 +38,7 @@ void main() {
           return true;
         },
       );
-      if (label != 'Today') {
+      if (label != 'To do') {
         await tester.tap(destination(label));
         await tester.pumpAndSettle();
       }

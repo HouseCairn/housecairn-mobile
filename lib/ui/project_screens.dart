@@ -70,7 +70,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (home == null) {
       return HcScaffold(
         title: l10n.navProjects,
-        brand: true,
         belowTitle: const HomeSelector(),
         actions: const [HelpButton(page: HelpPages.projects)],
       );
@@ -98,7 +97,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         final comparing = _comparing && canCompare;
         return HcScaffold(
           title: l10n.navProjects,
-          brand: true,
           belowTitle: const HomeSelector(),
           actions: [
             // iPhone: Select in the bar starts the selection (row 12).

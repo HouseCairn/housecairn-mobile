@@ -65,6 +65,8 @@ void main() {
       HousecairnApp(state: state, locale: const Locale('en')),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('first-home-continue')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('way-server')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('ways-continue')));
@@ -136,10 +138,16 @@ void main() {
     expect(find.text(l10n.serverReadOnly), findsNothing);
     expect(
       await state.repository.storedSyncMode(),
-      isNull,
-      reason: 'nothing stored before Connect',
+      SyncMode.alone,
+      reason: 'the way is still alone before the confirmation',
     );
-    expect(state.homes, isEmpty, reason: 'nothing received before Connect');
+    expect(state.homes.map((h) => h.name), [
+      'My home',
+    ], reason: 'nothing received before the confirmation');
+    // The phone is the empty one of the first start: no choice between
+    // homes, no export, no word to type (docs/adr/0022).
+    expect(find.byKey(const Key('server-keep-phone')), findsNothing);
+    expect(find.byKey(const Key('server-keep-server')), findsNothing);
     await tester.tap(find.byKey(const Key('server-connect')));
     await tester.pumpAndSettle();
     expect(await state.repository.storedSyncMode(), SyncMode.server);
@@ -160,6 +168,41 @@ void main() {
     );
   });
 
+  testWidgets('a phone whose first home got something keeps the choice '
+      'between its homes and the server\'s', (tester) async {
+    final state = await start(tester);
+    // Something was added to the home just named, before the server.
+    await state.repository.createRoom(state.current!.id, name: 'Kitchen');
+    await type(tester, 'https://housecairn.example.com');
+    expect(find.byType(ServerConfirmScreen), findsOneWidget);
+    expect(
+      find.byKey(const Key('server-keep-phone'), skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('server-keep-server'), skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('server-connect')), findsNothing);
+    expect(state.homes.map((h) => h.name), ['My home']);
+  });
+
+  testWidgets('Connect on the empty phone of the first start brings the '
+      'server\'s homes in place of the empty one, with no word to type', (
+    tester,
+  ) async {
+    final state = await start(tester);
+    final empty = state.current!.id;
+    await type(tester, 'https://housecairn.example.com');
+    await tester.tap(find.byKey(const Key('server-connect')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ServerConfirmScreen), findsNothing);
+    expect(find.byKey(const Key('server-remove-word')), findsNothing);
+    expect(state.homes.map((h) => h.name), ['House']);
+    expect(state.homes.any((h) => h.id == empty), isFalse);
+    expect(await state.repository.storedSyncMode(), SyncMode.server);
+  });
+
   testWidgets('a read-only home is marked; Cancel forgets the access', (
     tester,
   ) async {
@@ -171,7 +214,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.values, isEmpty);
     expect(server.revoked, isTrue);
-    expect(await state.repository.storedSyncMode(), isNull);
+    expect(await state.repository.storedSyncMode(), SyncMode.alone);
   });
 
   testWidgets('the screens fit 360 px with the largest text', (tester) async {

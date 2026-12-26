@@ -116,7 +116,29 @@ class FakeDocuments implements DocumentSource {
   }
 }
 
+/// Opens a section of the bar by its label. Projects and Budget are rows of
+/// Home since the bar of docs/adr/0022: they open from there, as a person does.
 Future<void> openSection(WidgetTester tester, String label) async {
+  const rows = {
+    'Projects': 'home-projects',
+    'Projets': 'home-projects',
+    'Budget': 'home-budget',
+  };
+  final row = rows[label];
+  if (row != null) {
+    final bar = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byType(NavigationDestination),
+    );
+    await tester.tap(bar.at(1));
+    await tester.pumpAndSettle();
+    // A second tap on Home went back to its root; the tab is Rooms.
+    await tester.scrollUntilVisible(find.byKey(Key(row)), 100);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(row)));
+    await tester.pumpAndSettle();
+    return;
+  }
   await tester.tap(
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
   );
