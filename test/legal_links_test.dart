@@ -34,8 +34,8 @@ const _pages = {
     privacyLabel: 'Politique de confidentialité',
     termsLabel: 'Conditions d’utilisation',
     renewal:
-        'Renouvellement automatique à chaque période, sauf résiliation dans le '
-        'magasin',
+        'Renouvellement automatique à chaque période, sauf résiliation dans la '
+        'boutique d’applications',
     more: 'Plus',
   ),
 };

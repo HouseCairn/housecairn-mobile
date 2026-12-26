@@ -46,7 +46,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AppBar),
-        matching: find.text('Envoyer le signalement'),
+        matching: find.text('Signaler le problème'),
       ),
       findsOneWidget,
     );
@@ -106,13 +106,13 @@ void main() {
       'en',
       'More',
       ['Home', 'Me', 'Help', 'Sync'],
-      ['Reports', 'Contractors', 'QR labels', 'My homes'],
+      ['Problems', 'Contractors', 'QR labels', 'My homes'],
     ),
     (
       'fr',
       'Plus',
       ['Logement', 'Moi', 'Aide', 'Synchronisation'],
-      ['Signalements', 'Intervenants', 'Étiquettes QR', 'Mes logements'],
+      ['Problèmes signalés', 'Intervenants', 'Étiquettes QR', 'Mes logements'],
     ),
   ]) {
     testWidgets('More has the groups of the web, in its order ($locale)', (
@@ -146,7 +146,7 @@ void main() {
       // An action of a list is not an entry of More.
       expect(
         find.text(
-          locale == 'en' ? 'Add from a template' : 'Ajouter depuis un modèle',
+          locale == 'en' ? 'Add common tasks' : 'Ajouter des tâches courantes',
         ),
         findsNothing,
       );

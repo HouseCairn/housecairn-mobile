@@ -77,7 +77,7 @@ void main() {
       expect(find.byType(ReportFormScreen), findsOneWidget);
       await type(tester, 'report-title', title);
       await tester.tap(
-        find.text(t('Send the report', 'Envoyer le signalement')).last,
+        find.text(t('Report the problem', 'Signaler le problème')).last,
       );
       await tester.pumpAndSettle();
       expect(find.byType(ReportFormScreen), findsNothing);
@@ -104,9 +104,9 @@ void main() {
       // included (`rooms/room_detail.html`).
       expect(headings(tester), [
         t('Room memory', 'Mémoire de la pièce'),
-        t('Stock', 'Matériel'),
+        t('Stock', 'Stock'),
         t('Photos', 'Photos'),
-        t('Items', 'Éléments'),
+        t('Items', 'Équipements'),
         t('Tasks', 'Tâches'),
       ]);
       // Report a problem: a secondary button as wide as its label.
@@ -329,14 +329,14 @@ void main() {
           t('Inspiration', 'Inspiration'),
           t('Files', 'Fichiers'),
         ]);
-        // A budget line: Planned, Committed, Paid and Gap, without Used.
+        // A budget line: Planned, Committed, Paid and Left, without Used.
         final line = find.byKey(Key('line-${data.line}'));
         await reveal(tester, line);
         for (final label in [
           t('Planned', 'Prévu'),
           t('Committed', 'Engagé'),
           t('Paid', 'Payé'),
-          t('Gap', 'Écart'),
+          t('Left', 'Reste'),
         ]) {
           expect(
             find.descendant(of: line, matching: find.text(label)),
@@ -393,7 +393,7 @@ void main() {
           await tester.tap(
             find.descendant(
               of: find.byKey(const Key('rooms-tabs')),
-              matching: find.text(t('Stock', 'Matériel')),
+              matching: find.text(t('Stock', 'Stock')),
             ),
           );
           await tester.pumpAndSettle();

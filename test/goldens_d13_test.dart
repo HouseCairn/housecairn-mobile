@@ -93,7 +93,7 @@ void main() {
             await tester.tap(find.byKey(const Key('hc-sheet-done')));
           } else {
             await tester.tap(
-              find.text(locale == 'en' ? 'Skipped' : 'Ignorée').last,
+              find.text(locale == 'en' ? 'Skipped' : 'Passées').last,
             );
           }
           await tester.pumpAndSettle();
@@ -122,7 +122,7 @@ void main() {
           await tester.tap(
             find.descendant(
               of: find.byKey(const Key('stock-tabs')),
-              matching: find.text(locale == 'en' ? 'Low stock' : 'Stock bas'),
+              matching: find.text(locale == 'en' ? 'To buy' : 'À racheter'),
             ),
           );
           await tester.pumpAndSettle();

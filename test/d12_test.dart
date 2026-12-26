@@ -134,7 +134,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('ENVELOPE ${DateTime.now().year}'), findsOneWidget);
+      expect(find.text('BUDGET ${DateTime.now().year}'), findsOneWidget);
     });
 
     testWidgets('Projects', (tester) async {
@@ -144,10 +144,7 @@ void main() {
         tester.widget(find.byKey(const Key('projects-envelope-heading'))),
         isA<HcSectionHeading>(),
       );
-      expect(
-        find.text('BUDGET ENVELOPE ${DateTime.now().year}'),
-        findsOneWidget,
-      );
+      expect(find.text('YEARLY BUDGET ${DateTime.now().year}'), findsOneWidget);
     });
   });
 
@@ -288,7 +285,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final (locale, words) in [('en', 'Reports'), ('fr', 'Signalements')]) {
+    for (final (locale, words) in [
+      ('en', 'Problems'),
+      ('fr', 'Problèmes signalés'),
+    ]) {
       testWidgets('M3: Reports says how many wait ($locale)', (tester) async {
         await startLot3b(tester, locale: locale);
         await openSection(tester, labels[locale]!.more);
@@ -303,7 +303,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('more-reports')),
-          matching: find.text('Reports'),
+          matching: find.text('Problems'),
         ),
         findsOneWidget,
       );
@@ -320,7 +320,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key('more-reports')),
-            matching: find.text('Reports'),
+            matching: find.text('Problems'),
           ),
           findsOneWidget,
         );
@@ -403,7 +403,7 @@ void main() {
       final family = find.byKey(const Key('way-relay'));
       final title = find.descendant(
         of: family,
-        matching: find.text('Family sync'),
+        matching: find.text('Household sync'),
       );
       expect(tester.widget<Text>(title).style!.color, HcColors.textMuted);
       final mark = find.descendant(
@@ -419,7 +419,7 @@ void main() {
       // The way that can be chosen keeps the colour of the text.
       final alone = find.descendant(
         of: find.byKey(const Key('way-alone')),
-        matching: find.text('Alone on this phone'),
+        matching: find.text('On this phone only'),
       );
       expect(tester.widget<Text>(alone).style!.color, HcColors.text);
     });

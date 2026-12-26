@@ -85,10 +85,26 @@ const keys = <String, String>{
   'exampleHome': 'example-home',
 };
 
-/// Keys known to differ from the glossary, with the lot that aligns them
-/// (design/patterns.md of the web, Gaps at the time of writing). The test fails
+/// Keys known to differ from the glossary, with the word the app says. The
+/// glossary is a copy of the web file and changes with the web release that
+/// takes the shared lexicon (design/glossary.json is never edited here). The test fails
 /// once a key agrees, so that this list only shrinks.
-const pending = <String, String>{};
+const pending = <String, String>{
+  'item': 'Équipement, where the glossary still says Élément',
+  'itemKindEquipment':
+      'a kind of item is Appareil in French, not the word of the item',
+  'stock': 'Stock, where the glossary still says Matériel',
+  'materials': 'What you need, where the glossary still says Materials',
+  'actionSkip':
+      'Skip this time, Passer cette fois, where the glossary says Ignorer',
+  'repeat': 'Répéter, where the glossary says Répétition',
+  'addItem':
+      'Ajouter un équipement, where the glossary says Ajouter un élément',
+  'reports': 'Problems, where the glossary says Reports',
+  'sendReport': 'Report the problem, where the glossary says Send the report',
+  'envelope': 'Yearly budget, where the glossary says Envelope',
+  'spent': 'Paid or committed, where the glossary says Spent',
+};
 
 void main() {
   final en = arbMessages('en');

@@ -56,10 +56,10 @@ const _words = {
     none: 'Not subscribed: read only.',
     ended: 'Subscription ended: read only.',
     banner: 'Read only: subscription ended.',
-    seven: 'Family space deleted in 7 days.',
-    one: 'Family space deleted in 1 day.',
+    seven: 'Household space deleted in 7 days.',
+    one: 'Household space deleted in 1 day.',
     keep: 'Your phones keep their data',
-    noStore: 'No in-app purchase in this build.',
+    noStore: 'No in-app purchase in this version.',
     notAsked: 'No subscription is needed here.',
     conflict:
         'This purchase could not be activated. Tap Restore, or contact us.',
@@ -68,7 +68,7 @@ const _words = {
     manage: 'Manage the subscription in the store',
     nothing: 'No purchase to restore on this store account.',
     title: 'Subscription',
-    service: 'Family sync',
+    service: 'Household sync',
   ),
   'fr': (
     monthly: '0,99 € par mois',
@@ -79,17 +79,17 @@ const _words = {
     none: 'Non abonné : lecture seule.',
     ended: 'Abonnement terminé : lecture seule.',
     banner: 'Lecture seule : abonnement terminé.',
-    seven: 'Espace familial supprimé dans 7 jours.',
-    one: 'Espace familial supprimé dans 1 jour.',
+    seven: 'Espace du foyer supprimé dans 7 jours.',
+    one: 'Espace du foyer supprimé dans 1 jour.',
     keep: 'Vos téléphones gardent leurs données',
     noStore: 'Pas d’achat dans cette version.',
     notAsked: 'Aucun abonnement n’est nécessaire ici.',
     conflict: 'Cet achat n’a pas pu être activé. Touchez Restaurer, ou contactez-nous.',
     waiting: 'Merci ! Votre abonnement sera actif d’ici quelques minutes.',
-    manage: 'Gérer l’abonnement dans le magasin',
-    nothing: 'Aucun achat à restaurer sur ce compte du magasin.',
+    manage: 'Gérer l’abonnement dans la boutique d’applications',
+    nothing: 'Aucun achat à restaurer sur ce compte.',
     title: 'Abonnement',
-    service: 'Synchronisation en famille',
+    service: 'La synchronisation du foyer',
   ),
 };
 
@@ -338,14 +338,14 @@ void main() {
           find.text(
             locale == 'en'
                 ? 'Manage the subscription in the store'
-                : 'Gérer l’abonnement dans le magasin',
+                : 'Gérer l’abonnement dans la boutique d’applications',
           ),
         );
         await tester.tap(
           find.text(
             locale == 'en'
                 ? 'Manage the subscription in the store'
-                : 'Gérer l’abonnement dans le magasin',
+                : 'Gérer l’abonnement dans la boutique d’applications',
           ),
         );
         await tester.pump();

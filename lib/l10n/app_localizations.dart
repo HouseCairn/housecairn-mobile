@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// Message of the undo bar after a task was skipped.
   ///
   /// In en, this message translates to:
-  /// **'Skipped: {title}'**
+  /// **'Skipped this time: {title}'**
   String skippedMessage(String title);
 
   /// Action of the undo bar: takes back the last done or skip. Web catalogue: Annuler.
@@ -677,13 +677,13 @@ abstract class AppLocalizations {
   /// Button that brings an archived home back.
   ///
   /// In en, this message translates to:
-  /// **'Bring this home back'**
+  /// **'Restore this home'**
   String get homeUnarchive;
 
   /// Shown on the settings of an archived home.
   ///
   /// In en, this message translates to:
-  /// **'This home is archived: it is read only.'**
+  /// **'This home is archived: restore it to change it.'**
   String get homeArchivedNotice;
 
   /// Button that deletes a home, after its name is typed. Web catalogue: Supprimer.
@@ -725,13 +725,13 @@ abstract class AppLocalizations {
   /// Error: a text is longer than allowed.
   ///
   /// In en, this message translates to:
-  /// **'This text is too long.'**
+  /// **'This text is too long: shorten it.'**
   String get errTooLong;
 
   /// Error of the task form. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'This interval is out of range.'**
+  /// **'Choose an interval of at least 1, and at most 50 years.'**
   String get errIntervalOutOfRange;
 
   /// Error of the task form. Web catalogue.
@@ -767,31 +767,31 @@ abstract class AppLocalizations {
   /// Error. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'This occurrence is already closed.'**
+  /// **'Already done or skipped this time: refresh the list.'**
   String get errAlreadyClosed;
 
   /// Error. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'Only a task that was marked done or skipped can be undone.'**
+  /// **'Only a task marked done or skipped can be undone.'**
   String get errNotClosed;
 
   /// Error of undo. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'The next occurrence has been changed since: it cannot be undone any more.'**
+  /// **'The task changed since: this can no longer be undone.'**
   String get errNextChanged;
 
   /// Error: a change in an archived home.
   ///
   /// In en, this message translates to:
-  /// **'This home is archived: it is read only.'**
+  /// **'This home is archived: restore it to change it.'**
   String get errHomeArchived;
 
   /// Error of archive and delete.
   ///
   /// In en, this message translates to:
-  /// **'The last active home can be neither archived nor deleted.'**
+  /// **'Keep at least one active home: add another one first.'**
   String get errLastActiveHome;
 
   /// Error of the dialog that deletes a home.
@@ -803,13 +803,13 @@ abstract class AppLocalizations {
   /// Error of the home form. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'Use an ISO 4217 code, such as EUR.'**
+  /// **'Use a 3-letter currency code, such as EUR.'**
   String get errCurrencyInvalid;
 
   /// Error: the row was deleted meanwhile.
   ///
   /// In en, this message translates to:
-  /// **'This no longer exists.'**
+  /// **'This was deleted meanwhile. Go back to the list.'**
   String get errNotFound;
 
   /// Pill of a task due today, on Today and on its screen (web: the pill "Today" of tasks/_due.html).
@@ -1271,7 +1271,7 @@ abstract class AppLocalizations {
   /// Field of the contract of an item: one of the contractors of the home.
   ///
   /// In en, this message translates to:
-  /// **'Provider'**
+  /// **'Contractor'**
   String get contractProvider;
 
   /// Choice of no contractor.
@@ -1409,7 +1409,7 @@ abstract class AppLocalizations {
   /// Shown when a home has no contractor. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'No contractor yet. Add the people who work on your home.'**
+  /// **'No contractor yet.'**
   String get contractorsEmpty;
 
   /// Button that creates a contractor. Web catalogue: Ajouter un intervenant.
@@ -1475,7 +1475,7 @@ abstract class AppLocalizations {
   /// Button that writes to a contractor.
   ///
   /// In en, this message translates to:
-  /// **'Send an e-mail'**
+  /// **'Send an email'**
   String get contractorWrite;
 
   /// Shown when no task names a contractor. Web catalogue.
@@ -1499,13 +1499,13 @@ abstract class AppLocalizations {
   /// Text of the confirmation that deletes a contractor.
   ///
   /// In en, this message translates to:
-  /// **'The contractor is deleted from this phone. The items and tasks that named them are kept, with no contractor.'**
+  /// **'The contractor is deleted from this phone. Their tasks and items stay, with no contractor.'**
   String get deleteContractorBody;
 
   /// Entry of More and title of the screen of task templates. Web catalogue: Ajouter depuis un modèle.
   ///
   /// In en, this message translates to:
-  /// **'Add from a template'**
+  /// **'Add common tasks'**
   String get addFromTemplate;
 
   /// Intro of Add from a template, one line.
@@ -1541,7 +1541,7 @@ abstract class AppLocalizations {
   /// Message when no template is ticked.
   ///
   /// In en, this message translates to:
-  /// **'Tick at least one template.'**
+  /// **'Tick at least one task.'**
   String get templatesNoneTicked;
 
   /// Message after tasks were made from templates.
@@ -1589,13 +1589,13 @@ abstract class AppLocalizations {
   /// Line of the notes of a task made from a template. Web catalogue: Matériel.
   ///
   /// In en, this message translates to:
-  /// **'Material: {list}.'**
+  /// **'What you need: {list}.'**
   String templateMaterial(String list);
 
   /// Line of the notes of a task made from a template. Web catalogue: Intervalle d'après.
   ///
   /// In en, this message translates to:
-  /// **'Interval from: {title}, {url}'**
+  /// **'How often, per: {title}, {url}'**
   String templateSource(String title, String url);
 
   /// Entry of More: notifications of the tasks to do.
@@ -1667,7 +1667,7 @@ abstract class AppLocalizations {
   /// Message of a refusal. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'At most 10 links.'**
+  /// **'10 links at most: remove one first.'**
   String get errTooManyLinks;
 
   /// Message of a refusal. Web catalogue.
@@ -1685,25 +1685,25 @@ abstract class AppLocalizations {
   /// Message of a refusal. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'This is not in this home.'**
+  /// **'This belongs to another home: choose one from this home.'**
   String get errNotInHome;
 
   /// Message of a refusal. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'At most 30 photos here.'**
+  /// **'30 photos at most here: delete one first.'**
   String get errTooManyPhotos;
 
   /// Message of a refusal. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a photo the app can read.'**
+  /// **'This file is not a photo the app can read. Choose a JPEG, PNG or WebP photo.'**
   String get errPhotoUnreadable;
 
   /// Message of a refusal. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'This photo is too large (20 MiB at most).'**
+  /// **'This photo is over 20 MB: choose a smaller one.'**
   String get errPhotoTooLarge;
 
   /// Refusal: a quantity or an amount that is not a number of the model (max_digits 10, decimal_places 2).
@@ -1721,7 +1721,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): Il n'y en a que %(available)s en stock.
   ///
   /// In en, this message translates to:
-  /// **'Only {available} in stock.'**
+  /// **'Only {available} in stock: lower the quantity.'**
   String errStockShort(String available);
 
   /// Web catalogue (stock or tasks): Dites de quelle unité il s'agit.
@@ -1799,13 +1799,13 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): L'article, ses fournisseurs et ses mouvements disparaissent des écrans.
   ///
   /// In en, this message translates to:
-  /// **'The stock item, its suppliers and its movements disappear from the screens.'**
+  /// **'The stock item, its suppliers and its movements are deleted.'**
   String get deleteArticleBody;
 
   /// Web catalogue (stock or tasks): Stock bas.
   ///
   /// In en, this message translates to:
-  /// **'Low stock'**
+  /// **'To buy'**
   String get articleLowStock;
 
   /// Web catalogue (stock or tasks): Seuil.
@@ -1883,7 +1883,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): L'équipement concerné, par exemple la chaudière pour laquelle un filtre est fait.
   ///
   /// In en, this message translates to:
-  /// **'E.g. the boiler a filter fits.'**
+  /// **'The equipment it fits, e.g. the boiler.'**
   String get articleCompatibleHelp;
 
   /// Web catalogue (stock or tasks): Aucun élément compatible choisi.
@@ -1907,7 +1907,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): Pièce.
   ///
   /// In en, this message translates to:
-  /// **'Piece'**
+  /// **'Each'**
   String get unitPieceChoice;
 
   /// Web catalogue (stock or tasks): Litre.
@@ -1949,7 +1949,7 @@ abstract class AppLocalizations {
   /// Unit after a quantity. Web catalogue (stock or tasks): pièce / pièces.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{piece} other{pieces}}'**
+  /// **'{count, plural, =1{unit} other{units}}'**
   String unitPiece(int count);
 
   /// Unit after a quantity. Web catalogue (stock or tasks): litre / litres.
@@ -2147,7 +2147,7 @@ abstract class AppLocalizations {
   /// Web catalogue (stock or tasks): Fournitures.
   ///
   /// In en, this message translates to:
-  /// **'Materials'**
+  /// **'What you need'**
   String get materials;
 
   /// Web catalogue (stock or tasks): Aucun article demandé.
@@ -2195,13 +2195,13 @@ abstract class AppLocalizations {
   /// Shown on a task when the home has no stock item to choose.
   ///
   /// In en, this message translates to:
-  /// **'The stock of this home has no item yet: add one in Rooms, Stock.'**
+  /// **'This home has no stock item yet: add one in Rooms, Stock.'**
   String get materialsNoArticle;
 
   /// Web catalogue (stock or tasks): Stock insuffisant, le stock est à zéro : %(list)s.
   ///
   /// In en, this message translates to:
-  /// **'Not enough in stock, the stock is at zero: {list}.'**
+  /// **'Not enough in stock: {list} now at zero.'**
   String stockShortAfterDone(String list);
 
   /// Visible text of the button that removes an article from a task; its accessible label names the article (removeMaterial).
@@ -2231,7 +2231,7 @@ abstract class AppLocalizations {
   /// First way to use the app: everything stays on the phone.
   ///
   /// In en, this message translates to:
-  /// **'Alone on this phone'**
+  /// **'On this phone only'**
   String get wayAloneTitle;
 
   /// The first way (alone on this phone), in one line. The detail is in wayAloneInfo.
@@ -2249,7 +2249,7 @@ abstract class AppLocalizations {
   /// Second way to use the app: sync through the end-to-end encrypted relay.
   ///
   /// In en, this message translates to:
-  /// **'Family sync'**
+  /// **'Household sync'**
   String get wayFamilyTitle;
 
   /// The second way (family sync through the relay), in one line. The detail is in wayFamilyInfo.
@@ -2315,7 +2315,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Cette ligne de budget n'est pas dans ce projet.
   ///
   /// In en, this message translates to:
-  /// **'This budget line is not in this project.'**
+  /// **'This budget line is in another project: choose one from this project.'**
   String get errNotInProject;
 
   /// Web catalogue (projects, budget or reports): La validité ne peut pas finir avant la date du devis.
@@ -2351,13 +2351,13 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Seul un signalement ouvert peut être transformé en tâche.
   ///
   /// In en, this message translates to:
-  /// **'Only an open report can be made into a task.'**
+  /// **'Only an open problem can be made into a task.'**
   String get errReportNotOpen;
 
   /// Web catalogue (projects, budget or reports): Seul un signalement classé peut être rouvert.
   ///
   /// In en, this message translates to:
-  /// **'Only a closed report can be reopened.'**
+  /// **'Only a closed problem can be reopened.'**
   String get errReportNotClosed;
 
   /// Web catalogue (projects, budget or reports): En cours. Status of a project.
@@ -2495,19 +2495,19 @@ abstract class AppLocalizations {
   /// Amount of a budget line of a project: the planned amount less the more of committed and paid. Web catalogue: Écart.
   ///
   /// In en, this message translates to:
-  /// **'Gap'**
+  /// **'Left'**
   String get amountGap;
 
   /// Web catalogue (projects, budget or reports): Consommé.
   ///
   /// In en, this message translates to:
-  /// **'Used'**
+  /// **'Committed'**
   String get amountUsed;
 
   /// The gauge of a row: engaged against planned. Web: %(percent)s %% used.
   ///
   /// In en, this message translates to:
-  /// **'{percent} % used'**
+  /// **'{percent} % committed'**
   String percentUsed(int percent);
 
   /// The gauge of a row of the tab Upkeep of Budget: paid against planned (in the upkeep, what a task used is what it paid). Web: %(percent)s %% paid.
@@ -2531,19 +2531,19 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Enveloppe budgétaire %(year)s.
   ///
   /// In en, this message translates to:
-  /// **'Budget envelope {year}'**
+  /// **'Yearly budget {year}'**
   String envelopeOfYear(int year);
 
   /// Web catalogue (projects, budget or reports): Aucune enveloppe fixée pour cette année.
   ///
   /// In en, this message translates to:
-  /// **'No envelope set for this year.'**
+  /// **'No yearly budget set.'**
   String get envelopeNone;
 
   /// Web catalogue (projects, budget or reports): Enveloppe.
   ///
   /// In en, this message translates to:
-  /// **'Envelope'**
+  /// **'Yearly budget'**
   String get envelope;
 
   /// Web catalogue (projects, budget or reports): Prévu pour les projets en cours.
@@ -2561,25 +2561,25 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Reste dans l'enveloppe.
   ///
   /// In en, this message translates to:
-  /// **'Left in the envelope'**
+  /// **'Left this year'**
   String get envelopeLeft;
 
   /// Web catalogue (projects, budget or reports): %(amount)s (au-delà de l'enveloppe).
   ///
   /// In en, this message translates to:
-  /// **'{amount} (over the envelope)'**
+  /// **'{amount} (over the yearly budget)'**
   String overTheEnvelope(String amount);
 
   /// Web catalogue (projects, budget or reports): Fixer l'enveloppe.
   ///
   /// In en, this message translates to:
-  /// **'Set the envelope'**
+  /// **'Set the yearly budget'**
   String get envelopeSet;
 
   /// Web catalogue (projects, budget or reports): (same).
   ///
   /// In en, this message translates to:
-  /// **'No project yet. Start one, like redoing the bathroom.'**
+  /// **'No project yet.'**
   String get projectsEmpty;
 
   /// Web catalogue (projects, budget or reports): Aucun projet dans cet onglet.
@@ -2645,7 +2645,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation of deleting a project (`delete_project`).
   ///
   /// In en, this message translates to:
-  /// **'The project, its budget lines, quotes, links and files disappear from the screens; its tasks stay.'**
+  /// **'The project, its budget lines, quotes, links and files are deleted. Its tasks stay.'**
   String get deleteProjectBody;
 
   /// Web catalogue (projects, budget or reports): Budget.
@@ -2669,7 +2669,7 @@ abstract class AppLocalizations {
   /// Help sheet (ⓘ) of Committed, beside the budget lines of a project: what committed and the gap are. Web catalogue: Committed is the sum of the accepted quotes…
   ///
   /// In en, this message translates to:
-  /// **'The sum of the accepted quotes. The gap is the planned amount less the more of committed and paid.'**
+  /// **'Committed is the sum of accepted quotes. Left is planned minus the higher of committed and paid.'**
   String get committedInfo;
 
   /// Web catalogue (projects, budget or reports): Ajouter une ligne de budget.
@@ -2693,7 +2693,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation of deleting a budget line (`delete_line`).
   ///
   /// In en, this message translates to:
-  /// **'Its accepted quotes go back to Received, committed on nothing.'**
+  /// **'Its accepted quotes go back to Received.'**
   String get deleteLineBody;
 
   /// Web catalogue (projects, budget or reports): Libellé.
@@ -2795,7 +2795,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation of deleting a quote.
   ///
   /// In en, this message translates to:
-  /// **'The quote and its files disappear from the screens.'**
+  /// **'The quote and its files are deleted.'**
   String get deleteQuoteBody;
 
   /// Web catalogue (projects, budget or reports): Montant.
@@ -2957,7 +2957,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Enveloppe annuelle.
   ///
   /// In en, this message translates to:
-  /// **'Annual envelope'**
+  /// **'Yearly budget'**
   String get annualEnvelope;
 
   /// Help under the amount of the envelope form. The currency is said by the next help.
@@ -3011,19 +3011,19 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Enveloppe %(year)s.
   ///
   /// In en, this message translates to:
-  /// **'Envelope {year}'**
+  /// **'Budget {year}'**
   String envelopeYear(int year);
 
   /// Under the heading Envelope of Budget, when no envelope is set for the year: the figures are then those of the plans.
   ///
   /// In en, this message translates to:
-  /// **'No envelope this year.'**
+  /// **'No yearly budget.'**
   String get envelopeNoneSummary;
 
   /// Web catalogue (projects, budget or reports): Dépensé.
   ///
   /// In en, this message translates to:
-  /// **'Spent'**
+  /// **'Paid or committed'**
   String get spent;
 
   /// Web catalogue (projects, budget or reports): Reste.
@@ -3041,19 +3041,19 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): (same).
   ///
   /// In en, this message translates to:
-  /// **'Spent against the envelope or the plans'**
+  /// **'Against the yearly budget or the plans'**
   String get spentAgainst;
 
   /// Web: %(percent)s %% spent.
   ///
   /// In en, this message translates to:
-  /// **'{percent} % spent'**
+  /// **'{percent} % paid or committed'**
   String percentSpent(int percent);
 
   /// Web: %(percent)s %% spent: over budget.
   ///
   /// In en, this message translates to:
-  /// **'{percent} % spent: over budget'**
+  /// **'{percent} %: over budget'**
   String percentSpentOver(int percent);
 
   /// Web catalogue (projects, budget or reports): Détail de l'année.
@@ -3077,7 +3077,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): (same).
   ///
   /// In en, this message translates to:
-  /// **'{amount} (the plans exceed the envelope)'**
+  /// **'{amount} (the plans exceed the yearly budget)'**
   String plansExceed(String amount);
 
   /// Web catalogue (projects, budget or reports): prévu %(planned)s, payé %(paid)s.
@@ -3089,7 +3089,7 @@ abstract class AppLocalizations {
   /// Help sheet (ⓘ) of Spent, in the details of the year of Budget. Web catalogue: (same).
   ///
   /// In en, this message translates to:
-  /// **'Spent is the more of committed and paid, line by line.'**
+  /// **'Paid or committed: the higher of the two, budget line by budget line.'**
   String get spentInfo;
 
   /// Web catalogue (projects, budget or reports): Par nature, %(year)s.
@@ -3167,7 +3167,7 @@ abstract class AppLocalizations {
   /// Help sheet (ⓘ) of the tab Upkeep of Budget: what it counts, and what its gauge shows (paid against planned).
   ///
   /// In en, this message translates to:
-  /// **'Tasks in no project, with their occurrences of {year}: done, open, and still to come before the year ends. An open task with no date counts this year. The gauge is the share of the planned amount paid.'**
+  /// **'Tasks outside projects, for {year}: times done, the open one, and those due before the year ends. An open task with no date counts this year. The gauge shows how much of planned is paid.'**
   String upkeepInfo(int year);
 
   /// Web catalogue (projects, budget or reports): Aucun projet pour l'instant.
@@ -3191,7 +3191,7 @@ abstract class AppLocalizations {
   /// Help sheet (ⓘ) of the tab Projects of Budget: the year a project counts in, what its planned amount is, an abandoned project.
   ///
   /// In en, this message translates to:
-  /// **'Each project counts in the year it starts. Planned is its budget lines, plus what its tasks plan beyond a line of the same nature. An abandoned project plans nothing: what was paid shows as spent.'**
+  /// **'Each project counts in the year it starts. Planned is its budget lines, plus what its tasks plan beyond them. An abandoned project plans nothing; what was paid stays paid.'**
   String get projectsInfo;
 
   /// Empty tab Upkeep of Budget, above the button Add a task.
@@ -3275,7 +3275,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Voir les signalements.
   ///
   /// In en, this message translates to:
-  /// **'See the reports'**
+  /// **'See the problems'**
   String get seeReports;
 
   /// Web catalogue (projects, budget or reports): Signaler un problème.
@@ -3287,7 +3287,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Signalements.
   ///
   /// In en, this message translates to:
-  /// **'Reports'**
+  /// **'Problems'**
   String get reports;
 
   /// Web catalogue (projects, budget or reports): Ouverts.
@@ -3401,7 +3401,7 @@ abstract class AppLocalizations {
   /// Action of the form of a report, the web's label (reports/report_form.html).
   ///
   /// In en, this message translates to:
-  /// **'Send the report'**
+  /// **'Report the problem'**
   String get sendReport;
 
   /// Web catalogue (projects, budget or reports): ce qui ne va pas.
@@ -3425,7 +3425,7 @@ abstract class AppLocalizations {
   /// Web catalogue (projects, budget or reports): Budget matériel.
   ///
   /// In en, this message translates to:
-  /// **'Material budget'**
+  /// **'Materials budget'**
   String get materialBudget;
 
   /// Web catalogue (projects, budget or reports): Budget main d'œuvre.
@@ -3491,7 +3491,7 @@ abstract class AppLocalizations {
   /// Help under Other costs of a done task that used stock and planned an amount: the planned amount (shown in the empty field) counts when nothing is typed, and the stock used must not be typed again.
   ///
   /// In en, this message translates to:
-  /// **'Empty: the planned amount is used. Stock is already counted.'**
+  /// **'Leave empty to use the planned amount. Stock is already counted.'**
   String get otherCostsHelpPlanned;
 
   /// Help under Other costs of a done task that used stock: do not type the stock again.
@@ -3503,7 +3503,7 @@ abstract class AppLocalizations {
   /// Help under the cost of a done task that planned an amount: the planned amount, shown in the empty field, counts when nothing is typed; an amount typed, 0 included, replaces it.
   ///
   /// In en, this message translates to:
-  /// **'Empty: the planned amount is used.'**
+  /// **'Leave empty to use the planned amount.'**
   String get costHelpPlanned;
 
   /// The real cost is worked out on this phone until the next sync, when the server's prices and plan of the day the task was done take over.
@@ -3725,7 +3725,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation before a task is deleted. Web catalogue: La tâche, son historique et ses fichiers disparaissent des écrans.
   ///
   /// In en, this message translates to:
-  /// **'The task, its history and its files disappear from the screens.'**
+  /// **'The task, its history and its files are deleted.'**
   String get taskDeleteBody;
 
   /// Label of the duration of a task. Web catalogue: Durée estimée.
@@ -3755,7 +3755,7 @@ abstract class AppLocalizations {
   /// Label of the days a task stays hidden before its date. Web catalogue: masquer jusqu'à ce nombre de jours avant.
   ///
   /// In en, this message translates to:
-  /// **'Hide until this many days before'**
+  /// **'Show it this many days before'**
   String get taskHideDays;
 
   /// Help of the days a task stays hidden. Web catalogue: 0 affiche la tâche dès qu'elle existe.
@@ -3773,7 +3773,7 @@ abstract class AppLocalizations {
   /// Error of the duration of a task.
   ///
   /// In en, this message translates to:
-  /// **'Give a duration of at least 1 and at most one year.'**
+  /// **'Give a duration from 1 minute to 1 year.'**
   String get errDuration;
 
   /// Label of the procedure of a task, in Markdown. Web catalogue: Comment faire.
@@ -3989,13 +3989,13 @@ abstract class AppLocalizations {
   /// The materials of one time of a task, calculated from its priced stock items (web ADR 0081). Web catalogue: Matériel, depuis le stock.
   ///
   /// In en, this message translates to:
-  /// **'Materials, from the stock'**
+  /// **'Materials, from stock'**
   String get taskMaterialsFromStock;
 
   /// Under the planned cost of a task whose materials come from the stock. Web catalogue: Le matériel est calculé à partir des articles de la tâche : quantité fois prix unitaire.
   ///
   /// In en, this message translates to:
-  /// **'The materials are calculated from the stock items of the task: quantity times unit price.'**
+  /// **'Materials = quantity × unit price of the task\'s stock items.'**
   String get taskMaterialsFromStockHelp;
 
   /// In the task form, in place of the material budget field when the task has a priced stock item (web ADR 0081). Web catalogue: %(amount)s à chaque fois, calculé à partir des articles de la tâche.
@@ -4187,7 +4187,7 @@ abstract class AppLocalizations {
   /// Empty list of every item. Web catalogue: Aucun élément pour l'instant.
   ///
   /// In en, this message translates to:
-  /// **'No item yet. Add one from the page of a room.'**
+  /// **'No item yet.'**
   String get itemsAllEmpty;
 
   /// Empty list of every item while the Add an item button is under it. Web catalogue: Aucun élément pour l'instant.
@@ -4295,7 +4295,7 @@ abstract class AppLocalizations {
   /// Help of the item form. Web catalogue.
   ///
   /// In en, this message translates to:
-  /// **'Empty: from the purchase date.'**
+  /// **'Leave empty to start on the purchase date.'**
   String get warrantyStartsOnHelp;
 
   /// Help of the item form. Web catalogue.
@@ -4313,7 +4313,7 @@ abstract class AppLocalizations {
   /// Help text of the screen where the person types the address of their Housecairn server.
   ///
   /// In en, this message translates to:
-  /// **'Your HouseCairn address (web app or Home Assistant add-on). You sign in in the browser.'**
+  /// **'Your HouseCairn address (web app or Home Assistant app). You sign in in the browser.'**
   String get serverAddressHelp;
 
   /// Label of the field of the server's address.
@@ -4373,19 +4373,19 @@ abstract class AppLocalizations {
   /// Heading of the list of the homes the access chosen in the browser covers.
   ///
   /// In en, this message translates to:
-  /// **'Homes of this access'**
+  /// **'Homes shared with this phone'**
   String get serverHomesHeading;
 
   /// Shown when the sign-in gave an access to no home.
   ///
   /// In en, this message translates to:
-  /// **'This access covers no home. Choose at least one on your server\'s page.'**
+  /// **'You shared no home with this phone. Choose at least one on your server\'s page.'**
   String get serverNoHomes;
 
   /// Pill of a home where the signed-in account is a read-only member.
   ///
   /// In en, this message translates to:
-  /// **'Read only'**
+  /// **'View only'**
   String get serverReadOnly;
 
   /// Pill next to a server reached by plain http://.
@@ -4415,13 +4415,13 @@ abstract class AppLocalizations {
   /// Error: the instance turned the mobile app off.
   ///
   /// In en, this message translates to:
-  /// **'This server does not allow the mobile app. Its administrator can turn it on in the instance settings.'**
+  /// **'This server does not allow the mobile app. Ask its administrator to turn it on.'**
   String get serverMobileAppOff;
 
   /// Error: the person pressed Cancel on the consent page.
   ///
   /// In en, this message translates to:
-  /// **'The sign-in was cancelled on the server\'s page.'**
+  /// **'Sign-in cancelled on the server\'s page. Sign in again to connect.'**
   String get serverSignInCancelled;
 
   /// Error: the answer of the browser did not match, or the server refused the code.
@@ -4451,13 +4451,13 @@ abstract class AppLocalizations {
   /// Error: the TLS certificate was refused by the system; there is no way to skip it.
   ///
   /// In en, this message translates to:
-  /// **'The certificate of this server is not valid. The app does not connect to it.'**
+  /// **'This server\'s certificate is not valid, so the app won\'t connect. Ask its administrator to fix it.'**
   String get serverCertificate;
 
   /// Error: a redirect, or an address of another host.
   ///
   /// In en, this message translates to:
-  /// **'The server sent the app to another address. The app talks only to the address you typed.'**
+  /// **'The server sent the app to another address. Type that address instead.'**
   String get serverOtherHost;
 
   /// Error: no connection.
@@ -4481,7 +4481,7 @@ abstract class AppLocalizations {
   /// Under the two lists of homes when the server and the phone both have homes: what each choice does (lot 4c, docs/adr/0010).
   ///
   /// In en, this message translates to:
-  /// **'Both have homes. Keeping this phone\'s adds them to the server; keeping the server\'s removes them from this phone.'**
+  /// **'Both have homes. Keep this phone\'s: they are added to the server. Keep the server\'s: this phone\'s are removed.'**
   String get serverBothSides;
 
   /// Button of the confirmation when the phone has homes and the access none: the homes of the phone are created on the server and sent.
@@ -4565,13 +4565,13 @@ abstract class AppLocalizations {
   /// Error: the signed-in account is a read-only member of this home of the server (lot 4b).
   ///
   /// In en, this message translates to:
-  /// **'Read only: you can’t change this home.'**
+  /// **'View only: you can\'t change this home.'**
   String get errReadOnlyHome;
 
   /// Error: archiving a home of a server is for its owners (web ADR 0077).
   ///
   /// In en, this message translates to:
-  /// **'Only an owner can archive or restore this home.'**
+  /// **'Only a manager can archive or restore this home.'**
   String get errOwnersOnly;
 
   /// Error: a home of a server cannot be deleted from the phone.
@@ -4595,7 +4595,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation before leaving the server (docs/adr/0010, My server to alone).
   ///
   /// In en, this message translates to:
-  /// **'This phone keeps a copy but stops syncing; its access is revoked.'**
+  /// **'This phone keeps a copy, stops syncing and is signed out.'**
   String get wayLeaveServerText;
 
   /// Line of the confirmation before leaving the server: how many changes wait to be sent.
@@ -4643,7 +4643,7 @@ abstract class AppLocalizations {
   /// Line under Disconnect.
   ///
   /// In en, this message translates to:
-  /// **'Revoke the access of this phone. Your homes stay on it.'**
+  /// **'Sign this phone out. Your homes stay on it.'**
   String get settingsServerDisconnectText;
 
   /// Title of the confirmation of Disconnect.
@@ -4661,7 +4661,7 @@ abstract class AppLocalizations {
   /// On the confirmation after signing in again: the homes of the phone that the new access does not cover.
   ///
   /// In en, this message translates to:
-  /// **'These homes are not in the access you chose and will leave this phone at the next sync: {names}'**
+  /// **'These homes are no longer shared with this phone and leave it at the next sync: {names}'**
   String settingsServerReconnectDropped(String names);
 
   /// Title of the screen and row of More that show the sync with the server (lot 4b).
@@ -4751,7 +4751,7 @@ abstract class AppLocalizations {
   /// Reason of a refused change: invalid_reference or wrong_home.
   ///
   /// In en, this message translates to:
-  /// **'It names something that is not in this home on the server.'**
+  /// **'It names something missing from this home on the server. Tap “Stop sending”.'**
   String get syncRefusedReference;
 
   /// Reason of a refused change: clock_ahead.
@@ -4763,7 +4763,7 @@ abstract class AppLocalizations {
   /// Reason of a refused change: id_taken.
   ///
   /// In en, this message translates to:
-  /// **'The server already has another row with the same id.'**
+  /// **'This change clashes with one on the server. Tap “Stop sending” to keep the server\'s version.'**
   String get syncRefusedIdTaken;
 
   /// Reason of a refused change: malformed (400: the server refused a value of the change, and wrote nothing).
@@ -4787,7 +4787,7 @@ abstract class AppLocalizations {
   /// Reason of a refused change: too_large.
   ///
   /// In en, this message translates to:
-  /// **'This change is too large for the server.'**
+  /// **'This change is too large for the server. Shorten it, then send again.'**
   String get syncRefusedTooLarge;
 
   /// Reason of a refused change: wrong_device.
@@ -4811,7 +4811,7 @@ abstract class AppLocalizations {
   /// Reason of a refused change with another code, given as the server says it.
   ///
   /// In en, this message translates to:
-  /// **'The server refused this change (code {code}).'**
+  /// **'The server refused this change (code {code}). Tap “Stop sending” or ask its administrator.'**
   String syncRefusedOther(String code);
 
   /// Heading of the homes made on this phone in the third way that the server did not create (lot 4c).
@@ -4835,7 +4835,7 @@ abstract class AppLocalizations {
   /// Why the server did not create a home of this phone: the access lacks the right to create homes (403 cannot_create_homes).
   ///
   /// In en, this message translates to:
-  /// **'This access may not create homes. Disconnect, then connect again and keep this phone\'s homes.'**
+  /// **'This sign-in can\'t add homes. Disconnect, then sign in again and keep this phone\'s homes.'**
   String get syncHomeNoRight;
 
   /// Why the server did not create a home of this phone, any other refusal, with the code it gave.
@@ -4853,7 +4853,7 @@ abstract class AppLocalizations {
   /// Line of the sync banner: how many notices wait to be read.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 thing to read about the sync} other{{count} things to read about the sync}}'**
+  /// **'{count, plural, =1{1 sync message} other{{count} sync messages}}'**
   String syncNoticesCount(int count);
 
   /// Notice: an undo of this phone was reverted (ADR 0003).
@@ -4901,7 +4901,7 @@ abstract class AppLocalizations {
   /// Reason the server refused a file: too_large.
   ///
   /// In en, this message translates to:
-  /// **'A file is larger than the server takes. It stays on this phone.'**
+  /// **'A file is larger than the server accepts. It stays on this phone; send a smaller one.'**
   String get filesRefusedTooLarge;
 
   /// Reason the server refused a file: quota_exceeded.
@@ -4931,7 +4931,7 @@ abstract class AppLocalizations {
   /// Reason the server refused a file: file_conflict.
   ///
   /// In en, this message translates to:
-  /// **'The server already holds another file under the same name.'**
+  /// **'The server already has another file with this name. Ask its administrator.'**
   String get filesRefusedConflict;
 
   /// Reason when the files refused have different causes.
@@ -5189,7 +5189,7 @@ abstract class AppLocalizations {
   /// Card of a scenario of the guide when a step of an earlier one is not ticked. Web catalogue (guide): (same).
   ///
   /// In en, this message translates to:
-  /// **'The earlier scenarios are not all done. The guide can add what they make to the example home, so that you can start here.'**
+  /// **'Earlier scenarios are not all done. The guide can add their results to the example home, so you can start here.'**
   String get guideCatchUpText;
 
   /// Card of a scenario of the guide when there is no example home yet. Web catalogue (guide): (same).
@@ -5435,7 +5435,7 @@ abstract class AppLocalizations {
   /// Web catalogue (labels): You can print the labels that exist; members who can edit make new ones.
   ///
   /// In en, this message translates to:
-  /// **'You can print the labels that exist; members who can edit make new ones.'**
+  /// **'You can print existing labels; a manager or member makes new ones.'**
   String get labelsReadOnly;
 
   /// Web catalogue (labels): Print the labels.
@@ -5723,7 +5723,7 @@ abstract class AppLocalizations {
   /// The server refused the app on its lookup (web v0.5.1). Not a web string.
   ///
   /// In en, this message translates to:
-  /// **'Code kept. This server can’t look codes up yet.'**
+  /// **'Code kept. This server can\'t look codes up: update it.'**
   String get barcodeServerUnavailable;
 
   /// Credit of a photo from an open database. Web catalogue (barcodes): Photo by %(author)s.
@@ -5861,7 +5861,7 @@ abstract class AppLocalizations {
   /// Heading of the section of an item page that lists the stock items fitting it. Web catalogue (rooms, item page, after v0.5.1): same text.
   ///
   /// In en, this message translates to:
-  /// **'Materials'**
+  /// **'Stock items'**
   String get itemMaterials;
 
   /// Empty Materials section of an item page: no stock item fits it. Web catalogue (rooms, item page, after v0.5.1): same text.
@@ -5933,7 +5933,7 @@ abstract class AppLocalizations {
   /// Help of the invite screen, above the QR code.
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: Join a family, then scan. Valid 15 minutes.'**
+  /// **'On the other phone, tap Join a household, then scan. Valid 15 minutes.'**
   String get familyInviteHelp;
 
   /// What a screen reader says of the QR code of the invitation.
@@ -5957,7 +5957,7 @@ abstract class AppLocalizations {
   /// Invite screen, before the code is typed.
   ///
   /// In en, this message translates to:
-  /// **'Type the 6-digit code shown on the other phone. No code there? Add nothing.'**
+  /// **'Type the 6-digit code shown on the other phone. No code shown? Don\'t add this phone.'**
   String get familyInviteTypeCode;
 
   /// Label of the field of the six-digit code.
@@ -5981,13 +5981,13 @@ abstract class AppLocalizations {
   /// Title of the screen of a phone that joins a family.
   ///
   /// In en, this message translates to:
-  /// **'Join a family'**
+  /// **'Join a household'**
   String get familyJoinTitle;
 
   /// Help of the join screen.
   ///
   /// In en, this message translates to:
-  /// **'On a phone of the family, choose Invite a phone, then scan the code it shows.'**
+  /// **'On a phone of the household, choose Invite a phone, then scan the code it shows.'**
   String get familyJoinHelp;
 
   /// Button that opens the camera to scan the invitation.
@@ -6017,13 +6017,13 @@ abstract class AppLocalizations {
   /// Button of the join screen once the code is typed on the other phone.
   ///
   /// In en, this message translates to:
-  /// **'I typed it, open the family'**
+  /// **'I typed it, open the household'**
   String get familyJoinDone;
 
   /// Title of the list of the phones of the family.
   ///
   /// In en, this message translates to:
-  /// **'Phones of the family'**
+  /// **'Phones of the household'**
   String get familyDevicesTitle;
 
   /// Row of the list of phones for the phone in hand.
@@ -6053,7 +6053,7 @@ abstract class AppLocalizations {
   /// Confirmation before a phone is removed.
   ///
   /// In en, this message translates to:
-  /// **'This phone will read nothing new of the family. What it already holds stays on it. Remove it?'**
+  /// **'This phone will read nothing new of the household. What it already holds stays on it. Remove it?'**
   String get familyRemoveConfirm;
 
   /// Cancel button of the family screens.
@@ -6071,7 +6071,7 @@ abstract class AppLocalizations {
   /// Error when the relay knows no family for the invitation or the recovery code.
   ///
   /// In en, this message translates to:
-  /// **'No family was found for this code.'**
+  /// **'No household was found for this code.'**
   String get familyNotFound;
 
   /// Error when the relay refuses a step of the family.
@@ -6083,7 +6083,7 @@ abstract class AppLocalizations {
   /// Error when an invitation or the family log cannot be read, or the phone is not added yet.
   ///
   /// In en, this message translates to:
-  /// **'This is not a valid invitation, or this phone is not added yet.'**
+  /// **'This invitation is not valid, or this phone is not added yet. Ask for a new invitation.'**
   String get familyDamaged;
 
   /// Error of a family step for any other reason.
@@ -6113,13 +6113,13 @@ abstract class AppLocalizations {
   /// Title of the screen where the recovery code is typed.
   ///
   /// In en, this message translates to:
-  /// **'Recover the family'**
+  /// **'Recover the household'**
   String get recoverTitle;
 
   /// Help of the screen where the recovery code is typed.
   ///
   /// In en, this message translates to:
-  /// **'Type the recovery code you wrote down. This phone becomes an admin of the family.'**
+  /// **'Type the recovery code you wrote down. This phone becomes an admin of the household.'**
   String get recoverHelp;
 
   /// Label of the field of the recovery code.
@@ -6149,7 +6149,7 @@ abstract class AppLocalizations {
   /// Help sheet (ⓘ) of the recovery code screen, opened on demand: what the code gives, why not in photos or the clipboard, where to keep it.
   ///
   /// In en, this message translates to:
-  /// **'With this code alone, a new phone gets the family back. A screenshot or a copy can be read by other apps or end up in an online backup. Keep it on paper or in a password manager.'**
+  /// **'With this code alone, a new phone gets the household back. A screenshot or a copy can be read by other apps or end up in an online backup. Keep it on paper or in a password manager.'**
   String get recoveryCodeInfo;
 
   /// Title of the screen where the person picks their member of the family on this phone.
@@ -6365,7 +6365,7 @@ abstract class AppLocalizations {
   /// Help sheet of the ⓘ beside Import a copy, in a family (no restore there).
   ///
   /// In en, this message translates to:
-  /// **'In a family, a home of the file is added as a copy, next to yours, and every phone of the family receives it. Nothing on this phone is replaced.'**
+  /// **'In a household, a home of the file is added as a copy, next to yours, and every phone of the household receives it. Nothing on this phone is replaced.'**
   String get backupImportInfoFamily;
 
   /// Line of the import once the file is open, in a family, where only a copy is offered.
@@ -6413,7 +6413,7 @@ abstract class AppLocalizations {
   /// Row that starts a family space with this phone as its first phone.
   ///
   /// In en, this message translates to:
-  /// **'Start a family space'**
+  /// **'Start a household space'**
   String get familyStartTitle;
 
   /// Text of the row that starts a family space.
@@ -6425,7 +6425,7 @@ abstract class AppLocalizations {
   /// Text of the row that joins a family.
   ///
   /// In en, this message translates to:
-  /// **'Scan the invitation another phone of the family shows.'**
+  /// **'Scan the invitation another phone of the household shows.'**
   String get familyJoinRowText;
 
   /// Text of the row that recovers a family.
@@ -6437,19 +6437,19 @@ abstract class AppLocalizations {
   /// Title of the row of the sync with the family.
   ///
   /// In en, this message translates to:
-  /// **'Sync with the family'**
+  /// **'Sync with the household'**
   String get familySyncTitle;
 
   /// State of the sync when this phone was removed from the family.
   ///
   /// In en, this message translates to:
-  /// **'This phone left the family. Your homes stay here.'**
+  /// **'This phone left the household. Your homes stay here.'**
   String get familySyncRemoved;
 
   /// State of the sync when the relay refused data for its quota.
   ///
   /// In en, this message translates to:
-  /// **'Family space full. Changes wait on this phone.'**
+  /// **'Household space full. Changes wait on this phone.'**
   String get familySyncQuotaFull;
 
   /// State of the sync when the relay did not answer.
@@ -6467,7 +6467,7 @@ abstract class AppLocalizations {
   /// Message when moving between family sync and a server directly.
   ///
   /// In en, this message translates to:
-  /// **'Switch back to “Alone on this phone” first.'**
+  /// **'Switch back to “On this phone only” first.'**
   String get familyLeaveOtherWayFirst;
 
   /// Changes of this phone not sent to the relay yet.
@@ -6497,13 +6497,13 @@ abstract class AppLocalizations {
   /// Family sync in a build that names no relay (a development build).
   ///
   /// In en, this message translates to:
-  /// **'Family sync is not available in this build.'**
+  /// **'Household sync is not available in this version of the app.'**
   String get familyRelayNotInBuild;
 
   /// Row and dialog title that takes this phone out of the family, back to Alone on this phone.
   ///
   /// In en, this message translates to:
-  /// **'Leave the family'**
+  /// **'Leave the household'**
   String get familyLeaveTitle;
 
   /// First line of the confirmation to leave the family.
@@ -6521,7 +6521,7 @@ abstract class AppLocalizations {
   /// Button that confirms leaving the family.
   ///
   /// In en, this message translates to:
-  /// **'Leave the family'**
+  /// **'Leave the household'**
   String get familyLeaveConfirm;
 
   /// Title of the Settings row that says whether this phone syncs at once when another phone of the family syncs. The detail is in pushWakeInfo.
@@ -6533,7 +6533,7 @@ abstract class AppLocalizations {
   /// Help sheet (ⓘ) of the Instant sync row, opened on demand: what wakes the phone, the background sync without it, and how to choose a distributor.
   ///
   /// In en, this message translates to:
-  /// **'When another phone of the family syncs, this one is woken at once, through Apple, Google or a UnifiedPush distributor. Without one, it syncs about every 15 minutes and when opened. With several distributors installed, tap the row to choose one.'**
+  /// **'When another phone of the household syncs, this one is woken at once, through Apple, Google or a UnifiedPush distributor. Without one, it syncs about every 15 minutes and when opened. With several distributors installed, tap the row to choose one.'**
   String get pushWakeInfo;
 
   /// Instant sync row when a UnifiedPush distributor wakes the phone. French: feminine (la synchro).
@@ -6581,7 +6581,7 @@ abstract class AppLocalizations {
   /// Row of Settings: the space is paid.
   ///
   /// In en, this message translates to:
-  /// **'Subscribed. Family sync is on.'**
+  /// **'Subscribed. Household sync is on.'**
   String get subscriptionRowActive;
 
   /// Row of Settings: the space is not paid, nothing is sent.
@@ -6593,19 +6593,19 @@ abstract class AppLocalizations {
   /// State of the subscription: paid, until a date.
   ///
   /// In en, this message translates to:
-  /// **'Subscribed. Family sync is on until {date}.'**
+  /// **'Subscribed. Household sync is on until {date}.'**
   String subscriptionStateActive(String date);
 
   /// State of the subscription: paid, the relay gave no end date.
   ///
   /// In en, this message translates to:
-  /// **'Subscribed. Family sync is on.'**
+  /// **'Subscribed. Household sync is on.'**
   String get subscriptionStateActiveNoDate;
 
   /// State of the subscription: grace period after a failed payment.
   ///
   /// In en, this message translates to:
-  /// **'Payment failed. Update your payment method in the store.'**
+  /// **'Payment failed. Update your payment method in the App Store or Google Play.'**
   String get subscriptionStateGrace;
 
   /// State of the subscription: ended.
@@ -6641,7 +6641,7 @@ abstract class AppLocalizations {
   /// Warning, in the banner and on the screen of the subscription, of the day the relay deletes the space; says that the phones keep their data.
   ///
   /// In en, this message translates to:
-  /// **'Family space deleted in {days, plural, =0{less than a day} =1{1 day} other{{days} days}}. Your phones keep their data.'**
+  /// **'Household space deleted in {days, plural, =0{less than a day} =1{1 day} other{{days} days}}. Your phones keep their data.'**
   String subscriptionDeleteIn(int days);
 
   /// Reassurance on the screen of the subscription.
@@ -6653,7 +6653,7 @@ abstract class AppLocalizations {
   /// Introduction of the screen of the subscription.
   ///
   /// In en, this message translates to:
-  /// **'Family sync keeps your household’s phones up to date, end-to-end encrypted.'**
+  /// **'Household sync keeps your household\'s phones up to date, end-to-end encrypted.'**
   String get subscriptionIntro;
 
   /// Screen of the subscription when the service asks for none.
@@ -6665,7 +6665,7 @@ abstract class AppLocalizations {
   /// Screen of the subscription in the build without Google Play (F-Droid style).
   ///
   /// In en, this message translates to:
-  /// **'No in-app purchase in this build. To sync, use a HouseCairn server.'**
+  /// **'No in-app purchase in this version. To sync, use a HouseCairn server.'**
   String get subscriptionNoStore;
 
   /// Screen of the subscription when the store does not answer.
@@ -6701,7 +6701,7 @@ abstract class AppLocalizations {
   /// Line above Continue under the plans, before the family space.
   ///
   /// In en, this message translates to:
-  /// **'Joining a family that already subscribes? Continue.'**
+  /// **'Joining a household that already subscribes? Continue.'**
   String get subscriptionContinueHelp;
 
   /// One offer: the price the store gives and the length of a period.
@@ -6803,13 +6803,13 @@ abstract class AppLocalizations {
   /// Result of a purchase the relay accepted.
   ///
   /// In en, this message translates to:
-  /// **'Thank you. Family sync is on for this family space.'**
+  /// **'Thank you. Household sync is on for this household space.'**
   String get subscriptionMessageSubscribed;
 
   /// Result of a purchase the store holds (approval, slow payment).
   ///
   /// In en, this message translates to:
-  /// **'The store is still confirming the purchase. Family sync turns on once it does.'**
+  /// **'The store is still confirming the purchase. Household sync turns on once it does.'**
   String get subscriptionMessagePending;
 
   /// Result of a purchase the person cancelled.
@@ -6857,25 +6857,25 @@ abstract class AppLocalizations {
   /// Result when the phone is in no family space yet.
   ///
   /// In en, this message translates to:
-  /// **'Purchase received. It will pay for your family space once you start or join it.'**
+  /// **'Purchase received. It will pay for your household space once you start or join it.'**
   String get subscriptionMessageNeedsFamily;
 
   /// Title of the notification of the end of a subscription.
   ///
   /// In en, this message translates to:
-  /// **'Family sync'**
+  /// **'Household sync'**
   String get subscriptionNoticeTitle;
 
   /// Notification seven days before the deletion of the space.
   ///
   /// In en, this message translates to:
-  /// **'Family space deleted in 7 days unless renewed. Your phones keep their data.'**
+  /// **'Household space deleted in 7 days unless renewed. Your phones keep their data.'**
   String get subscriptionNoticeSevenDays;
 
   /// Notification one day before the deletion of the space.
   ///
   /// In en, this message translates to:
-  /// **'Family space deleted tomorrow unless renewed. Your phones keep their data.'**
+  /// **'Household space deleted tomorrow unless renewed. Your phones keep their data.'**
   String get subscriptionNoticeOneDay;
 
   /// State of the sync when the relay refuses what the phone sends for lack of a subscription (402). Same words as subscriptionBannerNone: one state, one wording.
@@ -6905,7 +6905,7 @@ abstract class AppLocalizations {
   /// Warning on the recovery code screen: what losing everything means.
   ///
   /// In en, this message translates to:
-  /// **'If you lose this code and every phone, your family data is lost.'**
+  /// **'If you lose this code and every phone, your household\'s data is lost.'**
   String get recoveryCodeLost;
 
   /// Title of the dialog that asks before a new recovery code is made.
@@ -6971,7 +6971,7 @@ abstract class AppLocalizations {
   /// What the relay cannot read: the names of the members.
   ///
   /// In en, this message translates to:
-  /// **'The names of the people of your family.'**
+  /// **'The names of the members of your household.'**
   String get relaySeesCannotNames;
 
   /// What the relay cannot do: forge a change or add a phone.
@@ -6989,7 +6989,7 @@ abstract class AppLocalizations {
   /// What the relay sees: the space, the number of phones, the membership changes.
   ///
   /// In en, this message translates to:
-  /// **'That your family space exists, how many phones it has, and when a phone is added or removed.'**
+  /// **'That your household space exists, how many phones it has, and when a phone is added or removed.'**
   String get relaySeesSeesSpace;
 
   /// What the relay sees: times and sizes.
@@ -7013,7 +7013,7 @@ abstract class AppLocalizations {
   /// What the relay sees: the subscription of the hosted relay.
   ///
   /// In en, this message translates to:
-  /// **'Whether you subscribe, through which store, until when. The store never gets your family’s ID.'**
+  /// **'Whether you subscribe, through which store, until when. The store never gets your household’s ID.'**
   String get relaySeesSeesSubscription;
 
   /// Heading of what a relay can still do.
@@ -7025,7 +7025,7 @@ abstract class AppLocalizations {
   /// What a relay can still do.
   ///
   /// In en, this message translates to:
-  /// **'Stop answering, delete the family space, or hold back changes so that two phones differ for a while.'**
+  /// **'Stop answering, delete the household space, or hold back changes so that two phones differ for a while.'**
   String get relaySeesCanHarm;
 
   /// Closing line of the screen of what the relay sees: the way to host everything at home.

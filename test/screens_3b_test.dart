@@ -67,7 +67,7 @@ void main() {
         find.text(
           t(
             'Choose the budget line the quote is committed on.',
-            'Choisissez la ligne de budget où le devis est engagé.',
+            'Choisissez le poste sur lequel le devis est engagé.',
           ),
         ),
         findsOneWidget,
