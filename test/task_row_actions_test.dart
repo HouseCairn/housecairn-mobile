@@ -167,15 +167,27 @@ void main() {
       expect(announced.properties.hintOverrides?.onLongPressHint, isNotEmpty);
       // Done is announced as a button with its label, apart from the row.
       expect(tester.widget<HcDoneCircle>(doneOf(row)).label, m['actionDone']);
-      tester.binding.rootPipelineOwner.semanticsOwner!.performAction(
-        node.id,
-        SemanticsAction.customAction,
-        actions[m['actionSkip']],
+      // A screen reader runs the callback of the action it is given.
+      final wired = tester.widget<Semantics>(
+        find
+            .descendant(
+              of: row,
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Semantics &&
+                    (w.properties.customSemanticsActions?.isNotEmpty ?? false),
+              ),
+            )
+            .first,
       );
-      // No frame follows an action of the semantics: let the write finish.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)),
-      );
+      wired.properties.customSemanticsActions!.entries
+          .firstWhere((e) => e.key.label == m['actionSkip'])
+          .value();
+      // No frame follows an action of the semantics: pump until the write is
+      // done.
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       await tester.pumpAndSettle();
       expect((await repository.occurrence(occurrence))!.status, 'skipped');
       semantics.dispose();
