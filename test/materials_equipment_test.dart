@@ -331,6 +331,7 @@ void main() {
           RoomScreen(homeId: data.main, roomId: data.base.cellar),
         );
         final stockList = find.byKey(const Key('room-stock'));
+        await _see(tester, stockList);
         expect(
           find.descendant(of: stockList, matching: find.text('Main filter')),
           findsOneWidget,
@@ -346,6 +347,7 @@ void main() {
         final repository = stateOf(tester).repository;
         final empty = await repository.createRoom(data.main, name: 'Attic');
         await openScreen(tester, RoomScreen(homeId: data.main, roomId: empty));
+        await _see(tester, find.text(m['roomStockEmpty']!));
         expect(find.text(m['roomStockEmpty']!), findsOneWidget);
       });
 

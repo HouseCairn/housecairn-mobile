@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/app.dart';
 import 'support/fixture.dart';
+import 'support/server_fake.dart' show keepServerHomes;
 
 /// The screens of the third way (docs/plan.md, lot 4b): address, plain HTTP
 /// warning, sign-in in the browser, confirmation, against a scripted server.
@@ -64,6 +65,8 @@ void main() {
     await tester.pumpWidget(
       HousecairnApp(state: state, locale: const Locale('en')),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('first-home-continue')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('way-server')));
     await tester.pumpAndSettle();
@@ -136,12 +139,13 @@ void main() {
     expect(find.text(l10n.serverReadOnly), findsNothing);
     expect(
       await state.repository.storedSyncMode(),
-      isNull,
-      reason: 'nothing stored before Connect',
+      SyncMode.alone,
+      reason: 'the way is still alone before the confirmation',
     );
-    expect(state.homes, isEmpty, reason: 'nothing received before Connect');
-    await tester.tap(find.byKey(const Key('server-connect')));
-    await tester.pumpAndSettle();
+    expect(state.homes.map((h) => h.name), [
+      'My home',
+    ], reason: 'nothing received before the confirmation');
+    await keepServerHomes(tester, 'en');
     expect(await state.repository.storedSyncMode(), SyncMode.server);
     expect(state.homes.map((h) => h.name), ['House']);
     expect(find.byType(ServerConfirmScreen), findsNothing);
@@ -171,7 +175,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.values, isEmpty);
     expect(server.revoked, isTrue);
-    expect(await state.repository.storedSyncMode(), isNull);
+    expect(await state.repository.storedSyncMode(), SyncMode.alone);
   });
 
   testWidgets('the screens fit 360 px with the largest text', (tester) async {

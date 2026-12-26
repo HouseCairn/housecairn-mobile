@@ -18,10 +18,13 @@ final Map<String, Map<String, dynamic>> glossary = {
 };
 
 /// The ARB keys that show a term of the glossary, and the term.
+///
+/// `navToday` and `navRooms` are not here: the bar says To do and Home since
+/// web ADR 0104 (docs/adr/0022), words the copy of the glossary pinned to the
+/// web release does not have yet; `shell_test.dart` holds them until the pin
+/// moves to a release that has them.
 const keys = <String, String>{
-  'navToday': 'today',
   'todayToday': 'today',
-  'navRooms': 'rooms',
   'budgetRooms': 'rooms',
   'navProjects': 'projects',
   'budgetProjects': 'projects',

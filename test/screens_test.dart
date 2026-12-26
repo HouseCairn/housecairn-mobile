@@ -61,6 +61,10 @@ const fixtureTexts = [
   // The stock of the fixture (lot 3a), in the materials of a task.
   'Main filter',
   'Second filter',
+  // Stock has its own entry in the bar (docs/adr/0022): its list is built
+  // behind the other sections, with the quantity of the fixture and its unit.
+  '2 units',
+  '2 unités',
   'EUR',
   'CHF',
   '1',
@@ -103,8 +107,8 @@ Future<void> scrollToSee(WidgetTester tester, Finder finder) async {
 
 void main() {
   const labels = {
-    'en': (today: 'Today', more: 'More', homes: 'My homes'),
-    'fr': (today: "Aujourd'hui", more: 'Plus', homes: 'Mes logements'),
+    'en': (today: 'To do', more: 'More', homes: 'My homes'),
+    'fr': (today: 'À faire', more: 'Plus', homes: 'Mes logements'),
   };
 
   for (final MapEntry(key: locale, value: l) in labels.entries) {

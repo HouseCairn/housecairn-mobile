@@ -151,7 +151,7 @@ void main() {
           phone();
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
           await onPhone(tester, textScale: scale, width: width, height: 844);
-          await pumpApp(tester, locale: locale, firstStart: true);
+          await pumpWays(tester, locale: locale);
           expect(tester.takeException(), isNull);
           await expectLater(
             find.byType(MaterialApp),

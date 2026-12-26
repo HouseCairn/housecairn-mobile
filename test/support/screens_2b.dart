@@ -117,7 +117,7 @@ typedef Labels = ({
 
 const labels = {
   'en': (
-    rooms: 'Rooms',
+    rooms: 'Home',
     equipment: 'Equipment',
     more: 'More',
     stock: 'Stock',
@@ -130,7 +130,7 @@ const labels = {
     doneFilter: 'Done',
   ),
   'fr': (
-    rooms: 'Pièces',
+    rooms: 'Maison',
     equipment: 'Équipements',
     more: 'Plus',
     stock: 'Stock',

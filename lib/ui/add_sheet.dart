@@ -67,49 +67,45 @@ class _AddSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final height = MediaQuery.sizeOf(context).height;
     return ColoredBox(
       key: const Key('add-sheet'),
       color: HcColors.surface,
       child: SafeArea(
         top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: height * 0.85),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(HcSpace.s4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.navAdd,
-                    key: const Key('add-sheet-title'),
-                    style: HcText.cardTitle,
-                  ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(HcSpace.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.navAdd,
+                  key: const Key('add-sheet-title'),
+                  style: HcText.cardTitle,
                 ),
-                const SizedBox(height: HcSpace.s2),
-                HcCardList(
-                  children: [
-                    for (final entry in AddEntry.values)
-                      HcRow(
-                        key: Key('add-entry-${entry.name}'),
-                        leading: HcIcon(entry.icon, color: HcColors.primary),
-                        title: entry.words(l10n).$1,
-                        text: entry.words(l10n).$2,
-                        onTap: () => Navigator.of(context).pop(entry),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: HcSpace.s4),
-                OutlinedButton(
-                  key: const Key('add-sheet-close'),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.addSheetClose),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: HcSpace.s2),
+              HcCardList(
+                children: [
+                  for (final entry in AddEntry.values)
+                    HcRow(
+                      key: Key('add-entry-${entry.name}'),
+                      leading: HcIcon(entry.icon, color: HcColors.primary),
+                      title: entry.words(l10n).$1,
+                      text: entry.words(l10n).$2,
+                      onTap: () => Navigator.of(context).pop(entry),
+                    ),
+                ],
+              ),
+              const SizedBox(height: HcSpace.s4),
+              OutlinedButton(
+                key: const Key('add-sheet-close'),
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.addSheetClose),
+              ),
+            ],
           ),
         ),
       ),

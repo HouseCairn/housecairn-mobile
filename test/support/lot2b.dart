@@ -121,10 +121,30 @@ FakePhotoSource cameraWith({bool denied = false}) =>
 AppState stateOf(WidgetTester tester) =>
     AppScope.of(tester.element(find.byType(Scaffold).first));
 
-/// The rooms section opened.
+/// Stock opened, the fourth entry of the bar (it was a tab of Rooms before
+/// docs/adr/0022).
+Future<void> openStock(WidgetTester tester) async {
+  await tester.tap(
+    find
+        .descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byType(NavigationDestination),
+        )
+        .at(3),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Home opened, its second entry of the bar (it was Rooms before docs/adr/0022);
+/// [label] is its name in the bar.
 Future<void> openRooms(WidgetTester tester, String label) async {
   await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+    find
+        .descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byType(NavigationDestination),
+        )
+        .at(1),
   );
   await tester.pumpAndSettle();
   expect(find.byType(RoomsScreen), findsOneWidget);

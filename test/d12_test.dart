@@ -357,7 +357,7 @@ void main() {
   group('the first start', () {
     testWidgets('T11, D1: the logo, then the title, centred', (tester) async {
       await onPhone(tester, width: 390, height: 844);
-      await pumpApp(tester, firstStart: true);
+      await pumpWays(tester);
       final brand = find.byType(HcBrand);
       expect(brand, findsOneWidget);
       final title = find.byKey(const Key('ways-title'));

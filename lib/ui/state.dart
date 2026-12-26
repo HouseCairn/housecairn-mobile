@@ -970,6 +970,8 @@ class AppState extends ChangeNotifier {
       await repository.createHome(name: firstHomeName);
     }
     syncMode = stored ?? SyncMode.alone;
+    // The ways are offered once: a phone that took one has chosen.
+    if (syncMode != SyncMode.alone) waysToChoose = false;
     barcodeLookupAllowed = await repository.barcodeLookupAllowed();
     serverAddressShown = syncMode == SyncMode.server
         ? (await serverAddress())?.display

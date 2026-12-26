@@ -39,6 +39,7 @@ const _words = {
     go: 'Continue',
     more: 'More',
     firstHome: 'My home',
+    nameTitle: 'What is your home called?',
   ),
   'fr': (
     title: 'Comment voulez-vous utiliser HouseCairn\u00a0?',
@@ -50,6 +51,7 @@ const _words = {
     go: 'Continuer',
     more: 'Plus',
     firstHome: 'Mon logement',
+    nameTitle: 'Comment s’appelle votre logement\u00a0?',
   ),
 };
 
@@ -90,24 +92,44 @@ Future<void> openMore(WidgetTester tester, String more) async {
 void main() {
   for (final MapEntry(key: locale, value: w) in _words.entries) {
     group('first start ($locale)', () {
-      testWidgets('shows the three ways, Alone selected, all three available', (
-        tester,
-      ) async {
+      testWidgets('asks the name of the first home first, with the default '
+          'name, and stores nothing', (tester) async {
+        await onPhone(tester);
+        final state = await pumpApp(tester, locale: locale, firstStart: true);
+        expect(state.firstStart, isTrue);
+        expect(find.text(w.nameTitle), findsOneWidget);
+        expect(find.byKey(const Key('ways-title')), findsNothing);
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(
+          tester
+              .widget<TextFormField>(find.byKey(const Key('first-home-name')))
+              .controller!
+              .text,
+          w.firstHome,
+        );
+        expect(state.homes, isEmpty);
+        expect(await state.repository.storedSyncMode(), isNull);
+      });
+
+      testWidgets('Continue makes the home with the name typed, and the three '
+          'ways follow, Alone selected, all three available', (tester) async {
         // Tall, so that the three cards are built together.
         await onPhone(tester, height: 1600);
         final state = await pumpApp(tester, locale: locale, firstStart: true);
-        expect(state.firstStart, isTrue);
+        await tester.enterText(
+          find.byKey(const Key('first-home-name')),
+          '  Cottage ',
+        );
+        await tester.tap(find.byKey(const Key('first-home-continue')));
+        await tester.pumpAndSettle();
+        expect(state.homes.single.name, 'Cottage');
+        expect(state.firstStart, isFalse);
+        expect(await state.repository.storedSyncMode(), SyncMode.alone);
         expect(find.text(w.title), findsOneWidget);
         for (final title in [w.alone, w.family, w.server]) {
           expect(find.text(title), findsOneWidget);
         }
         expect(find.byType(NavigationBar), findsNothing);
-        expect(
-          state.homes,
-          isEmpty,
-          reason: 'nothing is made before the choice',
-        );
-        expect(await state.repository.storedSyncMode(), isNull);
         final cards = tester.widgetList<WayCard>(find.byType(WayCard)).toList();
         expect(cards.map((c) => c.way), SyncMode.values);
         expect(cards.map((c) => c.selected), [true, false, false]);
@@ -117,10 +139,22 @@ void main() {
         expect(find.text(w.later), findsNothing);
       });
 
+      testWidgets('an empty name makes no home', (tester) async {
+        await onPhone(tester);
+        final state = await pumpApp(tester, locale: locale, firstStart: true);
+        await tester.enterText(find.byKey(const Key('first-home-name')), '  ');
+        await tester.tap(find.byKey(const Key('first-home-continue')));
+        await tester.pumpAndSettle();
+        expect(state.homes, isEmpty);
+        expect(await state.repository.storedSyncMode(), isNull);
+        expect(find.byKey(const Key('first-home-name')), findsOneWidget);
+        expect(find.text(w.title), findsNothing);
+      });
+
       testWidgets('the ⓘ of a way opens its help, a button of its own that '
           'does not choose the way', (tester) async {
         await onPhone(tester, height: 1600);
-        await pumpApp(tester, locale: locale, firstStart: true);
+        await pumpWays(tester, locale: locale);
         final l10n = await AppLocalizations.delegate.load(Locale(locale));
         final info = find.byKey(const Key('way-server-info'));
         expect(tester.getSize(info), const Size(48, 48));
@@ -146,12 +180,12 @@ void main() {
         expect(cards.map((c) => c.selected), [true, false, false]);
       });
 
-      testWidgets('Family sync is chosen, and Continue makes the first home '
-          'then opens Family sync; nothing of the family is '
-          'stored before one is started, joined or recovered', (tester) async {
+      testWidgets('Family sync is chosen, and Continue opens the app and then '
+          'Family sync over it; nothing of the family is stored before one is '
+          'started, joined or recovered', (tester) async {
         // Tall, so that the three cards are built together.
         await onPhone(tester, height: 1600);
-        final state = await pumpApp(tester, locale: locale, firstStart: true);
+        final state = await pumpWays(tester, locale: locale);
         await tester.ensureVisible(find.byKey(const Key('way-relay')));
         await tester.tap(find.byKey(const Key('way-relay')));
         await tester.pumpAndSettle();
@@ -163,22 +197,35 @@ void main() {
         // The relay is the one of the build: no address is asked or shown.
         expect(find.byKey(const Key('relay-address')), findsNothing);
         expect(find.byType(TextField), findsNothing);
-        // The first home is there; the way is still "alone" until a family
-        // is entered, and going back leaves the phone as it is.
+        // The first home is there, since the first step; the way is still
+        // "alone" until a family is entered, and going back leaves the phone
+        // as it is: alone, with its home, and no ways screen again.
         expect(state.homes, hasLength(1));
         expect(await state.repository.storedSyncMode(), SyncMode.alone);
         Navigator.of(tester.element(find.byType(FamilySyncScreen))).pop();
         await tester.pumpAndSettle();
         expect(find.byType(FamilySyncScreen), findsNothing);
         expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.text(w.title), findsNothing);
+        expect(state.waysToChoose, isFalse);
         expect(await state.repository.storedSyncMode(), SyncMode.alone);
         expect(state.firstStart, isFalse);
+        // The way stays reachable from More, with its home.
+        await openMore(tester, w.more);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('way-row-relay')),
+          100,
+        );
+        await tester.tap(find.byKey(const Key('way-row-relay')));
+        await tester.pumpAndSettle();
+        expect(find.byType(FamilySyncScreen), findsOneWidget);
       });
 
       testWidgets('My Housecairn server is chosen, and Continue asks the '
-          'address; nothing is stored before the confirmation', (tester) async {
+          'address; nothing is stored before the confirmation, and Back '
+          'returns to the ways', (tester) async {
         await onPhone(tester, height: 1600);
-        final state = await pumpApp(tester, locale: locale, firstStart: true);
+        final state = await pumpWays(tester, locale: locale);
         await tester.ensureVisible(find.byKey(const Key('way-server')));
         await tester.tap(find.byKey(const Key('way-server')));
         await tester.pumpAndSettle();
@@ -187,20 +234,61 @@ void main() {
         await tester.tap(find.byKey(const Key('ways-continue')));
         await tester.pumpAndSettle();
         expect(find.byType(ServerAddressScreen), findsOneWidget);
-        expect(await state.repository.storedSyncMode(), isNull);
-        expect(state.homes, isEmpty);
+        expect(await state.repository.storedSyncMode(), SyncMode.alone);
+        expect(state.homes, hasLength(1), reason: 'the home is kept');
+        Navigator.of(tester.element(find.byType(ServerAddressScreen))).pop();
+        await tester.pumpAndSettle();
+        // Back from the address leaves the choice as it was; Alone opens the
+        // app, and the server stays reachable from More.
+        expect(find.text(w.title), findsOneWidget);
+        await tester.tap(find.byKey(const Key('way-alone')));
+        await tester.tap(find.byKey(const Key('ways-continue')));
+        await tester.pumpAndSettle();
+        expect(find.byType(NavigationBar), findsOneWidget);
+        await openMore(tester, w.more);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('way-row-server')),
+          100,
+        );
+        await tester.tap(find.byKey(const Key('way-row-server')));
+        await tester.pumpAndSettle();
+        expect(find.byType(ServerAddressScreen), findsOneWidget);
+        expect(state.syncMode, SyncMode.alone);
+      });
+
+      testWidgets('closed before the choice, the app opens alone with its '
+          'home, the ways screen is not shown again, and More offers them', (
+        tester,
+      ) async {
+        await onPhone(tester);
+        final state = await pumpWays(tester, locale: locale);
+        expect(find.text(w.title), findsOneWidget);
+        final next = await restart(tester, state, locale);
+        expect(next.waysToChoose, isFalse);
+        expect(find.text(w.title), findsNothing);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(next.homes.single.name, w.firstHome);
+        await openMore(tester, w.more);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('way-row-server')),
+          100,
+        );
+        for (final way in ['alone', 'relay', 'server']) {
+          expect(find.byKey(Key('way-row-$way')), findsOneWidget);
+        }
       });
 
       testWidgets('choosing Alone stores the way and makes the first home', (
         tester,
       ) async {
         await onPhone(tester);
-        final state = await pumpApp(tester, locale: locale, firstStart: true);
-        await tester.tap(find.text(w.go));
+        final state = await pumpWays(tester, locale: locale);
+        await tester.tap(find.byKey(const Key('ways-continue')));
         await tester.pumpAndSettle();
         expect(await state.repository.storedSyncMode(), SyncMode.alone);
         expect(state.homes.single.name, w.firstHome);
         expect(state.firstStart, isFalse);
+        expect(state.waysToChoose, isFalse);
         expect(find.byType(NavigationBar), findsOneWidget);
         expect(find.text(w.title), findsNothing);
       });
@@ -209,8 +297,8 @@ void main() {
         tester,
       ) async {
         await onPhone(tester);
-        final state = await pumpApp(tester, locale: locale, firstStart: true);
-        await tester.tap(find.text(w.go));
+        final state = await pumpWays(tester, locale: locale);
+        await tester.tap(find.byKey(const Key('ways-continue')));
         await tester.pumpAndSettle();
         final next = await restart(tester, state, locale);
         expect(next.firstStart, isFalse);
@@ -266,7 +354,7 @@ void main() {
             expect(state.firstStart, isTrue);
             expect(state.syncMode, SyncMode.alone);
             expect(state.homes, isEmpty);
-            expect(find.text(w.title), findsOneWidget);
+            expect(find.text(w.nameTitle), findsOneWidget);
             expect(find.byType(NavigationBar), findsNothing);
           },
         );
@@ -330,8 +418,8 @@ void main() {
         expect(state.firstStart, isTrue);
         // No frame between the taps: the second one lands on the button as
         // it was drawn, so only the handler can refuse it.
-        await tester.tap(find.byKey(const Key('ways-continue')));
-        await tester.tap(find.byKey(const Key('ways-continue')));
+        await tester.tap(find.byKey(const Key('first-home-continue')));
+        await tester.tap(find.byKey(const Key('first-home-continue')));
         await tester.pumpAndSettle();
         expect(repository.stores, 1, reason: 'the first start ran once');
         expect(state.homes, hasLength(1));
@@ -389,6 +477,8 @@ void main() {
           await onPhone(tester, textScale: scale);
           await pumpApp(tester, locale: locale, firstStart: true);
           expect(tester.takeException(), isNull);
+          await nameFirstHome(tester);
+          expect(tester.takeException(), isNull);
           await tester.scrollUntilVisible(
             find.byKey(const Key('way-server')),
             100,
@@ -407,10 +497,13 @@ void main() {
         final semantics = tester.ensureSemantics();
         await onPhone(tester);
         await pumpApp(tester, locale: locale, firstStart: true);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        for (var step = 0; step < 2; step++) {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          if (step == 0) await nameFirstHome(tester);
+        }
         semantics.dispose();
       });
     });

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/app.dart';
 import 'support/fixture.dart';
 import 'support/goldens.dart';
+import 'support/lot3b.dart' show openSection;
 import 'support/platform_override.dart';
 
 /// Today and the header, as design/patterns.md of the web draws them (lot
@@ -77,11 +78,16 @@ void main() {
       await pumpApp(tester, seed: (r) async => TwoHomes.create(r));
     }
 
-    for (final label in ['Today', 'Rooms', 'Projects', 'Budget']) {
+    for (final label in ['To do', 'Home', 'Stock', 'Projects', 'Budget']) {
       testWidgets('is under the h1 of $label, not in the bar', (tester) async {
         await startWithTwoHomes(tester);
-        await tester.tap(destination(label));
-        await tester.pumpAndSettle();
+        if (label == 'Projects' || label == 'Budget') {
+          // Rows of Home, which open their own screen.
+          await openSection(tester, label);
+        } else {
+          await tester.tap(destination(label));
+          await tester.pumpAndSettle();
+        }
         final selector = find.byKey(const Key('home-selector'));
         expect(selector, findsOneWidget);
         expect(
@@ -252,7 +258,7 @@ void main() {
     testWidgets('a page with Edit in its bar has no help', (tester) async {
       await onPhone(tester, width: 390, height: 844);
       await pumpApp(tester, seed: (r) async => TwoHomes.create(r));
-      await tester.tap(destination('Rooms'));
+      await tester.tap(destination('Home'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Main kitchen'));
       await tester.pumpAndSettle();

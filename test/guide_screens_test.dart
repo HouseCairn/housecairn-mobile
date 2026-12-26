@@ -483,7 +483,7 @@ void main() {
         findsOneWidget,
       );
       await back(tester);
-      await tester.tap(destination('Today'));
+      await tester.tap(destination('To do'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('home-selector')));
       await tester.pumpAndSettle();

@@ -75,8 +75,9 @@ void main() {
     await state.choose(data.main);
     await tester.pumpAndSettle();
     for (final section in [
-      "Aujourd'hui",
+      'À faire',
       l.rooms,
+      l.stock,
       l.projects,
       l.budget,
       l.more,
@@ -125,7 +126,7 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('fr'));
     final rows = [
       [l10n.navToday, l10n.tasksTabAll],
-      [l10n.navRooms, l10n.equipmentTab, l10n.stock],
+      [l10n.roomsTab, l10n.equipmentTab],
       [l10n.projectsInProgress, l10n.projectsIdeas, l10n.projectsFinished],
       [
         l10n.budgetSummary,
@@ -170,7 +171,7 @@ void main() {
       (tester) async {
         await onPhone(tester, width: 320, textScale: 2);
         final l10n = await AppLocalizations.delegate.load(Locale(locale));
-        await pumpApp(tester, locale: locale, firstStart: true);
+        await pumpWays(tester, locale: locale);
         final card = find.byKey(const Key('way-alone'));
         await tester.ensureVisible(card);
         await tester.pumpAndSettle();
@@ -188,7 +189,7 @@ void main() {
       tester,
     ) async {
       await onPhone(tester, width: 320, textScale: 2);
-      await pumpApp(tester, locale: locale, firstStart: true);
+      await pumpWays(tester, locale: locale);
       for (final way in ['alone', 'relay', 'server']) {
         final card = find.byKey(Key('way-$way'));
         await tester.ensureVisible(card);
