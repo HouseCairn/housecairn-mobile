@@ -249,7 +249,7 @@ class _TaskPageState extends State<TaskPage> {
   /// Place, title, pills and the actions: the head of the page. The place
   /// is a line of links above the title (room › item), Done is the one
   /// primary button at the full width, Postpone and Skip side by side under
-  /// it; the other actions are in the fold under the card.
+  /// it; Edit is the action of the bar.
   Widget _head(AppLocalizations l10n, bool writable) {
     final task = _task!;
     final today = AppScope.of(context).repository.today();
@@ -334,7 +334,6 @@ class _TaskPageState extends State<TaskPage> {
               ),
               const SizedBox(height: HcSpace.s2),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
                     child: OutlinedButton(
@@ -368,24 +367,6 @@ class _TaskPageState extends State<TaskPage> {
       ),
     );
   }
-
-  /// The other actions of the task, in one fold under its head.
-  Widget _moreActions(AppLocalizations l10n, bool writable) => !writable
-      ? const SizedBox.shrink()
-      : HcFoldSection(
-          key: const Key('task-more-actions'),
-          title: l10n.moreActions,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton(
-                key: const Key('task-edit'),
-                onPressed: _edit,
-                child: Text(l10n.taskEditTask),
-              ),
-            ),
-          ],
-        );
 
   /// The project the task belongs to, as a band under its head
   /// (`projects/_task_link.html`).
@@ -789,13 +770,19 @@ class _TaskPageState extends State<TaskPage> {
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: task?.title,
       drawsTitle: false,
-      actions: const [HelpButton(page: HelpPages.task)],
+      actions: actionsOrHelp([
+        if (writable)
+          HcBarAction(
+            key: const Key('task-edit'),
+            label: l10n.edit,
+            onPressed: _edit,
+          ),
+      ], HelpPages.task),
       body: task == null
           ? const SizedBox.shrink()
           : HcScreenList(
               children: [
                 _head(l10n, writable),
-                _moreActions(l10n, writable),
                 _projectBand(l10n),
                 ?_reported(l10n),
                 TaskMaterialsSection(

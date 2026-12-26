@@ -122,14 +122,8 @@ void main() {
           expect(find.text('Main kitchen'), findsOneWidget);
           expect(find.text('Main cellar'), findsOneWidget);
           expect(find.text('Second kitchen'), findsNothing);
-          expect(
-            find.text(l.roomSummary(roomKindLabel(l, 'kitchen'), 0)),
-            findsOneWidget,
-          );
-          expect(
-            find.text(l.roomSummary(roomKindLabel(l, 'other'), 1)),
-            findsOneWidget,
-          );
+          // The tile says what is next, or that nothing is planned.
+          expect(find.text(l.tileNothingPlanned), findsWidgets);
           // Another home, another list.
           final state = stateOf(tester);
           await state.choose(data.homes.second);
@@ -168,13 +162,12 @@ void main() {
         (tester) async {
           await start(tester);
           await tapText(tester, 'Main kitchen');
-          expect(find.text(roomKindLabel(l, 'kitchen')), findsOneWidget);
           expect(find.text('South facing, two windows'), findsOneWidget);
           expect(find.text('Sage green'), findsOneWidget);
           expect(find.text('Lime wash'), findsOneWidget);
           await reveal(tester, find.text('Descale the kettle'));
           expect(find.text('Descale the kettle'), findsOneWidget);
-          expect(find.text(l.itemsEmpty), findsOneWidget);
+          expect(find.text(l.itemsEmpty), findsNothing);
           // Edit the memory.
           await tester.tap(find.text(l.edit));
           await tester.pumpAndSettle();
@@ -250,7 +243,8 @@ void main() {
           await tester.tap(find.widgetWithText(FilledButton, l.delete));
           await tester.pumpAndSettle();
           expect(find.text('Boiler'), findsNothing);
-          expect(find.text(l.itemsEmpty), findsOneWidget);
+          // A room with no item does not draw an empty section.
+          expect(find.text(l.itemsEmpty), findsNothing);
         },
       );
 
