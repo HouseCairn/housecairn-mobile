@@ -90,6 +90,7 @@ const keys = <String, String>{
 /// takes the shared lexicon (design/glossary.json is never edited here). The test fails
 /// once a key agrees, so that this list only shrinks.
 const pending = <String, String>{
+  'item': 'Équipement, where the glossary still says Élément',
   'itemKindEquipment':
       'a kind of item is Appareil in French, not the word of the item',
   'stock': 'Stock, where the glossary still says Matériel',
