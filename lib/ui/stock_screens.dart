@@ -127,6 +127,21 @@ class _StockListState extends State<StockList> {
     return HcScreenList(
       children: [
         widget.tabs,
+        // What the section is, in a line under the title.
+        Padding(
+          padding: const EdgeInsets.only(bottom: HcSpace.s2),
+          child: Text(
+            l10n.stockIntro,
+            style: HcText.body.copyWith(color: HcColors.textMuted),
+          ),
+        ),
+        // What is to buy comes first, worked out each time it is read
+        // (`stock/_to_buy.html`).
+        ToBuySection(
+          key: ValueKey('to-buy-${home.id}'),
+          home: home,
+          showAllTitle: true,
+        ),
         // All and Low stock as tabs, the search under them (web ADR on
         // filters, `stock/article_list.html`).
         HcFilterBar(
@@ -212,6 +227,137 @@ class _StockListState extends State<StockList> {
     if (id == null || !mounted) return;
     await navigator.push(
       hcRoute(ArticleScreen(homeId: widget.home.id, articleId: id)),
+    );
+  }
+}
+
+/// The section To buy of Stock (`stock/_to_buy.html`): what ran low or what
+/// the tasks due soon miss, each with why and how much, and Bought, which
+/// puts the quantity in the stock, with an undo.
+class ToBuySection extends StatefulWidget {
+  const ToBuySection({
+    super.key,
+    required this.home,
+    this.showAllTitle = false,
+    this.roomId,
+  });
+
+  final HomeRow home;
+
+  /// Only what belongs to this room (the section of its page).
+  final String? roomId;
+
+  /// Whether the heading All stock follows the section.
+  final bool showAllTitle;
+
+  @override
+  State<ToBuySection> createState() => _ToBuySectionState();
+}
+
+class _ToBuySectionState extends State<ToBuySection> {
+  Future<void> _bought(ToBuyRow row) async {
+    final l10n = AppLocalizations.of(context);
+    final state = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final quantity = row.proposed;
+    try {
+      await state.repository.boughtArticle(row.article.id, quantity);
+    } on Refused {
+      await state.refresh();
+      return;
+    }
+    await state.refresh();
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.toBuyAdded),
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () async {
+              await state.repository.takeBackBought(row.article.id, quantity);
+              await state.refresh();
+            },
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = localeOf(context);
+    final home = widget.home;
+    final writable = home.archivedAt == null;
+    return DataView<List<ToBuyRow>>(
+      load: (r) async => [
+        for (final row in await r.toBuyRows(home.id))
+          if (widget.roomId == null || row.roomIds.contains(widget.roomId)) row,
+      ],
+      builder: (context, rows) {
+        if (rows.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HcSectionHeading(
+              widget.roomId == null ? l10n.toBuyTitle : l10n.toBuyForRoom,
+              count: rows.length,
+            ),
+            HcCardList(
+              children: [
+                for (final row in rows)
+                  HcRow(
+                    key: Key('to-buy-${row.article.id}'),
+                    title: row.article.name,
+                    text: [
+                      ?row.roomName,
+                      l10n.toBuyInStock(
+                        amountOf(l10n, locale, row.article, row.level),
+                      ),
+                    ].join(' · '),
+                    pills: [
+                      HcPill(
+                        l10n.toBuyGet(formatQuantity(locale, row.proposed)),
+                        tone: HcPillTone.warning,
+                      ),
+                    ],
+                    moreText: [
+                      if (row.low) l10n.toBuyRunningLow,
+                      for (final need in row.needs.take(2))
+                        l10n.toBuyFor(
+                          need.title,
+                          formatDay(context, need.dueOn),
+                        ),
+                    ].join(' · '),
+                    trailing: writable
+                        ? Semantics(
+                            button: true,
+                            label: l10n.toBuyBoughtLabel(row.article.name),
+                            excludeSemantics: true,
+                            child: OutlinedButton.icon(
+                              key: Key('bought-${row.article.id}'),
+                              style: hcSmallButtonStyle(),
+                              onPressed: () => _bought(row),
+                              icon: const HcIcon(HcIcons.check),
+                              label: Text(l10n.toBuyBought),
+                            ),
+                          )
+                        : null,
+                    onTap: () => Navigator.of(context).push(
+                      hcRoute(
+                        ArticleScreen(
+                          homeId: home.id,
+                          articleId: row.article.id,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (widget.showAllTitle) HcSectionHeading(l10n.stockAllTitle),
+          ],
+        );
+      },
     );
   }
 }

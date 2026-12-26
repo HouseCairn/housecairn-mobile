@@ -214,9 +214,7 @@ class _StockDestinationState extends State<_StockDestination> {
     _for = key;
     _count = home == null
         ? Future.value(0)
-        : state.repository
-              .articles(home.id, low: true)
-              .then((entries) => entries.length);
+        : state.repository.toBuyRows(home.id).then((rows) => rows.length);
   }
 
   @override

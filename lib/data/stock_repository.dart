@@ -100,6 +100,62 @@ class MaterialEntry {
   Decimal get quantity => stock.readQuantity(line.quantity);
 }
 
+/// How far ahead the tasks that need an article make it to buy
+/// (`HORIZON_DAYS` of `stock/to_buy.py`).
+const toBuyHorizonDays = 30;
+
+/// A task due soon that lists the article (`to_buy.Need`).
+class ToBuyNeed {
+  const ToBuyNeed(this.taskId, this.title, this.dueOn, this.quantity);
+
+  final String taskId;
+  final String title;
+  final Day dueOn;
+  final Decimal quantity;
+}
+
+/// An article to buy, with why and how much (`to_buy.Row`): it ran low, or
+/// the tasks due soon need more than there is. What the web also lists, the
+/// article asked for by hand, needs a field this phone does not store yet.
+class ToBuyRow {
+  const ToBuyRow({
+    required this.article,
+    required this.level,
+    required this.low,
+    required this.needs,
+    required this.needed,
+    this.roomName,
+    this.roomIds = const {},
+  });
+
+  final ArticleRow article;
+  final Decimal level;
+  final bool low;
+
+  /// The soonest tasks that miss it, at most as many as the web names.
+  final List<ToBuyNeed> needs;
+  final Decimal needed;
+
+  /// The first room by name, for the line of the list.
+  final String? roomName;
+
+  /// The rooms it belongs to: listed on it, or holding an item it fits.
+  final Set<String> roomIds;
+
+  Decimal? get threshold =>
+      article.threshold == null ? null : stock.readQuantity(article.threshold!);
+
+  /// A quantity to start from: once bought and the tasks due soon have taken
+  /// their share, the article is above its threshold and so leaves the list
+  /// (`Row.proposed`).
+  Decimal get proposed {
+    var covering = needed - level;
+    final limit = threshold;
+    if (limit != null) covering += limit + Decimal.one;
+    return covering > Decimal.one ? covering : Decimal.one;
+  }
+}
+
 /// An article the stock could not give in full when a task was marked done
 /// (`tasks/materials.py` `Shortage`).
 class Shortage {
@@ -242,6 +298,124 @@ extension StockRepository on Repository {
             bySupplier.contains(a.id))
           ArticleEntry(a, levels[a.id] ?? stock.zero),
     ].where((e) => !low || e.low).toList();
+  }
+
+  /// What is to buy in [homeId], running low first, then what tasks need,
+  /// each by name (`to_buy.rows_of`, without the articles asked by hand).
+  Future<List<ToBuyRow>> toBuyRows(String homeId) async {
+    final today = this.today();
+    final end = today.addDays(toBuyHorizonDays).iso;
+    final open =
+        await (db.select(db.occurrences)..where(
+              (o) =>
+                  o.homeId.equalsValue(homeId) &
+                  o.deletedAt.isNull() &
+                  o.status.isIn(openStatuses) &
+                  o.dueOn.isNotNull() &
+                  o.dueOn.isSmallerOrEqualValue(end),
+            ))
+            .get();
+    open.sort((a, b) => a.dueOn!.compareTo(b.dueOn!));
+    final soonest = <String, Day>{};
+    for (final o in open) {
+      soonest.putIfAbsent(o.taskId, () => Day.parse(o.dueOn!));
+    }
+    final titles = <String, String>{};
+    final needs = <String, List<ToBuyNeed>>{};
+    if (soonest.isNotEmpty) {
+      for (final t
+          in await (db.select(db.tasks)..where(
+                (t) => t.id.isInValues(soonest.keys) & t.deletedAt.isNull(),
+              ))
+              .get()) {
+        titles[t.id] = t.title;
+      }
+      final lines =
+          await (db.select(db.taskMaterials)..where(
+                (l) =>
+                    l.homeId.equalsValue(homeId) &
+                    l.deletedAt.isNull() &
+                    l.taskId.isInValues(soonest.keys),
+              ))
+              .get();
+      for (final l in lines) {
+        final title = titles[l.taskId];
+        if (title == null) continue;
+        needs
+            .putIfAbsent(l.articleId, () => [])
+            .add(
+              ToBuyNeed(
+                l.taskId,
+                title,
+                soonest[l.taskId]!,
+                stock.readQuantity(l.quantity),
+              ),
+            );
+      }
+    }
+    final roomNames = {for (final r in await rooms(homeId)) r.id: r.name};
+    final rows = <ToBuyRow>[];
+    for (final entry in await articles(homeId)) {
+      final wanted = [...?needs[entry.article.id]];
+      final needed = wanted.fold(stock.zero, (sum, n) => sum + n.quantity);
+      final missing = needed - entry.level;
+      if (!entry.low && missing <= stock.zero) continue;
+      wanted.sort((a, b) {
+        final byDay = a.dueOn.compareTo(b.dueOn);
+        return byDay != 0
+            ? byDay
+            : a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      });
+      final inRooms = {
+        for (final r in await roomsOfArticle(entry.article.id)) r.id,
+        for (final i in await compatibleItemsOf(entry.article.id)) i.roomId,
+      };
+      final names = [
+        for (final id in inRooms)
+          if (roomNames[id] != null) roomNames[id]!,
+      ]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      rows.add(
+        ToBuyRow(
+          article: entry.article,
+          level: entry.level,
+          low: entry.low,
+          needs: missing > stock.zero ? wanted : const [],
+          needed: needed,
+          roomName: names.firstOrNull,
+          roomIds: inRooms,
+        ),
+      );
+    }
+    int rank(ToBuyRow r) => r.low ? 0 : 1;
+    rows.sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0
+          ? byRank
+          : a.article.name.toLowerCase().compareTo(
+              b.article.name.toLowerCase(),
+            );
+    });
+    return rows;
+  }
+
+  /// "Bought": the quantity enters the stock (`to_buy.bought`, one entry of
+  /// the ledger). Returns the id of the entry, which [takeBackBought] takes
+  /// back.
+  Future<String> boughtArticle(String articleId, Decimal quantity) =>
+      recordMovement(
+        articleId,
+        kind: stock.entryKind,
+        quantity: stock.plain(quantity),
+      );
+
+  /// Takes back a "Bought": an exit of the same quantity, never an erasure
+  /// (`to_buy.undo_bought`).
+  Future<void> takeBackBought(String articleId, Decimal quantity) async {
+    await recordMovement(
+      articleId,
+      kind: stock.exitKind,
+      quantity: stock.plain(quantity),
+    );
   }
 
   /// The ledger of an article, the latest first (`stock/models.py` `Meta`),

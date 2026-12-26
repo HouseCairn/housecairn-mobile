@@ -4518,4 +4518,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get secretStateShown => 'Shown';
+
+  @override
+  String homeSummary(int rooms, int late) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rooms,
+      locale: localeName,
+      other: '$rooms rooms',
+      one: '$rooms room',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      late,
+      locale: localeName,
+      other: '$late overdue',
+      zero: 'nothing overdue',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get navCosts => 'Costs';
+
+  @override
+  String get tileNothingPlanned => 'Nothing planned';
+
+  @override
+  String summaryOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things overdue',
+      one: '$count thing overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get summaryUpToDate => 'Everything is up to date';
+
+  @override
+  String summaryWeek(int count) {
+    return '$count to do this week';
+  }
+
+  @override
+  String get stateOfHome => 'State of the home';
+
+  @override
+  String get todayThisWeek => 'This week';
+
+  @override
+  String get todayLater => 'Later';
+
+  @override
+  String toBuyLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items to buy',
+      one: '$count item to buy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockIntro =>
+      'What the home keeps for its upkeep: filters, batteries, bulbs, products.';
+
+  @override
+  String get toBuyTitle => 'To buy';
+
+  @override
+  String get stockAllTitle => 'All stock';
+
+  @override
+  String get toBuyBought => 'Bought';
+
+  @override
+  String toBuyBoughtLabel(String name) {
+    return '$name bought';
+  }
+
+  @override
+  String get toBuyAdded => 'Added to stock.';
+
+  @override
+  String toBuyGet(String quantity) {
+    return 'get $quantity';
+  }
+
+  @override
+  String toBuyInStock(String amount) {
+    return '$amount in stock';
+  }
+
+  @override
+  String get toBuyRunningLow => 'Running low';
+
+  @override
+  String toBuyFor(String title, String day) {
+    return 'For “$title”, $day';
+  }
+
+  @override
+  String get addTaskHere => 'Add a task here';
+
+  @override
+  String get toBuyForRoom => 'To buy for this room';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String partOfProjectTitle(String title) {
+    return 'Part of the project: $title';
+  }
+
+  @override
+  String get noTaskYet => 'No task for this yet.';
+
+  @override
+  String get welcomeKicker => 'Welcome';
+
+  @override
+  String get promiseTitle => 'Your home\'s upkeep, remembered for you.';
+
+  @override
+  String get promiseWhat => 'What to do, room by room, at the right time';
+
+  @override
+  String get promiseOneTap => 'Done in one tap, the next time plans itself';
+
+  @override
+  String get promiseBuy => 'What to buy before you run out';
+
+  @override
+  String get createMyHome => 'Create my home';
 }

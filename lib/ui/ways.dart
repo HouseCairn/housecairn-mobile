@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
 import '../design/brand.dart';
+import '../design/icons.dart';
 import '../design/info.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
@@ -107,17 +108,51 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
                   HcSpace.s2,
                 ),
                 children: [
-                  const Center(child: HcBrand(key: Key('first-home-brand'))),
+                  const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: HcBrand(key: Key('first-home-brand')),
+                  ),
                   const SizedBox(height: HcSpace.s4),
+                  Center(
+                    child: Image.asset(
+                      'assets/brand/housecairn-icon.png',
+                      key: const Key('first-home-mark'),
+                      width: HcComponent.aboutLogo * 2,
+                      height: HcComponent.aboutLogo * 2,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                  const SizedBox(height: HcSpace.s4),
+                  Text(
+                    l10n.welcomeKicker,
+                    style: HcText.body.copyWith(color: HcColors.textMuted),
+                  ),
+                  // The promise of the app, the title of the page.
                   Semantics(
                     header: true,
                     child: Text(
-                      l10n.firstHomeTitle,
+                      l10n.promiseTitle,
                       key: const Key('first-home-title'),
-                      textAlign: TextAlign.center,
                       style: HcText.pageTitle,
                     ),
                   ),
+                  const SizedBox(height: HcSpace.s4),
+                  for (final line in [
+                    l10n.promiseWhat,
+                    l10n.promiseOneTap,
+                    l10n.promiseBuy,
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: HcSpace.s2),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const HcIcon(HcIcons.check, color: HcColors.success),
+                          const SizedBox(width: HcSpace.s3),
+                          Expanded(child: Text(line, style: HcText.body)),
+                        ],
+                      ),
+                    ),
                   const SizedBox(height: HcSpace.s4),
                   Form(
                     key: _form,
@@ -126,7 +161,6 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
                       child: TextFormField(
                         key: const Key('first-home-name'),
                         controller: _name,
-                        autofocus: true,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _continue(state),
                         validator: (value) => (value ?? '').trim().isEmpty
@@ -144,7 +178,7 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
               child: FilledButton(
                 key: const Key('first-home-continue'),
                 onPressed: _starting ? null : () => _continue(state),
-                child: Text(l10n.waysContinue),
+                child: Text(l10n.createMyHome),
               ),
             ),
           ],

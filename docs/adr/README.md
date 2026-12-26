@@ -29,3 +29,4 @@ repository (`docs/adr/` there).
 | [0020](0020-app-lock.md) | The optional lock of the app (the system's biometrics or code), and the recovery code step | proposed, amends 0001 |
 | [0021](0021-ios-release-from-a-version-tag.md) | The iOS release is built from a version tag, with provenance | proposed, amends 0009 |
 | [0022](0022-navigation-bar-add-sheet-and-first-start.md) | A bar of To do, Home, "+", Stock and More, a sheet of additions, and the ways after the first home | proposed, amends 0010 and 0011 |
+| [0023](0023-screens-of-the-validated-mock-up.md) | The screens follow the validated mock-up: state of the home, round Done, tiles, To buy | proposed, amends 0022 and 0011 |
