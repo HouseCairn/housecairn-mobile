@@ -21,6 +21,8 @@ import 'server_screens.dart';
 import 'server_sync.dart';
 import 'barcode_field.dart' show BarcodeLookupRow;
 import 'family_setup.dart';
+import 'guide_screens.dart';
+import 'parts.dart' show runChange;
 import 'state.dart';
 
 /// The words of one way to use the app (docs/adr/0010), from the ARB files:
@@ -90,6 +92,33 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
     }
   }
 
+  /// Makes the example home of the guide, filled with all its scenarios
+  /// (once: a phone has one), and opens the guide on it. No home of its own
+  /// is made: Back leads here, to make it.
+  Future<void> _example(AppState state) async {
+    if (_starting) return;
+    setState(() => _starting = true);
+    try {
+      final content = await state.guideContent();
+      if (!mounted) return;
+      final language = guideLanguage(context, content.guide);
+      final done = await runChange(context, (r) async {
+        final home =
+            (await r.exampleHome())?.id ??
+            await r.createExampleHome(content.guide, language: language);
+        await r.fillExample(
+          content.guide,
+          home,
+          upTo: content.guide.scenarios.length,
+          language: language,
+        );
+      });
+      if (done && mounted) openGuide(context);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -119,13 +148,7 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
                     ),
                     const SizedBox(height: HcSpace.s4),
                     Center(
-                      child: Image.asset(
-                        'assets/brand/housecairn-icon.png',
-                        key: const Key('first-home-mark'),
-                        width: HcComponent.aboutLogo * 2,
-                        height: HcComponent.aboutLogo * 2,
-                        excludeFromSemantics: true,
-                      ),
+                      child: const HcCairnArt(key: Key('first-home-mark')),
                     ),
                     const SizedBox(height: HcSpace.s4),
                     Text(
@@ -186,10 +209,24 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
             // Always in reach, whatever the text size: outside the list.
             Padding(
               padding: const EdgeInsets.all(HcSpace.s4),
-              child: FilledButton(
-                key: const Key('first-home-continue'),
-                onPressed: _starting ? null : () => _continue(state),
-                child: Text(l10n.createMyHome),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton(
+                    key: const Key('first-home-continue'),
+                    onPressed: _starting ? null : () => _continue(state),
+                    child: Text(l10n.createMyHome),
+                  ),
+                  const SizedBox(height: HcSpace.s2),
+                  // The example home of the guide, to look around before
+                  // making one's own (the mock-up's second button).
+                  OutlinedButton(
+                    key: const Key('first-home-example'),
+                    onPressed: _starting ? null : () => _example(state),
+                    child: Text(l10n.seeExampleHome),
+                  ),
+                ],
               ),
             ),
           ],

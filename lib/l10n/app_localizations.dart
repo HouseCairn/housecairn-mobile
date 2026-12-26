@@ -7406,6 +7406,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} item to buy} other{{count} items to buy}}'**
   String toBuyLine(int count);
 
+  /// Line under the state of the home in To do when a task due soon needs one of the articles to buy; it opens Stock. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 item to buy for “{title}”} other{{count} items to buy, one of them for “{title}”}}'**
+  String toBuyBefore(int count, String title);
+
   /// Line under the title of Stock. Web catalogue (stock): Ce que la maison garde pour son entretien : filtres, piles, ampoules, produits.
   ///
   /// In en, this message translates to:
@@ -7544,6 +7550,12 @@ abstract class AppLocalizations {
   /// **'Part of the project: {title}'**
   String partOfProjectTitle(String title);
 
+  /// Second half of the line of the band of a project on a room: how many tasks the project has. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} task} other{{count} tasks}}'**
+  String projectTasksCount(int count);
+
   /// Shown under To do here when a room has no task. Web catalogue (rooms): Pas encore de tâche.
   ///
   /// In en, this message translates to:
@@ -7585,6 +7597,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create my home'**
   String get createMyHome;
+
+  /// Second button of the first start: opens the guide on an example home, filled in, to look around before making one's own. Mock-up wording.
+  ///
+  /// In en, this message translates to:
+  /// **'See an example home'**
+  String get seeExampleHome;
 }
 
 class _AppLocalizationsDelegate

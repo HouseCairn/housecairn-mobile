@@ -1384,6 +1384,7 @@
   "todayThisWeek": "Cette semaine",
   "todayLater": "Plus tard",
   "toBuyLine": "{count, plural, one{{count} article à racheter} other{{count} articles à racheter}}",
+  "toBuyBefore": "{count, plural, one{1 article à racheter pour « {title} »} other{{count} articles à racheter, dont un pour « {title} »}}",
   "stockIntro": "Ce que la maison garde pour son entretien : filtres, piles, ampoules, produits.",
   "toBuyTitle": "À racheter",
   "stockAllTitle": "Tout le stock",
@@ -1407,11 +1408,13 @@
   "taskRowLongPressHint": "Reporter ou passer",
   "moreActions": "Autres actions",
   "partOfProjectTitle": "Fait partie du projet : {title}",
+  "projectTasksCount": "{count, plural, one{{count} tâche} other{{count} tâches}}",
   "noTaskYet": "Pas encore de tâche.",
   "welcomeKicker": "Bienvenue",
   "promiseTitle": "L'entretien de votre maison, sans rien avoir à retenir.",
   "promiseWhat": "Ce qu'il faut faire, pièce par pièce, au bon moment",
   "promiseOneTap": "Fait en un geste, la prochaine fois se planifie seule",
   "promiseBuy": "Ce qu'il faut racheter avant d'en manquer",
-  "createMyHome": "Créer mon logement"
+  "createMyHome": "Créer mon logement",
+  "seeExampleHome": "Voir une maison d'exemple"
 }

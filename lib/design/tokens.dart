@@ -207,6 +207,10 @@ abstract final class HcLayout {
   /// Large touch target, `3rem`: every target of the app.
   static const touchTargetLg = 48.0;
 
+  /// The round "+" of the bottom bar, which stands out above it (the mock-up's
+  /// `.fab`, 58 px on a bar of 76, here on the bar of 64).
+  static const addButton = 52.0;
+
   /// Height of the bottom bar, `4rem`.
   static const tabbarHeight = 64.0;
 

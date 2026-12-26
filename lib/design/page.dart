@@ -29,6 +29,7 @@ class HcScaffold extends StatefulWidget {
     this.bottomNavigationBar,
     this.drawsTitle = true,
     this.brand = false,
+    this.brandBar,
     this.belowTitle,
   });
 
@@ -45,6 +46,11 @@ class HcScaffold extends StatefulWidget {
   /// .brand { display: none }`). The `h1` stays under it, and does not fold
   /// into the bar on iOS: the brand keeps the place.
   final bool brand;
+
+  /// What stands in the bar of a root in place of the brand: the home switch
+  /// of the mock-up (the cairn, the name of the home, a chevron from two
+  /// homes), which has the brand to fall back on while there is no home.
+  final Widget? brandBar;
 
   /// What the content shows under the `h1` of a section root: the selector of
   /// the current home, a compact line (design/patterns.md of the web,
@@ -101,7 +107,7 @@ class _HcScaffoldState extends State<HcScaffold> {
       appBar: AppBar(
         // The bar shows the title only on iOS, once the h1 is scrolled away.
         title: widget.brand
-            ? const HcBrand()
+            ? (widget.brandBar ?? const HcBrand())
             : title != null && cupertino
             ? AnimatedOpacity(
                 opacity: _folded ? 1 : 0,

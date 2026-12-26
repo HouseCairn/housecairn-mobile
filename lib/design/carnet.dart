@@ -202,7 +202,7 @@ class HcNotice extends StatelessWidget {
     super.key,
     required this.text,
     required this.onTap,
-    this.icon = HcIcons.stock,
+    this.icon = HcIcons.bag,
   });
 
   final String text;
@@ -211,10 +211,12 @@ class HcNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: HcColors.sandSoft,
+    // The sand of the mock-up's `.notice`: a little warmer than the soft
+    // sand of the tokens, with its own line.
+    color: const Color(0xFFF3E9DD),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(HcRadius.lg),
-      side: const BorderSide(color: HcColors.border),
+      side: const BorderSide(color: Color(0xFFE7D6C1)),
     ),
     child: InkWell(
       customBorder: RoundedRectangleBorder(
@@ -232,7 +234,12 @@ class HcNotice extends StatelessWidget {
             children: [
               HcIcon(icon, color: HcColors.textSand),
               const SizedBox(width: HcSpace.s3),
-              Expanded(child: Text(text, style: HcText.rowTitle)),
+              Expanded(
+                child: Text(
+                  text,
+                  style: HcText.rowTitle.copyWith(fontWeight: HcFont.bold),
+                ),
+              ),
               const SizedBox(width: HcSpace.s3),
               const HcIcon(
                 HcIcons.chevron,

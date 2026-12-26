@@ -40,6 +40,9 @@ class _TodayScreenState extends State<TodayScreen> {
   List<TodayEntry> _season = const [];
   TodaySummary? _summary;
   int _toBuy = 0;
+
+  /// The first task due soon that needs an article to buy, named in the line.
+  String? _toBuyFor;
   int _reports = 0;
   int _revision = -1;
 
@@ -63,9 +66,16 @@ class _TodayScreenState extends State<TodayScreen> {
         ? 0
         : await state.repository.reportsWaiting(current);
     final summary = await state.repository.todaySummary(homeId: homeId);
-    final toBuy = current == null
-        ? 0
-        : (await state.repository.toBuyRows(current)).length;
+    final toBuyRows = current == null
+        ? const <ToBuyRow>[]
+        : await state.repository.toBuyRows(current);
+    final toBuy = toBuyRows.length;
+    final toBuyFor = toBuyRows
+        .where((row) => row.needs.isNotEmpty)
+        .firstOrNull
+        ?.needs
+        .first
+        .title;
     if (mounted) {
       setState(() {
         // A task of a season that is on, without a date, is in the section In
@@ -79,6 +89,7 @@ class _TodayScreenState extends State<TodayScreen> {
         _reports = reports;
         _summary = summary;
         _toBuy = toBuy;
+        _toBuyFor = toBuyFor;
       });
     }
   }
@@ -116,9 +127,8 @@ class _TodayScreenState extends State<TodayScreen> {
     return HcScaffold(
       title: l10n.navToday,
       brand: example == null,
-      belowTitle: example == null
-          ? const HomeSelector(withAllHomes: true)
-          : ExampleHomeBanner(homeId: example),
+      brandBar: example == null ? const HomeSwitch(withAllHomes: true) : null,
+      belowTitle: example == null ? null : ExampleHomeBanner(homeId: example),
       actions: const [HelpButton(page: HelpPages.today)],
       body: entries == null
           ? const SizedBox.shrink()
@@ -146,7 +156,9 @@ class _TodayScreenState extends State<TodayScreen> {
                     padding: const EdgeInsets.only(top: HcSpace.s3),
                     child: HcNotice(
                       key: const Key('today-to-buy'),
-                      text: l10n.toBuyLine(_toBuy),
+                      text: _toBuyFor == null
+                          ? l10n.toBuyLine(_toBuy)
+                          : l10n.toBuyBefore(_toBuy, _toBuyFor!),
                       onTap: () =>
                           Navigator.of(context)
                               .push(hcRoute(const StockScreen())),

@@ -2436,6 +2436,8 @@
   "@todayLater": {"description": "Section of To do: what falls after the week. Web catalogue (tasks): Plus tard."},
   "toBuyLine": "{count, plural, one{{count} item to buy} other{{count} items to buy}}",
   "@toBuyLine": {"description": "Line under the state of the home in To do: what is to buy; it opens Stock. Web catalogue (tasks): %(counter)s article à racheter.", "placeholders": {"count": {"type": "int", "example": "4"}}},
+  "toBuyBefore": "{count, plural, one{1 item to buy for “{title}”} other{{count} items to buy, one of them for “{title}”}}",
+  "@toBuyBefore": {"description": "Line under the state of the home in To do when a task due soon needs one of the articles to buy; it opens Stock. Mock-up wording.", "placeholders": {"count": {"type": "int", "example": "4"}, "title": {"type": "String", "example": "Change the VMC filter"}}},
   "stockIntro": "What the home keeps for its upkeep: filters, batteries, bulbs, products.",
   "@stockIntro": {"description": "Line under the title of Stock. Web catalogue (stock): Ce que la maison garde pour son entretien : filtres, piles, ampoules, produits."},
   "toBuyTitle": "To buy",
@@ -2482,6 +2484,8 @@
   "@moreActions": {"description": "Fold of a room or of a task that holds the actions that are not the first thing to do. Web catalogue: Autres actions."},
   "partOfProjectTitle": "Part of the project: {title}",
   "@partOfProjectTitle": {"description": "Band of a room or of a task that leads to its project. Web catalogue (projects): Fait partie du projet : %(title)s.", "placeholders": {"title": {"type": "String", "example": "Repaint the living room"}}},
+  "projectTasksCount": "{count, plural, one{{count} task} other{{count} tasks}}",
+  "@projectTasksCount": {"description": "Second half of the line of the band of a project on a room: how many tasks the project has. Mock-up wording.", "placeholders": {"count": {"type": "int", "example": "2"}}},
   "noTaskYet": "No task for this yet.",
   "@noTaskYet": {"description": "Shown under To do here when a room has no task. Web catalogue (rooms): Pas encore de tâche."},
   "welcomeKicker": "Welcome",
@@ -2495,5 +2499,7 @@
   "promiseBuy": "What to buy before you run out",
   "@promiseBuy": {"description": "Third line of the promise. Web catalogue (core)."},
   "createMyHome": "Create my home",
-  "@createMyHome": {"description": "Primary button of the first start: makes the first home with the name typed. Web catalogue (core): Créer mon logement."}
+  "@createMyHome": {"description": "Primary button of the first start: makes the first home with the name typed. Web catalogue (core): Créer mon logement."},
+  "seeExampleHome": "See an example home",
+  "@seeExampleHome": {"description": "Second button of the first start: opens the guide on an example home, filled in, to look around before making one's own. Mock-up wording."}
 }

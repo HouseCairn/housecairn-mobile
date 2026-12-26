@@ -107,6 +107,13 @@ enum HcIcons {
     _P('M4 8.5 12 13l8-4.5'),
     _P('M12 13v7'),
   ]),
+
+  /// The bag of the line that says what is to buy in To do (`shop` of the
+  /// mock-up).
+  bag([
+    _P('M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z'),
+    _P('M9 8a3 3 0 0 1 6 0'),
+  ]),
   tasks([
     _P('M4 6.5 5.8 8.3 8.5 5'),
     _P('M11 6.5h9'),

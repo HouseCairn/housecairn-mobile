@@ -72,7 +72,7 @@ class StockScreen extends StatelessWidget {
     return HcScaffold(
       title: l10n.stock,
       brand: true,
-      belowTitle: const HomeSelector(),
+      brandBar: const HomeSwitch(),
       actions: const [HelpButton(page: HelpPages.stock)],
       body: home == null
           ? const SizedBox.shrink()

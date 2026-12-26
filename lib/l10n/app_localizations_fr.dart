@@ -4625,6 +4625,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String toBuyBefore(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles à racheter, dont un pour « $title »',
+      one: '1 article à racheter pour « $title »',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get stockIntro =>
       'Ce que la maison garde pour son entretien : filtres, piles, ampoules, produits.';
 
@@ -4709,6 +4720,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String projectTasksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches',
+      one: '$count tâche',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noTaskYet => 'Pas encore de tâche.';
 
   @override
@@ -4731,4 +4753,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get createMyHome => 'Créer mon logement';
+
+  @override
+  String get seeExampleHome => 'Voir une maison d\'exemple';
 }

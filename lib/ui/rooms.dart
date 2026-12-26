@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
@@ -10,6 +11,7 @@ import '../design/tokens.dart';
 import '../design/values.dart';
 import '../design/widgets.dart';
 import '../domain/choices.dart';
+import '../domain/budget.dart' as budget;
 import '../domain/day.dart';
 import '../domain/recurrence.dart' as recurrence;
 import '../domain/labels.dart';
@@ -26,7 +28,7 @@ import 'occurrence_actions.dart';
 import 'parts.dart';
 import 'photos.dart';
 import 'project_screens.dart' show ProjectScreen, ProjectsScreen;
-import 'budget_parts.dart' show projectStatusLabel;
+import 'budget_parts.dart' show moneyIn;
 import 'report_screens.dart';
 import 'guide_screens.dart';
 import 'state.dart';
@@ -95,7 +97,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
     return HcScaffold(
       title: l10n.navRooms,
       brand: true,
-      belowTitle: const HomeSelector(),
+      brandBar: const HomeSwitch(),
       actions: const [HelpButton(page: HelpPages.rooms)],
       body: home == null
           ? const SizedBox.shrink()
@@ -394,7 +396,7 @@ class RoomScreen extends StatelessWidget {
         List<ItemRow>,
         ArticleEntry?,
         List<ArticleEntry>,
-        List<ProjectRow>,
+        List<(ProjectRow, Decimal, int)>,
       )
     >(
       load: (r) async {
@@ -409,7 +411,21 @@ class RoomScreen extends StatelessWidget {
               ? null
               : ArticleEntry(paint, await r.stockLevel(paint.id)),
           await r.articlesOfRoom(roomId),
-          await r.activeProjectsOfRoom(roomId),
+          // Each project with what it plans and how many tasks it has, for
+          // its band (`projband` of the mock-up).
+          [
+            for (final project in await r.activeProjectsOfRoom(roomId))
+              (
+                project,
+                (await r.projects(project.homeId))
+                        .where((e) => e.project.id == project.id)
+                        .firstOrNull
+                        ?.amounts
+                        .planned ??
+                    budget.zero,
+                (await r.tasksOfProject(project.id)).length,
+              ),
+          ],
         );
       },
       builder: (context, data) {
@@ -475,11 +491,15 @@ class RoomScreen extends StatelessWidget {
                 // The projects going on in the room, as bands, before the
                 // button that adds a task.
                 beforeAdd: [
-                  for (final project in projects)
+                  for (final (project, planned, tasks) in projects)
                     HcBand(
                       key: Key('room-project-${project.id}'),
                       title: l10n.partOfProjectTitle(project.title),
-                      text: projectStatusLabel(l10n, project.status),
+                      text: [
+                        if (planned != budget.zero)
+                          moneyIn(context, home?.currency ?? 'EUR', planned),
+                        l10n.projectTasksCount(tasks),
+                      ].join(' · '),
                       onTap: () => open(
                         ProjectScreen(homeId: homeId, projectId: project.id),
                       ),
