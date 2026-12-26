@@ -595,7 +595,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get newItem => 'Nouvel équipement';
 
   @override
-  String get item => 'Élément';
+  String get item => 'Équipement';
 
   @override
   String get editItem => 'Modifier l’équipement';
@@ -1994,7 +1994,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get materialBudget => 'Budget fournitures';
 
   @override
-  String get labourBudget => 'Budget main-d\'œuvre';
+  String get labourBudget => 'Budget main-d’œuvre';
 
   @override
   String taskBudgetHelp(String currency) {
@@ -3376,7 +3376,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelKindRoom => 'Pièce';
 
   @override
-  String get labelKindItem => 'Élément';
+  String get labelKindItem => 'Équipement';
 
   @override
   String get labelKindArticle => 'Article';
