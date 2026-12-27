@@ -18,6 +18,14 @@ const unifiedPushInstance = 'familySync';
 /// How long a registration waits for the system to give a target.
 const pushRegisterWait = Duration(seconds: 20);
 
+/// How many times a UnifiedPush registration asks its distributor when the
+/// distributor says nothing. A registration is idempotent (the distributor
+/// answers an instance it knows with the same endpoint), and the request
+/// can be lost on its way: in the CI, an opening of the app that overlapped
+/// the end of a background task registered without a request ever reaching
+/// ntfy, and the wake-up stayed off until the next opening.
+const pushRegisterAttempts = 2;
+
 /// The argument the UnifiedPush connector gives to `main` when it starts the
 /// app's engine for a message, the app closed (`UnifiedPushService`).
 const unifiedPushBackgroundArgument = '--unifiedpush-bg';
@@ -49,17 +57,19 @@ Future<PushSource> systemPushSource({
 /// relay's VAPID key and gives an endpoint with the keys of a Web Push
 /// subscription; a message decrypted by the connector is a wake-up.
 class UnifiedPushSource implements PushSource {
-  UnifiedPushSource._(this._onRenewed, this._onWake);
+  UnifiedPushSource._(this._onRenewed, this._onWake, this._registerWait);
 
   final void Function(PushTarget target) _onRenewed;
   final Future<bool> Function() _onWake;
+  final Duration _registerWait;
   Completer<PushTarget?>? _waiting;
 
   static Future<UnifiedPushSource> initialize({
     required void Function(PushTarget target) onRenewed,
     required Future<bool> Function() onWake,
+    Duration registerWait = pushRegisterWait,
   }) async {
-    final source = UnifiedPushSource._(onRenewed, onWake);
+    final source = UnifiedPushSource._(onRenewed, onWake, registerWait);
     await _up.initializeCallback(
       onNewEndpoint: source._endpoint,
       onRegistrationFailed: (reason, _) => source._give(null),
@@ -126,9 +136,18 @@ class UnifiedPushSource implements PushSource {
   }) async {
     if (channel != PushChannel.unifiedPush || distributor == null) return null;
     await _up.saveDistributor(distributor);
-    final waiting = _waiting = Completer<PushTarget?>();
-    await _up.register(unifiedPushInstance, const [], null, vapid);
-    return waiting.future.timeout(pushRegisterWait, onTimeout: () => null);
+    // An answer (an endpoint, or the distributor's refusal) ends the
+    // registration; only silence asks again.
+    for (var attempt = 1; attempt <= pushRegisterAttempts; attempt++) {
+      final waiting = _waiting = Completer<PushTarget?>();
+      await _up.register(unifiedPushInstance, const [], null, vapid);
+      try {
+        return await waiting.future.timeout(_registerWait);
+      } on TimeoutException {
+        debugPrint('push registration: no answer, attempt $attempt');
+      }
+    }
+    return null;
   }
 
   @override
