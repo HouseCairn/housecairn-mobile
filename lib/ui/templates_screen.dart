@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -118,6 +119,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     final language = Localizations.localeOf(context).languageCode;
     return HcScaffold(
       title: l10n.addFromTemplate,
+      icon: HcIcons.templates,
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       actions: const [HelpButton(page: HelpPages.templates)],
       body: library == null

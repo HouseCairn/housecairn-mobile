@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/repository.dart';
 import '../design/info.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -49,6 +50,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
         3 => l10n.budgetOfUpkeep,
         _ => l10n.navCosts,
       },
+      icon: HcIcons.budget,
       belowTitle: const HomeSelector(),
       actions: const [HelpButton(page: HelpPages.budget)],
       body: home == null

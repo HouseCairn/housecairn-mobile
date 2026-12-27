@@ -55,6 +55,7 @@ class NotificationsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return HcScaffold(
       title: l10n.notifications,
+      icon: HcIcons.reminders,
       actions: const [HelpButton(page: HelpPages.notifications)],
       body: HcScreenList(
         children: [

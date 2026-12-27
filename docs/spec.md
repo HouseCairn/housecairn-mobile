@@ -299,6 +299,8 @@ overdue and Stock the number of articles to buy. Projects and Budget are rows of
    photos, in the order of the web (`rooms/room_detail.html`). **Edit** in the bar opens the type, the name and
    the notes, in that order, with the help of the web; choosing a type fills the name in with the
    label of the type while the name is empty or still that of the previous type.
+   An item has the icon of an item on its title and the QR label, Report a problem and the
+   common tasks in a fold *More actions* ([ADR 0024](adr/0024-screens-the-mock-up-does-not-draw.md)).
    Its tab **Equipment** lists every item of the home, by room then name, with its next task
    and its warranty, filtered by a room and by words of the name, brand, model or serial number
    (`rooms/services.py` `item_rows`, `rooms/item_list.html`). An **Add an item** button follows
@@ -346,7 +348,10 @@ contractor or a stock item with it, and an item that adds a contractor with it: 
    duration and season* (closed on a new project, open when one of its fields has a value):
    the rooms as chips, the estimated duration and the preferred season (months typed on the
    web for a custom season are kept, not edited). Saved, a new project opens, and Back from it
-   returns to the list. From two projects in the tab, **Compare projects** turns the rows into
+   returns to the list. **Add a project** is the one button of the list; **Compare projects** and
+   **Set the yearly budget** are in its fold *More actions*, as on the web, and every row of
+   the list starts with the icon of a project ([ADR 0024](adr/0024-screens-the-mock-up-does-not-draw.md)).
+   From two projects in the tab, **Compare projects** turns the rows into
    boxes to tick (on an iPhone also **Select** in the bar, on Android a long press on a row; web
    `design/patterns.md`, Platform adaptations, row 12), then **Compare the ticked projects** sets
    at most six side by side (`projects/compare.html`, `projects.services.compare`): status,

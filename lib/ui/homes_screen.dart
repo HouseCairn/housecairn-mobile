@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -32,6 +33,7 @@ class HomesScreen extends StatelessWidget {
         Navigator.of(context).push(hcRoute(HomeScreen(homeId: home?.id)));
     return HcScaffold(
       title: l10n.homes,
+      icon: HcIcons.homes,
       actions: const [HelpButton(page: HelpPages.homes)],
       body: HcScreenList(
         children: [
@@ -40,6 +42,7 @@ class HomesScreen extends StatelessWidget {
             children: [
               for (final home in active)
                 HcRow(
+                  leading: const HcTitleIcon(HcIcons.home, small: true),
                   title: home.name,
                   text: home.currency,
                   onTap: () => open(home),
@@ -49,6 +52,7 @@ class HomesScreen extends StatelessWidget {
               if (example != null)
                 HcRow(
                   key: const Key('homes-example'),
+                  leading: const HcTitleIcon(HcIcons.home, small: true),
                   title: example.name,
                   text: example.currency,
                   pills: [HcPill(l10n.exampleMark, tone: HcPillTone.info)],

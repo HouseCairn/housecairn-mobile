@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/photo_source.dart';
 import '../data/database.dart';
 import '../data/repository.dart' hide maxFileBytes;
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -116,6 +117,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: l10n.reports,
+      icon: HcIcons.flag,
       actions: const [HelpButton(page: HelpPages.reports)],
       body: DataView<List<ReportEntry>>(
         key: ValueKey('${widget.homeId}|$_filter'),
@@ -136,12 +138,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   for (final e in entries)
                     HcRow(
                       key: Key('report-${e.report.id}'),
+                      leading: const HcTitleIcon(HcIcons.flag, small: true),
                       title: e.report.title,
                       text: [
                         if (e.report.place.isNotEmpty) e.report.place,
-                        reportStatusLabel(l10n, e.report.status),
                         formatDay(context, _dayOf(e.report.createdAt)),
                       ].join(' · '),
+                      pills: [
+                        HcPill(
+                          reportStatusLabel(l10n, e.report.status),
+                          tone: reportStatusTone(e.report.status),
+                        ),
+                      ],
                       onTap: () => Navigator.of(context).push(
                         hcRoute(
                           ReportScreen(
@@ -228,6 +236,7 @@ class ReportScreen extends StatelessWidget {
         return HcScaffold(
           belowTitle: ExampleHomeBanner(homeId: homeId),
           title: report.title,
+          icon: HcIcons.flag,
           // The title is drawn under the pill, as on the web.
           drawsTitle: false,
           actions: const [HelpButton(page: HelpPages.report)],

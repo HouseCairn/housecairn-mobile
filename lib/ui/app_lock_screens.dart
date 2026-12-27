@@ -73,6 +73,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
         final canSwitch = lock.enabled || lock.available;
         return HcScaffold(
           title: l10n.appLockTitle,
+          icon: HcIcons.lock,
           body: HcScreenList(
             children: [
               const SizedBox(height: HcSpace.s2),

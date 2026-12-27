@@ -519,6 +519,7 @@ class RoomScreen extends StatelessWidget {
                   children: [
                     for (final item in items)
                       HcRow(
+                        leading: const HcTitleIcon(HcIcons.item, small: true),
                         title: item.name,
                         text: [
                           item.brand,
@@ -595,6 +596,7 @@ class RoomScreen extends StatelessWidget {
                     for (final entry in stockRows)
                       HcRow(
                         key: Key('room-article-${entry.article.id}'),
+                        leading: const HcTitleIcon(HcIcons.stock, small: true),
                         title: entry.article.name,
                         text: [
                           amountOf(

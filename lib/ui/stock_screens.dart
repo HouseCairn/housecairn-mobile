@@ -177,6 +177,10 @@ class _StockListState extends State<StockList> {
                       for (final entry in entries)
                         HcRow(
                           key: Key('article-${entry.article.id}'),
+                          leading: const HcTitleIcon(
+                            HcIcons.stock,
+                            small: true,
+                          ),
                           title: entry.article.name,
                           text: [
                             amountOf(l10n, locale, entry.article, entry.level),
@@ -356,6 +360,7 @@ class _ToBuySectionState extends State<ToBuySection> {
                 for (final row in rows)
                   HcRow(
                     key: Key('to-buy-${row.article.id}'),
+                    leading: const HcTitleIcon(HcIcons.bag, small: true),
                     title: row.article.name,
                     text: [
                       ?row.roomName,
@@ -550,6 +555,7 @@ class ArticleScreen extends StatelessWidget {
         void open(Widget screen) => Navigator.of(context).push(hcRoute(screen));
         return HcScaffold(
           title: a.name,
+          icon: HcIcons.stock,
           belowTitle: ExampleHomeBanner(homeId: homeId),
           actions: const [HelpButton(page: HelpPages.stockItem)],
           body: HcScreenList(
