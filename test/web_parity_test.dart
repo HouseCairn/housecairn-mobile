@@ -1083,8 +1083,11 @@ void main() {
         'stock; the pinned measure has the list only',
     // The screens drawn as the web has drawn them since its #278 and #285
     // (docs/adr/0025): the actions of a stock item in one fold, the empty
-    // lists not drawn. Checked by the tests of the screen (record_pages,
-    // screens_3a) until the pin moves.
+    // lists not drawn. Checked until the pin moves by refonte11_behaviours_test
+    // ('no section is drawn empty': a stock item that is read only and empty
+    // has no section title, one that can be written has the movement and the
+    // suppliers with their add link) and by the tests of the screen
+    // (record_pages, screens_3a).
     'article':
         'A stock item has its other gestures in one fold and no empty lists; '
         'the pinned measure has the action row and the empty lists',

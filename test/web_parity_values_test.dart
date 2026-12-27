@@ -181,7 +181,9 @@ void main() {
 
   // The budget of the year is two figures and a gauge with its phrase under
   // it since the web's #278 (docs/adr/0025), after the pinned release: its
-  // figures are checked by budget_web_test until the pin moves.
+  // figures are checked until the pin moves by refonte11_behaviours_test (the
+  // card of Projects shows the Left of Costs, overspend included; the phrase
+  // of the year under the gauge of Costs) and by budget_web_test.
   const ahead = {'budget'};
 
   for (final screen in screens) {
