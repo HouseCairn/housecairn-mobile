@@ -3,7 +3,7 @@
 **Your home's upkeep, remembered for you, on your phone, offline first.**
 
 HouseCairn reminds you of each room's and appliance's upkeep, and tells you what to buy.
-Projects and budget come second. See [what HouseCairn does](https://github.com/HouseCairn/housecairn#what-it-does).
+Projects, quotes and budget too. See [what HouseCairn does](https://github.com/HouseCairn/housecairn#what-it-does).
 
 This repository is the phone app, for iOS and Android: the same planning on the
 phone, offline first. **The iPhone beta is open on TestFlight; the app is not on the App
@@ -12,8 +12,12 @@ Store or Google Play yet** (see [Status](#status)).
 ![status: beta](https://img.shields.io/badge/status-beta-orange.svg)
 
 <p align="center">
-  <img src="test/goldens/today_en_x2.png" width="240"
-       alt="The Today screen of the app, rendered by its screenshot test with test data: the boiler service, 3 days late, and the smoke alarm, due today, each with a Done button, and an Add a task button after the list.">
+  <img src="test/goldens/r9_today_en_390.png" width="200"
+       alt="The To do screen of the app, rendered by its screenshot test with test data: a card saying 1 thing overdue and 1 to do this week, a line saying 1 item to buy for Sand the walls, then Test the smoke alarms, 3 days late, under Overdue, Descale the kettle under This week, and Sand the walls and Change the hood filter under Later, each with a round Done button, above the bar with To do, Home, Add, Stock and More.">
+  <img src="test/goldens/r9_task_en_390.png" width="200"
+       alt="A task of the app, rendered by its screenshot test with test data: Sand the walls in the Kitchen with a Done button, Postpone and Skip this time, a link to its project, Repaint the kitchen, and what it needs, Sandpaper 120, 4 units needed and none in stock, with Bought and Remove.">
+  <img src="test/goldens/r9_stock_en_390.png" width="200"
+       alt="The Stock screen of the app, rendered by its screenshot test with test data: the To buy list with Sandpaper 120 and its Bought button, a Share the list button, then all the stock with a search field and an Add a stock item button.">
 </p>
 
 <sub>Rendered by the app's screenshot test (`test/goldens/`), with test data, not on a
