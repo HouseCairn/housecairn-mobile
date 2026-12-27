@@ -134,6 +134,10 @@ Material on Android ([ADR 0011](docs/adr/0011-design-from-the-web-app.md)).
 `test/adaptive_test.dart` runs each on both platforms and holds the golden files of iOS
 (`flutter test --update-goldens test/adaptive_test.dart`).
 
+The screenshots of the App Store page are drawn the same way, outside `flutter test`: after a
+change of the words or of the look of To do, Home, a room, Stock or a project, regenerate them
+with `flutter test tool/store_screenshots` ([docs/store-screenshots.md](docs/store-screenshots.md)).
+
 The words of a screen follow [docs/writing.md](docs/writing.md): the screen shows the action and
 the state, an explanation opens on demand behind an ⓘ (`HcInfoButton`) or the **?** of the bar,
 and no message has more than 25 words (`test/writing_rules_test.dart` fails otherwise).
