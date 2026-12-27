@@ -3,7 +3,8 @@
 `integration_test/two_phones_test.dart` checks that two installs of the app,
 on two Android emulators, make one family through the real relay. The CI job
 "Two Android phones against the relay (e2e)" of `.github/workflows/ci.yml`
-runs it on every change to the app; it is not a required check yet.
+runs it on every change to the app or to the test; it is not a required
+check yet.
 
 ## What it plays
 
@@ -74,17 +75,39 @@ what reached each phone's database.
 after it: `run.py` asks again, waits for the device, and goes on only when a
 shell on it is uid 0 (`adb_root`; tests: `python3 tool/two_phones/test_run.py`).
 
+The app is started only once Android has handled its installation:
+`run.py` waits, on each phone, until the broadcasts enqueued so far are
+delivered (`adb shell am wait-for-broadcast-barrier`), and prints how long it
+took. See below for why.
+
 ## When the test fails on a restart of the app
 
-A test run goes through its steps once, with its state in memory. Android may
-destroy the activity of the app, and its engine with it, while the app is in
-the background; the engine then starts again and runs the test again from its
-first step. Phone B reports it at once ("the app started a second time")
-instead of failing on a later step, where it looked like a relay refusal
-(`RelayRefused(not_found)`, an invitation already claimed) or a plugin error
-(a call of the first run met the plugin of its destroyed engine). It is not a
-failure of what the test checks; run the job again. The app itself restarts
-from its database, as it does for a person.
+A test run goes through its steps once, with its state in memory. When
+Android relaunches the activity of the app, the Flutter engine goes with it,
+starts again and runs the test again from its first step. A phone reports it
+at once ("the app started a second time") instead of failing on a later step,
+where it looked like a relay refusal (`RelayRefused(not_found)`, an invitation
+already claimed) or a plugin error (a call of the first run met the plugin of
+its destroyed engine). After the run, `run.py` prints the lines of that
+phone's logcat that tell why.
+
+The cause seen in CI (11 restarts in the logcats of the last 96 runs, 13 to
+27 December 2026): the app had been started while Android was still
+delivering `PACKAGE_ADDED` of its installation. On the emulators, busy after
+their boot, that broadcast arrived about 20 to 40 seconds after `adb install`
+said `Success`. The overlay manager of Android handles
+`PACKAGE_ADDED` of a new app by setting its overlay paths
+(`OverlayManagerServiceImpl.onPackageAdded`); the running app then gets a new
+`ApplicationInfo` (`ClassLoader referenced unknown path` in its logcat), and
+its activity is relaunched for a change of its asset paths, which no app can
+declare it handles: at once, or when the app comes back to the screen (after
+the Home key of step 3). In each of the 11 restarts the app had started before
+that broadcast was delivered (`AppHibernationService` saying the app "is not
+installed", or `onPackageAdded` after the start of its process), and its
+process got a new `ApplicationInfo`; in none of the 181 single starts had
+either happened. Waiting for the broadcasts before starting the app removes
+that cause. A person who opens the app a few seconds after installing it, on
+a busy phone, gets the same relaunch: the app starts again from its database.
 
 ## Run it locally
 

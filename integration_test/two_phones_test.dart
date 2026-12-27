@@ -474,24 +474,26 @@ bool _same(List<int> a, List<int> b) {
 }
 
 /// A test run is one pass through the steps, with its state in memory: it
-/// cannot resume. Android may destroy the activity of the app, and with it the
-/// engine, while it is in the background (CI of 2026-12-27: right after the
-/// forced WorkManager job, the activity of B was destroyed as the app was
-/// brought back, the engine started again and the test with it, claiming an
-/// invitation already claimed: `RelayRefused(not_found)`; the call of the
-/// first run still in flight met a plugin already detached, a
-/// `NullPointerException` in `Plugin.onMethodCall` of unifiedpush_android).
-/// An app that starts again is what a person gets, and works; a test that
-/// starts again says so, rather than failing on a later step.
+/// cannot resume. When Android relaunches the activity of the app, the engine
+/// goes with it, starts again, and the test with it (CI of 2026-12-27: the
+/// app had been started while Android was still handling its installation;
+/// the overlay manager then gave the running app a new `ApplicationInfo`,
+/// and Android relaunched its activity, at once or when the app came back to
+/// the screen). tool/two_phones/run.py now starts the app only once the
+/// broadcasts of the installation are delivered. A test that starts again
+/// says so, rather than failing on a later step (`RelayRefused(not_found)`,
+/// an invitation already claimed; a `NullPointerException` in
+/// `Plugin.onMethodCall` of unifiedpush_android, a call of the first run
+/// meeting a plugin already detached).
 Future<void> _refuseRestart(String role) async {
   final (status, _) = await _call('GET', '/get/started-$role');
   await put('started-$role', '1');
   if (status != 200) return;
   throw StateError(
     'the app started a second time on phone $role during the test: Android '
-    'destroyed and recreated its activity (the logcat of the phone tells '
-    'when), which restarts the test from its first step. Not a failure of '
-    'what the test checks; run the job again.',
+    'relaunched its activity, which restarts the test from its first step. '
+    'The host prints, after the run, the lines of the logcat of the phone '
+    'that tell why (docs/two-phones-e2e.md).',
   );
 }
 
