@@ -314,7 +314,10 @@ void main() {
     await tester.pumpAndSettle();
     // The example home exists, filled in, and the guide is open over the
     // first start, which still waits for the first home.
-    expect(await state.repository.exampleHome(), isNotNull);
+    final example = await state.repository.exampleHome();
+    expect(example, isNotNull);
+    // Filled in up to the last scenario: the project of scenario 5 is there.
+    expect(await state.repository.projects(example!.id), isNotEmpty);
     expect(find.byType(GuideScreen), findsOneWidget);
     expect(state.firstStart, isTrue);
     expect((await state.repository.homes()), isEmpty);

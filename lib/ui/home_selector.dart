@@ -143,7 +143,7 @@ class HomeSwitch extends StatelessWidget {
       ),
     );
     if (!choosable) {
-      return Semantics(label: label, header: false, child: content);
+      return Semantics(label: label, excludeSemantics: true, child: content);
     }
     return PopupMenuButton<String>(
       key: const Key('home-selector'),

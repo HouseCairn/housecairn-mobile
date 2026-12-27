@@ -109,7 +109,8 @@ class _FirstHomeScreenState extends State<FirstHomeScreen> {
         await r.fillExample(
           content.guide,
           home,
-          upTo: content.guide.scenarios.length,
+          // Scenario 5 (the project) included: rows of stage < upTo.
+          upTo: content.guide.scenarios.length + 1,
           language: language,
         );
       });

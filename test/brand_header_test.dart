@@ -30,7 +30,7 @@ void main() {
       (tester) async {
         final opened = <Uri>[];
         await onPhone(tester, width: 390);
-        await pumpApp(
+        final state = await pumpApp(
           tester,
           locale: locale,
           openUrl: (uri) async {
@@ -57,6 +57,13 @@ void main() {
         );
         expect(name, findsOneWidget);
         expect(find.text('HouseCairn'), findsNothing);
+        // Said once to a screen reader: the name of the home, not twice.
+        final handle = tester.ensureSemantics();
+        expect(
+          tester.getSemantics(name).label,
+          (await state.repository.homes()).single.name,
+        );
+        handle.dispose();
         // One home: said, not offered as a choice.
         expect(find.byKey(const Key('home-selector')), findsNothing);
         // The bar keeps its height: the brand takes the place the bar had.

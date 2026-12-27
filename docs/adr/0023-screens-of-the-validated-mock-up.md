@@ -50,7 +50,7 @@ would hide the promise.
 **The bar.** The "+" is a round button that stands out of the bar; To do carries the number of tasks
 overdue on its icon, as Stock carries the articles to buy; the bar of a root shows the cairn and the name
 of the home, with a chevron and the choice of the home from two active homes (`homes/current.py`), in
-place of the brand. A row writes its date as "Mon 28 Dec", the year only when it is not the current one.
+place of the brand. A row writes its date with the weekday in the form of the language ("Thu, Nov 26" in English, "jeu. 26 nov." in French), the year only when it is not the current one.
 
 ## Consequences
 
