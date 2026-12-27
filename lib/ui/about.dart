@@ -75,6 +75,7 @@ class _AboutScreenState extends State<AboutScreen> {
     );
     return HcScaffold(
       title: l10n.about,
+      icon: HcIcons.info,
       actions: const [HelpButton(page: HelpPages.about)],
       body: HcScreenList(
         children: [

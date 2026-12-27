@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/repository.dart';
 import '../design/tokens.dart';
+import '../design/icons.dart';
 import '../design/widgets.dart';
 import '../domain/day.dart';
 import '../l10n/app_localizations.dart';
@@ -142,6 +143,7 @@ class _EquipmentListState extends State<EquipmentList> {
     final ends = item.warrantyEndsOn;
     return HcRow(
       key: Key('equipment-${item.id}'),
+      leading: const HcTitleIcon(HcIcons.item, small: true),
       title: item.name,
       text: [
         entry.room.name,

@@ -189,6 +189,7 @@ void main() {
         tester,
         ItemScreen(homeId: data.main, itemId: data.base.base.boiler),
       );
+      await openItemActions(tester);
       expect(find.byKey(const Key('item-report')), findsOneWidget);
       final made = await report(tester, state, data, 'item-report', 'Noise');
       expect(made.report.itemId, data.base.base.boiler);

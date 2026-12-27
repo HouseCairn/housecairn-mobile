@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -70,6 +71,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (home == null) {
       return HcScaffold(
         title: l10n.navProjects,
+        icon: HcIcons.projects,
         belowTitle: const HomeSelector(),
         actions: const [HelpButton(page: HelpPages.projects)],
       );
@@ -97,6 +99,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         final comparing = _comparing && canCompare;
         return HcScaffold(
           title: l10n.navProjects,
+          icon: HcIcons.projects,
           belowTitle: const HomeSelector(),
           actions: [
             // iPhone: Select in the bar starts the selection (row 12).
@@ -155,18 +158,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 : m(envelope - active.planned),
                           ),
                         ],
-                      ),
-                    if (writable)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: OutlinedButton(
-                          key: const Key('envelope-set'),
-                          onPressed: () => _open(
-                            context,
-                            EnvelopeFormScreen(homeId: home.id),
-                          ),
-                          child: Text(l10n.envelopeSet),
-                        ),
                       ),
                   ],
                 ),
@@ -231,21 +222,42 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       ),
                     ],
                   ),
-                )
-              else if (canCompare)
-                HcAddButton(
-                  key: const Key('projects-compare'),
-                  label: l10n.compareProjects,
-                  primary: false,
-                  onPressed: () => setState(() => _comparing = true),
                 ),
-              if (writable)
+              if (writable && !comparing)
                 HcAddButton(
                   key: const Key('project-add'),
                   label: l10n.addProject,
                   primary: false,
                   gap: shown.isEmpty ? HcSpace.s2 : HcSpace.s3,
                   onPressed: () => _add(context, home.id),
+                ),
+              // Add a project is the one button; the other gestures are in
+              // one fold, as the web's (docs/screens/projects.md).
+              if (!comparing && (canCompare || writable))
+                HcFoldSection(
+                  key: const Key('projects-more-actions'),
+                  title: l10n.moreActions,
+                  children: [
+                    RecordActions(
+                      children: [
+                        if (canCompare)
+                          OutlinedButton(
+                            key: const Key('projects-compare'),
+                            onPressed: () => setState(() => _comparing = true),
+                            child: Text(l10n.compareProjects),
+                          ),
+                        if (writable)
+                          OutlinedButton(
+                            key: const Key('envelope-set'),
+                            onPressed: () => _open(
+                              context,
+                              EnvelopeFormScreen(homeId: home.id),
+                            ),
+                            child: Text(l10n.envelopeSet),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -270,6 +282,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final ticked = _ticked.contains(e.project.id);
     final row = HcRow(
       key: Key('project-${e.project.id}'),
+      leading: const HcTitleIcon(HcIcons.projects, small: true),
       title: e.project.title,
       text: [
         if (e.amounts.planned != budget.zero ||
@@ -384,6 +397,7 @@ class ProjectCompareScreen extends StatelessWidget {
         const none = '\u2014';
         return HcScaffold(
           title: l10n.compareProjects,
+          icon: HcIcons.projects,
           actions: const [HelpButton(page: HelpPages.projects)],
           body: HcScreenList(
             children: [
@@ -509,6 +523,7 @@ class ProjectScreen extends StatelessWidget {
         return HcScaffold(
           belowTitle: ExampleHomeBanner(homeId: homeId),
           title: p.title,
+          icon: HcIcons.projects,
           // The title is drawn under the pills, as on the web.
           drawsTitle: false,
           actions: const [HelpButton(page: HelpPages.project)],
@@ -539,9 +554,17 @@ class ProjectScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: HcSpace.s2),
-                    Semantics(
-                      header: true,
-                      child: Text(p.title, style: HcText.pageTitle),
+                    Row(
+                      children: [
+                        const HcTitleIcon(HcIcons.projects),
+                        const SizedBox(width: HcSpace.s3),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(p.title, style: HcText.pageTitle),
+                          ),
+                        ),
+                      ],
                     ),
                     if (p.goal.isNotEmpty)
                       Padding(
@@ -1841,6 +1864,7 @@ class _EnvelopeFormScreenState extends State<EnvelopeFormScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: l10n.annualEnvelope,
+      icon: HcIcons.budget,
       actions: [HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
         key: _form,

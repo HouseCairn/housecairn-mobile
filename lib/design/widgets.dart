@@ -606,6 +606,7 @@ class HcScreenList extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = HcPageTitle.of(context);
     final below = HcPageTitle.belowOf(context);
+    final icon = HcPageTitle.iconOf(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         HcSpace.s4,
@@ -614,7 +615,8 @@ class HcScreenList extends StatelessWidget {
         HcSpace.s12 + HcSpace.s12,
       ),
       children: [
-        if (title != null) HcLargeTitle(title),
+        if (title != null)
+          HcLargeTitle(title, icon: icon == null ? null : HcTitleIcon(icon)),
         // The selector of the home, a compact line under the `h1` of a
         // section root.
         ?below,

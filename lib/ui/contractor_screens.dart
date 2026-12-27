@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/repository.dart';
+import '../design/icons.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../domain/choices.dart';
@@ -36,6 +37,7 @@ class ContractorsScreen extends StatelessWidget {
     final writable = home != null && home.archivedAt == null;
     return HcScaffold(
       title: l10n.contractors,
+      icon: HcIcons.hardhat,
       actions: const [HelpButton(page: HelpPages.contractors)],
       body: home == null
           ? const SizedBox.shrink()
@@ -52,6 +54,10 @@ class ContractorsScreen extends StatelessWidget {
                       children: [
                         for (final c in contractors)
                           HcRow(
+                            leading: const HcTitleIcon(
+                              HcIcons.hardhat,
+                              small: true,
+                            ),
                             title: c.name,
                             text: [
                               contractorTrade(l10n, c),
@@ -129,6 +135,7 @@ class ContractorScreen extends StatelessWidget {
         final trade = contractorTrade(l10n, c);
         return HcScaffold(
           title: c.name,
+          icon: HcIcons.hardhat,
           belowTitle: ExampleHomeBanner(homeId: homeId),
           actions: actionsOrHelp([
             if (writable)

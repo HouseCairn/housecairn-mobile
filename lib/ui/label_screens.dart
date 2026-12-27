@@ -6,6 +6,7 @@ import '../data/database.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
 import '../design/qr_code.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -383,6 +384,7 @@ class _LabelsScreenState extends State<LabelsScreen> {
         ];
         return HcScaffold(
           title: l10n.qrLabels,
+          icon: HcIcons.qr,
           body: HcScreenList(
             children: [
               Text(l10n.labelsIntro, style: HcText.bodySmall),

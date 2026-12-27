@@ -88,10 +88,15 @@ enum HcIcons {
     _P('M10 17.5h4'),
   ]),
 
-  /// Not in the web set, which has no icon for these two entries of More: the
-  /// same 24 px grid and 2 px stroke, in the same simple shapes.
+  /// Not in the web set, which has no icon for this entry of More: the same
+  /// 24 px grid and 2 px stroke, in the same simple shape. (The bell of the
+  /// reminders is the web's `bell`.)
   templates([_R(5, 4, 14, 17, 2), _P('M9 9h6'), _P('M9 13h6'), _P('M9 17h4')]),
-  reminders([_P('M6 17.5V11l2.5-5h7L18 11v6.5Z'), _P('M10 21h4')]),
+  reminders([
+    _P('M6 17.5V11a6 6 0 0 1 12 0v6.5'),
+    _P('M4.5 17.5h15'),
+    _P('M10 20.5h4'),
+  ]),
 
   /// Not in the web set, whose list of files is of names alone: a file
   /// attached to a task that is not a photo (lot 4d), in the same stroke.

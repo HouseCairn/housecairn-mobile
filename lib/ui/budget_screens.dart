@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/repository.dart';
 import '../design/info.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -48,6 +49,13 @@ class _BudgetScreenState extends State<BudgetScreen> {
         2 => l10n.budgetByProject,
         3 => l10n.budgetOfUpkeep,
         _ => l10n.navCosts,
+      },
+      // The icon changes with the view, as on the web.
+      icon: switch (_tab) {
+        1 => HcIcons.rooms,
+        2 => HcIcons.projects,
+        3 => HcIcons.tasks,
+        _ => HcIcons.budget,
       },
       belowTitle: const HomeSelector(),
       actions: const [HelpButton(page: HelpPages.budget)],

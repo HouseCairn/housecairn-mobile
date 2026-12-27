@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:housecairn_mobile/data/repository.dart';
+import 'package:housecairn_mobile/design/carnet.dart' show HcTitleIcon;
 import 'package:housecairn_mobile/design/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -121,8 +122,10 @@ void main() {
         final title = tester.getRect(find.byKey(const Key('page-title')));
         final line = tester.getRect(selector);
         expect(line.top, greaterThanOrEqualTo(title.bottom));
-        // At the left, in line with the title.
-        expect(line.left, closeTo(title.left, HcSpace.s1 + 1));
+        // At the left, in line with the title, whose icon starts the line
+        // (docs/adr/0024).
+        final icon = tester.getRect(find.byType(HcTitleIcon));
+        expect(line.left, closeTo(icon.left, HcSpace.s1 + 1));
         expect(find.byKey(const Key('home-switch-name')), findsNothing);
         expect(find.byKey(const Key('help-button')), findsOneWidget);
         expect(tester.takeException(), isNull);
