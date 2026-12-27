@@ -70,7 +70,9 @@ vectors, [ADR 0001](adr/0001-flutter-stack-and-packages.md)):
   day in the **time zone of the phone**, not of an instance.
 - Done in one tap, with undo; undo refused once the next occurrence was worked on
   (`tasks/services.py:563-643`, `:605-613`). Postpone keeps the original date
-  (`tasks/services.py:588-602`). A completion date cannot be in the future (`:545-546`).
+  (`tasks/services.py:588-602`) and says so with an **Undo** on the message, refused once the
+  occurrence was closed or moved since (`unpostpone`, `tasks/services.py:741-771`; "The task has
+  changed since: it cannot be undone."). A completion date cannot be in the future (`:545-546`).
 - Budget figures: planned, committed, paid, used, gap, still to pay; a project counted in the
   year it starts; upkeep is the tasks in no project; projection of repeating tasks over a
   year (web ADR 0051, `budget/services.py`; cost a year `:41`). Computed in decimal, never in
@@ -121,9 +123,9 @@ moved after the home by [ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-s
 **alone on this phone** (the default, no network but the lookup of a scanned barcode once
 allowed, [ADR 0015](adr/0015-barcode-lookup.md)), **family sync** through the end-to-end
 encrypted relay (with a subscription on the hosted relay), and **my Housecairn server** (an
-instance and a sign-in to it by OAuth 2 with PKCE; the server stores and reads all the homes of
-the phone, which then also appear in its web pages; unlocked by a single in-app purchase). A
-way whose lot is not merged yet is shown, disabled. What each way guarantees, the moves between
+instance and a sign-in to it by OAuth 2 with PKCE; the server keeps and can read the homes, as its web pages do; on connecting, the person chooses
+to send the homes of the phone or to keep the server's). Every way is available, and there is no
+purchase. What each way guarantees, the moves between
 them and what the screen says are in ADR 0010.
 
 The first start has two screens ([ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-start.md)).
@@ -131,9 +133,9 @@ The first shows the promise of the app ("Your home's upkeep, remembered for you.
 lines ([ADR 0023](adr/0023-screens-of-the-validated-mock-up.md)) and one field for the name of the
 home, which starts with the default name ("My home"); Create my home stores `sync_mode` = `alone` in `local_settings` (never
 synced; absent means alone) and makes that home. The second shows the three ways, "Alone on this
-phone" selected, each with its line and its ⓘ; the third says that the server stores the homes
-and can read them, that everything of the phone is kept on it, and that a one-time purchase
-unlocks it, with no price. Continue with the first way opens the app; with the second it opens
+phone" selected, each with its line and its ⓘ; the third says that the server keeps the homes
+and can read them, and that the homes of the phone move to it, with no price and no purchase
+(none exists in the code; the text of the audit of 2026-12-27). Continue with the first way opens the app; with the second it opens
 Household sync over the app, and with the third the address of the server, which the move of More
 also opens. Going back from either leaves the phone alone, with its home; the second screen is
 not shown again, and More shows the way in use and the other two. A phone that already has homes
@@ -325,13 +327,18 @@ overdue and Stock the number of articles to buy. Projects and Budget are rows of
    contractor…**, one added with the item, in the fields of the task form (name, trade), checked
    as the web does (`clean_new_contractor`: a name, not one of the home whatever its case).
 
+A home where the signed-in account of a server is a read-only member shows, under every screen
+of its tabs, the note **View only: you can see this home, not change it.** (`viewOnlyBanner`, the
+web's "Consultation"); a change the server refuses with 403 says "You can view this home but not
+change it. Ask a manager of the home." (`errReadOnlyHome`, as the web does).
+
 The sheets of an existing item, room, task and stock article save themselves as they are
 changed (web ADR 0082): a choice, a date or a tick at once, a text 800 ms after the typing
 stops, one write of the fields that changed, a discreet "Saved" said by the screen reader. A
 creation and a deletion keep their button, as does a task that adds a room, an item, a
 contractor or a stock item with it, and an item that adds a contractor with it: all or none.
 6. **Stock**: articles with the **Low stock** flag (`stock/models.py:90-96`), under the tabs
-   **All** and **Low stock**, with a search field (name, manufacturer reference, supplier name
+   **All** and **Running low** (the web's tab; the section above, **To buy**, also counts the tasks of the next thirty days), with a search field (name, manufacturer reference, supplier name
    or reference; without regard to case or accents) that follows the typing; an article with its
    movements and suppliers, add an entry, an exit or an inventory. **Edit the stock item** and
    **Report a problem** (Where starts with the article) are the action row of its page; its
@@ -397,7 +404,7 @@ contractor or a stock item with it, and an item that adds a contractor with it: 
     `waiting_for`; the server sends a reader their own reports only, web ADR 0086). About is
     the card of the web: the cairn, the name, the version, the attribution, the licence and the
     link to the source code, then the links of the project (site, documentation, code, Home
-    Assistant app and integration, mobile application, Android coming soon) and the iPhone
+    Assistant app and integration, mobile application) and the iPhone
     beta, which can be opened or copied.
 13. **Guide** (web ADR 0084, the web's `docs/screens/guide.md` and `guide-scenario.md`), opened
     from **More**, **Help**, **Guide** and from the card **Guide** of an empty Today (under

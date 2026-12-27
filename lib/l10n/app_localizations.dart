@@ -398,18 +398,6 @@ abstract class AppLocalizations {
   /// **'Mobile application'**
   String get linkMobile;
 
-  /// The Android store on the About screen; the web writes it untranslated.
-  ///
-  /// In en, this message translates to:
-  /// **'Android'**
-  String get linkAndroid;
-
-  /// Pill of a link of the About screen without an address yet. Web catalogue (core): Bientôt.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
-
   /// Row of the About screen that gives the address of the public iPhone beta, to invite someone.
   ///
   /// In en, this message translates to:
@@ -548,11 +536,17 @@ abstract class AppLocalizations {
   /// **'Due {date}'**
   String dueOn(String date);
 
-  /// Date of a postponed task on Today, and message after postponing. Web catalogue: Reportée.
+  /// Date of a postponed task on Today. Web catalogue: Reportée.
   ///
   /// In en, this message translates to:
   /// **'Postponed to {date}'**
   String postponedTo(String date);
+
+  /// Message of the undo bar after a task was postponed. Web catalogue (tasks): Reportée au %(date)s : %(title)s.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed to {date}: {title}'**
+  String postponedMessage(String date, String title);
 
   /// Button that marks a task done in one tap. Web catalogue: Fait.
   ///
@@ -1916,7 +1910,7 @@ abstract class AppLocalizations {
   /// **'Search by name, reference or supplier'**
   String get stockSearch;
 
-  /// Tab of the stock list: every article, beside Low stock. Web catalogue (stock or tasks): Tous.
+  /// Tab of the stock list: every article, beside Running low. Web catalogue (stock or tasks): Tous.
   ///
   /// In en, this message translates to:
   /// **'All'**
@@ -2435,20 +2429,14 @@ abstract class AppLocalizations {
   /// The third way (my HouseCairn server), in one line. Never a price. The detail is in wayServerInfo.
   ///
   /// In en, this message translates to:
-  /// **'Connect your own HouseCairn (web app or Home Assistant). One-time purchase.'**
+  /// **'Connect your own HouseCairn server.'**
   String get wayServerText;
 
-  /// Help sheet (ⓘ) of the third way, opened on demand. Must say that the server stores and can read the homes, that all the homes of the phone are kept on it, and that a one-time purchase unlocks the way. Never a price.
+  /// Help sheet (ⓘ) of the third way, opened on demand. Must say that the server keeps and can read the homes, and that, when connecting, the person chooses to send the homes of the phone or to keep the server's. Never a price, and no purchase until the product exists.
   ///
   /// In en, this message translates to:
-  /// **'Your server stores your homes and can read them, like its web pages do. Everything on this phone is kept on the server; a one-time purchase unlocks it.'**
+  /// **'Your server keeps your homes and can read them, as its web pages do. When you connect, you choose to send this phone\'s homes to it or keep the server\'s.'**
   String get wayServerInfo;
-
-  /// Label of a way to use the app that is not available yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming later'**
-  String get wayComingLater;
 
   /// Label of the way to use the app that this phone is in.
   ///
@@ -4550,6 +4538,12 @@ abstract class AppLocalizations {
   /// **'View only'**
   String get serverReadOnly;
 
+  /// Note under the screens of a home where the signed-in account is a read-only member. Web catalogue (homes): Consultation : vous voyez ce logement sans pouvoir le modifier.
+  ///
+  /// In en, this message translates to:
+  /// **'View only: you can see this home, not change it.'**
+  String get viewOnlyBanner;
+
   /// Pill next to a server reached by plain http://.
   ///
   /// In en, this message translates to:
@@ -4727,7 +4721,7 @@ abstract class AppLocalizations {
   /// Error: the signed-in account is a read-only member of this home of the server (lot 4b).
   ///
   /// In en, this message translates to:
-  /// **'View only: you can\'t change this home.'**
+  /// **'You can view this home but not change it. Ask a manager of the home.'**
   String get errReadOnlyHome;
 
   /// Error: archiving a home of a server is for its owners (web ADR 0077).
@@ -7526,10 +7520,10 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get toBuyShareSend;
 
-  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock): Stock bas.
+  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock, context stock filter): Bientôt épuisé.
   ///
   /// In en, this message translates to:
-  /// **'Low stock'**
+  /// **'Running low'**
   String get stockTabLow;
 
   /// What a long press on a row of tasks does, said by screen readers after the row ("double tap and hold to postpone or skip"). Mobile only: the web has these two actions on the page of the task.

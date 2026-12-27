@@ -62,7 +62,7 @@ void main() {
         findsOneWidget,
       );
       // The filter: 2 in stock, threshold 2, flagged as the tab and the page
-      // of the article say it: Low stock.
+      // of the article say it: To buy on the row, Running low on the tab.
       final low = t('To buy', 'À racheter');
       expect(
         find.descendant(
@@ -71,12 +71,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Low stock, then All again, then a search by the supplier's name.
+      // Running low, then All again, then a search by the supplier's name.
       await reveal(tester, find.byKey(const Key('stock-tabs')));
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('stock-tabs')),
-          matching: find.text(t('Low stock', 'Stock bas')),
+          matching: find.text(t('Running low', 'Bientôt épuisé')),
         ),
       );
       await tester.pumpAndSettle();

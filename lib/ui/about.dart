@@ -159,12 +159,6 @@ class _AboutScreenState extends State<AboutScreen> {
                         label: label,
                         onTap: () => _open(context, address),
                       ),
-                    _LinkTile(
-                      key: const Key('about-link-android'),
-                      icon: HcIcons.phoneDownload,
-                      label: l10n.linkAndroid,
-                      soon: l10n.comingSoon,
-                    ),
                   ],
                 ),
                 const SizedBox(height: HcSpace.s4),
@@ -194,29 +188,25 @@ class _AboutScreenState extends State<AboutScreen> {
 }
 
 /// A link of About (`.about-link`): its icon and label in a framed tile, a
-/// target of 48. Without an address yet ([soon]), the same tile muted, with
-/// the pill "Coming soon" and no action (`.about-link-soon`).
+/// target of 48. A link without an address is not drawn: the page promises
+/// nothing it cannot open.
 class _LinkTile extends StatelessWidget {
   const _LinkTile({
     super.key,
     required this.icon,
     required this.label,
     this.onTap,
-    this.soon,
   });
 
   final HcIcons icon;
   final String label;
   final VoidCallback? onTap;
-  final String? soon;
 
   @override
   Widget build(BuildContext context) {
-    final muted = soon != null;
-    final colour = muted ? HcColors.textMuted : HcColors.primary;
+    const colour = HcColors.primary;
     final tile = DecoratedBox(
       decoration: BoxDecoration(
-        color: muted ? HcColors.surfaceMuted : null,
         border: Border.all(color: HcColors.border),
         borderRadius: BorderRadius.circular(HcRadius.md),
       ),
@@ -252,7 +242,6 @@ class _LinkTile extends StatelessWidget {
                   ),
                 ],
               ),
-              if (soon != null) HcPill(soon!, tone: HcPillTone.ghost),
             ],
           ),
         ),

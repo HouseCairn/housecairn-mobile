@@ -40,7 +40,8 @@ class OpenTaskRow extends StatelessWidget {
       ?entry.itemName,
     ];
     void skip() => markSkipped(context, entry.occurrence.id, entry.task.title);
-    void postpone() => postponeOccurrence(context, entry.occurrence.id);
+    void postpone() =>
+        postponeOccurrence(context, entry.occurrence.id, entry.task.title);
     Future<void> menu() async {
       final action = await showDialog<_RowAction>(
         context: context,

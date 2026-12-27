@@ -123,6 +123,9 @@ class _ShellState extends State<Shell> {
               // In the third way, what the sync needs from the person
               // (lot 4b); nothing otherwise.
               const ServerSyncBanner(),
+              // On a home of the server where the account only views: said
+              // on every screen, as the web does, and nothing else changes.
+              const _ViewOnlyBanner(),
               // In the second way, a space the relay holds read only (lot 7).
               const SubscriptionBanner(),
               MediaQuery.withNoTextScaling(
@@ -268,6 +271,60 @@ class _CountDestinationState extends State<_CountDestination> {
                   ),
                 ),
           label: widget.label,
+        );
+      },
+    );
+  }
+}
+
+/// The note of a home the signed-in account can see and not change (web
+/// `homes/_view_only_banner.html`): under every screen of that home.
+class _ViewOnlyBanner extends StatefulWidget {
+  const _ViewOnlyBanner();
+
+  @override
+  State<_ViewOnlyBanner> createState() => _ViewOnlyBannerState();
+}
+
+class _ViewOnlyBannerState extends State<_ViewOnlyBanner> {
+  Future<bool>? _viewOnly;
+  (int, String?)? _for;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = AppScope.of(context);
+    final home = state.current;
+    final key = (state.revision, home?.id);
+    if (_for == key) return;
+    _for = key;
+    _viewOnly = home == null
+        ? Future.value(false)
+        : state.repository.serverRole(home.id).then((r) => r == 'read_only');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _viewOnly,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return Semantics(
+          key: const Key('view-only-banner'),
+          container: true,
+          child: ColoredBox(
+            color: HcColors.sageSoft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: HcSpace.s4,
+                vertical: HcSpace.s2,
+              ),
+              child: Text(
+                AppLocalizations.of(context).viewOnlyBanner,
+                style: HcText.body,
+              ),
+            ),
+          ),
         );
       },
     );

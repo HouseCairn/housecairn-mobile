@@ -92,7 +92,7 @@ void main() {
       return (state, data);
     }
 
-    testWidgets('Stock says what To buy is made of, its tab is Low stock, '
+    testWidgets('Stock says what To buy is made of, its tab is Running low, '
         '$locale', (tester) async {
       await start(tester);
       await openStock(tester);
@@ -109,9 +109,16 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('stock-tabs')),
-          matching: find.text(t('Low stock', 'Stock bas')),
+          matching: find.text(t('Running low', 'Bientôt épuisé')),
         ),
         findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('stock-tabs')),
+          matching: find.text(t('To buy', 'À racheter')),
+        ),
+        findsNothing,
       );
     });
 

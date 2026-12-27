@@ -185,12 +185,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get linkMobile => 'Application mobile';
 
   @override
-  String get linkAndroid => 'Android';
-
-  @override
-  String get comingSoon => 'Bientôt';
-
-  @override
   String get aboutBeta => 'Bêta iPhone (TestFlight)';
 
   @override
@@ -267,6 +261,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String postponedTo(String date) {
     return 'Reportée au $date';
+  }
+
+  @override
+  String postponedMessage(String date, String title) {
+    return 'Reportée au $date : $title';
   }
 
   @override
@@ -1408,15 +1407,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wayServerTitle => 'Mon serveur HouseCairn';
 
   @override
-  String get wayServerText =>
-      'Connectez votre propre HouseCairn (web ou Home Assistant). Achat unique.';
+  String get wayServerText => 'Reliez votre propre serveur HouseCairn.';
 
   @override
   String get wayServerInfo =>
-      'Votre serveur enregistre vos logements et peut les lire, comme ses pages web. Tout ce qui est sur ce téléphone est conservé sur le serveur ; un achat unique le débloque.';
-
-  @override
-  String get wayComingLater => 'Prévu plus tard';
+      'Votre serveur garde vos logements et peut les lire, comme ses pages web. À la connexion, vous choisissez d\'y envoyer les logements du téléphone ou de garder ceux du serveur.';
 
   @override
   String get wayInUse => 'Utilisé';
@@ -2780,6 +2775,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get serverReadOnly => 'Consultation';
 
   @override
+  String get viewOnlyBanner =>
+      'Consultation : vous voyez ce logement sans pouvoir le modifier.';
+
+  @override
   String get serverNotEncrypted => 'Non chiffré';
 
   @override
@@ -2884,7 +2883,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errReadOnlyHome =>
-      'Consultation : vous ne pouvez pas modifier ce logement.';
+      'Vous pouvez consulter ce logement, pas le modifier. Demandez à un gestionnaire.';
 
   @override
   String get errOwnersOnly =>
@@ -4706,7 +4705,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toBuyShareSend => 'Partager';
 
   @override
-  String get stockTabLow => 'Stock bas';
+  String get stockTabLow => 'Bientôt épuisé';
 
   @override
   String get taskRowLongPressHint => 'Reporter ou passer';
