@@ -143,8 +143,9 @@ class UnifiedPushSource implements PushSource {
       await _up.register(unifiedPushInstance, const [], null, vapid);
       try {
         return await waiting.future.timeout(_registerWait);
-      } on TimeoutException {
-        debugPrint('push registration: no answer, attempt $attempt');
+      } on TimeoutException catch (e) {
+        // The type only, as everywhere in the logs of the app.
+        debugPrint('push registration: ${e.runtimeType}');
       }
     }
     return null;
