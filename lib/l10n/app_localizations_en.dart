@@ -1579,6 +1579,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBudgetYet => 'No budget yet';
 
   @override
+  String get tasksDoneInProject => 'Tasks done in this project';
+
+  @override
+  String get seeTheCosts => 'See the costs';
+
+  @override
   String get highPriority => 'High priority';
 
   @override
@@ -1810,6 +1816,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get envelopeNoneSummary => 'No yearly budget.';
+
+  @override
+  String envelopeInYear(int year, String upkeep, String projects, String paid) {
+    return 'In $year: $upkeep of upkeep planned, $projects committed or paid on projects, $paid paid.';
+  }
 
   @override
   String get spent => 'Paid or committed';
@@ -4667,6 +4678,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskRowLongPressHint => 'Postpone or skip';
+
+  @override
+  String get moreDetails => 'More details';
 
   @override
   String get moreActions => 'More actions';

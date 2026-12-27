@@ -127,16 +127,21 @@ class _BudgetScreenState extends State<BudgetScreen> {
             ),
             if (e.envelope == null)
               Text(l10n.envelopeNoneSummary, style: HcText.bodySmall),
-            HcValueList(
-              children: [
-                HcValueRow(
+            // Two figures, the label small above each, then the gauge with
+            // its phrase under it and the year in one sentence, as the web's
+            // card (`budget/overview.html`).
+            HcFigureGrid(
+              large: true,
+              cells: [
+                HcFigureCell(
                   e.envelope == null ? l10n.amountPlanned : l10n.envelope,
-                  m(e.setAside),
+                  value: m(e.setAside),
                 ),
-                HcValueRow(l10n.spent, m(e.spent)),
-                HcValueRow(
+                HcFigureCell(
                   l10n.left,
-                  e.left < budget.zero ? l10n.overBy(m(e.leftOver)) : m(e.left),
+                  value: e.left < budget.zero
+                      ? l10n.overBy(m(e.leftOver))
+                      : m(e.left),
                 ),
               ],
             ),
@@ -150,8 +155,22 @@ class _BudgetScreenState extends State<BudgetScreen> {
                       ? l10n.percentSpentOver(e.percent!)
                       : l10n.percentSpent(e.percent!),
                   label: l10n.spentAgainst,
+                  textBelow: true,
                 ),
               ),
+            Padding(
+              padding: const EdgeInsets.only(top: HcSpace.s3),
+              child: Text(
+                l10n.envelopeInYear(
+                  year,
+                  m(e.upkeep.planned),
+                  m(e.projects.engaged),
+                  m(e.total.paid),
+                ),
+                key: const Key('envelope-year-sentence'),
+                style: HcText.bodySmall,
+              ),
+            ),
             // A folded section, as the forms (`details.form-section`).
             HcFoldSection(
               key: const Key('envelope-details'),
@@ -189,23 +208,17 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 ),
               ],
             ),
-            if (writable)
-              Padding(
-                padding: const EdgeInsets.only(top: HcSpace.s3),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton(
-                    key: const Key('budget-envelope-set'),
-                    onPressed: () =>
-                        Navigator.of(context)
-                            .push(hcRoute(EnvelopeFormScreen(homeId: homeId))),
-                    child: Text(l10n.envelopeSet),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
+      if (writable)
+        HcAddLink(
+          key: const Key('budget-envelope-set'),
+          label: l10n.envelopeSet,
+          onPressed: () =>
+              Navigator.of(context)
+                  .push(hcRoute(EnvelopeFormScreen(homeId: homeId))),
+        ),
       HcSectionHeading(l10n.byNature(year)),
       HcCardList(
         children: [

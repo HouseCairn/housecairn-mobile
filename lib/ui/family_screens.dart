@@ -9,6 +9,7 @@ import '../core/crypto.dart';
 import '../data/repository.dart';
 import '../design/info.dart';
 import '../design/qr_code.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -355,65 +356,63 @@ class _FamilyInviteScreenState extends State<FamilyInviteScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final invitation = _invitation;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.familyInviteTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(HcSpace.s4),
-          children: [
-            if (_added)
-              Text(
-                l10n.familyInviteAdded,
-                key: const Key('family-invite-added'),
-                style: HcText.body,
-              )
-            else if (_claim == null) ...[
-              Text(l10n.familyInviteHelp, style: HcText.body),
-              const SizedBox(height: HcSpace.s4),
-              if (invitation != null)
-                Center(
-                  child: HcQrCode(
-                    key: const Key('family-invite-qr'),
-                    text: invitation.toText(),
-                    semanticLabel: l10n.familyInviteQrLabel,
-                  ),
+    return HcScaffold(
+      title: l10n.familyInviteTitle,
+      icon: HcIcons.users,
+      body: HcScreenList(
+        children: [
+          if (_added)
+            Text(
+              l10n.familyInviteAdded,
+              key: const Key('family-invite-added'),
+              style: HcText.body,
+            )
+          else if (_claim == null) ...[
+            Text(l10n.familyInviteHelp, style: HcText.body),
+            const SizedBox(height: HcSpace.s4),
+            if (invitation != null)
+              Center(
+                child: HcQrCode(
+                  key: const Key('family-invite-qr'),
+                  text: invitation.toText(),
+                  semanticLabel: l10n.familyInviteQrLabel,
                 ),
-              if (_waiting) ...[
-                const SizedBox(height: HcSpace.s3),
-                Text(
-                  l10n.familyInviteNoPhoneYet,
-                  key: const Key('family-invite-waiting'),
-                  style: HcText.body,
-                ),
-              ],
-              const SizedBox(height: HcSpace.s4),
-              FilledButton(
-                key: const Key('family-invite-check'),
-                onPressed: _busy || invitation == null ? null : _check,
-                child: Text(l10n.familyInviteCheck),
               ),
-            ] else ...[
-              Text(l10n.familyInviteTypeCode, style: HcText.body),
-              const SizedBox(height: HcSpace.s4),
-              HcSecretField(
-                fieldKey: const Key('family-invite-code'),
-                toggleKey: const Key('family-invite-code-toggle'),
-                label: l10n.familyCodeLabel,
-                controller: _code,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                onSubmitted: (_) => _admit(),
-              ),
+            if (_waiting) ...[
               const SizedBox(height: HcSpace.s3),
-              FilledButton(
-                key: const Key('family-invite-admit'),
-                onPressed: _busy ? null : _admit,
-                child: Text(l10n.familyInviteAdmit),
+              Text(
+                l10n.familyInviteNoPhoneYet,
+                key: const Key('family-invite-waiting'),
+                style: HcText.body,
               ),
             ],
-            _errorLine(_error),
+            const SizedBox(height: HcSpace.s4),
+            FilledButton(
+              key: const Key('family-invite-check'),
+              onPressed: _busy || invitation == null ? null : _check,
+              child: Text(l10n.familyInviteCheck),
+            ),
+          ] else ...[
+            Text(l10n.familyInviteTypeCode, style: HcText.body),
+            const SizedBox(height: HcSpace.s4),
+            HcSecretField(
+              fieldKey: const Key('family-invite-code'),
+              toggleKey: const Key('family-invite-code-toggle'),
+              label: l10n.familyCodeLabel,
+              controller: _code,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              onSubmitted: (_) => _admit(),
+            ),
+            const SizedBox(height: HcSpace.s3),
+            FilledButton(
+              key: const Key('family-invite-admit'),
+              onPressed: _busy ? null : _admit,
+              child: Text(l10n.familyInviteAdmit),
+            ),
           ],
-        ),
+          _errorLine(_error),
+        ],
       ),
     );
   }
@@ -510,50 +509,48 @@ class _FamilyJoinScreenState extends State<FamilyJoinScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final code = _code;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.familyJoinTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(HcSpace.s4),
-          children: [
-            if (code == null) ...[
-              Text(l10n.familyJoinHelp, style: HcText.body),
-              const SizedBox(height: HcSpace.s4),
-              if (widget.scan != null) ...[
-                FilledButton(
-                  key: const Key('family-join-scan'),
-                  onPressed: _busy ? null : _scan,
-                  child: Text(l10n.familyJoinScan),
-                ),
-                const SizedBox(height: HcSpace.s4),
-              ],
-              HcSecretField(
-                fieldKey: const Key('family-join-text'),
-                toggleKey: const Key('family-join-text-toggle'),
-                label: l10n.familyJoinPasteLabel,
-                controller: _text,
-                maxLinesShown: 3,
-              ),
-              const SizedBox(height: HcSpace.s3),
-              OutlinedButton(
-                key: const Key('family-join-claim'),
-                onPressed: _busy ? null : _claim,
-                child: Text(l10n.familyJoinContinue),
-              ),
-            ] else ...[
-              Text(l10n.familyJoinShowCode, style: HcText.body),
-              const SizedBox(height: HcSpace.s4),
-              _BigCode(code, key: const Key('family-join-code')),
-              const SizedBox(height: HcSpace.s4),
+    return HcScaffold(
+      title: l10n.familyJoinTitle,
+      icon: HcIcons.users,
+      body: HcScreenList(
+        children: [
+          if (code == null) ...[
+            Text(l10n.familyJoinHelp, style: HcText.body),
+            const SizedBox(height: HcSpace.s4),
+            if (widget.scan != null) ...[
               FilledButton(
-                key: const Key('family-join-done'),
-                onPressed: _busy ? null : _join,
-                child: Text(l10n.familyJoinDone),
+                key: const Key('family-join-scan'),
+                onPressed: _busy ? null : _scan,
+                child: Text(l10n.familyJoinScan),
               ),
+              const SizedBox(height: HcSpace.s4),
             ],
-            _errorLine(_error),
+            HcSecretField(
+              fieldKey: const Key('family-join-text'),
+              toggleKey: const Key('family-join-text-toggle'),
+              label: l10n.familyJoinPasteLabel,
+              controller: _text,
+              maxLinesShown: 3,
+            ),
+            const SizedBox(height: HcSpace.s3),
+            OutlinedButton(
+              key: const Key('family-join-claim'),
+              onPressed: _busy ? null : _claim,
+              child: Text(l10n.familyJoinContinue),
+            ),
+          ] else ...[
+            Text(l10n.familyJoinShowCode, style: HcText.body),
+            const SizedBox(height: HcSpace.s4),
+            _BigCode(code, key: const Key('family-join-code')),
+            const SizedBox(height: HcSpace.s4),
+            FilledButton(
+              key: const Key('family-join-done'),
+              onPressed: _busy ? null : _join,
+              child: Text(l10n.familyJoinDone),
+            ),
           ],
-        ),
+          _errorLine(_error),
+        ],
       ),
     );
   }
@@ -636,35 +633,33 @@ class _FamilyDevicesScreenState extends State<FamilyDevicesScreen> {
       for (final d in device.state.devices.values)
         if (!d.removed) d,
     ];
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.familyDevicesTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(HcSpace.s4),
-          children: [
-            HcCardList(
-              children: [
-                for (final (i, d) in phones.indexed)
-                  HcRow(
-                    key: Key('family-device-$i'),
-                    title: sameBytes(d.id, device.id)
-                        ? l10n.familyThisPhone
-                        : _names[d.member] ?? l10n.familyPhoneNumber(i + 1),
-                    pills: [if (d.admin) HcPill(l10n.familyAdmin)],
-                    trailing: device.isAdmin && !sameBytes(d.id, device.id)
-                        ? IconButton(
-                            key: Key('family-remove-$i'),
-                            tooltip: l10n.familyRemove,
-                            onPressed: _busy ? null : () => _remove(d),
-                            icon: const Icon(Icons.phonelink_erase),
-                          )
-                        : null,
-                  ),
-              ],
-            ),
-            _errorLine(_error),
-          ],
-        ),
+    return HcScaffold(
+      title: l10n.familyDevicesTitle,
+      icon: HcIcons.users,
+      body: HcScreenList(
+        children: [
+          HcCardList(
+            children: [
+              for (final (i, d) in phones.indexed)
+                HcRow(
+                  key: Key('family-device-$i'),
+                  title: sameBytes(d.id, device.id)
+                      ? l10n.familyThisPhone
+                      : _names[d.member] ?? l10n.familyPhoneNumber(i + 1),
+                  pills: [if (d.admin) HcPill(l10n.familyAdmin)],
+                  trailing: device.isAdmin && !sameBytes(d.id, device.id)
+                      ? IconButton(
+                          key: Key('family-remove-$i'),
+                          tooltip: l10n.familyRemove,
+                          onPressed: _busy ? null : () => _remove(d),
+                          icon: const Icon(Icons.phonelink_erase),
+                        )
+                      : null,
+                ),
+            ],
+          ),
+          _errorLine(_error),
+        ],
       ),
     );
   }
@@ -921,31 +916,29 @@ class _RecoverFamilyScreenState extends State<RecoverFamilyScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.recoverTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(HcSpace.s4),
-          children: [
-            Text(l10n.recoverHelp, style: HcText.body),
-            const SizedBox(height: HcSpace.s4),
-            HcSecretField(
-              fieldKey: const Key('recover-code'),
-              toggleKey: const Key('recover-code-toggle'),
-              label: l10n.recoveryCodeLabel,
-              controller: _text,
-              textCapitalization: TextCapitalization.characters,
-              maxLinesShown: 3,
-            ),
-            const SizedBox(height: HcSpace.s3),
-            FilledButton(
-              key: const Key('recover-continue'),
-              onPressed: _busy ? null : _recover,
-              child: Text(l10n.recoverContinue),
-            ),
-            _errorLine(_error),
-          ],
-        ),
+    return HcScaffold(
+      title: l10n.recoverTitle,
+      icon: HcIcons.key,
+      body: HcScreenList(
+        children: [
+          Text(l10n.recoverHelp, style: HcText.body),
+          const SizedBox(height: HcSpace.s4),
+          HcSecretField(
+            fieldKey: const Key('recover-code'),
+            toggleKey: const Key('recover-code-toggle'),
+            label: l10n.recoveryCodeLabel,
+            controller: _text,
+            textCapitalization: TextCapitalization.characters,
+            maxLinesShown: 3,
+          ),
+          const SizedBox(height: HcSpace.s3),
+          FilledButton(
+            key: const Key('recover-continue'),
+            onPressed: _busy ? null : _recover,
+            child: Text(l10n.recoverContinue),
+          ),
+          _errorLine(_error),
+        ],
       ),
     );
   }

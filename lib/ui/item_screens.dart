@@ -755,6 +755,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: widget.itemId == null ? l10n.newItem : l10n.editItem,
+      icon: HcIcons.item,
       actions: [
         Center(child: savedStatus()),
         HcBarAction(label: l10n.save, onPressed: _save),

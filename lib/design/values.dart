@@ -58,6 +58,24 @@ abstract final class HcValueText {
     color: HcColors.text,
   );
 
+  /// `.figures dd`: a figure of a card of Costs, 20/800.
+  static const figureLarge = TextStyle(
+    fontFamily: HcFont.family,
+    fontSize: HcFont.sizeLg,
+    fontWeight: FontWeight.w800,
+    height: 1.2,
+    color: HcColors.text,
+  );
+
+  /// `.table-stack td`: a figure of a row of a budget table, 14/500.
+  static const denseFigure = TextStyle(
+    fontFamily: HcFont.family,
+    fontSize: HcFont.sizeSm,
+    fontWeight: HcFont.medium,
+    height: HcFont.lineHeight,
+    color: HcColors.text,
+  );
+
   /// The unit after the figure: body text.
   static const unit = HcText.body;
 
@@ -202,10 +220,15 @@ class HcProgress extends StatelessWidget {
     required this.percent,
     required this.text,
     required this.label,
+    this.textBelow = false,
   });
 
   final int percent;
   final String text;
+
+  /// The phrase under the gauge rather than at its right (the gauge of a
+  /// card of Costs, the web's `.gauge` wrapped).
+  final bool textBelow;
 
   /// What the gauge measures, for screen readers.
   final String label;
@@ -220,35 +243,44 @@ class HcProgress extends StatelessWidget {
       label: label,
       value: text,
       excludeSemantics: true,
-      child: Row(
-        children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(HcRadius.pill),
-              child: SizedBox(
-                height: height,
-                child: ColoredBox(
-                  color: HcColors.surfaceMuted,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FractionallySizedBox(
-                      widthFactor: shown,
-                      heightFactor: 1,
-                      child: ColoredBox(
-                        color: over ? HcColors.warning : HcColors.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+      child: textBelow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _bar(shown, over),
+                const SizedBox(height: HcSpace.s1),
+                Text(text, style: HcValueText.note),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: _bar(shown, over)),
+                const SizedBox(width: HcSpace.s2),
+                Flexible(child: Text(text, style: HcValueText.note)),
+              ],
             ),
-          ),
-          const SizedBox(width: HcSpace.s2),
-          Flexible(child: Text(text, style: HcValueText.note)),
-        ],
-      ),
     );
   }
+
+  Widget _bar(double shown, bool over) => ClipRRect(
+    borderRadius: BorderRadius.circular(HcRadius.pill),
+    child: SizedBox(
+      height: height,
+      child: ColoredBox(
+        color: HcColors.surfaceMuted,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: shown,
+            heightFactor: 1,
+            child: ColoredBox(
+              color: over ? HcColors.warning : HcColors.primary,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Two children, a label and a value, on one line when it holds them,
@@ -460,4 +492,79 @@ class HcValueLink extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One figure of an [HcFigureGrid]: its label above, small and muted, its
+/// value under it as text or as a widget (a pill, a gauge). A [wide] cell
+/// takes the whole line (the figure that carries a gauge).
+class HcFigureCell {
+  const HcFigureCell(
+    this.label, {
+    this.value = '',
+    this.child,
+    this.wide = false,
+  });
+
+  final String label;
+  final String value;
+  final Widget? child;
+  final bool wide;
+}
+
+/// Figures two by two, the label small above the value: the web's `.figures`
+/// (the figures of Costs, a project, a stock item) and, [large] off, a row of
+/// a stacked budget table (`.table-stack td`). From a text size of 1.3 the
+/// figures go one under the other, so that none is cut.
+class HcFigureGrid extends StatelessWidget {
+  const HcFigureGrid({super.key, required this.cells, this.large = false});
+
+  final List<HcFigureCell> cells;
+
+  /// The figures of a card (`.figures dd`, 20/800) rather than of a row.
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final columns = scale >= 1.3 ? 1 : 2;
+    const gap = HcSpace.s4;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cell = (box.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: large ? gap : HcSpace.s2,
+          children: [
+            for (final c in cells)
+              SizedBox(
+                width: c.wide ? box.maxWidth : cell,
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (c.label.isNotEmpty) ...[
+                        Text(
+                          c.label,
+                          style: large
+                              ? HcValueText.label
+                              : HcValueText.denseLabel,
+                        ),
+                        const SizedBox(height: HcSpace.s1),
+                      ],
+                      c.child ??
+                          Text(
+                            c.value,
+                            style: large
+                                ? HcValueText.figureLarge
+                                : HcValueText.denseFigure,
+                          ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

@@ -143,7 +143,7 @@ void main() {
         tester.widget(find.byKey(const Key('projects-envelope-heading'))),
         isA<HcSectionHeading>(),
       );
-      expect(find.text('YEARLY BUDGET ${DateTime.now().year}'), findsOneWidget);
+      expect(find.text('BUDGET ${DateTime.now().year}'), findsOneWidget);
     });
   });
 

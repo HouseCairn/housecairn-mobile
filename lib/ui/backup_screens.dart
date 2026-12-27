@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/crypto.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -123,47 +124,45 @@ class _ExportScreenState extends State<ExportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.backupExportTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(HcSpace.s4),
-          children: [
-            Text(l10n.backupExportHelp, style: HcText.body),
-            const SizedBox(height: HcSpace.s4),
-            HcSecretField(
-              fieldKey: const Key('export-passphrase'),
-              toggleKey: const Key('export-passphrase-toggle'),
-              label: l10n.backupPassphraseLabel,
-              controller: _passphrase,
-            ),
-            HcSecretField(
-              fieldKey: const Key('export-passphrase-again'),
-              toggleKey: const Key('export-passphrase-again-toggle'),
-              label: l10n.backupPassphraseAgainLabel,
-              controller: _again,
-              onSubmitted: (_) => _export(),
-            ),
-            FilledButton(
-              key: const Key('export-go'),
-              onPressed: _busy ? null : _export,
-              child: Text(l10n.backupExportGo),
-            ),
-            if (_busy) ...[
-              const SizedBox(height: HcSpace.s3),
-              Text(l10n.backupWorking, style: HcText.body),
-            ],
-            if (_done) ...[
-              const SizedBox(height: HcSpace.s3),
-              Text(
-                l10n.backupExportDone,
-                key: const Key('export-done'),
-                style: HcText.body,
-              ),
-            ],
-            _errorLine(_error),
+    return HcScaffold(
+      title: l10n.backupExportTitle,
+      icon: HcIcons.download,
+      body: HcScreenList(
+        children: [
+          Text(l10n.backupExportHelp, style: HcText.body),
+          const SizedBox(height: HcSpace.s4),
+          HcSecretField(
+            fieldKey: const Key('export-passphrase'),
+            toggleKey: const Key('export-passphrase-toggle'),
+            label: l10n.backupPassphraseLabel,
+            controller: _passphrase,
+          ),
+          HcSecretField(
+            fieldKey: const Key('export-passphrase-again'),
+            toggleKey: const Key('export-passphrase-again-toggle'),
+            label: l10n.backupPassphraseAgainLabel,
+            controller: _again,
+            onSubmitted: (_) => _export(),
+          ),
+          FilledButton(
+            key: const Key('export-go'),
+            onPressed: _busy ? null : _export,
+            child: Text(l10n.backupExportGo),
+          ),
+          if (_busy) ...[
+            const SizedBox(height: HcSpace.s3),
+            Text(l10n.backupWorking, style: HcText.body),
           ],
-        ),
+          if (_done) ...[
+            const SizedBox(height: HcSpace.s3),
+            Text(
+              l10n.backupExportDone,
+              key: const Key('export-done'),
+              style: HcText.body,
+            ),
+          ],
+          _errorLine(_error),
+        ],
       ),
     );
   }
@@ -336,96 +335,94 @@ class _ImportScreenState extends State<ImportScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final contents = _contents;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.backupImportTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(HcSpace.s4),
-          children: [
-            if (_done)
-              Text(
-                l10n.backupImportDone,
-                key: const Key('import-done'),
-                style: HcText.body,
-              )
-            else if (contents == null) ...[
-              Text(l10n.backupImportHelp, style: HcText.body),
-              const SizedBox(height: HcSpace.s4),
-              OutlinedButton(
-                key: const Key('import-pick'),
-                onPressed: _busy ? null : _pick,
-                child: Text(
-                  _file == null
-                      ? l10n.backupImportPick
-                      : l10n.backupImportPickAnother,
-                ),
+    return HcScaffold(
+      title: l10n.backupImportTitle,
+      icon: HcIcons.upload,
+      body: HcScreenList(
+        children: [
+          if (_done)
+            Text(
+              l10n.backupImportDone,
+              key: const Key('import-done'),
+              style: HcText.body,
+            )
+          else if (contents == null) ...[
+            Text(l10n.backupImportHelp, style: HcText.body),
+            const SizedBox(height: HcSpace.s4),
+            OutlinedButton(
+              key: const Key('import-pick'),
+              onPressed: _busy ? null : _pick,
+              child: Text(
+                _file == null
+                    ? l10n.backupImportPick
+                    : l10n.backupImportPickAnother,
               ),
-              if (_file != null) ...[
-                const SizedBox(height: HcSpace.s4),
-                HcSecretField(
-                  fieldKey: const Key('import-passphrase'),
-                  toggleKey: const Key('import-passphrase-toggle'),
-                  label: l10n.backupPassphraseLabel,
-                  controller: _passphrase,
-                  onSubmitted: (_) => _open(),
-                ),
-                FilledButton(
-                  key: const Key('import-open'),
-                  onPressed: _busy ? null : _open,
-                  child: Text(l10n.backupImportOpen),
-                ),
-              ],
-            ] else ...[
-              Text(
-                widget.restore
-                    ? l10n.backupImportChoose
-                    : l10n.backupImportChooseCopy,
-                style: HcText.body,
+            ),
+            if (_file != null) ...[
+              const SizedBox(height: HcSpace.s4),
+              HcSecretField(
+                fieldKey: const Key('import-passphrase'),
+                toggleKey: const Key('import-passphrase-toggle'),
+                label: l10n.backupPassphraseLabel,
+                controller: _passphrase,
+                onSubmitted: (_) => _open(),
+              ),
+              FilledButton(
+                key: const Key('import-open'),
+                onPressed: _busy ? null : _open,
+                child: Text(l10n.backupImportOpen),
+              ),
+            ],
+          ] else ...[
+            Text(
+              widget.restore
+                  ? l10n.backupImportChoose
+                  : l10n.backupImportChooseCopy,
+              style: HcText.body,
+            ),
+            const SizedBox(height: HcSpace.s4),
+            if (widget.restore && !_homesHere) ...[
+              FilledButton(
+                key: const Key('import-restore'),
+                onPressed: _busy ? null : _restore,
+                child: Text(l10n.backupImportRestore),
               ),
               const SizedBox(height: HcSpace.s4),
-              if (widget.restore && !_homesHere) ...[
-                FilledButton(
-                  key: const Key('import-restore'),
-                  onPressed: _busy ? null : _restore,
-                  child: Text(l10n.backupImportRestore),
-                ),
-                const SizedBox(height: HcSpace.s4),
-              ],
-              HcCardList(
-                children: [
-                  for (final (i, h) in contents.homes.indexed)
-                    HcRow(
-                      key: Key('import-home-$i'),
-                      title: h.name,
-                      pills: [if (h.archived) HcPill(l10n.backupArchived)],
-                      // Two thirds of the row at most: at twice the text
-                      // size the label wraps instead of running off the
-                      // screen.
-                      trailing: Flexible(
-                        flex: 2,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: TextButton(
-                            key: Key('import-copy-$i'),
-                            onPressed: _busy ? null : () => _copy(h.id, h.name),
-                            child: Text(
-                              l10n.backupImportCopy,
-                              textAlign: TextAlign.end,
-                            ),
+            ],
+            HcCardList(
+              children: [
+                for (final (i, h) in contents.homes.indexed)
+                  HcRow(
+                    key: Key('import-home-$i'),
+                    title: h.name,
+                    pills: [if (h.archived) HcPill(l10n.backupArchived)],
+                    // Two thirds of the row at most: at twice the text
+                    // size the label wraps instead of running off the
+                    // screen.
+                    trailing: Flexible(
+                      flex: 2,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          key: Key('import-copy-$i'),
+                          onPressed: _busy ? null : () => _copy(h.id, h.name),
+                          child: Text(
+                            l10n.backupImportCopy,
+                            textAlign: TextAlign.end,
                           ),
                         ),
                       ),
                     ),
-                ],
-              ),
-            ],
-            if (_busy) ...[
-              const SizedBox(height: HcSpace.s3),
-              Text(l10n.backupWorking, style: HcText.body),
-            ],
-            _errorLine(_error),
+                  ),
+              ],
+            ),
           ],
-        ),
+          if (_busy) ...[
+            const SizedBox(height: HcSpace.s3),
+            Text(l10n.backupWorking, style: HcText.body),
+          ],
+          _errorLine(_error),
+        ],
       ),
     );
   }

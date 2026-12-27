@@ -910,6 +910,7 @@ class _RoomFormScreenState extends State<RoomFormScreen>
           : widget.roomId == null
           ? l10n.newRoom
           : l10n.editRoom,
+      icon: widget.memory ? HcIcons.edit : HcIcons.rooms,
       actions: [
         Center(child: savedStatus()),
         HcBarAction(label: l10n.save, onPressed: _save),

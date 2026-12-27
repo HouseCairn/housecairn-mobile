@@ -2750,6 +2750,18 @@ abstract class AppLocalizations {
   /// **'No budget yet'**
   String get noBudgetYet;
 
+  /// What the thin gauge under a project of the list measures, for screen readers. Web catalogue (projects): Tasks done in this project.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done in this project'**
+  String get tasksDoneInProject;
+
+  /// In the fold More actions of Projects: opens Costs. Web catalogue (projects): See the costs.
+  ///
+  /// In en, this message translates to:
+  /// **'See the costs'**
+  String get seeTheCosts;
+
   /// Web catalogue (projects, budget or reports): Priorité haute.
   ///
   /// In en, this message translates to:
@@ -3169,6 +3181,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No yearly budget.'**
   String get envelopeNoneSummary;
+
+  /// Under the gauge of the budget of the year, on Costs. Web catalogue (budget): In %(year)s: %(upkeep)s of upkeep planned, %(projects)s committed or paid on projects, %(paid)s paid.
+  ///
+  /// In en, this message translates to:
+  /// **'In {year}: {upkeep} of upkeep planned, {projects} committed or paid on projects, {paid} paid.'**
+  String envelopeInYear(int year, String upkeep, String projects, String paid);
 
   /// Web catalogue (projects, budget or reports): Dépensé.
   ///
@@ -7531,6 +7549,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Postpone or skip'**
   String get taskRowLongPressHint;
+
+  /// Title of the fold of the secondary fields of a form (a contractor, a stock item). Web catalogue: Plus de détails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get moreDetails;
 
   /// Fold of a room or of a task that holds the actions that are not the first thing to do. Web catalogue: Autres actions.
   ///
