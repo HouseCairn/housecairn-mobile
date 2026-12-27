@@ -2666,12 +2666,6 @@ abstract class AppLocalizations {
   /// **'Yearly budget'**
   String get envelope;
 
-  /// Web catalogue (projects, budget or reports): %(amount)s (au-delà de l'enveloppe).
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} (over the yearly budget)'**
-  String overTheEnvelope(String amount);
-
   /// Web catalogue (projects, budget or reports): Fixer l'enveloppe.
   ///
   /// In en, this message translates to:

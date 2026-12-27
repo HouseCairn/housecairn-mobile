@@ -582,7 +582,6 @@
   "stillToPay": "Reste à payer",
   "budgetYear": "Année",
   "envelope": "Budget de l’année",
-  "overTheEnvelope": "{amount} (au-delà du budget de l’année)",
   "envelopeSet": "Fixer le budget de l’année",
   "projectsEmpty": "Pas encore de projet.",
   "projectsNoneInTab": "Aucun projet dans cet onglet.",

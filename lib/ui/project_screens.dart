@@ -78,15 +78,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       );
     }
     final ios = hcCupertino(Theme.of(context).platform);
-    return DataView<(List<ProjectEntry>, Map<int, Decimal>)>(
+    return DataView<(List<ProjectEntry>, budget.Ledger)>(
       key: ValueKey('${home.id}|$_tab'),
-      load: (r) async =>
-          (await r.projects(home.id), await r.envelopesOf(home.id)),
+      load: (r) async => (await r.projects(home.id), await r.ledger(home.id)),
       builder: (context, data) {
-        final (all, envelopes) = data;
+        final (all, ledger) = data;
         final year = AppScope.of(context).repository.today().year;
-        final envelope = envelopes[year];
-        final active = _activeTotal(all);
+        // The same report as the Costs screen and the web's card
+        // (`budget_services.envelope(ledger, year)`): what is left is the
+        // budget less what the year commits or pays, projects and upkeep.
+        final report = budget.envelope(ledger, year);
+        final envelope = report.envelope;
         final shown = [
           for (final e in all)
             if (projectTabs[_tab].contains(e.project.status)) e,
@@ -148,11 +150,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                           HcFigureCell(l10n.envelope, value: m(envelope)),
                           HcFigureCell(
                             l10n.left,
-                            value: envelope - active.planned < budget.zero
-                                ? l10n.overTheEnvelope(
-                                    m(envelope - active.planned),
-                                  )
-                                : m(envelope - active.planned),
+                            value: report.left < budget.zero
+                                ? l10n.overBy(m(report.leftOver))
+                                : m(report.left),
                           ),
                         ],
                       ),
@@ -365,13 +365,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (id == null || !mounted) return;
     await navigator.push(hcRoute(ProjectScreen(homeId: homeId, projectId: id)));
   }
-
-  /// What the projects going on plan and paid (`envelope_summary`).
-  static budget.Amounts _activeTotal(List<ProjectEntry> all) => budget.sumOf([
-    for (final e in all)
-      if (const ['in_progress', 'planned', 'idea'].contains(e.project.status))
-        e.amounts,
-  ]);
 }
 
 /// Compare projects (`projects/compare.html`): the projects ticked in the

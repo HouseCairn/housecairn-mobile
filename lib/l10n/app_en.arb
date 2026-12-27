@@ -856,8 +856,6 @@
   "@budgetYear": {"description": "Web catalogue (projects, budget or reports): Année."},
   "envelope": "Yearly budget",
   "@envelope": {"description": "Web catalogue (projects, budget or reports): Enveloppe."},
-  "overTheEnvelope": "{amount} (over the yearly budget)",
-  "@overTheEnvelope": {"description": "Web catalogue (projects, budget or reports): %(amount)s (au-delà de l'enveloppe).", "placeholders": {"amount": {"type": "String", "example": "120,00 €"}}},
   "envelopeSet": "Set the yearly budget",
   "@envelopeSet": {"description": "Web catalogue (projects, budget or reports): Fixer l'enveloppe."},
   "projectsEmpty": "No project yet.",

@@ -1531,11 +1531,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelope => 'Yearly budget';
 
   @override
-  String overTheEnvelope(String amount) {
-    return '$amount (over the yearly budget)';
-  }
-
-  @override
   String get envelopeSet => 'Set the yearly budget';
 
   @override
