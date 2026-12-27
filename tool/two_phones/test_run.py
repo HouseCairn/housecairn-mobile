@@ -78,5 +78,66 @@ class AdbRoot(unittest.TestCase):
         self.assertEqual(phone.roots, 3)
 
 
+class InstallBroadcasts(unittest.TestCase):
+    def test_waits_for_the_barrier_of_the_broadcast_queues(self) -> None:
+        calls = []
+
+        def phone(serial: str, *args: str, check: bool = True, timeout: int = 120) -> str:
+            calls.append((args, timeout))
+            return "Test barrier failed due to ProcessQueue{...}\nTest barrier passed"
+
+        with mock.patch.object(run, "adb", phone):
+            said = run.wait_for_install_broadcasts("emulator-5556", within=300)
+        self.assertEqual(calls, [(("shell", "am", "wait-for-broadcast-barrier"), 300)])
+        self.assertIn("delivered after", said)
+
+    def test_a_barrier_never_reached_is_said_not_hidden(self) -> None:
+        def phone(serial: str, *args: str, check: bool = True, timeout: int = 120) -> str:
+            raise subprocess.TimeoutExpired("adb", timeout)
+
+        with mock.patch.object(run, "adb", phone):
+            said = run.wait_for_install_broadcasts("emulator-5556", within=5)
+        self.assertIn("NOT all delivered after 5s", said)
+
+    def test_an_android_without_the_command_is_said(self) -> None:
+        with mock.patch.object(run, "adb", lambda *a, **k: "Unknown command: wait-for-broadcast-barrier"):
+            said = run.wait_for_install_broadcasts("emulator-5556")
+        self.assertIn("failed", said)
+
+
+# The lines of the logcat of phone B in the CI job 161229859188 (main,
+# 6e0c190f), trimmed: the app started while PACKAGE_ADDED of its install was
+# still being delivered, got a new ApplicationInfo, and its activity was
+# relaunched.
+RELAUNCHED = """\
+12-27 17:04:07.549 I/ActivityManager(  522): Start proc 5094:app.housecairn.mobile/u0a193 for next-top-activity {app.housecairn.mobile/app.housecairn.mobile.MainActivity}
+12-27 17:04:08.375 E/AppHibernationService(  522): Package app.housecairn.mobile is not installed for user 0
+12-27 17:04:11.251 D/UnifiedPush.Plugin( 5094): onAttachedToEngine
+12-27 17:04:12.174 D/CarrierSvcBindHelper( 1043): onPackageAdded: app.housecairn.mobile
+12-27 17:04:12.340 I/flutter ( 5094): two-phones: role b
+12-27 17:04:13.370 D/CarrierSvcBindHelper( 1043): onPackageModified: app.housecairn.mobile
+12-27 17:04:13.731 W/System  ( 5094): ClassLoader referenced unknown path:
+12-27 17:04:13.978 D/UnifiedPush.Plugin( 5094): onDetachedFromEngine
+12-27 17:04:15.601 D/UnifiedPush.Plugin( 5094): onAttachedToEngine
+12-27 17:04:16.322 I/flutter ( 5094): two-phones: role b
+"""
+
+
+class RestartEvidence(unittest.TestCase):
+    def test_a_relaunch_shows_the_new_application_info_and_the_late_broadcast(self) -> None:
+        lines = run.restart_evidence(RELAUNCHED)
+        joined = "\n".join(lines)
+        self.assertIn("is not installed for user 0", joined)
+        self.assertIn("onPackageAdded: app.housecairn.mobile", joined)
+        self.assertIn("( 5094): ClassLoader referenced unknown path", joined)
+        self.assertIn("onDetachedFromEngine", joined)
+        self.assertEqual(sum("two-phones: role b" in l for l in lines), 2)
+        self.assertNotIn("onPackageModified", joined)
+
+    def test_one_start_says_nothing(self) -> None:
+        once = "\n".join(l for l in RELAUNCHED.splitlines() if "17:04:16" not in l)
+        self.assertEqual(run.restart_evidence(once), [])
+
+
 if __name__ == "__main__":
     unittest.main()
