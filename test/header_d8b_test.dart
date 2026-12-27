@@ -78,16 +78,40 @@ void main() {
       await pumpApp(tester, seed: (r) async => TwoHomes.create(r));
     }
 
-    for (final label in ['To do', 'Home', 'Stock', 'Projects', 'Budget']) {
+    for (final label in ['To do', 'Home', 'Stock', 'More']) {
+      testWidgets('is in the bar of $label, with the cairn and the name of '
+          'the home', (tester) async {
+        await startWithTwoHomes(tester);
+        await tester.tap(destination(label));
+        await tester.pumpAndSettle();
+        final selector = find.byKey(const Key('home-selector'));
+        expect(selector, findsOneWidget);
+        // The mock-up's header: the cairn, the name of the home and its
+        // chevron, in the bar, where the web shows the brand.
+        expect(
+          find.descendant(of: find.byType(AppBar), matching: selector),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: selector,
+            matching: find.byKey(const Key('brand-icon')),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('home-switch-name')), findsOneWidget);
+        expect(find.byKey(const Key('brand-name')), findsNothing);
+        expect(find.byKey(const Key('help-button')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final label in ['Projects', 'Budget']) {
       testWidgets('is under the h1 of $label, not in the bar', (tester) async {
         await startWithTwoHomes(tester);
-        if (label == 'Projects' || label == 'Budget') {
-          // Rows of Home, which open their own screen.
-          await openSection(tester, label);
-        } else {
-          await tester.tap(destination(label));
-          await tester.pumpAndSettle();
-        }
+        // Rows of Home, which open their own screen: not roots, no cairn in
+        // the bar.
+        await openSection(tester, label);
         final selector = find.byKey(const Key('home-selector'));
         expect(selector, findsOneWidget);
         expect(
@@ -99,15 +123,7 @@ void main() {
         expect(line.top, greaterThanOrEqualTo(title.bottom));
         // At the left, in line with the title.
         expect(line.left, closeTo(title.left, HcSpace.s1 + 1));
-        // The bar of a root keeps the whole brand, name included; the screens
-        // of Home, opened from it, are not roots and carry no brand. Both
-        // keep the help button.
-        expect(
-          find.byKey(const Key('brand-name')),
-          label == 'Projects' || label == 'Budget'
-              ? findsNothing
-              : findsOneWidget,
-        );
+        expect(find.byKey(const Key('home-switch-name')), findsNothing);
         expect(find.byKey(const Key('help-button')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });

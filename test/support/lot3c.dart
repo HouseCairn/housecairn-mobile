@@ -83,7 +83,7 @@ class Lot3c {
       main,
       TaskInput(
         title: 'Treat the terrace',
-        dueOn: today.addDays(20),
+        dueOn: today.addDays(todayHorizonDays + 10),
         season: 'custom',
         seasonStartMonth: today.month,
         seasonEndMonth: today.month,
@@ -108,7 +108,7 @@ class Lot3c {
       data.second,
       TaskInput(
         title: 'Second terrace',
-        dueOn: today.addDays(25),
+        dueOn: today.addDays(todayHorizonDays + 15),
         season: 'custom',
         seasonStartMonth: today.month,
         seasonEndMonth: today.month,

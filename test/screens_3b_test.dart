@@ -9,6 +9,7 @@ import 'package:housecairn_mobile/ui/project_screens.dart';
 import 'package:housecairn_mobile/ui/report_screens.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'screens_2b_test.dart' show reveal;
 import 'support/app.dart';
 import 'support/fakes.dart';
 import 'support/lot2b.dart';
@@ -127,6 +128,11 @@ void main() {
       tester,
     ) async {
       final (data, _, _) = await start(tester);
+      // The line comes after the lists of tasks, with the tabs.
+      await reveal(
+        tester,
+        find.text(t('1 problem reported', '1 problème signalé')),
+      );
       expect(
         find.text(t('1 problem reported', '1 problème signalé')),
         findsOneWidget,

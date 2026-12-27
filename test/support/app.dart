@@ -23,6 +23,7 @@ import 'package:housecairn_mobile/subscription/billing.dart';
 import 'package:housecairn_mobile/sync/crypto/keys.dart';
 import 'package:housecairn_mobile/sync/family/family_link.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
+import 'package:housecairn_mobile/ui/rooms.dart' show RoomScreen;
 import 'package:housecairn_mobile/ui/sections.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/ui/task_screen.dart';
@@ -60,6 +61,7 @@ Future<AppState> pumpApp(
   Notifier? notifier,
   UrlOpener? openUrl,
   FileOpener? openFile,
+  TextSharer? shareText,
   OpenFactsHttp Function()? openFactsHttp,
   bool firstStart = false,
   Store? store,
@@ -98,6 +100,7 @@ Future<AppState> pumpApp(
     openUrl: openUrl ?? (_) async => true,
     openFile:
         openFile ?? (_, {required name, required type, origin}) async => true,
+    shareText: shareText ?? (_, {origin}) async => true,
     store: store,
     relayClients: relayClients,
     installMark: installMark,
@@ -191,16 +194,70 @@ Finder heading(String text) =>
 /// screen until it shows.
 Future<void> tapAdd(WidgetTester tester, String key) async {
   final button = find.byKey(Key(key));
-  await tester.scrollUntilVisible(
-    button,
-    200,
-    scrollable: find.byType(Scrollable).last,
-  );
-  // To the end of the list: the button is its last child, and only that
-  // shows all of it above the bottom bar at large text sizes.
-  await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
+  // The vertical list of the screen: a text field has a scrollable of its own,
+  // along its line.
+  final list = find
+      .byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      )
+      .last;
+  await tester.scrollUntilVisible(button, 200, scrollable: list);
+  // The button at the top edge of the list, as far as the list goes: above
+  // the bottom bar at large text sizes (a drag past the end would only bounce
+  // on iOS).
+  await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
+/// [text] in a row of the list All stock (not the section To buy above it).
+Finder inList(String text) => find.descendant(
+  of: find.byWidgetPredicate(
+    (w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('article-') &&
+        (w.key! as ValueKey<String>).value != 'article-add',
+  ),
+  matching: find.text(text),
+);
+
+/// Opens the form of a new task as the "+" of the bar does: the bar, then the
+/// entry Task of its sheet (Today has no add button of its own any more).
+Future<void> openNewTask(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('nav-add')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('add-entry-task')));
+  await tester.pumpAndSettle();
+}
+
+/// The round Done button of a row of a list of tasks (`HcDoneCircle`), which
+/// has no label on screen: [row] is the row, or any ancestor of it.
+Finder doneOf(Finder row) =>
+    find.descendant(of: row, matching: find.byType(HcDoneCircle));
+
+/// Unfolds the fold Other actions of the page of a room, which starts closed,
+/// when it is not open yet: its buttons are built only then.
+Future<void> openRoomActions(WidgetTester tester) async {
+  if (find.byKey(const Key('room-report')).evaluate().isNotEmpty) return;
+  final fold = find.byKey(const Key('room-more-actions'));
+  if (fold.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      fold,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(RoomScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  }
+  await tester.ensureVisible(fold);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(of: fold, matching: find.byType(InkWell)).first,
+  );
   await tester.pumpAndSettle();
 }
 

@@ -94,22 +94,21 @@ void main() {
         tester,
         RoomScreen(homeId: data.main, roomId: data.base.base.kitchen),
       );
-      // Type is a line of label and value, not stacked.
-      final type = find.ancestor(
-        of: find.text(t('Type', 'Type')),
-        matching: find.byType(HcValueRow),
-      );
-      expect(type, findsOneWidget);
-      // The sections of the web, in its order, the stock of the room
-      // included (`rooms/room_detail.html`).
+      // The type of the room is its icon before the name, as the web's page
+      // title; there is no line for it.
+      expect(find.byType(HcRoomIcon), findsOneWidget);
+      // What the page draws, in the order of the web: what is to do, what
+      // describes the room; a section with nothing in it is not drawn (this
+      // room holds no item), and the projects are bands.
       expect(headings(tester), [
         t('To do here', 'À faire ici'),
-        t('Projects', 'Projets'),
-        t('Items', 'Équipements'),
         t('Room memory', 'Mémoire de la pièce'),
         t('Stock', 'Stock'),
         t('Photos', 'Photos'),
       ]);
+      // The other gestures are in a fold, closed.
+      expect(find.byKey(const Key('room-report')), findsNothing);
+      await openRoomActions(tester);
       // Report a problem: a secondary button as wide as its label.
       final button = find.byKey(const Key('room-report'));
       expect(button, findsOneWidget);
@@ -133,18 +132,10 @@ void main() {
       // The cellar has no memory yet.
       final cellar = data.base.base.cellar;
       await openScreen(tester, RoomScreen(homeId: data.main, roomId: cellar));
-      await reveal(tester, find.byKey(const Key('room-memory')));
-      expect(
-        find.text(
-          t(
-            'Nothing noted yet: paint, floor and wall coverings, and what '
-                'runs behind the walls.',
-            'Rien de noté : peinture, revêtements de sol et de mur, ce qui '
-                'passe derrière les murs.',
-          ),
-        ),
-        findsOneWidget,
-      );
+      // Nothing is noted: no memory section is drawn, and its edit button is
+      // in the fold of the other actions.
+      expect(find.byKey(const Key('room-memory')), findsNothing);
+      await openRoomActions(tester);
       await reveal(tester, find.byKey(const Key('room-memory-edit')));
       expect(
         find.descendant(
@@ -173,6 +164,7 @@ void main() {
       expect((await state.repository.room(cellar))!.paintColour, 'Warm white');
       // Back on the room: the colour is a line of label and value.
       expect(find.byType(RoomFormScreen), findsNothing);
+      await reveal(tester, find.text('Warm white'));
       expect(
         find.ancestor(
           of: find.text('Warm white'),

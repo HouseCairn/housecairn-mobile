@@ -43,6 +43,11 @@ abstract final class HcColors {
   static const info = Color(0xFF2F5D8A);
   static const infoSoft = Color(0xFFE3EEF4);
 
+  /// The sand of the mock-up's notice line (`.notice`, To do): a little
+  /// warmer than [sandSoft], with its own line. Not a token of the web.
+  static const noticeFill = Color(0xFFF3E9DD);
+  static const noticeBorder = Color(0xFFE7D6C1);
+
   /// `rgba(20, 30, 30, 0.38)`.
   static const overlay = Color.fromRGBO(20, 30, 30, 0.38);
 
@@ -206,6 +211,15 @@ abstract final class HcLayout {
 
   /// Large touch target, `3rem`: every target of the app.
   static const touchTargetLg = 48.0;
+
+  /// The round "+" of the bottom bar, which stands out above it (the mock-up's
+  /// `.fab`, 58 px on a bar of 76, here on the bar of 64).
+  static const addButton = 48.0;
+
+  /// How far the round "+" stands out above the bar, and the height it takes
+  /// in the line of the icons (the label does not move).
+  static const addButtonRaise = 12.0;
+  static const addButtonSlot = 24.0;
 
   /// Height of the bottom bar, `4rem`.
   static const tabbarHeight = 64.0;

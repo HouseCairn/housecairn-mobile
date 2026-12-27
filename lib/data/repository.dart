@@ -523,8 +523,9 @@ class TodayEntry {
 const openStatuses = ['planned', 'postponed'];
 const closedStatuses = ['done', 'skipped'];
 
-/// How far ahead Today looks (`tasks/models.py:421-426`: one week).
-const todayHorizonDays = 7;
+/// How far ahead Today looks (`DEFAULT_HORIZON` of `tasks/agenda.py`: two
+/// months, as the web has shown since its ADR 0037 was amended).
+const todayHorizonDays = 60;
 
 /// Years around today a date may be in (`tasks/services.py:91`).
 const dateSpanYears = 100;
