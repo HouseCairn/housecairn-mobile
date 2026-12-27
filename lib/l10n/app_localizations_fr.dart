@@ -1411,7 +1411,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wayServerInfo =>
-      'Votre serveur garde vos logements et peut les lire, comme ses pages web. Les logements du téléphone y passent.';
+      'Votre serveur garde vos logements et peut les lire, comme ses pages web. À la connexion, vous choisissez d\'y envoyer les logements du téléphone ou de garder ceux du serveur.';
 
   @override
   String get wayInUse => 'Utilisé';
@@ -4705,7 +4705,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toBuyShareSend => 'Partager';
 
   @override
-  String get stockTabLow => 'À racheter';
+  String get stockTabLow => 'Bientôt épuisé';
 
   @override
   String get taskRowLongPressHint => 'Reporter ou passer';

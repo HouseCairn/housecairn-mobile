@@ -652,7 +652,9 @@ void main() {
           text,
           contains('Your server keeps your homes and can read them'),
         );
-        expect(text, contains("This phone's homes move to it"));
+        expect(text, contains('you choose to send this phone\'s homes to it'));
+        expect(text, contains("or keep the server's"));
+        expect(text, isNot(contains('move to it')));
         expect(text, isNot(contains('purchase')));
         expect(
           arbMessages('en')['wayServerText']!,
@@ -666,7 +668,9 @@ void main() {
       () {
         final text = arbMessages('fr')['wayServerInfo']!;
         expect(text, contains('garde vos logements et peut les lire'));
-        expect(text, contains('Les logements du téléphone y passent'));
+        expect(text, contains("vous choisissez d'y envoyer les logements"));
+        expect(text, contains('ou de garder ceux du serveur'));
+        expect(text, isNot(contains('y passent')));
         expect(text, isNot(contains('achat')));
         expect(arbMessages('fr')['wayServerText']!, isNot(contains('Achat')));
       },

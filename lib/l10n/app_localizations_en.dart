@@ -1401,7 +1401,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wayServerInfo =>
-      'Your server keeps your homes and can read them, as its web pages do. This phone\'s homes move to it.';
+      'Your server keeps your homes and can read them, as its web pages do. When you connect, you choose to send this phone\'s homes to it or keep the server\'s.';
 
   @override
   String get wayInUse => 'In use';
@@ -4663,7 +4663,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toBuyShareSend => 'Share';
 
   @override
-  String get stockTabLow => 'To buy';
+  String get stockTabLow => 'Running low';
 
   @override
   String get taskRowLongPressHint => 'Postpone or skip';

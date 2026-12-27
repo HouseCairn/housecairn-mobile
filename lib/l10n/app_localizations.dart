@@ -536,7 +536,7 @@ abstract class AppLocalizations {
   /// **'Due {date}'**
   String dueOn(String date);
 
-  /// Date of a postponed task on Today, and message after postponing. Web catalogue: Reportée.
+  /// Date of a postponed task on Today. Web catalogue: Reportée.
   ///
   /// In en, this message translates to:
   /// **'Postponed to {date}'**
@@ -1910,7 +1910,7 @@ abstract class AppLocalizations {
   /// **'Search by name, reference or supplier'**
   String get stockSearch;
 
-  /// Tab of the stock list: every article, beside Low stock. Web catalogue (stock or tasks): Tous.
+  /// Tab of the stock list: every article, beside Running low. Web catalogue (stock or tasks): Tous.
   ///
   /// In en, this message translates to:
   /// **'All'**
@@ -2432,10 +2432,10 @@ abstract class AppLocalizations {
   /// **'Connect your own HouseCairn server.'**
   String get wayServerText;
 
-  /// Help sheet (ⓘ) of the third way, opened on demand. Must say that the server keeps and can read the homes, and that the homes of the phone move to it. Never a price, and no purchase until the product exists.
+  /// Help sheet (ⓘ) of the third way, opened on demand. Must say that the server keeps and can read the homes, and that, when connecting, the person chooses to send the homes of the phone or to keep the server's. Never a price, and no purchase until the product exists.
   ///
   /// In en, this message translates to:
-  /// **'Your server keeps your homes and can read them, as its web pages do. This phone\'s homes move to it.'**
+  /// **'Your server keeps your homes and can read them, as its web pages do. When you connect, you choose to send this phone\'s homes to it or keep the server\'s.'**
   String get wayServerInfo;
 
   /// Label of the way to use the app that this phone is in.
@@ -7520,10 +7520,10 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get toBuyShareSend;
 
-  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock): Stock bas.
+  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock, context stock filter): Bientôt épuisé.
   ///
   /// In en, this message translates to:
-  /// **'To buy'**
+  /// **'Running low'**
   String get stockTabLow;
 
   /// What a long press on a row of tasks does, said by screen readers after the row ("double tap and hold to postpone or skip"). Mobile only: the web has these two actions on the page of the task.
