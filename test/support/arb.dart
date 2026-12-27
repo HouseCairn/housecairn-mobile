@@ -131,12 +131,20 @@ bool _isFigure(String text) => RegExp(
   unicode: true,
 ).hasMatch(text);
 
-/// A date as the app writes it (`yMMMd` of [locale]).
+/// A date as the app writes it: `yMMMd` of [locale], or the one of a row,
+/// with the weekday (`MMMEd`, `yMMMEd`).
 bool _isDate(String text, String locale) {
-  try {
-    DateFormat.yMMMd(locale).parseStrict(text);
-    return true;
-  } on FormatException {
-    return false;
+  for (final format in [
+    DateFormat.yMMMd(locale),
+    DateFormat.MMMEd(locale),
+    DateFormat.yMMMEd(locale),
+  ]) {
+    try {
+      format.parseStrict(text);
+      return true;
+    } on FormatException {
+      continue;
+    }
   }
+  return false;
 }

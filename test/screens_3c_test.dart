@@ -52,8 +52,10 @@ void main() {
       tester,
     ) async {
       final data = await start(tester);
+      // The tabs come after the lists, with the report of a problem.
+      await _see(tester, find.byKey(const Key('today-tabs')));
       expect(find.byKey(const Key('today-tabs')), findsOneWidget);
-      await _see(tester, heading(t('In season (1)', 'De saison (1)')));
+      await _see(tester, heading(t('In season', 'De saison')));
       expect(find.text('Treat the terrace'), findsOneWidget);
       expect(find.text('Second terrace'), findsNothing, reason: 'other home');
       // On All homes there is no list of all the tasks, and the section
@@ -61,7 +63,8 @@ void main() {
       await stateOf(tester).showAllHomes();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('today-tabs')), findsNothing);
-      await _see(tester, heading(t('In season (2)', 'De saison (2)')));
+      await _see(tester, heading(t('In season', 'De saison')));
+      expect(find.text('Treat the terrace'), findsOneWidget);
       expect(find.text('Second terrace'), findsOneWidget);
       expect(data.second, isNotEmpty);
     });
@@ -69,6 +72,7 @@ void main() {
     testWidgets('All opens the list: a room filters it, the hidden ones show '
         'on demand, $locale', (tester) async {
       await start(tester);
+      await _see(tester, find.byKey(const Key('today-tabs')));
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('today-tabs')),
@@ -118,9 +122,7 @@ void main() {
           'today-${(await stateOf(tester).repository.openTasks(data.main)).rows.firstWhere((e) => e.task.title == 'Main smoke alarm').occurrence.id}',
         ),
       );
-      await tester.tap(
-        find.descendant(of: alarm, matching: find.byType(FilledButton)),
-      );
+      await tester.tap(doneOf(alarm));
       await tester.pumpAndSettle();
       expect(find.text('Main smoke alarm'), findsNothing);
       await tester.tap(find.text(t('Undo', 'Annuler')));

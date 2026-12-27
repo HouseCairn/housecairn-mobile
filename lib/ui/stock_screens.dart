@@ -22,11 +22,13 @@ import '../domain/labels.dart';
 import '../l10n/app_localizations.dart';
 import 'autosave.dart';
 import 'barcode_field.dart';
+import 'bought_sheet.dart';
 import 'item_screens.dart';
 import 'label_screens.dart';
 import 'messages.dart';
 import 'parts.dart';
 import 'photos.dart' show MissingPhotoTile;
+import 'share_list_sheet.dart';
 import 'rooms.dart';
 import 'state.dart';
 import 'budget_parts.dart';
@@ -70,7 +72,7 @@ class StockScreen extends StatelessWidget {
     return HcScaffold(
       title: l10n.stock,
       brand: true,
-      belowTitle: const HomeSelector(),
+      brandBar: const HomeSwitch(),
       actions: const [HelpButton(page: HelpPages.stock)],
       body: home == null
           ? const SizedBox.shrink()
@@ -127,11 +129,26 @@ class _StockListState extends State<StockList> {
     return HcScreenList(
       children: [
         widget.tabs,
+        // What the section is, in a line under the title.
+        Padding(
+          padding: const EdgeInsets.only(bottom: HcSpace.s2),
+          child: Text(
+            l10n.stockIntro,
+            style: HcText.body.copyWith(color: HcColors.textMuted),
+          ),
+        ),
+        // What is to buy comes first, worked out each time it is read
+        // (`stock/_to_buy.html`).
+        ToBuySection(
+          key: ValueKey('to-buy-${home.id}'),
+          home: home,
+          showAllTitle: true,
+        ),
         // All and Low stock as tabs, the search under them (web ADR on
         // filters, `stock/article_list.html`).
         HcFilterBar(
           tabsKey: const Key('stock-tabs'),
-          tabLabels: [l10n.stockTabAll, l10n.articleLowStock],
+          tabLabels: [l10n.stockTabAll, l10n.stockTabLow],
           currentTab: _low ? 1 : 0,
           onTab: (index) => setState(() => _low = index == 1),
           searchController: _query,
@@ -212,6 +229,194 @@ class _StockListState extends State<StockList> {
     if (id == null || !mounted) return;
     await navigator.push(
       hcRoute(ArticleScreen(homeId: widget.home.id, articleId: id)),
+    );
+  }
+}
+
+/// Bought, from a row of To buy or from the line of a task: the sheet asks
+/// how many were bought, the quantity proposed first; the quantity enters the
+/// stock, with an undo in the message.
+Future<void> askBought(
+  BuildContext context, {
+  required String articleId,
+  required String name,
+  required Decimal proposed,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final state = AppScope.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final quantity = await showBoughtSheet(
+    context,
+    name: name,
+    proposed: proposed,
+  );
+  if (quantity == null) return;
+  try {
+    await state.repository.boughtArticle(articleId, quantity);
+  } on Refused {
+    await state.refresh();
+    return;
+  }
+  await state.refresh();
+  messenger
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(l10n.toBuyAdded),
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () async {
+            await state.repository.takeBackBought(articleId, quantity);
+            await state.refresh();
+          },
+        ),
+      ),
+    );
+}
+
+/// The section To buy of Stock (`stock/_to_buy.html`): what ran low or what
+/// the tasks due soon miss, each with why and how much, and Bought, which
+/// puts the quantity in the stock, with an undo.
+class ToBuySection extends StatefulWidget {
+  const ToBuySection({
+    super.key,
+    required this.home,
+    this.showAllTitle = false,
+    this.roomId,
+  });
+
+  final HomeRow home;
+
+  /// Only what belongs to this room (the section of its page).
+  final String? roomId;
+
+  /// Whether the heading All stock follows the section.
+  final bool showAllTitle;
+
+  @override
+  State<ToBuySection> createState() => _ToBuySectionState();
+}
+
+class _ToBuySectionState extends State<ToBuySection> {
+  Future<void> _bought(ToBuyRow row) => askBought(
+    context,
+    articleId: row.article.id,
+    name: row.article.name,
+    proposed: row.proposed,
+  );
+
+  /// The list as plain text, for a message: the first line says what it is,
+  /// then one line per article with the quantity to get.
+  String _text(List<ToBuyRow> rows) {
+    final l10n = AppLocalizations.of(context);
+    final locale = localeOf(context);
+    return [
+      l10n.toBuyShareHead(widget.home.name),
+      for (final row in rows)
+        '- ${row.article.name} × ${formatQuantity(locale, row.proposed)}',
+    ].join('\n');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = localeOf(context);
+    final home = widget.home;
+    final writable = home.archivedAt == null;
+    return DataView<List<ToBuyRow>>(
+      load: (r) async => [
+        for (final row in await r.toBuyRows(home.id))
+          if (widget.roomId == null || row.roomIds.contains(widget.roomId)) row,
+      ],
+      builder: (context, rows) {
+        if (rows.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HcSectionHeading(
+              widget.roomId == null ? l10n.toBuyTitle : l10n.toBuyForRoom,
+              count: rows.length,
+            ),
+            // What the list is made of, in a line under the heading, on the
+            // list of Stock; a room has its own heading and no line.
+            if (widget.showAllTitle)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: HcSpace.s1,
+                  bottom: HcSpace.s2,
+                ),
+                child: Text(
+                  l10n.toBuySub,
+                  key: const Key('to-buy-sub'),
+                  style: HcText.bodySmall.copyWith(color: HcColors.textMuted),
+                ),
+              ),
+            HcCardList(
+              children: [
+                for (final row in rows)
+                  HcRow(
+                    key: Key('to-buy-${row.article.id}'),
+                    title: row.article.name,
+                    text: [
+                      ?row.roomName,
+                      l10n.toBuyInStock(
+                        amountOf(l10n, locale, row.article, row.level),
+                      ),
+                    ].join(' · '),
+                    pills: [
+                      HcPill(
+                        l10n.toBuyGet(formatQuantity(locale, row.proposed)),
+                        tone: HcPillTone.warning,
+                      ),
+                    ],
+                    moreText: [
+                      if (row.low) l10n.toBuyRunningLow,
+                      for (final need in row.needs.take(2))
+                        l10n.toBuyFor(
+                          need.title,
+                          formatDay(context, need.dueOn),
+                        ),
+                    ].join(' · '),
+                    trailing: writable
+                        ? Semantics(
+                            button: true,
+                            label: l10n.toBuyBoughtLabel(row.article.name),
+                            excludeSemantics: true,
+                            child: OutlinedButton.icon(
+                              key: Key('bought-${row.article.id}'),
+                              style: hcSmallButtonStyle(),
+                              onPressed: () => _bought(row),
+                              icon: const HcIcon(HcIcons.check),
+                              label: Text(l10n.toBuyBought),
+                            ),
+                          )
+                        : null,
+                    onTap: () => Navigator.of(context).push(
+                      hcRoute(
+                        ArticleScreen(
+                          homeId: home.id,
+                          articleId: row.article.id,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (widget.showAllTitle) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: HcSpace.s3),
+                child: OutlinedButton(
+                  key: const Key('to-buy-share'),
+                  onPressed: () =>
+                      showShareListSheet(context, text: _text(rows)),
+                  child: Text(l10n.toBuyShare),
+                ),
+              ),
+              HcSectionHeading(l10n.stockAllTitle),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -1356,21 +1561,59 @@ class _TaskMaterialsState extends State<TaskMaterialsSection> {
                           HcPill(l10n.materialShort, tone: HcPillTone.warning),
                       ],
                       trailing: widget.writable
-                          ? Semantics(
-                              label: l10n.removeMaterial(line.article.name),
-                              button: true,
-                              excludeSemantics: true,
-                              child: TextButton(
-                                key: Key('material-remove-${line.article.id}'),
-                                onPressed: () => runChange(
-                                  context,
-                                  (r) => r.removeMaterial(
-                                    widget.taskId,
-                                    line.article.id,
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Bought, where the stock is short, as the
+                                // mock-up has it: the same sheet as in Stock.
+                                if (line.level < line.quantity)
+                                  Semantics(
+                                    label: l10n.toBuyBoughtLabel(
+                                      line.article.name,
+                                    ),
+                                    button: true,
+                                    excludeSemantics: true,
+                                    child: OutlinedButton(
+                                      key: Key(
+                                        'material-bought-${line.article.id}',
+                                      ),
+                                      style: hcSmallButtonStyle(),
+                                      onPressed: () => askBought(
+                                        context,
+                                        articleId: line.article.id,
+                                        name: line.article.name,
+                                        proposed: proposedPurchase(
+                                          line.quantity,
+                                          line.level,
+                                          line.article.threshold == null
+                                              ? null
+                                              : stock.readQuantity(
+                                                  line.article.threshold!,
+                                                ),
+                                        ),
+                                      ),
+                                      child: Text(l10n.toBuyBought),
+                                    ),
+                                  ),
+                                Semantics(
+                                  label: l10n.removeMaterial(line.article.name),
+                                  button: true,
+                                  excludeSemantics: true,
+                                  child: TextButton(
+                                    key: Key(
+                                      'material-remove-${line.article.id}',
+                                    ),
+                                    onPressed: () => runChange(
+                                      context,
+                                      (r) => r.removeMaterial(
+                                        widget.taskId,
+                                        line.article.id,
+                                      ),
+                                    ),
+                                    child: Text(l10n.remove),
                                   ),
                                 ),
-                                child: Text(l10n.remove),
-                              ),
+                              ],
                             )
                           : null,
                     ),

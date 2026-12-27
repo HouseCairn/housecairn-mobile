@@ -10,6 +10,28 @@ const taskPageSize = 30;
 /// `tasks/agenda.py`).
 const seasonRowLimit = 200;
 
+/// How far the week of the state banner of Today reaches
+/// (`SUMMARY_WEEK_DAYS` of `tasks/agenda.py`).
+const todaySummaryDays = 7;
+
+/// The state of the home: how many open tasks are late, how many fall within
+/// the week, and how many are open (`TodaySummary`).
+class TodaySummary {
+  const TodaySummary({
+    required this.late,
+    required this.week,
+    required this.total,
+  });
+
+  final int late;
+  final int week;
+  final int total;
+
+  /// The share of what is open that is not late, for the ring; all of it
+  /// when nothing is open.
+  double get shareOnTime => total == 0 ? 1 : (total - late) / total;
+}
+
 /// A page of open occurrences, and what is not on it.
 class TaskListPage {
   const TaskListPage({
@@ -407,6 +429,45 @@ extension TaskListsRepository on Repository {
       hidden: hidden,
       page: shownPage,
     );
+  }
+
+  /// The state of the home in numbers (`today_summary` of `tasks/agenda.py`):
+  /// the open occurrences that are late, those due from today to a week from
+  /// now, and all of them, of [homeId] or of every active home. Hidden ones
+  /// are left out, as in [todayEntries].
+  Future<TodaySummary> todaySummary({String? homeId}) async {
+    final homes = [
+      for (final h in await activeHomes(includeExample: homeId != null))
+        if (homeId == null || h.id == homeId) h.id,
+    ];
+    if (homes.isEmpty) return const TodaySummary(late: 0, week: 0, total: 0);
+    final today = this.today();
+    final weekEnd = today.addDays(todaySummaryDays).iso;
+    final rows =
+        await (db.select(db.occurrences).join([
+              innerJoin(db.tasks, db.tasks.id.equalsExp(db.occurrences.taskId)),
+            ])..where(
+              db.occurrences.deletedAt.isNull() &
+                  db.tasks.deletedAt.isNull() &
+                  db.occurrences.status.isIn(openStatuses) &
+                  db.occurrences.homeId.isInValues(homes) &
+                  (db.occurrences.visibleFrom.isNull() |
+                      db.occurrences.visibleFrom.isSmallerOrEqualValue(
+                        today.iso,
+                      )),
+            ))
+            .get();
+    var late = 0, week = 0;
+    for (final row in rows) {
+      final due = row.readTable(db.occurrences).dueOn;
+      if (due == null) continue;
+      if (due.compareTo(today.iso) < 0) {
+        late++;
+      } else if (due.compareTo(weekEnd) <= 0) {
+        week++;
+      }
+    }
+    return TodaySummary(late: late, week: week, total: rows.length);
   }
 
   /// The section In season of Today: the open occurrences of a task limited

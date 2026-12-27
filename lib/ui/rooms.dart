@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
@@ -10,6 +11,9 @@ import '../design/tokens.dart';
 import '../design/values.dart';
 import '../design/widgets.dart';
 import '../domain/choices.dart';
+import '../domain/budget.dart' as budget;
+import '../domain/day.dart';
+import '../domain/recurrence.dart' as recurrence;
 import '../domain/labels.dart';
 import '../l10n/app_localizations.dart';
 import 'autosave.dart';
@@ -20,10 +24,11 @@ import 'home_selector.dart';
 import 'item_screens.dart';
 import 'label_screens.dart';
 import 'messages.dart';
+import 'occurrence_actions.dart';
 import 'parts.dart';
 import 'photos.dart';
 import 'project_screens.dart' show ProjectScreen, ProjectsScreen;
-import 'budget_parts.dart' show projectStatusLabel;
+import 'budget_parts.dart' show moneyIn;
 import 'report_screens.dart';
 import 'guide_screens.dart';
 import 'state.dart';
@@ -50,20 +55,49 @@ class RoomsScreen extends StatefulWidget {
 class _RoomsScreenState extends State<RoomsScreen> {
   int _tab = 0;
 
+  /// The four views of Home as chips, as the web's (`rooms/_views.html`):
+  /// Rooms and Equipment are in place, Projects and Costs are their own
+  /// screens, which the Back button leaves.
+  Widget _views(AppLocalizations l10n) => HcViewChips(
+    key: const Key('rooms-tabs'),
+    chips: [
+      HcViewChip(
+        label: l10n.roomsTab,
+        selected: _tab == 0,
+        chipKey: const Key('home-rooms'),
+        onTap: () => setState(() => _tab = 0),
+      ),
+      HcViewChip(
+        label: l10n.equipmentTab,
+        selected: _tab == 1,
+        chipKey: const Key('home-equipment'),
+        onTap: () => setState(() => _tab = 1),
+      ),
+      HcViewChip(
+        label: l10n.navProjects,
+        chipKey: const Key('home-projects'),
+        onTap: () =>
+            Navigator.of(context).push(hcRoute(const ProjectsScreen())),
+      ),
+      HcViewChip(
+        label: l10n.navCosts,
+        chipKey: const Key('home-budget'),
+        onTap: () => Navigator.of(context).push(hcRoute(const BudgetScreen())),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = AppScope.of(context);
     final home = state.current;
     final writable = home != null && home.archivedAt == null;
-    final tabs = RoomsTabs(
-      current: _tab,
-      onSelect: (i) => setState(() => _tab = i),
-    );
+    final tabs = _views(l10n);
     return HcScaffold(
       title: l10n.navRooms,
       brand: true,
-      belowTitle: const HomeSelector(),
+      brandBar: const HomeSwitch(),
       actions: const [HelpButton(page: HelpPages.rooms)],
       body: home == null
           ? const SizedBox.shrink()
@@ -84,36 +118,41 @@ class _RoomsScreenState extends State<RoomsScreen> {
                 final (rooms, counts, overview) = data;
                 return HcScreenList(
                   children: [
-                    // The arrears of the whole home, under the title, as
-                    // the web's pill.
-                    if (overview.late > 0)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: HcPill(
-                          l10n.homeOverdue(overview.late),
+                    // What the home holds and what is overdue, in a line
+                    // under the title (the web's `.lead`).
+                    if (rooms.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: HcSpace.s3),
+                        child: Text(
+                          l10n.homeSummary(rooms.length, overview.late),
                           key: const Key('home-overdue'),
-                          tone: HcPillTone.danger,
+                          style: HcText.body.copyWith(
+                            color: HcColors.textMuted,
+                          ),
                         ),
                       ),
                     tabs,
                     if (rooms.isEmpty)
                       HcEmpty(l10n.roomsEmpty)
                     else
-                      for (final room in rooms) ...[
-                        RoomTile(
-                          key: Key('room-tile-${room.id}'),
-                          room: room,
-                          items: counts[room.id] ?? 0,
-                          state: overview.rooms[room.id] ?? const RoomState(),
-                          onTap: () => Navigator.of(context).push(
-                            hcRoute(
-                              RoomScreen(homeId: home.id, roomId: room.id),
+                      HcTileGrid(
+                        children: [
+                          for (final room in rooms)
+                            RoomTile(
+                              key: Key('room-tile-${room.id}'),
+                              room: room,
+                              items: counts[room.id] ?? 0,
+                              state:
+                                  overview.rooms[room.id] ?? const RoomState(),
+                              onTap: () => Navigator.of(context).push(
+                                hcRoute(
+                                  RoomScreen(homeId: home.id, roomId: room.id),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: HcSpace.s3),
-                      ],
-                    // After the list, secondary and as wide as its label,
+                        ],
+                      ),
+                    // After the tiles, secondary and as wide as its label,
                     // as on the web (`rooms/room_list.html`).
                     if (writable)
                       HcAddButton(
@@ -125,45 +164,6 @@ class _RoomsScreenState extends State<RoomsScreen> {
                             Navigator.of(context)
                                 .push(hcRoute(RoomFormScreen(homeId: home.id))),
                       ),
-                    HcSectionHeading(l10n.homeAlsoHere),
-                    HcCardList(
-                      children: [
-                        HcRow(
-                          key: const Key('home-equipment'),
-                          leading: const HcIcon(
-                            HcIcons.item,
-                            color: HcColors.primary,
-                          ),
-                          title: l10n.equipmentTab,
-                          text: l10n.homeEquipmentText,
-                          onTap: () => setState(() => _tab = 1),
-                        ),
-                        HcRow(
-                          key: const Key('home-projects'),
-                          leading: const HcIcon(
-                            HcIcons.projects,
-                            color: HcColors.primary,
-                          ),
-                          title: l10n.navProjects,
-                          text: l10n.addEntryProjectText,
-                          onTap: () =>
-                              Navigator.of(context)
-                                  .push(hcRoute(const ProjectsScreen())),
-                        ),
-                        HcRow(
-                          key: const Key('home-budget'),
-                          leading: const HcIcon(
-                            HcIcons.budget,
-                            color: HcColors.primary,
-                          ),
-                          title: l10n.navBudget,
-                          text: l10n.homeBudgetText,
-                          onTap: () =>
-                              Navigator.of(context)
-                                  .push(hcRoute(const BudgetScreen())),
-                        ),
-                      ],
-                    ),
                   ],
                 );
               },
@@ -172,9 +172,9 @@ class _RoomsScreenState extends State<RoomsScreen> {
   }
 }
 
-/// A room of Home as a tile (`rooms/room_list.html`, `.tile`): its name and
-/// its state as a pill, its kind and how many items it holds, and its next
-/// task with its date. The whole tile opens the room.
+/// A room of Home as a tile (`rooms/_tile.html`, `.tile`): the icon of its
+/// kind, its name, its state as a pill, and its next task with its date, or
+/// that nothing is planned. The whole tile opens the room.
 class RoomTile extends StatelessWidget {
   const RoomTile({
     super.key,
@@ -192,61 +192,56 @@ class RoomTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final pill = switch (state.state) {
-      RoomStateKind.late => HcPill(
-        l10n.tileOverdue(state.late),
-        tone: HcPillTone.danger,
+    // A room with nothing dated counts as up to date, as on the web.
+    final (pill, tone) = switch (state.state) {
+      RoomStateKind.late => (
+        HcPill(l10n.tileOverdue(state.late), tone: HcPillTone.danger),
+        HcPillTone.danger,
       ),
-      RoomStateKind.soon => HcPill(l10n.tileSoon, tone: HcPillTone.warning),
-      RoomStateKind.ok => HcPill(l10n.tileUpToDate, tone: HcPillTone.success),
-      RoomStateKind.none => null,
+      RoomStateKind.soon => (
+        HcPill(l10n.tileSoon, tone: HcPillTone.warning),
+        HcPillTone.warning,
+      ),
+      _ => (
+        HcPill(l10n.tileUpToDate, tone: HcPillTone.success),
+        HcPillTone.neutral,
+      ),
     };
     final next = state.next;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: HcColors.surface,
-        border: Border.all(color: HcColors.border),
-        borderRadius: BorderRadius.circular(HcRadius.lg),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
+    return Semantics(
+      container: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: HcColors.surface,
+          border: Border.all(color: HcColors.border),
           borderRadius: BorderRadius.circular(HcRadius.lg),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: HcLayout.touchTarget),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(HcRadius.lg),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: HcSpace.s4,
-                vertical: HcSpace.s3,
-              ),
+              padding: const EdgeInsets.all(HcSpace.s3),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: HcSpace.s2,
-                    runSpacing: HcSpace.s1,
-                    children: [
-                      Text(room.name, style: HcText.rowTitle),
-                      ?pill,
-                    ],
-                  ),
+                  HcRoomIcon(kind: room.kind, tone: tone),
+                  const SizedBox(height: HcSpace.s2),
+                  Text(room.name, style: HcText.rowTitle),
                   const SizedBox(height: HcSpace.s1),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: pill,
+                  ),
+                  const SizedBox(height: HcSpace.s2),
                   Text(
-                    l10n.roomSummary(roomKindLabel(l10n, room.kind), items),
+                    next == null
+                        ? l10n.tileNothingPlanned
+                        : l10n.tileNext(next.$1, formatDay(context, next.$2)),
+                    key: Key('room-next-${room.id}'),
                     style: HcText.rowText,
                   ),
-                  if (next != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: HcSpace.s1),
-                      child: Text(
-                        l10n.tileNext(next.$1, formatDay(context, next.$2)),
-                        key: Key('room-next-${room.id}'),
-                        style: HcText.rowText.copyWith(color: HcColors.text),
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -257,8 +252,8 @@ class RoomTile extends StatelessWidget {
   }
 }
 
-/// The tasks of a room or an item, each with its due date; and the buttons
-/// that add one.
+/// The tasks of a room or an item, as the rows of To do (a round Done, the
+/// date and how often in pills), and the button that adds one.
 class TaskRows extends StatelessWidget {
   const TaskRows({
     super.key,
@@ -267,6 +262,8 @@ class TaskRows extends StatelessWidget {
     this.itemId,
     required this.writable,
     this.heading,
+    this.withTemplates = true,
+    this.beforeAdd = const [],
   });
 
   final String homeId;
@@ -277,9 +274,18 @@ class TaskRows extends StatelessWidget {
   /// The heading of the list; Tasks when none is given.
   final String? heading;
 
+  /// Whether the button that adds common tasks is here, or in the fold of
+  /// the page.
+  final bool withTemplates;
+
+  /// What comes under the list and above the add button: the bands of the
+  /// projects of a room, as the mock-up and the web draw them.
+  final List<Widget> beforeAdd;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final today = AppScope.of(context).repository.today();
     return DataView<List<TaskEntry>>(
       load: (r) => r.tasksOf(roomId: roomId, itemId: itemId),
       builder: (context, entries) => Column(
@@ -287,34 +293,22 @@ class TaskRows extends StatelessWidget {
         children: [
           HcSectionHeading(heading ?? l10n.tasks),
           if (entries.isEmpty)
-            HcEmpty(l10n.tasksEmpty)
+            HcEmpty(roomId != null ? l10n.noTaskYet : l10n.tasksEmpty)
           else
             HcCardList(
               children: [
                 for (final entry in entries)
-                  HcRow(
-                    title: entry.task.title,
-                    // The date as plain text under the title, as the web's
-                    // rows of a room and of an item (`rooms/room_detail.html`).
-                    text: entry.occurrence == null
-                        ? null
-                        : entry.dueOn == null
-                        ? l10n.todayNoDate
-                        : formatDay(context, entry.dueOn!),
-                    onTap: () => Navigator.of(context).push(
-                      hcRoute(
-                        TaskScreen(homeId: homeId, taskId: entry.task.id),
-                      ),
-                    ),
-                  ),
+                  _taskRow(context, l10n, today, entry),
               ],
             ),
+          ...beforeAdd,
           // After the tasks, secondary and the width of the column, as on
           // the web (`rooms/room_detail.html`, `rooms/item_detail.html`).
           if (writable) ...[
             HcAddButton(
               key: const Key('task-add'),
-              label: l10n.addTask,
+              label: l10n.addTaskHere,
+              icon: HcIcons.add,
               primary: false,
               gap: entries.isEmpty ? HcSpace.s2 : HcSpace.s3,
               onPressed: () => Navigator.of(context).push(
@@ -323,17 +317,60 @@ class TaskRows extends StatelessWidget {
                 ),
               ),
             ),
-            HcAddButton(
-              key: const Key('task-from-template'),
-              label: l10n.addFromTemplate,
-              primary: false,
-              onPressed: () => Navigator.of(
-                context,
-              ).push(hcRoute(TemplatesScreen(homeId: homeId, roomId: roomId))),
-            ),
+            if (withTemplates)
+              HcAddButton(
+                key: const Key('task-from-template'),
+                label: l10n.addFromTemplate,
+                primary: false,
+                onPressed: () => Navigator.of(context).push(
+                  hcRoute(TemplatesScreen(homeId: homeId, roomId: roomId)),
+                ),
+              ),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _taskRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    Day today,
+    TaskEntry entry,
+  ) {
+    final occurrence = entry.occurrence;
+    final due = entry.dueOn;
+    final task = entry.task;
+    return HcTaskRow(
+      key: Key('task-row-${task.id}'),
+      title: task.title,
+      // The date and how often in pills, as the rows of To do.
+      pill: occurrence == null
+          ? null
+          : due == null
+          ? HcPill(l10n.todayNoDate, tone: HcPillTone.ghost)
+          : duePill(
+              context,
+              due,
+              today,
+              postponed: occurrence.status == 'postponed',
+            ),
+      extraPills: [
+        if (task.repeatMode != recurrence.once)
+          HcPill(
+            everyLabel(l10n, task.repeatInterval, task.repeatUnit),
+            tone: HcPillTone.success,
+          ),
+      ],
+      overdue: due != null && due < today,
+      strongDone: due != null && due <= today,
+      doneLabel: l10n.actionDone,
+      onDone: occurrence == null || writable == false
+          ? null
+          : () => markDone(context, occurrence.id, task.title),
+      onTap: () =>
+          Navigator.of(context)
+              .push(hcRoute(TaskScreen(homeId: homeId, taskId: task.id))),
     );
   }
 }
@@ -359,7 +396,7 @@ class RoomScreen extends StatelessWidget {
         List<ItemRow>,
         ArticleEntry?,
         List<ArticleEntry>,
-        List<ProjectRow>,
+        List<(ProjectRow, Decimal, int)>,
       )
     >(
       load: (r) async {
@@ -374,7 +411,21 @@ class RoomScreen extends StatelessWidget {
               ? null
               : ArticleEntry(paint, await r.stockLevel(paint.id)),
           await r.articlesOfRoom(roomId),
-          await r.activeProjectsOfRoom(roomId),
+          // Each project with what it plans and how many tasks it has, for
+          // its band (`projband` of the mock-up).
+          [
+            for (final project in await r.activeProjectsOfRoom(roomId))
+              (
+                project,
+                (await r.projects(project.homeId))
+                        .where((e) => e.project.id == project.id)
+                        .firstOrNull
+                        ?.amounts
+                        .planned ??
+                    budget.zero,
+                (await r.tasksOfProject(project.id)).length,
+              ),
+          ],
         );
       },
       builder: (context, data) {
@@ -398,9 +449,15 @@ class RoomScreen extends StatelessWidget {
           (l10n.wallCovering, room.wallCovering),
         ].where((m) => m.$2.isNotEmpty).toList();
         void open(Widget screen) => Navigator.of(context).push(hcRoute(screen));
+        final hasMemory =
+            memory.isNotEmpty ||
+            coverings.isNotEmpty ||
+            paint != null ||
+            room.memoryNotes.isNotEmpty;
         return HcScaffold(
           belowTitle: ExampleHomeBanner(homeId: homeId),
           title: room.name,
+          drawsTitle: false,
           actions: actionsOrHelp([
             if (writable)
               HcBarAction(
@@ -411,77 +468,53 @@ class RoomScreen extends StatelessWidget {
           ], HelpPages.room),
           body: HcScreenList(
             children: [
-              const SizedBox(height: HcSpace.s2),
-              // The head of the record (`rooms/room_detail.html`): the type
-              // on a line of label and value, the notes under their label,
-              // then the action row; Edit is the action of the bar.
-              HcCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    HcValueList(
-                      children: [
-                        HcValueRow(
-                          l10n.fieldType,
-                          roomKindLabel(l10n, room.kind),
-                        ),
-                      ],
-                    ),
-                    if (room.notes.isNotEmpty) ...[
-                      const SizedBox(height: HcSpace.s3),
-                      HcFact(l10n.fieldNotes, factText(room.notes)),
-                    ],
-                    RecordActions(
-                      children: [
-                        LabelButton(
-                          homeId: homeId,
-                          kind: LabelKind.room,
-                          targetId: roomId,
-                        ),
-                        OutlinedButton(
-                          key: const Key('room-report'),
-                          onPressed: () => open(
-                            ReportFormScreen(homeId: homeId, roomId: roomId),
-                          ),
-                          child: Text(l10n.reportProblem),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              // The icon of its kind before the name, as the web's page
+              // title (`rooms/room_detail.html`).
+              HcIconTitle(
+                title: room.name,
+                icon: HcRoomIcon(kind: room.kind),
               ),
-              // The sections in the order of the web (`rooms/room_detail.html`,
-              // docs/adr/0022): what is to do first, then what describes the
-              // room: its projects, its items, its memory, its stock, its
-              // photos. The costs of a room are not on the phone.
+              if (room.notes.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: HcSpace.s2),
+                  child: HcFact(l10n.fieldNotes, factText(room.notes)),
+                ),
+              // What is to do first (the rows of To do, the project of the
+              // room, one add); nothing empty is drawn, the other adds are
+              // in one fold (docs/screens/room.md of the web).
               TaskRows(
                 homeId: homeId,
                 roomId: roomId,
                 writable: writable,
                 heading: l10n.roomTodoHere,
-              ),
-              // The projects going on in the room, after its tasks.
-              if (projects.isNotEmpty) ...[
-                HcSectionHeading(l10n.roomProjects),
-                HcCardList(
-                  key: const Key('room-projects'),
-                  children: [
-                    for (final project in projects)
-                      HcRow(
-                        key: Key('room-project-${project.id}'),
-                        title: project.title,
-                        text: projectStatusLabel(l10n, project.status),
-                        onTap: () => open(
-                          ProjectScreen(homeId: homeId, projectId: project.id),
-                        ),
+                withTemplates: false,
+                // The projects going on in the room, as bands, before the
+                // button that adds a task.
+                beforeAdd: [
+                  for (final (project, planned, tasks) in projects)
+                    HcBand(
+                      key: Key('room-project-${project.id}'),
+                      title: l10n.partOfProjectTitle(project.title),
+                      text: [
+                        if (planned != budget.zero)
+                          moneyIn(context, home?.currency ?? 'EUR', planned),
+                        l10n.projectTasksCount(tasks),
+                      ].join(' · '),
+                      onTap: () => open(
+                        ProjectScreen(homeId: homeId, projectId: project.id),
                       ),
-                  ],
+                    ),
+                ],
+              ),
+              // What is to buy for the room, with Bought.
+              if (home != null)
+                ToBuySection(
+                  key: ValueKey('room-to-buy-$roomId'),
+                  home: home,
+                  roomId: roomId,
                 ),
-              ],
-              HcSectionHeading(l10n.items),
-              if (items.isEmpty)
-                HcEmpty(l10n.itemsEmpty)
-              else
+              if (items.isNotEmpty) ...[
+                HcSectionHeading(l10n.items),
                 HcCardList(
                   children: [
                     for (final item in items)
@@ -504,87 +537,58 @@ class RoomScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-              if (writable) ...[
-                const SizedBox(height: HcSpace.s3),
-                OutlinedButton(
-                  key: const Key('item-add'),
-                  onPressed: () =>
-                      open(ItemFormScreen(homeId: homeId, roomId: roomId)),
-                  child: Text(l10n.addItem),
-                ),
               ],
-              HcSectionHeading(l10n.roomMemory),
-              HcCard(
-                key: const Key('room-memory'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (memory.isEmpty &&
-                        coverings.isEmpty &&
-                        paint == null &&
-                        room.memoryNotes.isEmpty)
-                      Text(l10n.roomMemoryEmpty, style: HcText.rowText)
-                    else if (memory.isNotEmpty ||
-                        coverings.isNotEmpty ||
-                        paint != null)
-                      HcValueList(
-                        children: [
-                          for (final (label, value) in memory)
-                            HcValueRow(label, value),
-                          // The paint left over, from the stock (lot 3b),
-                          // after the batch as on the web.
-                          if (paint != null)
-                            HcValueRow(
-                              l10n.paintArticle,
-                              '',
-                              child: HcValueLink(
-                                '${paint.article.name} · ${amountOf(l10n, localeOf(context), paint.article, paint.level)}',
-                                key: const Key('room-paint'),
-                                onTap: () => open(
-                                  ArticleScreen(
-                                    homeId: homeId,
-                                    articleId: paint.article.id,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          for (final (label, value) in coverings)
-                            HcValueRow(label, value),
-                        ],
-                      ),
-                    if (room.memoryNotes.isNotEmpty) ...[
+              if (hasMemory) ...[
+                HcSectionHeading(l10n.roomMemory),
+                HcCard(
+                  key: const Key('room-memory'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       if (memory.isNotEmpty ||
                           coverings.isNotEmpty ||
                           paint != null)
-                        const SizedBox(height: HcSpace.s3),
-                      HcFact(l10n.memoryNotes, factText(room.memoryNotes)),
-                    ],
-                    if (writable)
-                      RecordActions(
-                        children: [
-                          OutlinedButton(
-                            key: const Key('room-memory-edit'),
-                            onPressed: () => open(
-                              RoomFormScreen(
-                                homeId: homeId,
-                                roomId: roomId,
-                                memory: true,
+                        HcValueList(
+                          children: [
+                            for (final (label, value) in memory)
+                              HcValueRow(label, value),
+                            // The paint left over, from the stock (lot 3b),
+                            // after the batch as on the web.
+                            if (paint != null)
+                              HcValueRow(
+                                l10n.paintArticle,
+                                '',
+                                child: HcValueLink(
+                                  '${paint.article.name} · ${amountOf(l10n, localeOf(context), paint.article, paint.level)}',
+                                  key: const Key('room-paint'),
+                                  onTap: () => open(
+                                    ArticleScreen(
+                                      homeId: homeId,
+                                      articleId: paint.article.id,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            child: Text(l10n.editMemory),
-                          ),
-                        ],
-                      ),
-                  ],
+                            for (final (label, value) in coverings)
+                              HcValueRow(label, value),
+                          ],
+                        ),
+                      if (room.memoryNotes.isNotEmpty) ...[
+                        if (memory.isNotEmpty ||
+                            coverings.isNotEmpty ||
+                            paint != null)
+                          const SizedBox(height: HcSpace.s3),
+                        HcFact(l10n.memoryNotes, factText(room.memoryNotes)),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
               // The stock of the room (`rooms/room_detail.html`,
               // `room_articles`): kept there, fitting one of its items, or
               // its paint left over.
-              HcSectionHeading(l10n.stock),
-              if (stockRows.isEmpty)
-                HcEmpty(l10n.roomStockEmpty)
-              else
+              if (stockRows.isNotEmpty) ...[
+                HcSectionHeading(l10n.stock),
                 HcCardList(
                   key: const Key('room-stock'),
                   children: [
@@ -618,7 +622,59 @@ class RoomScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+              ],
               PhotoSection(homeId: homeId, roomId: roomId, writable: writable),
+              // Every other gesture, in one fold: none of them is the first
+              // thing to do in a room.
+              HcFoldSection(
+                key: const Key('room-more-actions'),
+                title: l10n.moreActions,
+                children: [
+                  RecordActions(
+                    children: [
+                      if (writable) ...[
+                        OutlinedButton(
+                          key: const Key('task-from-template'),
+                          onPressed: () => open(
+                            TemplatesScreen(homeId: homeId, roomId: roomId),
+                          ),
+                          child: Text(l10n.addFromTemplate),
+                        ),
+                        OutlinedButton(
+                          key: const Key('item-add'),
+                          onPressed: () => open(
+                            ItemFormScreen(homeId: homeId, roomId: roomId),
+                          ),
+                          child: Text(l10n.addItem),
+                        ),
+                        OutlinedButton(
+                          key: const Key('room-memory-edit'),
+                          onPressed: () => open(
+                            RoomFormScreen(
+                              homeId: homeId,
+                              roomId: roomId,
+                              memory: true,
+                            ),
+                          ),
+                          child: Text(l10n.editMemory),
+                        ),
+                      ],
+                      LabelButton(
+                        homeId: homeId,
+                        kind: LabelKind.room,
+                        targetId: roomId,
+                      ),
+                      OutlinedButton(
+                        key: const Key('room-report'),
+                        onPressed: () => open(
+                          ReportFormScreen(homeId: homeId, roomId: roomId),
+                        ),
+                        child: Text(l10n.reportProblem),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ),
         );

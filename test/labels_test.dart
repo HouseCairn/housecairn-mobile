@@ -562,6 +562,7 @@ void main() {
         tester,
         RoomScreen(homeId: data.homes.main, roomId: data.kitchen),
       );
+      await openRoomActions(tester);
       await tester.ensureVisible(find.byKey(const Key('label-make-room')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('label-make-room')));
@@ -601,6 +602,7 @@ void main() {
         tester,
         RoomScreen(homeId: data.homes.main, roomId: data.kitchen),
       );
+      await openRoomActions(tester);
       await tester.ensureVisible(find.byKey(const Key('label-room')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('label-room')));

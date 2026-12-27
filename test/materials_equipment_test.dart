@@ -347,8 +347,11 @@ void main() {
         final repository = stateOf(tester).repository;
         final empty = await repository.createRoom(data.main, name: 'Attic');
         await openScreen(tester, RoomScreen(homeId: data.main, roomId: empty));
-        await _see(tester, find.text(m['roomStockEmpty']!));
-        expect(find.text(m['roomStockEmpty']!), findsOneWidget);
+        // A room with no stock draws no section for it, and no empty line.
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('room-stock')), findsNothing);
+        expect(find.text(m['roomStockEmpty']!), findsNothing);
+        expect(heading(m['stock']!), findsNothing);
       });
 
       testWidgets('the compatible items of the stock item form, under the '

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:housecairn_mobile/data/repository.dart';
 import 'package:housecairn_mobile/design/page.dart';
 import 'package:housecairn_mobile/design/widgets.dart' show HcSectionHeading;
+import 'package:housecairn_mobile/ui/equipment_screen.dart' show EquipmentList;
 import 'package:housecairn_mobile/ui/budget_screens.dart';
 import 'package:housecairn_mobile/ui/item_screens.dart';
 import 'package:housecairn_mobile/ui/project_screens.dart';
@@ -203,38 +204,46 @@ void main() {
         expect(pill(late, w.overdue), findsOneWidget);
         expect(pill(soon, w.soon), findsOneWidget);
         expect(pill(fine, w.upToDate), findsOneWidget);
-        for (final text in [w.overdue, w.soon, w.upToDate]) {
+        // A room with nothing dated counts as up to date and says so, as on
+        // the web.
+        for (final text in [w.overdue, w.soon]) {
           expect(pill(none, text), findsNothing, reason: 'no dated task');
         }
+        expect(pill(none, w.upToDate), findsOneWidget);
         expect(find.byKey(Key('room-next-$late')), findsOneWidget);
         expect(
           tester.widget<Text>(find.byKey(Key('room-next-$late'))).data,
           contains('Clean the hood'),
           reason: 'the nearest one, not the first made',
         );
-        expect(find.byKey(Key('room-next-$none')), findsNothing);
-        // The arrears of the whole home under the title.
+        expect(
+          tester.widget<Text>(find.byKey(Key('room-next-$none'))).data,
+          locale == 'en' ? 'Nothing planned' : 'Rien de prévu',
+        );
+        // The rooms and the arrears of the whole home, in one line under
+        // the title.
         expect(find.byKey(const Key('home-overdue')), findsOneWidget);
-        await tester.scrollUntilVisible(heading(w.alsoHere), 100);
-        expect(heading(w.alsoHere), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.byKey(const Key('home-overdue'))).data,
+          locale == 'en' ? '4 rooms · 1 overdue' : '4 pièces · 1 en retard',
+        );
+        // The views as chips: Projects and Costs are their own screens.
         for (final (key, screen) in [
           ('home-projects', find.byType(ProjectsScreen)),
           ('home-budget', find.byType(BudgetScreen)),
         ]) {
-          await tester.scrollUntilVisible(find.byKey(Key(key)), 100);
+          await tester.ensureVisible(find.byKey(Key(key)));
           await tester.tap(find.byKey(Key(key)));
           await tester.pumpAndSettle();
           expect(screen, findsOneWidget, reason: key);
           await back(tester);
           expect(screen, findsNothing, reason: key);
         }
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('home-equipment')),
-          100,
-        );
+        await tester.ensureVisible(find.byKey(const Key('home-equipment')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('home-equipment')));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('equipment-add')), findsOneWidget);
+        expect(find.byType(EquipmentList), findsOneWidget);
       });
 
       testWidgets('without a late task shows no pill under the title', (
@@ -284,7 +293,8 @@ void main() {
         handle.dispose();
         await tester.tap(destination(w.stock));
         await tester.pumpAndSettle();
-        expect(find.text('Filter'), findsOneWidget);
+        // In To buy and in the list of all the stock.
+        expect(find.text('Filter'), findsWidgets);
       });
     });
 
@@ -387,6 +397,11 @@ void main() {
           seed: (r) async {
             home = await r.createHome(name: 'Cottage');
             room = await r.createRoom(home, name: 'Kitchen');
+            // Memory is drawn when something is noted in it.
+            await r.updateRoom(
+              room,
+              const RoomInput(name: 'Kitchen', paintColour: 'Warm white'),
+            );
             await r.createItem(home, roomId: room, name: 'Oven');
             await r.createTask(
               home,
@@ -416,11 +431,11 @@ void main() {
         await tester.pumpAndSettle();
         double top(Finder f) => tester.getTopLeft(f.first).dy;
         expect(heading(w.toDoHere), findsOneWidget);
-        expect(find.text('Repaint the kitchen'), findsOneWidget);
+        expect(find.textContaining('Repaint the kitchen'), findsOneWidget);
         expect(find.text('Old idea'), findsNothing, reason: 'not going on');
         final order = [
           top(find.text('Clean the oven')),
-          top(find.byKey(const Key('room-projects'))),
+          top(find.textContaining('Repaint the kitchen')),
           top(find.text('Oven')),
           top(find.byKey(const Key('room-memory'))),
         ];
@@ -459,17 +474,23 @@ void main() {
         await tester.pumpAndSettle();
         final link = find.byKey(const Key('task-project-link'));
         expect(link, findsOneWidget);
-        expect(find.text(w.partOf), findsOneWidget);
+        expect(find.textContaining(w.partOf), findsOneWidget);
+        // A band under the head of the page, before what you need.
         expect(
           tester.getTopLeft(link).dy,
-          lessThan(tester.getTopLeft(find.text('Sand the walls').last).dy),
-          reason: 'above the title',
+          greaterThan(tester.getTopLeft(find.text('Sand the walls').last).dy),
+          reason: 'under the title',
+        );
+        expect(
+          tester.getTopLeft(link).dy,
+          lessThan(tester.getTopLeft(heading(w.needs)).dy),
+          reason: 'before what you need',
         );
         await tester.tap(link);
         await tester.pumpAndSettle();
         expect(find.byType(ProjectScreen), findsOneWidget);
         await back(tester);
-        // When, then what you need, then how to do it.
+        // What you need, then how to do it.
         final procedure = find.byKey(const Key('task-procedure-text'));
         expect(procedure, findsOneWidget);
         expect(

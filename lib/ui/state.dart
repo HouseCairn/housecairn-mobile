@@ -112,6 +112,21 @@ Future<bool> shareWithSystem(
   }
 }
 
+/// Shares a text (the list to buy) through the share sheet of the system.
+/// `false` when nothing took it.
+typedef TextSharer = Future<bool> Function(String text, {Rect? origin});
+
+Future<bool> shareTextWithSystem(String text, {Rect? origin}) async {
+  try {
+    final result = await SharePlus.instance.share(
+      ShareParams(text: text, sharePositionOrigin: origin),
+    );
+    return result.status != ShareResultStatus.unavailable;
+  } on PlatformException {
+    return false;
+  }
+}
+
 /// The version of the installed app, as the platform knows it (the `version`
 /// of pubspec.yaml), written in the manifest of an export.
 Future<String> installedAppVersion() async =>
@@ -156,6 +171,7 @@ class AppState extends ChangeNotifier {
     this.loadGuide = loadBundledGuide,
     this.openUrl = openInSystem,
     this.openFile = shareWithSystem,
+    this.shareText = shareTextWithSystem,
     this.pickBackup = pickBackupFile,
     this.appVersion = installedAppVersion,
     this.store,
@@ -827,6 +843,9 @@ class AppState extends ChangeNotifier {
 
   /// Opens a file attached to a task in another app (lot 4d).
   final FileOpener openFile;
+
+  /// Shares a text, the list to buy, through the share sheet of the system.
+  final TextSharer shareText;
 
   /// The export file picked for an import, `null` when cancelled (lot 8).
   final Future<Uint8List?> Function() pickBackup;

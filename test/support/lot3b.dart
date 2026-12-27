@@ -133,7 +133,8 @@ Future<void> openSection(WidgetTester tester, String label) async {
     await tester.tap(bar.at(1));
     await tester.pumpAndSettle();
     // A second tap on Home went back to its root; the tab is Rooms.
-    await tester.scrollUntilVisible(find.byKey(Key(row)), 100);
+    // The views of Home are chips at the top, in a row that scrolls sideways.
+    await tester.ensureVisible(find.byKey(Key(row)));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(row)));
     await tester.pumpAndSettle();

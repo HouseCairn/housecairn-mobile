@@ -12,6 +12,7 @@ import 'app_lock_screens.dart';
 import 'backup_rows.dart';
 import 'contractor_screens.dart';
 import 'guide_screens.dart';
+import 'home_selector.dart';
 import 'homes_screen.dart';
 import 'label_screens.dart';
 import 'report_screens.dart';
@@ -49,6 +50,7 @@ class MoreScreen extends StatelessWidget {
     return HcScaffold(
       title: l10n.navMore,
       brand: true,
+      brandBar: const HomeSwitch(),
       actions: const [HelpButton(page: HelpPages.more)],
       body: HcScreenList(
         children: [
