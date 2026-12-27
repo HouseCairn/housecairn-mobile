@@ -89,17 +89,40 @@ def ntfy_preferences(base_url: str) -> str:
     )
 
 
+def adb_root(serial: str, attempts: int = 10, rooted_within: int = 30) -> None:
+    """Restarts adbd as root on [serial] and waits for it to answer as root.
+
+    ``adb root`` restarts adbd: the connection of the command can be closed by
+    that very restart (``adb: unable to connect for root: closed``, seen in
+    the CI on a booted emulator), and the device is offline for a moment
+    after it. Neither is an error: ask again, wait for the device, and go on
+    only when a shell on it is uid 0."""
+    last = ""
+    for attempt in range(1, attempts + 1):
+        last = adb(serial, "root", check=False)
+        print(f"adb root (try {attempt}): {last}", flush=True)
+        try:
+            adb(serial, "wait-for-device")
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            last = f"{last}; wait-for-device: {type(e).__name__}"
+            continue
+        for _ in range(rooted_within):
+            try:
+                if adb(serial, "shell", "id", "-u", check=False).strip() == "0":
+                    return
+            except subprocess.TimeoutExpired:
+                pass
+            time.sleep(1)
+        # Not root after the wait: ask again.
+    raise RuntimeError(f"adb root: no root shell on {serial} after {attempts} tries; last answer: {last}")
+
+
 def setup_ntfy(serial: str, apk: Path) -> None:
     """Installs the ntfy app on [serial] and makes the ntfy server of the host
     its server, through ``adb reverse`` (the phone has no network): the
     endpoints it gives are ``http://127.0.0.1:8080/up...?up=1``, the origin
     the relay is started with (``RELAY_TEST_PUSH_ORIGINS``)."""
-    print(adb(serial, "root"), flush=True)
-    adb(serial, "wait-for-device")
-    for _ in range(30):
-        if adb(serial, "shell", "id", "-u", check=False).strip() == "0":
-            break
-        time.sleep(1)
+    adb_root(serial)
     adb(serial, "uninstall", NTFY_PACKAGE, check=False)
     print(adb(serial, "install", "-r", str(apk)), flush=True)
     adb(serial, "shell", "pm", "grant", NTFY_PACKAGE, "android.permission.POST_NOTIFICATIONS", check=False)

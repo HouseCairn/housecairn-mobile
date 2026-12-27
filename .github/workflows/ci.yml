@@ -142,6 +142,8 @@ jobs:
         run: |
           python3 .github/scripts/check_background_tasks.py
           python3 .github/scripts/test_check_background_tasks.py
+      - name: Two phones host script tests (adb root retried; no phone)
+        run: python3 tool/two_phones/test_run.py
       - name: Release script tests (tag and version, build number, notes; no network)
         # .github/scripts/release.py is run by ios-release.yml on a version tag
         # only (docs/adr/0021-ios-release-from-a-version-tag.md).

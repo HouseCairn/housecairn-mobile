@@ -69,6 +69,23 @@ what reached each phone's database.
   (`POST /host/offline`); the WorkManager job of B ran by force just before
   and its next run is 15 minutes away, and B counts the wake-ups it gets.
 
+`adb root` restarts adbd, so its own connection can be closed by the restart
+(`unable to connect for root: closed`) and the device is offline for a moment
+after it: `run.py` asks again, waits for the device, and goes on only when a
+shell on it is uid 0 (`adb_root`; tests: `python3 tool/two_phones/test_run.py`).
+
+## When the test fails on a restart of the app
+
+A test run goes through its steps once, with its state in memory. Android may
+destroy the activity of the app, and its engine with it, while the app is in
+the background; the engine then starts again and runs the test again from its
+first step. Phone B reports it at once ("the app started a second time")
+instead of failing on a later step, where it looked like a relay refusal
+(`RelayRefused(not_found)`, an invitation already claimed) or a plugin error
+(a call of the first run met the plugin of its destroyed engine). It is not a
+failure of what the test checks; run the job again. The app itself restarts
+from its database, as it does for a person.
+
 ## Run it locally
 
 You need an x86_64 Linux host with KVM (about 6 GB of free memory for the
