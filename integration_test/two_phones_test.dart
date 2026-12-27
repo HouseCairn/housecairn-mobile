@@ -400,6 +400,10 @@ Future<void> phoneB(
   // relay wakes B through ntfy, and the round of the wake-up brings the
   // task. No sync is called on B from here: only a wake-up can bring it
   // (the phone has no network, so the WorkManager job cannot run).
+  // The job forced above may still be ending, as when a person opens the app
+  // just after a background round: the first request of the registration
+  // can be lost then (never seen by ntfy, CI of 2026-12-27), and the app
+  // asks a second time (`pushRegisterAttempts`, unit-tested).
   push.armed = true;
   await state.refreshPush();
   expect(
