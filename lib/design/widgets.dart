@@ -1092,7 +1092,7 @@ class HcAddLink extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
-                    style: HcText.rowText.copyWith(
+                    style: HcText.body.copyWith(
                       color: HcColors.primary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1133,7 +1133,7 @@ class HcDangerLink extends StatelessWidget {
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  style: HcText.rowText.copyWith(
+                  style: HcText.body.copyWith(
                     color: HcColors.danger,
                     fontWeight: FontWeight.w500,
                   ),
