@@ -113,6 +113,9 @@ void main() {
     await tester.tap(find.byKey(const Key('way-row-server')));
     await tester.pumpAndSettle();
     expect(find.byType(ServerAddressScreen), findsOneWidget);
+    // At a large text size the title and the help push the field below what
+    // the list has built.
+    await see(tester, find.byKey(const Key('server-address')));
     await tester.enterText(
       find.byKey(const Key('server-address')),
       'https://housecairn.example.com',
