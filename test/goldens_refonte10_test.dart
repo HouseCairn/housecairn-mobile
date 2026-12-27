@@ -162,6 +162,12 @@ void main() {
     screen('reports', (tester, data) async {
       await openScreen(tester, ReportsScreen(homeId: data.home));
     }, contrast: false);
+    screen('report', (tester, data) async {
+      await openScreen(
+        tester,
+        ReportScreen(homeId: data.home, reportId: data.report),
+      );
+    }, contrast: false);
     screen('article', (tester, data) async {
       await openScreen(
         tester,

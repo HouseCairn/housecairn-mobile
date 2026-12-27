@@ -360,7 +360,6 @@ class _ToBuySectionState extends State<ToBuySection> {
                 for (final row in rows)
                   HcRow(
                     key: Key('to-buy-${row.article.id}'),
-                    leading: const HcTitleIcon(HcIcons.bag, small: true),
                     title: row.article.name,
                     text: [
                       ?row.roomName,

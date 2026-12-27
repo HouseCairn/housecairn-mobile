@@ -311,8 +311,8 @@ overdue and Stock the number of articles to buy. Projects and Budget are rows of
    returns to that page).
 5. **Item**: details, the manufacturer's warranty (a duration in months or years, who gives it,
    its start, else the purchase date, and its end worked out; web ADR 0080), its state,
-   contract, **Report a problem** (Where starts with the item), links, its **Materials**, photos,
-   tasks. Its Materials are the stock items that fit it (their **Compatible items**,
+   contract, links, its **Materials**, photos, tasks, and at the foot the fold *More actions*, which holds
+   **Report a problem** (Where starts with the item). Its Materials are the stock items that fit it (their **Compatible items**,
    `compatible_items`), by name, with their quantity and unit price, each opening its page;
    **Remove** ends a link and leaves the stock item in the stock; **Link a stock item…** ticks
    stock items of the same home that do not fit it yet, **New stock item…** opens the stock item

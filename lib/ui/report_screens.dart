@@ -237,7 +237,7 @@ class ReportScreen extends StatelessWidget {
           belowTitle: ExampleHomeBanner(homeId: homeId),
           title: report.title,
           icon: HcIcons.flag,
-          // The title is drawn under the pill, as on the web.
+          // The title, with its icon, is drawn under the pill, as on the web.
           drawsTitle: false,
           actions: const [HelpButton(page: HelpPages.report)],
           body: HcScreenList(
@@ -255,9 +255,17 @@ class ReportScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: HcSpace.s2),
-                    Semantics(
-                      header: true,
-                      child: Text(report.title, style: HcText.pageTitle),
+                    Row(
+                      children: [
+                        const HcTitleIcon(HcIcons.flag),
+                        const SizedBox(width: HcSpace.s3),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(report.title, style: HcText.pageTitle),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: HcSpace.s3),
                     HcValueList(

@@ -22,9 +22,11 @@ a contractor, Problems reported, a report, Homes, QR labels, Notifications, the 
 lock of the app, the list of all the tasks, the common tasks. The roots of the bar (To do, Home,
 Stock, More) keep a plain title, as the mock-up draws them, and a room keeps the icon of its kind.
 
-**An icon on the row.** The rows of Projects, the tasks and the quotes of a project, Equipment, the
-items and the stock of a room, the rows of Stock and of To buy, Contractors, Problems reported and
-Homes start with the icon of what they are, in the small square of a tile.
+**An icon on the row.** The rows of Projects, Equipment, all of Stock, Contractors, Problems reported and
+Homes start with the icon of what they are, alone, in the primary colour and without a square (the
+web's `.row-icon`); only a title has the tile. The other rows stay without an icon, as the validated
+mock-up draws them and as the web leaves them: To buy (also in a room), the items and the stock of a
+room, the tasks and the quotes of a project.
 
 **A state is a label.** A problem reported says open, closed or resolved in a pill, in the colour of
 its page, not in the line of text.
@@ -39,13 +41,18 @@ read by screen readers as a button that is expanded or not.
 
 ## Not done in this change
 
-The forms (a title and fields, the web's pull request 285), the costs as two figures and a gauge, the
-project's empty sections not drawn, the contractor's Delete in a fold, the screens of settings that
-a person meets once (the server, the backup, the family, the subscription, the lock), and the
-photos. They keep the earlier look and are listed in the pull request.
+The forms (a title and fields, the web's pull request 285); the costs as two figures and a gauge, with
+the figures of a table row two by two and the CSV link with its icon; the rows of Projects (first
+room, progress n/m with its bar) and See the costs in the fold of Projects; the stock item (the
+gestures other than the movement in a fold, the empty lists not drawn); the report (Make it a task as
+the only button, closing in the fold); the home's settings (the icons of the settings, the folds);
+the project's empty sections not drawn; the contractor's Delete in a fold; the plus icon on the add
+buttons; the sheets and the scanner; the screens of settings that a person meets once (the server,
+the backup, the family, the subscription, the lock); and the photos. They keep the earlier look and
+are listed in the pull request.
 
 ## Consequences
 
-A person who has been working with the web sees on the phone the same icons on the same screens. The
+A person who has been working with the web sees on the phone the same icons on the same screens, except for what the list above says is not done. The
 fold of Projects and of an item costs one tap to Compare, Set the budget, Make a QR label or Report
 a problem, which are rare gestures. Tests that tapped those buttons unfold the fold first.

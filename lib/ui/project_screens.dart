@@ -639,7 +639,6 @@ class ProjectScreen extends StatelessWidget {
                     for (final t in data.tasks)
                       HcRow(
                         key: Key('project-task-${t.task.id}'),
-                        leading: const HcTitleIcon(HcIcons.tasks, small: true),
                         title: t.task.title,
                         text: t.occurrence?.dueOn == null
                             ? (t.occurrence == null
@@ -740,7 +739,6 @@ class ProjectScreen extends StatelessWidget {
                     for (final q in data.quotes)
                       HcRow(
                         key: Key('quote-${q.quote.id}'),
-                        leading: const HcTitleIcon(HcIcons.file, small: true),
                         title: [
                           q.contractor ?? l10n.noContractor,
                           m(budget.readMoney(q.quote.amount)),

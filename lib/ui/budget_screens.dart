@@ -50,7 +50,13 @@ class _BudgetScreenState extends State<BudgetScreen> {
         3 => l10n.budgetOfUpkeep,
         _ => l10n.navCosts,
       },
-      icon: HcIcons.budget,
+      // The icon changes with the view, as on the web.
+      icon: switch (_tab) {
+        1 => HcIcons.rooms,
+        2 => HcIcons.projects,
+        3 => HcIcons.tasks,
+        _ => HcIcons.budget,
+      },
       belowTitle: const HomeSelector(),
       actions: const [HelpButton(page: HelpPages.budget)],
       body: home == null

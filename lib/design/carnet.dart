@@ -330,20 +330,22 @@ class HcRoomIcon extends StatelessWidget {
   }
 }
 
-/// The icon of what a screen is about, in the square of a tile, in the
-/// sage of a state that is fine: the icon of a title (`.page-title`), of a
-/// row of a list.
+/// The icon of what a screen is about. A title has it in the square of a
+/// tile, in the sage of a state that is fine (`.page-title .tile-icon`); a
+/// row of a list has it alone, in the primary colour, without a square
+/// (`.row-icon`).
 class HcTitleIcon extends StatelessWidget {
   const HcTitleIcon(this.icon, {super.key, this.tone, this.small = false});
 
   final HcIcons icon;
   final HcPillTone? tone;
 
-  /// The square of a row, smaller than the one of a title.
+  /// The icon of a row: simple, in the primary colour, no tile.
   final bool small;
 
   @override
   Widget build(BuildContext context) {
+    if (small) return HcIcon(icon, color: HcColors.primary);
     final t = tone ?? HcPillTone.neutral;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -351,9 +353,7 @@ class HcTitleIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(HcRadius.sm),
       ),
       child: SizedBox.square(
-        dimension: small
-            ? HcLayout.touchTarget - HcSpace.s2 - HcSpace.s1
-            : HcLayout.touchTarget - HcSpace.s1 - HcSpace.s1,
+        dimension: HcLayout.touchTarget - HcSpace.s1 - HcSpace.s1,
         child: Center(child: HcIcon(icon, color: t.foreground)),
       ),
     );
