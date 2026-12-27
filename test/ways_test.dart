@@ -618,7 +618,6 @@ void main() {
       'wayAloneInfo',
       'wayFamilyInfo',
       'wayServerInfo',
-      'wayComingLater',
       'wayInUse',
     ];
 
@@ -645,24 +644,33 @@ void main() {
 
     // The line of each way is short (docs/writing.md); what it stores, who
     // can read it and what unlocks it are in the help sheet of its ⓘ.
-    test('the server help says what it stores, reads and unlocks (en)', () {
-      final text = arbMessages('en')['wayServerInfo']!;
-      expect(text, contains('Your server stores your homes and can read them'));
-      expect(text, contains('Everything on this phone is kept on the server'));
-      expect(text, contains('a one-time purchase unlocks it'));
-    });
+    test(
+      'the server help says what it keeps and reads, and no purchase (en)',
+      () {
+        final text = arbMessages('en')['wayServerInfo']!;
+        expect(
+          text,
+          contains('Your server keeps your homes and can read them'),
+        );
+        expect(text, contains("This phone's homes move to it"));
+        expect(text, isNot(contains('purchase')));
+        expect(
+          arbMessages('en')['wayServerText']!,
+          isNot(contains('purchase')),
+        );
+      },
+    );
 
-    test('the server help says what it stores, reads and unlocks (fr)', () {
-      final text = arbMessages('fr')['wayServerInfo']!;
-      expect(text, contains('enregistre vos logements et peut les lire'));
-      expect(
-        text,
-        contains(
-          'Tout ce qui est sur ce téléphone est conservé sur le serveur',
-        ),
-      );
-      expect(text, contains('un achat unique le débloque'));
-    });
+    test(
+      'the server help says what it keeps and reads, and no purchase (fr)',
+      () {
+        final text = arbMessages('fr')['wayServerInfo']!;
+        expect(text, contains('garde vos logements et peut les lire'));
+        expect(text, contains('Les logements du téléphone y passent'));
+        expect(text, isNot(contains('achat')));
+        expect(arbMessages('fr')['wayServerText']!, isNot(contains('Achat')));
+      },
+    );
 
     test('the family help says the relay cannot read (en, fr)', () {
       expect(arbMessages('en')['wayFamilyInfo'], contains('cannot read it'));

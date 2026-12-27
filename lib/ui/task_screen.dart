@@ -344,7 +344,7 @@ class _TaskPageState extends State<TaskPage> {
                       child: OutlinedButton(
                         key: const Key('task-postpone'),
                         onPressed: () =>
-                            postponeOccurrence(context, current.id),
+                            postponeOccurrence(context, current.id, task.title),
                         child: Text(
                           l10n.actionPostpone,
                           textAlign: TextAlign.center,

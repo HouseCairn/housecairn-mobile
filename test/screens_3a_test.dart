@@ -76,7 +76,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('stock-tabs')),
-          matching: find.text(t('Low stock', 'Stock bas')),
+          matching: find.text(t('To buy', 'À racheter')),
         ),
       );
       await tester.pumpAndSettle();

@@ -116,7 +116,10 @@ class _HcScaffoldState extends State<HcScaffold> {
             : title != null && cupertino
             ? AnimatedOpacity(
                 opacity: _folded ? 1 : 0,
-                duration: kThemeAnimationDuration,
+                // Nothing moves for a person who asked for no animation.
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : kThemeAnimationDuration,
                 child: Text(
                   title,
                   style: HcText.rowTitle,

@@ -165,8 +165,9 @@ strings go in the ARB files with the lot that builds the screen.
 - **Family sync**: "Share your homes with the phones of your family. Everything is encrypted
   on your phones before it leaves them: our server cannot read it. Needs a subscription."
 - **My Housecairn server**: "Use the homes of your own Housecairn, the web application or the
-  Home Assistant add-on. **Your server stores your homes and can read them**, like its web
-  pages do. Everything of this phone is kept on the server; a one-time purchase unlocks it."
+  Home Assistant add-on. **Your server keeps your homes and can read them**, as its web
+  pages do. This phone's homes move to it." (The mention of a one-time purchase was removed on
+  2026-12-27: the product does not exist in the code.)
 
 Choosing the third way leads to a second screen, the server's address, then the sign-in in the
 browser (OAuth 2 with PKCE) where the person picks the homes the access covers, then a

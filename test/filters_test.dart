@@ -367,7 +367,7 @@ void main() {
     for (final MapEntry(key: locale, value: l) in labels.entries) {
       String t(String en, String fr) => locale == 'en' ? en : fr;
 
-      testWidgets('tabs All and Low stock, one label for what is low, a '
+      testWidgets('tabs All and To buy, one label for what is low, a '
           'search without a button, $locale', (tester) async {
         await onPhone(tester);
         late Lot3a data;
@@ -384,13 +384,13 @@ void main() {
         expect(find.byKey(const Key('stock-low')), findsNothing);
         expect(find.byType(CheckboxListTile), findsNothing);
         final low = t('To buy', 'À racheter');
-        // The pill of the list says To buy, as the article does; the tab is
-        // Low stock, not To buy, which is the section above the list (that
-        // one counts the tasks of the next 30 days too).
+        // The pill of the list and the tab say To buy, as the web does
+        // ("stock bas" is not a title); the section above the list is To
+        // buy too and counts the tasks of the next 30 days as well.
         expect(find.byKey(Key('to-buy-${data.filter}')), findsOneWidget);
         await reveal(tester, find.byKey(const Key('stock-tabs')));
-        expect(_tab('stock-tabs', t('Low stock', 'Stock bas')), findsOneWidget);
-        expect(_tab('stock-tabs', low), findsNothing);
+        expect(_tab('stock-tabs', low), findsOneWidget);
+        expect(_tab('stock-tabs', t('Low stock', 'Stock bas')), findsNothing);
         expect(_tab('stock-tabs', t('All', 'Tous')), findsOneWidget);
         expect(find.text(t('Low', 'Basse')), findsNothing);
         await reveal(tester, find.byKey(Key('article-${data.filter}')));
@@ -402,7 +402,7 @@ void main() {
           findsOneWidget,
         );
         await reveal(tester, find.byKey(const Key('stock-tabs')));
-        await tester.tap(_tab('stock-tabs', t('Low stock', 'Stock bas')));
+        await tester.tap(_tab('stock-tabs', low));
         await tester.pumpAndSettle();
         expect(find.text('White paint'), findsNothing);
         expect(inList('Main filter'), findsOneWidget);

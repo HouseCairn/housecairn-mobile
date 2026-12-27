@@ -2,7 +2,7 @@
 
 // Golden files of the filters and the search of the lists (design lot D13):
 // All with a search that finds, one that finds nothing, the sheet "Filters"
-// of the history, and the stock under Low stock, on an iPhone and on Android,
+// of the history, and the stock under To buy, on an iPhone and on Android,
 // at 390 px and at the narrow 320 px with text at twice the size, in English
 // and French. Regenerate after a deliberate change:
 //   flutter test --update-goldens test/goldens_d13_test.dart
@@ -104,7 +104,7 @@ void main() {
           );
         });
 
-        testWidgets('Stock, Low stock and a search, $name', (tester) async {
+        testWidgets('Stock, To buy and a search, $name', (tester) async {
           debugDefaultTargetPlatformOverride = platform;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
           await onPhone(tester, textScale: scale, width: width, height: 760);
@@ -125,7 +125,7 @@ void main() {
           await tester.tap(
             find.descendant(
               of: find.byKey(const Key('stock-tabs')),
-              matching: find.text(locale == 'en' ? 'Low stock' : 'Stock bas'),
+              matching: find.text(locale == 'en' ? 'To buy' : 'À racheter'),
             ),
           );
           await tester.pumpAndSettle();

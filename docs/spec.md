@@ -131,9 +131,9 @@ The first shows the promise of the app ("Your home's upkeep, remembered for you.
 lines ([ADR 0023](adr/0023-screens-of-the-validated-mock-up.md)) and one field for the name of the
 home, which starts with the default name ("My home"); Create my home stores `sync_mode` = `alone` in `local_settings` (never
 synced; absent means alone) and makes that home. The second shows the three ways, "Alone on this
-phone" selected, each with its line and its ⓘ; the third says that the server stores the homes
-and can read them, that everything of the phone is kept on it, and that a one-time purchase
-unlocks it, with no price. Continue with the first way opens the app; with the second it opens
+phone" selected, each with its line and its ⓘ; the third says that the server keeps the homes
+and can read them, and that the homes of the phone move to it, with no price and no purchase
+(none exists in the code; the text of the audit of 2026-12-27). Continue with the first way opens the app; with the second it opens
 Household sync over the app, and with the third the address of the server, which the move of More
 also opens. Going back from either leaves the phone alone, with its home; the second screen is
 not shown again, and More shows the way in use and the other two. A phone that already has homes
