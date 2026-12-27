@@ -135,7 +135,7 @@ void main() {
         l10n.budgetUpkeep,
       ],
       [l10n.reportsOpen, l10n.reportsClosed, l10n.reportsAll],
-      [l10n.stockTabAll, l10n.articleLowStock],
+      [l10n.stockTabAll, l10n.stockTabLow],
       [l10n.tasksToDo, l10n.tasksDoneFilter],
     ];
     for (final row in rows) {

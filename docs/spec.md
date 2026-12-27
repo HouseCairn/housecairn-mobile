@@ -227,7 +227,8 @@ Homes and Settings shows the current home.
 The bar at the bottom has five entries, as the web's ([ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-start.md)):
 **To do**, **Home**, **+**, **Stock** and **More**. The **+** opens a sheet of five entries, each the
 form that exists (a task, a problem to report, a piece of equipment, a project, something to
-restock); Stock carries the number of articles to buy. Projects and Budget are rows of Home.
+restock); the "+" is a round button that stands out of the bar, To do carries the number of tasks
+overdue and Stock the number of articles to buy. Projects and Budget are rows of Home.
 
 1. **To do** (Today): the state of the home in one sentence (a ring, what is overdue, what falls
    within the week) and one line for what is to buy, then overdue, this week and later within the

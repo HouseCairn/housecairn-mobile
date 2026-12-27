@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/repository.dart';
+import '../design/carnet.dart' show HcAddButton;
 import '../design/icons.dart';
 import '../design/page.dart';
 import '../design/theme.dart';
@@ -157,7 +158,7 @@ class _ShellState extends State<Shell> {
                             if (i == _addSlot)
                               NavigationDestination(
                                 key: const Key('nav-add'),
-                                icon: const _AddButton(),
+                                icon: const HcAddButton(),
                                 label: label,
                               )
                             else if (icon == HcIcons.stock)
@@ -199,39 +200,6 @@ class _ShellState extends State<Shell> {
       ),
     );
   }
-}
-
-/// The "+" of the bar: a round button of the primary colour that stands out
-/// of the bar, as the mock-up's (`.fab`). The tap is the
-/// one of its destination.
-class _AddButton extends StatelessWidget {
-  const _AddButton();
-
-  /// How far the button stands out above the bar.
-  static const _raise = 8.0;
-
-  @override
-  Widget build(BuildContext context) => Transform.translate(
-    offset: const Offset(0, -_raise),
-    child: DecoratedBox(
-      key: const Key('nav-add-button'),
-      decoration: const BoxDecoration(
-        color: HcColors.primary,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x591F3A3D),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: const SizedBox.square(
-        dimension: HcLayout.addButton,
-        child: Center(child: HcIcon(HcIcons.add, color: HcColors.textInverse)),
-      ),
-    ),
-  );
 }
 
 /// A destination of the bar with a number on its icon, as the web's bar

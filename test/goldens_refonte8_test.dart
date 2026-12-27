@@ -27,10 +27,29 @@ class _Data {
   static Future<_Data> seed(Repository r) async {
     final data = _Data();
     data.home = await r.createHome(name: 'Cottage');
-    data.kitchen = await r.createRoom(data.home, name: 'Kitchen');
-    data.hall = await r.createRoom(data.home, name: 'Hall', position: 1);
-    data.cellar = await r.createRoom(data.home, name: 'Cellar', position: 2);
-    data.attic = await r.createRoom(data.home, name: 'Attic', position: 3);
+    data.kitchen = await r.createRoom(
+      data.home,
+      name: 'Kitchen',
+      kind: 'kitchen',
+    );
+    data.hall = await r.createRoom(
+      data.home,
+      name: 'Hall',
+      kind: 'hallway',
+      position: 1,
+    );
+    data.cellar = await r.createRoom(
+      data.home,
+      name: 'Cellar',
+      kind: 'cellar',
+      position: 2,
+    );
+    data.attic = await r.createRoom(
+      data.home,
+      name: 'Attic',
+      kind: 'attic',
+      position: 3,
+    );
     await r.createItem(data.home, roomId: data.kitchen, name: 'Oven');
     await r.createItem(data.home, roomId: data.cellar, name: 'Boiler');
     Future<String> task(String room, String title, int days, {String? text}) =>

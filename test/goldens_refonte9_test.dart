@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/app.dart';
 import 'support/goldens.dart';
-import 'support/lot2b.dart' show openScreen, openStock;
+import 'support/lot2b.dart' show openRooms, openScreen, openStock;
 
 /// What the screens show: a home with a late task, a kitchen with a project,
 /// an item, a memory and an article to buy, and a task of the project that
@@ -85,6 +85,11 @@ class _Data {
         status: 'planned',
         roomIds: [data.kitchen],
       ),
+    );
+    // What the project plans, in the band of the room.
+    await r.createLine(
+      project,
+      const LineInput(label: 'Paint and tools', planned: '890'),
     );
     await r.attachTask(project, data.task);
     data.article = await r.addArticle(
@@ -171,6 +176,20 @@ void main() {
         100,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.pumpAndSettle();
+    });
+    // The line under the title of Home is 16 px muted text, which the contrast
+    // check of the framework reads as pale (its colours are checked as a pair
+    // by design_rules_test).
+    screen('house', (tester, data) async {
+      await openRooms(tester, 'Home');
+    }, contrast: false);
+    screen('stock', (tester, data) async {
+      await openStock(tester);
+    });
+    screen('share_sheet', (tester, data) async {
+      await openStock(tester);
+      await tester.tap(find.byKey(const Key('to-buy-share')));
       await tester.pumpAndSettle();
     });
     screen('task', (tester, data) async {

@@ -384,11 +384,13 @@ void main() {
         expect(find.byKey(const Key('stock-low')), findsNothing);
         expect(find.byType(CheckboxListTile), findsNothing);
         final low = t('To buy', 'À racheter');
-        // The tab and the pill of the list say the same, as the article does;
-        // the section To buy above the list holds what is low too.
+        // The pill of the list says To buy, as the article does; the tab is
+        // Low stock, not To buy, which is the section above the list (that
+        // one counts the tasks of the next 30 days too).
         expect(find.byKey(Key('to-buy-${data.filter}')), findsOneWidget);
         await reveal(tester, find.byKey(const Key('stock-tabs')));
-        expect(_tab('stock-tabs', low), findsOneWidget);
+        expect(_tab('stock-tabs', t('Low stock', 'Stock bas')), findsOneWidget);
+        expect(_tab('stock-tabs', low), findsNothing);
         expect(_tab('stock-tabs', t('All', 'Tous')), findsOneWidget);
         expect(find.text(t('Low', 'Basse')), findsNothing);
         await reveal(tester, find.byKey(Key('article-${data.filter}')));
@@ -400,7 +402,7 @@ void main() {
           findsOneWidget,
         );
         await reveal(tester, find.byKey(const Key('stock-tabs')));
-        await tester.tap(_tab('stock-tabs', low));
+        await tester.tap(_tab('stock-tabs', t('Low stock', 'Stock bas')));
         await tester.pumpAndSettle();
         expect(find.text('White paint'), findsNothing);
         expect(inList('Main filter'), findsOneWidget);

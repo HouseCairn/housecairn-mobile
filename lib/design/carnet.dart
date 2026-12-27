@@ -211,12 +211,10 @@ class HcNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    // The sand of the mock-up's `.notice`: a little warmer than the soft
-    // sand of the tokens, with its own line.
-    color: const Color(0xFFF3E9DD),
+    color: HcColors.noticeFill,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(HcRadius.lg),
-      side: const BorderSide(color: Color(0xFFE7D6C1)),
+      side: const BorderSide(color: HcColors.noticeBorder),
     ),
     child: InkWell(
       customBorder: RoundedRectangleBorder(
@@ -473,6 +471,40 @@ class HcIconTitle extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+/// The "+" of the bottom bar: a round button of the primary colour that stands
+/// out above the bar, as the mock-up's (`.fab`). It takes the place of an icon
+/// in the bar and does not push the label down; the tap is the one of its
+/// destination.
+class HcAddButton extends StatelessWidget {
+  const HcAddButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: HcLayout.addButtonSlot,
+    width: HcLayout.addButton,
+    child: OverflowBox(
+      maxHeight: HcLayout.addButton,
+      child: Transform.translate(
+        offset: const Offset(0, -HcLayout.addButtonRaise),
+        child: DecoratedBox(
+          key: const Key('nav-add-button'),
+          decoration: const BoxDecoration(
+            color: HcColors.primary,
+            shape: BoxShape.circle,
+            boxShadow: HcShadow.lg,
+          ),
+          child: const SizedBox.square(
+            dimension: HcLayout.addButton,
+            child: Center(
+              child: HcIcon(HcIcons.add, color: HcColors.textInverse),
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

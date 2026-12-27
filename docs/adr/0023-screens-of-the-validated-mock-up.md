@@ -31,18 +31,26 @@ titled Costs, as on the web.
 **Stock.** A line says what it is. **To buy** is the first section: what ran low and what the tasks
 due within thirty days need more than there is, each with where, how much is left, why and a quantity
 to get, and **Bought**, which opens a sheet that asks how many were bought, the quantity to get first;
-**Put back in stock** enters it in the ledger, with an undo that takes it back by an exit. The count of the badge of the bar and of the line of To do is the length of that list. What
+**Put back in stock** enters it in the ledger, with an undo that takes it back by an exit. Under the heading a line says what the list is made of (without the mock-up's "and what the household added by hand", which the phone does not store), and **Share the list** shows it as plain text and hands it to the share sheet of the system. The tab of the articles at or below their threshold is **Low stock**, not To buy: the section above counts the tasks of the next thirty days too. The line of a material of a task has **Bought** beside Remove while the stock is short, with the same sheet. The count of the badge of the bar and of the line of To do is the length of that list. What
 the web adds by hand (an article asked for with a quantity) needs a field that the phone does not
 store yet and is not here.
 
 **A room** has the icon of its kind before its name; its tasks are the rows of To do, its projects are
-bands, what is to buy for it comes next, and the empty sections are not drawn. Every other action is in
+bands that say what the project plans and how many tasks it has, what is to buy for it comes next, and the empty sections are not drawn. Every other action is in
 one fold, closed as the web's (Other actions). **A task** shows its place as a line of links above its title, Done at the full width,
 Postpone and Skip side by side, the other actions in a fold, its project as a band, what it needs
 before how to do it.
 
 **The first start** opens on the promise of the app ("Your home's upkeep, remembered for you.") and
-its three lines, with the name of the first home and one button, Create my home.
+its three lines under the cairn drawn large, with the name of the first home, Create my home and **See
+an example home**, which makes the example home of the guide, filled in, and opens the guide on it; the
+first home is still to make when the person comes back. The name field has no autofocus: the keyboard
+would hide the promise.
+
+**The bar.** The "+" is a round button that stands out of the bar; To do carries the number of tasks
+overdue on its icon, as Stock carries the articles to buy; the bar of a root shows the cairn and the name
+of the home, with a chevron and the choice of the home from two active homes (`homes/current.py`), in
+place of the brand. A row writes its date as "Mon 28 Dec", the year only when it is not the current one.
 
 ## Consequences
 
