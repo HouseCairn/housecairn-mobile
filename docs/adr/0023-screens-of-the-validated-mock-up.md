@@ -26,7 +26,7 @@ and as buttons on the page of the task. Today looks two months ahead, as the web
 **Home.** A line under the title ("6 rooms · 1 overdue"), the four views as chips (Rooms, Equipment,
 Projects, Costs; the last two are their own screens), and the rooms as tiles with the icon of their
 kind, tinted by their state, in two columns, in one when the text is large. The Budget screen is
-titled Costs, as on the web.
+titled Costs, as on the web. A tile says its room's name and state, not its type or its count of items (the icon says the type, as in the mock-up).
 
 **Stock.** A line says what it is. **To buy** is the first section: what ran low and what the tasks
 due within thirty days need more than there is, each with where, how much is left, why and a quantity
