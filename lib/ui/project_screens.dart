@@ -304,6 +304,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           : HcProgress(
               percent: (e.tasksDone * 100 / e.tasksTotal).round(),
               text: '',
+              semanticValue: '${e.tasksDone}/${e.tasksTotal}',
               label: l10n.tasksDoneInProject,
             ),
       pills: [

@@ -129,16 +129,12 @@ void main() {
     screen('projects', (tester, data) async {
       await openScreen(tester, const ProjectsScreen());
     });
-    // The plain add links (docs/adr/0025) are short lines in a node as wide
-    // as the list, which the contrast check of the framework reads as pale;
-    // the primary colour on the ground is a pair of tokens checked by
-    // design_rules_test.
     screen('project', (tester, data) async {
       await openScreen(
         tester,
         ProjectScreen(homeId: data.home, projectId: data.project),
       );
-    }, contrast: false);
+    });
     screen('equipment', (tester, data) async {
       await openRooms(tester, 'Home');
       await tester.tap(find.byKey(const Key('home-equipment')));
@@ -180,7 +176,7 @@ void main() {
     }, contrast: false);
     screen('costs', (tester, data) async {
       await openScreen(tester, const BudgetScreen());
-    }, contrast: false);
+    });
     screen('homes', (tester, data) async {
       await openScreen(tester, const HomesScreen());
     });

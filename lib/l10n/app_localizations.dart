@@ -2042,12 +2042,6 @@ abstract class AppLocalizations {
   /// **'The equipment it fits, e.g. the boiler.'**
   String get articleCompatibleHelp;
 
-  /// Web catalogue (stock or tasks): Aucun élément compatible choisi.
-  ///
-  /// In en, this message translates to:
-  /// **'No compatible item chosen.'**
-  String get articleNoCompatible;
-
   /// Web catalogue (stock or tasks): Demandé par des tâches.
   ///
   /// In en, this message translates to:
@@ -2198,12 +2192,6 @@ abstract class AppLocalizations {
   /// **'Movements'**
   String get movements;
 
-  /// Web catalogue (stock or tasks): Aucun mouvement pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No movement yet.'**
-  String get movementsEmpty;
-
   /// Web catalogue (stock or tasks): Entrée.
   ///
   /// In en, this message translates to:
@@ -2233,12 +2221,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suppliers'**
   String get suppliers;
-
-  /// Web catalogue (stock or tasks): Aucun fournisseur pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No supplier yet.'**
-  String get suppliersEmpty;
 
   /// Web catalogue (stock or tasks): Ajouter un fournisseur.
   ///
@@ -2678,41 +2660,11 @@ abstract class AppLocalizations {
   /// **'Year'**
   String get budgetYear;
 
-  /// Web catalogue (projects, budget or reports): Enveloppe budgétaire %(year)s.
-  ///
-  /// In en, this message translates to:
-  /// **'Yearly budget {year}'**
-  String envelopeOfYear(int year);
-
-  /// Web catalogue (projects, budget or reports): Aucune enveloppe fixée pour cette année.
-  ///
-  /// In en, this message translates to:
-  /// **'No yearly budget set.'**
-  String get envelopeNone;
-
   /// Web catalogue (projects, budget or reports): Enveloppe.
   ///
   /// In en, this message translates to:
   /// **'Yearly budget'**
   String get envelope;
-
-  /// Web catalogue (projects, budget or reports): Prévu pour les projets en cours.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned for the projects going on'**
-  String get envelopePlannedActive;
-
-  /// Web catalogue (projects, budget or reports): Payé jusqu'ici.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid so far'**
-  String get envelopePaidSoFar;
-
-  /// Web catalogue (projects, budget or reports): Reste dans l'enveloppe.
-  ///
-  /// In en, this message translates to:
-  /// **'Left this year'**
-  String get envelopeLeft;
 
   /// Web catalogue (projects, budget or reports): %(amount)s (au-delà de l'enveloppe).
   ///
@@ -2816,12 +2768,6 @@ abstract class AppLocalizations {
   /// **'Budget'**
   String get budgetHeading;
 
-  /// Web catalogue (projects, budget or reports): (same).
-  ///
-  /// In en, this message translates to:
-  /// **'No budget line yet.'**
-  String get linesEmpty;
-
   /// Web catalogue (projects, budget or reports): Total.
   ///
   /// In en, this message translates to:
@@ -2893,12 +2839,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quotes'**
   String get quotes;
-
-  /// Web catalogue (projects, budget or reports): Aucun devis pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No quote yet.'**
-  String get quotesEmpty;
 
   /// Web catalogue (projects, budget or reports): Aucun intervenant.
   ///
@@ -3026,12 +2966,6 @@ abstract class AppLocalizations {
   /// **'Tasks'**
   String get tasksHeading;
 
-  /// Web catalogue (projects, budget or reports): (same).
-  ///
-  /// In en, this message translates to:
-  /// **'No task in this project yet.'**
-  String get projectTasksEmpty;
-
   /// A task of a project with no open occurrence.
   ///
   /// In en, this message translates to:
@@ -3055,12 +2989,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inspiration'**
   String get inspiration;
-
-  /// Web catalogue (projects, budget or reports): Aucun lien pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No link yet.'**
-  String get linksEmpty;
 
   /// Web catalogue (projects, budget or reports): Ajouter le lien.
   ///

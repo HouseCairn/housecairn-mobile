@@ -365,9 +365,9 @@ void main() {
           await tester.pumpAndSettle();
           await tapText(tester, l.contractors);
           await tapText(tester, 'Main plumber');
-          await tester.tap(find.text(l.edit));
-          await tester.pumpAndSettle();
-          await tapKey(tester, 'contractor-delete');
+          // As on the web, the deletion is in the fold of the card only.
+          await openFold(tester, 'contractor-more-actions');
+          await tapKey(tester, 'contractor-fold-delete');
           await tester.tap(find.widgetWithText(FilledButton, l.delete));
           await tester.pumpAndSettle();
           expect(find.text('Main plumber'), findsNothing);

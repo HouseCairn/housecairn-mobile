@@ -67,6 +67,8 @@ list of the other screens, instead of a bar with a title.
 ## Consequences
 
 The yearly budget card of Costs no longer shows a third figure (what is paid or committed): the
-sentence under the gauge says what is paid and what is committed on projects. A contractor can be
-deleted from its card as well as from its form. Tests that tapped a gesture now in a fold unfold
+sentence under the gauge says what is paid and what is committed on projects. The yearly budget card of
+Projects is two figures (the amounts planned for the projects in progress and paid so far are no
+longer shown) and is not drawn without a yearly budget, as on the web (#278). A contractor is
+deleted from the fold of its card only, as on the web: its form has no Delete line. Tests that tapped a gesture now in a fold unfold
 the fold first (`openFold`).

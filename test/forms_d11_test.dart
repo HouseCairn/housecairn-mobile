@@ -318,31 +318,30 @@ void main() {
     });
   }
 
-  testWidgets(
-    'every Delete is the one danger line (or the one danger button of a fold)',
-    (tester) async {
-      final offences = <String>[];
-      for (final file in Directory('lib/ui').listSync().whereType<File>()) {
-        final source = file.readAsStringSync();
-        // An outlined button drawn in the danger colour.
-        for (final match in RegExp(
-          r'OutlinedButton[^;]{0,200}HcColors\.danger',
-          dotAll: true,
-        ).allMatches(source)) {
-          offences.add('${file.path}: ${match.start}');
-        }
-        // A button of key `…-delete` that is not the one component.
-        for (final match in RegExp(
-          r"(\w+)\(\s*key: (?:const )?Key\('[a-z]+-delete'\)",
-        ).allMatches(source)) {
-          if (match.group(1) != 'HcDeleteButton') {
-            offences.add('${file.path}: ${match.group(0)}');
-          }
+  testWidgets('every Delete line of a form is the one danger component', (
+    tester,
+  ) async {
+    final offences = <String>[];
+    for (final file in Directory('lib/ui').listSync().whereType<File>()) {
+      final source = file.readAsStringSync();
+      // An outlined button drawn in the danger colour.
+      for (final match in RegExp(
+        r'OutlinedButton[^;]{0,200}HcColors\.danger',
+        dotAll: true,
+      ).allMatches(source)) {
+        offences.add('${file.path}: ${match.start}');
+      }
+      // A button of key `…-delete` that is not the one component.
+      for (final match in RegExp(
+        r"(\w+)\(\s*key: (?:const )?Key\('[a-z]+-delete'\)",
+      ).allMatches(source)) {
+        if (match.group(1) != 'HcDeleteButton') {
+          offences.add('${file.path}: ${match.group(0)}');
         }
       }
-      expect(offences, isEmpty);
-    },
-  );
+    }
+    expect(offences, isEmpty);
+  });
 
   testWidgets('the materials of a task: a folded section of the form, lines '
       'saved with the task', (tester) async {

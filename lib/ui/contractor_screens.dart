@@ -347,26 +347,6 @@ class _ContractorFormScreenState extends State<ContractorFormScreen> {
     if (saved) navigator.pop();
   }
 
-  Future<void> _delete() async {
-    final l10n = AppLocalizations.of(context);
-    final navigator = Navigator.of(context);
-    if (!await confirmDelete(
-      context,
-      title: l10n.deleteContractor,
-      body: l10n.deleteContractorBody,
-    )) {
-      return;
-    }
-    if (!mounted) return;
-    if (await runChange(
-      context,
-      (r) => r.deleteContractor(widget.contractorId!),
-    )) {
-      navigator.pop();
-      navigator.pop();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -455,13 +435,6 @@ class _ContractorFormScreenState extends State<ContractorFormScreen> {
                 hcText(l10n.contractorNote, _note, minLines: 2, maxLines: 6),
               ],
             ),
-            if (widget.contractorId != null) ...[
-              HcDeleteButton(
-                key: const Key('contractor-delete'),
-                label: l10n.deleteContractor,
-                onPressed: _delete,
-              ),
-            ],
           ],
         ),
       ),

@@ -1149,9 +1149,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’équipement concerné, ex. la chaudière.';
 
   @override
-  String get articleNoCompatible => 'Aucun équipement compatible choisi.';
-
-  @override
   String get articleTasks => 'Demandé par des tâches';
 
   @override
@@ -1276,9 +1273,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movements => 'Mouvements';
 
   @override
-  String get movementsEmpty => 'Pas encore de mouvement.';
-
-  @override
   String get movementEntry => 'Entrée';
 
   @override
@@ -1294,9 +1288,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get suppliers => 'Fournisseurs';
-
-  @override
-  String get suppliersEmpty => 'Pas encore de fournisseur.';
 
   @override
   String get addSupplier => 'Ajouter un fournisseur';
@@ -1547,24 +1538,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get budgetYear => 'Année';
 
   @override
-  String envelopeOfYear(int year) {
-    return 'Budget de l’année $year';
-  }
-
-  @override
-  String get envelopeNone => 'Aucun budget fixé pour cette année.';
-
-  @override
   String get envelope => 'Budget de l’année';
-
-  @override
-  String get envelopePlannedActive => 'Prévu pour les projets en cours';
-
-  @override
-  String get envelopePaidSoFar => 'Payé jusqu\'ici';
-
-  @override
-  String get envelopeLeft => 'Reste sur l’année';
 
   @override
   String overTheEnvelope(String amount) {
@@ -1623,9 +1597,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get budgetHeading => 'Budget';
 
   @override
-  String get linesEmpty => 'Pas encore de poste.';
-
-  @override
   String get total => 'Total';
 
   @override
@@ -1666,9 +1637,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quotes => 'Devis';
-
-  @override
-  String get quotesEmpty => 'Pas encore de devis.';
 
   @override
   String get noContractor => 'Aucun intervenant';
@@ -1747,9 +1715,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasksHeading => 'Tâches';
 
   @override
-  String get projectTasksEmpty => 'Pas encore de tâche dans ce projet.';
-
-  @override
   String get taskDoneLabel => 'Fait';
 
   @override
@@ -1760,9 +1725,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inspiration => 'Inspiration';
-
-  @override
-  String get linksEmpty => 'Pas encore de lien.';
 
   @override
   String get addLinkButton => 'Ajouter le lien';

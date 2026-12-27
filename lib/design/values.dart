@@ -221,10 +221,15 @@ class HcProgress extends StatelessWidget {
     required this.text,
     required this.label,
     this.textBelow = false,
+    this.semanticValue,
   });
 
   final int percent;
   final String text;
+
+  /// What a screen reader announces as the value when [text] is empty (the
+  /// gauge of a project row, "1/2"), as the web's `progress` exposes it.
+  final String? semanticValue;
 
   /// The phrase under the gauge rather than at its right (the gauge of a
   /// card of Costs, the web's `.gauge` wrapped).
@@ -241,7 +246,7 @@ class HcProgress extends StatelessWidget {
     final shown = math.min(math.max(percent, 0), 100) / 100;
     return Semantics(
       label: label,
-      value: text,
+      value: semanticValue ?? text,
       excludeSemantics: true,
       child: textBelow
           ? Column(

@@ -5,7 +5,8 @@
 // Costs in two figures, the forms with their fold *More details*, and the
 // screens of settings that carry the icon of their kind. At 390 px, in English
 // and French, at the size of the text of the phone and at twice that size;
-// each is also checked for the tap target, label and contrast guidelines.
+// each is also checked for the tap target, label and contrast guidelines (but
+// the article fold, for the contrast: see its comment).
 // Regenerate after a deliberate change:
 //   flutter test --update-goldens test/goldens_refonte11_test.dart
 // and review every changed image in the pull request.
@@ -127,24 +128,24 @@ void main() {
 
       screen('projects', (tester, data) async {
         await openScreen(tester, const ProjectsScreen());
-      }, contrast: false);
+      });
       screen('costs', (tester, data) async {
         await openScreen(tester, const BudgetScreen());
-      }, contrast: false);
+      });
       screen('report_fold', (tester, data) async {
         await openScreen(
           tester,
           ReportScreen(homeId: data.home, reportId: data.report),
         );
         await openFold(tester, 'report-more-actions');
-      }, contrast: false);
+      });
       screen('contractor_fold', (tester, data) async {
         await openScreen(
           tester,
           ContractorScreen(homeId: data.home, contractorId: data.contractor),
         );
         await openFold(tester, 'contractor-more-actions');
-      }, contrast: false);
+      });
       screen('contractor_form', (tester, data) async {
         await openScreen(
           tester,
@@ -153,17 +154,22 @@ void main() {
             contractorId: data.contractor,
           ),
         );
-      }, contrast: false);
+      });
       screen('article_fold', (tester, data) async {
         await openScreen(
           tester,
           ArticleScreen(homeId: data.home, articleId: data.article),
         );
         await openFold(tester, 'article-more-actions');
+        // The scroll to the fold leaves the Quantity field cut at the top of
+        // the screen; the contrast check of the framework measures the
+        // visible slice of that field and reads 2.43:1. Not an add link, and
+        // the colours themselves are pairs of tokens checked by
+        // design_rules_test.
       }, contrast: false);
       screen('server', (tester, data) async {
         await openScreen(tester, const ServerAddressScreen());
-      }, contrast: false);
+      });
     }
   }
 }
