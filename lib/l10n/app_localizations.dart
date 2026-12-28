@@ -1556,7 +1556,7 @@ abstract class AppLocalizations {
   /// **'This phone has no camera to use. You can pick a photo from the gallery instead.'**
   String get photoNoCamera;
 
-  /// Entry of More and title of the screen of contractors. Web catalogue: Intervenants.
+  /// Entry of More and title of the screen of contractors. Web catalogue: Artisans.
   ///
   /// In en, this message translates to:
   /// **'Contractors'**
@@ -1568,7 +1568,7 @@ abstract class AppLocalizations {
   /// **'No contractor yet.'**
   String get contractorsEmpty;
 
-  /// Button that creates a contractor. Web catalogue: Ajouter un intervenant.
+  /// Button that creates a contractor. Web catalogue: Ajouter un artisan.
   ///
   /// In en, this message translates to:
   /// **'Add a contractor'**
@@ -2834,7 +2834,7 @@ abstract class AppLocalizations {
   /// **'Quotes'**
   String get quotes;
 
-  /// Web catalogue (projects, budget or reports): Aucun intervenant.
+  /// Web catalogue (projects, budget or reports): Aucun artisan.
   ///
   /// In en, this message translates to:
   /// **'No contractor'**
@@ -3914,25 +3914,25 @@ abstract class AppLocalizations {
   /// **'Name of the new item'**
   String get taskNewItemName;
 
-  /// Last choice of the contractors of a task form: a new contractor. Web catalogue: Ajouter un intervenant….
+  /// Last choice of the contractors of a task form: a new contractor. Web catalogue: Ajouter un artisan….
   ///
   /// In en, this message translates to:
   /// **'Add a contractor…'**
   String get taskAddContractor;
 
-  /// Heading of the fields of a contractor added with a task. Web catalogue: Nouvel intervenant.
+  /// Heading of the fields of a contractor added with a task. Web catalogue: Nouvel artisan.
   ///
   /// In en, this message translates to:
   /// **'New contractor'**
   String get taskNewContractor;
 
-  /// Label of the name of a contractor added with a task. Web catalogue: Nom du nouvel intervenant.
+  /// Label of the name of a contractor added with a task. Web catalogue: Nom du nouvel artisan.
   ///
   /// In en, this message translates to:
   /// **'Name of the new contractor'**
   String get taskNewContractorName;
 
-  /// Message of a refusal: Add a contractor… chosen with no name. Web catalogue: Indiquez le nom du nouvel intervenant.
+  /// Message of a refusal: Add a contractor… chosen with no name. Web catalogue: Indiquez le nom du nouvel artisan.
   ///
   /// In en, this message translates to:
   /// **'Give the name of the new contractor.'**

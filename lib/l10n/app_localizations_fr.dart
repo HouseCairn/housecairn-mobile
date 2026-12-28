@@ -744,7 +744,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maintenanceContract => 'Contrat d\'entretien';
 
   @override
-  String get contractProvider => 'Intervenant';
+  String get contractProvider => 'Artisan';
 
   @override
   String get contractNone => 'Aucun';
@@ -814,19 +814,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce téléphone n\'a pas d\'appareil photo utilisable. Vous pouvez choisir une photo dans la galerie.';
 
   @override
-  String get contractors => 'Intervenants';
+  String get contractors => 'Artisans';
 
   @override
-  String get contractorsEmpty => 'Pas encore d’intervenant.';
+  String get contractorsEmpty => 'Pas encore d’artisan.';
 
   @override
-  String get addContractor => 'Ajouter un intervenant';
+  String get addContractor => 'Ajouter un artisan';
 
   @override
-  String get newContractor => 'Nouvel intervenant';
+  String get newContractor => 'Nouvel artisan';
 
   @override
-  String get contractor => 'Intervenant';
+  String get contractor => 'Artisan';
 
   @override
   String get contractorTrade => 'Métier';
@@ -853,18 +853,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contractorWrite => 'Envoyer un e-mail';
 
   @override
-  String get contractorNoTasks => 'Aucune tâche n\'est liée à cet intervenant.';
+  String get contractorNoTasks => 'Aucune tâche n\'est liée à cet artisan.';
 
   @override
   String get contractorCannotOpen =>
       'Rien sur ce téléphone ne peut ouvrir cela.';
 
   @override
-  String get deleteContractor => 'Supprimer l\'intervenant';
+  String get deleteContractor => 'Supprimer l\'artisan';
 
   @override
   String get deleteContractorBody =>
-      'L’intervenant est supprimé de ce téléphone. Ses tâches et équipements restent, sans intervenant.';
+      'L’artisan est supprimé de ce téléphone. Ses tâches et équipements restent, sans artisan.';
 
   @override
   String get addFromTemplate => 'Ajouter des tâches courantes';
@@ -1634,7 +1634,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quotes => 'Devis';
 
   @override
-  String get noContractor => 'Aucun intervenant';
+  String get noContractor => 'Aucun artisan';
 
   @override
   String committedOn(String line) {
@@ -2309,20 +2309,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskNewItemName => 'Nom du nouvel équipement';
 
   @override
-  String get taskAddContractor => 'Ajouter un intervenant…';
+  String get taskAddContractor => 'Ajouter un artisan…';
 
   @override
-  String get taskNewContractor => 'Nouvel intervenant';
+  String get taskNewContractor => 'Nouvel artisan';
 
   @override
-  String get taskNewContractorName => 'Nom du nouvel intervenant';
+  String get taskNewContractorName => 'Nom du nouvel artisan';
 
   @override
-  String get errNewContractorName => 'Indiquez le nom du nouvel intervenant.';
+  String get errNewContractorName => 'Indiquez le nom du nouvel artisan.';
 
   @override
   String errNewContractorTaken(String name) {
-    return '$name est déjà un intervenant de ce logement : choisissez-le dans la liste.';
+    return '$name est déjà un artisan de ce logement : choisissez-le dans la liste.';
   }
 
   @override
@@ -4401,7 +4401,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesCannotContent =>
-      'Vos logements : leur nombre et leurs noms, pièces, équipements, tâches, notes, budget, intervenants et photos.';
+      'Vos logements : leur nombre et leurs noms, pièces, équipements, tâches, notes, budget, artisans et photos.';
 
   @override
   String get relaySeesCannotNames => 'Les noms des membres de votre foyer.';

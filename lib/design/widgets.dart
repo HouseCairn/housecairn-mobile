@@ -215,7 +215,7 @@ class _RowBody extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      // A word of a title is never cut in two (Signalements, Intervenants on
+      // A word of a title is never cut in two (Signalements, Artisans on
       // 320 px at twice the size): the title comes down until it fits.
       HcWholeWords(title, style: HcText.rowTitle),
       if (text != null && text!.isNotEmpty) ...[
