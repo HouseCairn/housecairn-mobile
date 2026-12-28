@@ -313,45 +313,52 @@ class ReportScreen extends StatelessWidget {
                       // photo, said as such.
                       ReportPhoto(report: report),
                     ],
-                    // The action row: one primary action at most, the others
-                    // secondary, as wide as their label, on lines that wrap.
-                    if (writable)
-                      RecordActions(
-                        children: [
-                          if (report.status == reportOpen)
-                            FilledButton(
-                              key: const Key('report-make-task'),
-                              onPressed: () =>
-                                  change((r) => r.makeTask(reportId)),
-                              child: Text(l10n.makeItATask),
-                            ),
-                          if (!closed) ...[
-                            OutlinedButton(
-                              key: const Key('report-resolve'),
-                              onPressed: () => change(
-                                (r) => r.closeReport(reportId, reportResolved),
-                              ),
-                              child: Text(l10n.markResolved),
-                            ),
-                            OutlinedButton(
-                              key: const Key('report-no-action'),
-                              onPressed: () => change(
-                                (r) => r.closeReport(reportId, reportNoAction),
-                              ),
-                              child: Text(l10n.closeWithoutAction),
-                            ),
-                          ] else
-                            OutlinedButton(
-                              key: const Key('report-reopen'),
-                              onPressed: () =>
-                                  change((r) => r.reopenReport(reportId)),
-                              child: Text(l10n.reopen),
-                            ),
-                        ],
+                    // The one thing to do first, alone under the facts as
+                    // on the web (`reports/report_detail.html`): Make it a
+                    // task. Closing the report, or taking it back, is in
+                    // the fold under the card.
+                    if (writable && report.status == reportOpen)
+                      HcAddButton(
+                        key: const Key('report-make-task'),
+                        label: l10n.makeItATask,
+                        onPressed: () => change((r) => r.makeTask(reportId)),
                       ),
                   ],
                 ),
               ),
+              if (writable)
+                HcFoldSection(
+                  key: const Key('report-more-actions'),
+                  title: l10n.moreActions,
+                  children: [
+                    RecordActions(
+                      children: [
+                        if (!closed) ...[
+                          OutlinedButton(
+                            key: const Key('report-resolve'),
+                            onPressed: () => change(
+                              (r) => r.closeReport(reportId, reportResolved),
+                            ),
+                            child: Text(l10n.markResolved),
+                          ),
+                          OutlinedButton(
+                            key: const Key('report-no-action'),
+                            onPressed: () => change(
+                              (r) => r.closeReport(reportId, reportNoAction),
+                            ),
+                            child: Text(l10n.closeWithoutAction),
+                          ),
+                        ] else
+                          OutlinedButton(
+                            key: const Key('report-reopen'),
+                            onPressed: () =>
+                                change((r) => r.reopenReport(reportId)),
+                            child: Text(l10n.reopen),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
             ],
           ),
         );
@@ -510,6 +517,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: l10n.reportProblem,
+      icon: HcIcons.flag,
       actions: [HcBarAction(label: l10n.sendReport, onPressed: _save)],
       body: Form(
         key: _form,

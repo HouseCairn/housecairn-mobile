@@ -1139,9 +1139,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get articleCompatibleHelp => 'The equipment it fits, e.g. the boiler.';
 
   @override
-  String get articleNoCompatible => 'No compatible item chosen.';
-
-  @override
   String get articleTasks => 'Needed by tasks';
 
   @override
@@ -1266,9 +1263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movements => 'Movements';
 
   @override
-  String get movementsEmpty => 'No movement yet.';
-
-  @override
   String get movementEntry => 'Entry';
 
   @override
@@ -1284,9 +1278,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suppliers => 'Suppliers';
-
-  @override
-  String get suppliersEmpty => 'No supplier yet.';
 
   @override
   String get addSupplier => 'Add a supplier';
@@ -1537,29 +1528,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetYear => 'Year';
 
   @override
-  String envelopeOfYear(int year) {
-    return 'Yearly budget $year';
-  }
-
-  @override
-  String get envelopeNone => 'No yearly budget set.';
-
-  @override
   String get envelope => 'Yearly budget';
-
-  @override
-  String get envelopePlannedActive => 'Planned for the projects going on';
-
-  @override
-  String get envelopePaidSoFar => 'Paid so far';
-
-  @override
-  String get envelopeLeft => 'Left this year';
-
-  @override
-  String overTheEnvelope(String amount) {
-    return '$amount (over the yearly budget)';
-  }
 
   @override
   String get envelopeSet => 'Set the yearly budget';
@@ -1577,6 +1546,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noBudgetYet => 'No budget yet';
+
+  @override
+  String get tasksDoneInProject => 'Tasks done in this project';
+
+  @override
+  String get seeTheCosts => 'See the costs';
 
   @override
   String get highPriority => 'High priority';
@@ -1605,9 +1580,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetHeading => 'Budget';
-
-  @override
-  String get linesEmpty => 'No budget line yet.';
 
   @override
   String get total => 'Total';
@@ -1650,9 +1622,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quotes => 'Quotes';
-
-  @override
-  String get quotesEmpty => 'No quote yet.';
 
   @override
   String get noContractor => 'No contractor';
@@ -1730,9 +1699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasksHeading => 'Tasks';
 
   @override
-  String get projectTasksEmpty => 'No task in this project yet.';
-
-  @override
   String get taskDoneLabel => 'Done';
 
   @override
@@ -1743,9 +1709,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspiration => 'Inspiration';
-
-  @override
-  String get linksEmpty => 'No link yet.';
 
   @override
   String get addLinkButton => 'Add the link';
@@ -1810,6 +1773,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get envelopeNoneSummary => 'No yearly budget.';
+
+  @override
+  String envelopeInYear(int year, String upkeep, String projects, String paid) {
+    return 'In $year: $upkeep of upkeep planned, $projects committed or paid on projects, $paid paid.';
+  }
 
   @override
   String get spent => 'Paid or committed';
@@ -4667,6 +4635,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskRowLongPressHint => 'Postpone or skip';
+
+  @override
+  String get moreDetails => 'More details';
 
   @override
   String get moreActions => 'More actions';

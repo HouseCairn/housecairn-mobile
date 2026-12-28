@@ -204,6 +204,7 @@ void main() {
         tester,
         ArticleScreen(homeId: data.main, articleId: data.base.filter),
       );
+      await openFold(tester, 'article-more-actions');
       final edit = find.byKey(const Key('article-edit'));
       final report0 = find.byKey(const Key('article-report'));
       expectOneRow(tester, [edit, report0]);
@@ -234,12 +235,13 @@ void main() {
           findsOneWidget,
         );
       }
-      // The actions side by side, as wide as their label.
-      final make = find.byKey(const Key('report-make-task'));
-      final resolve = find.byKey(const Key('report-resolve'));
+      // Make it a task is the one button; closing is in the fold, whose
+      // buttons sit side by side, as wide as their label.
+      expect(find.byKey(const Key('report-make-task')), findsOneWidget);
+      expect(find.byKey(const Key('report-resolve')), findsNothing);
+      await openFold(tester, 'report-more-actions');
       expectOneRow(tester, [
-        make,
-        resolve,
+        find.byKey(const Key('report-resolve')),
         find.byKey(const Key('report-no-action')),
       ]);
       expect(find.byType(FilledButton), findsOneWidget);
@@ -268,6 +270,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('report-make-task')), findsNothing);
+      await openFold(tester, 'report-more-actions');
       expect(find.byKey(const Key('report-resolve')), findsOneWidget);
       await tapKey(tester, 'report-task');
       expect(
@@ -409,6 +412,7 @@ void main() {
         tester,
         ArticleScreen(homeId: data.main, articleId: data.base.filter),
       );
+      await openFold(tester, 'article-more-actions');
       await tapKey(tester, 'article-edit');
       await tester.tap(find.text(t('Save', 'Enregistrer')).last);
       await tester.pumpAndSettle();

@@ -228,6 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final example = home != null && home.isExample;
     return HcScaffold(
       title: home == null ? l10n.newHome : l10n.editHome,
+      icon: HcIcons.home,
       belowTitle: ExampleHomeBanner(homeId: home?.id),
       actions: [if (editable) HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
@@ -294,25 +295,31 @@ class _HomeScreenState extends State<HomeScreen> {
             // The example home goes from its banner, in one press and one
             // confirmation (web ADR 0084).
             if (home != null && !example) ...[
-              const SizedBox(height: HcSpace.s4),
-              // As the web's page of a home: Archive (secondary) above Delete
-              // (danger), each the width of the column.
-              if (archived)
-                OutlinedButton(
-                  key: const Key('home-unarchive'),
-                  onPressed: () => _act((r) => r.unarchiveHome(home.id)),
-                  child: Text(l10n.homeUnarchive),
-                )
-              else
-                OutlinedButton(
-                  key: const Key('home-archive'),
-                  onPressed: () => _act((r) => r.archiveHome(home.id)),
-                  child: Text(l10n.homeArchive),
-                ),
-              HcDeleteButton(
-                key: const Key('home-delete'),
-                label: l10n.homeDelete,
-                onPressed: () => _delete(home),
+              // Archive and Delete in one fold, as the web's page of a home
+              // (Archive the width of the column, Delete a line in the danger
+              // colour).
+              HcFoldSection(
+                key: const Key('home-more-actions'),
+                title: l10n.moreActions,
+                children: [
+                  if (archived)
+                    OutlinedButton(
+                      key: const Key('home-unarchive'),
+                      onPressed: () => _act((r) => r.unarchiveHome(home.id)),
+                      child: Text(l10n.homeUnarchive),
+                    )
+                  else
+                    OutlinedButton(
+                      key: const Key('home-archive'),
+                      onPressed: () => _act((r) => r.archiveHome(home.id)),
+                      child: Text(l10n.homeArchive),
+                    ),
+                  HcDeleteButton(
+                    key: const Key('home-delete'),
+                    label: l10n.homeDelete,
+                    onPressed: () => _delete(home),
+                  ),
+                ],
               ),
             ],
           ],

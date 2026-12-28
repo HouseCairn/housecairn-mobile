@@ -232,6 +232,7 @@ void main() {
         await openMore(tester, l.more, l.homes);
         await tester.tap(find.text('Second home'));
         await tester.pumpAndSettle();
+        await openFold(tester, 'home-more-actions');
         await scrollToSee(
           tester,
           find.text(t('Archive this home', 'Archiver ce logement')),
@@ -251,6 +252,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Second home'));
         await tester.pumpAndSettle();
+        await openFold(tester, 'home-more-actions');
         await scrollToSee(
           tester,
           find.text(t('Restore this home', 'Réactiver ce logement')),
@@ -263,6 +265,7 @@ void main() {
 
         await tester.tap(find.text('Second home'));
         await tester.pumpAndSettle();
+        await openFold(tester, 'home-more-actions');
         await scrollToSee(
           tester,
           find.text(t('Delete this home', 'Supprimer ce logement')),
@@ -412,6 +415,8 @@ void main() {
           await tester.tap(find.text('Second home'));
           await tester.pumpAndSettle();
           check('Home');
+          await openFold(tester, 'home-more-actions');
+          check('Home, the fold open');
           await scrollToSee(
             tester,
             find.text(t('Delete this home', 'Supprimer ce logement')),

@@ -148,6 +148,7 @@ void main() {
         find.text(t('Made into a task', 'Transformé en tâche')),
         findsWidgets,
       );
+      await openFold(tester, 'report-more-actions');
       await tester.tap(find.byKey(const Key('report-resolve')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('report-reopen')));

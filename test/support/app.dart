@@ -370,3 +370,27 @@ Future<void> openItemActions(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
 }
+
+/// Unfolds the fold More actions of a screen (docs/adr/0024, 0025) by its
+/// key; its buttons are built only when it is open. Does nothing when it is
+/// already open.
+Future<void> openFold(WidgetTester tester, String key) async {
+  final fold = find.byKey(Key(key));
+  await tester.scrollUntilVisible(
+    fold,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(fold);
+  await tester.pumpAndSettle();
+  if (find
+      .descendant(of: fold, matching: find.byIcon(Icons.arrow_drop_down))
+      .evaluate()
+      .isNotEmpty) {
+    return;
+  }
+  await tester.tap(
+    find.descendant(of: fold, matching: find.byType(InkWell)).first,
+  );
+  await tester.pumpAndSettle();
+}

@@ -1064,6 +1064,7 @@ class _TaskFormScreenState extends State<TaskFormScreen>
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: title,
+      icon: HcIcons.tasks,
       actions: [Center(child: savedStatus())],
       body: Form(
         key: _form,

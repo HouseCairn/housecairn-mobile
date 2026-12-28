@@ -153,29 +153,34 @@ class AmountFacts extends StatelessWidget {
       );
     }
     final used = budget.usedPercent(a);
-    return HcValueList(
-      dense: true,
-      children: [
-        HcValueRow(l10n.amountPlanned, m(a.planned), dense: true),
+    // Two by two, the label small above the figure, as a row of the web's
+    // stacked table; the gauge takes the whole line.
+    return HcFigureGrid(
+      cells: [
+        HcFigureCell(l10n.amountPlanned, value: m(a.planned)),
         if (committed)
-          HcValueRow(l10n.amountCommitted, m(a.committed), dense: true),
-        HcValueRow(l10n.amountPaid, m(a.paid), dense: true),
-        if (used != null)
-          HcProgress(
-            key: const Key('amount-gauge'),
-            percent: used,
-            // The same share either way: in the upkeep, used is paid.
-            text: committed ? l10n.percentUsed(used) : l10n.percentPaid(used),
-            label: committed ? l10n.amountUsed : l10n.amountPaid,
-          ),
-        if (toPay ?? false)
-          HcValueRow(l10n.stillToPay, m(a.toPay), dense: true),
+          HcFigureCell(l10n.amountCommitted, value: m(a.committed)),
+        HcFigureCell(l10n.amountPaid, value: m(a.paid)),
+        if (toPay ?? false) HcFigureCell(l10n.stillToPay, value: m(a.toPay)),
         if (gapPills(a, currency).isNotEmpty)
-          HcValueRow(
+          HcFigureCell(
             l10n.whereItStands,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: GapPill(a, currency),
+            ),
+          ),
+        if (used != null)
+          HcFigureCell(
             '',
-            dense: true,
-            child: GapPill(a, currency),
+            wide: true,
+            child: HcProgress(
+              key: const Key('amount-gauge'),
+              percent: used,
+              // The same share either way: in the upkeep, used is paid.
+              text: committed ? l10n.percentUsed(used) : l10n.percentPaid(used),
+              label: committed ? l10n.amountUsed : l10n.amountPaid,
+            ),
           ),
       ],
     );

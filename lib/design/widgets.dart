@@ -123,6 +123,7 @@ class HcRow extends StatelessWidget {
     this.text,
     this.pills = const [],
     this.moreText,
+    this.bar,
     this.leading,
     this.trailing,
     this.onTap,
@@ -132,6 +133,10 @@ class HcRow extends StatelessWidget {
   final String title;
   final String? text;
   final List<Widget> pills;
+
+  /// A thin gauge between the text and the pills (the progress of a project,
+  /// the web's `progress` in a `.row-body`).
+  final Widget? bar;
 
   /// A second line of text, under the pills (`.row-text` after `.pill`).
   final String? moreText;
@@ -178,6 +183,7 @@ class HcRow extends StatelessWidget {
                   text: text,
                   pills: pills,
                   moreText: moreText,
+                  bar: bar,
                 ),
               ),
               if (end != null) ...[const SizedBox(width: HcSpace.s3), end],
@@ -195,12 +201,14 @@ class _RowBody extends StatelessWidget {
     this.text,
     this.pills = const [],
     this.moreText,
+    this.bar,
   });
 
   final String title;
   final String? text;
   final List<Widget> pills;
   final String? moreText;
+  final Widget? bar;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -214,6 +222,7 @@ class _RowBody extends StatelessWidget {
         const SizedBox(height: HcComponent.rowTextGap),
         Text(text!, style: HcText.rowText),
       ],
+      if (bar != null) ...[const SizedBox(height: HcSpace.s2), bar!],
       if (pills.isNotEmpty) ...[
         const SizedBox(height: HcSpace.s1),
         Wrap(spacing: HcSpace.s2, runSpacing: HcSpace.s1, children: pills),
@@ -513,10 +522,10 @@ ButtonStyle hcDangerStyle() => FilledButton.styleFrom(
   foregroundColor: HcColors.textInverse,
 );
 
-/// The button that deletes a record, at the end of its form or page: the web's
-/// `.button.button-danger.button-block`, filled in the danger colour and the
-/// width of the column, the one style of Delete (design/patterns.md of the web,
-/// Forms). Not an outlined button, whatever the record.
+/// The deletion of a record, at the end of its form or page: the web's
+/// `.danger-link` (design/patterns.md of the web, Forms), a line in the danger
+/// colour with a bin, not a second big button. The confirmation it opens has
+/// the one danger button.
 class HcDeleteButton extends StatelessWidget {
   const HcDeleteButton({
     super.key,
@@ -528,14 +537,8 @@ class HcDeleteButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: HcSpace.s4),
-    child: FilledButton(
-      style: hcDangerStyle(),
-      onPressed: onPressed,
-      child: Text(label),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      HcDangerLink(label: label, onPressed: onPressed);
 }
 
 /// The button that adds to a list, after it, as on the web (`.button`,
@@ -782,6 +785,14 @@ class HcFoldSection extends StatefulWidget {
 
 class _HcFoldSectionState extends State<HcFoldSection> {
   late bool _open = widget.open;
+
+  // A fold opens when something asks it to (a folded field that is refused),
+  // and never closes by itself.
+  @override
+  void didUpdateWidget(HcFoldSection old) {
+    super.didUpdateWidget(old);
+    if (widget.open && !old.open) _open = true;
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -1049,4 +1060,89 @@ class HcColumnTable extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A secondary add under a list, as the web's `.add-link`: a plain link with
+/// a plus, in the primary colour, not a second big button (the one boxed
+/// button of a screen is its main action).
+class HcAddLink extends StatelessWidget {
+  const HcAddLink({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: HcSpace.s1),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: HcLayout.touchTargetLg,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const HcIcon(HcIcons.add, size: 20, color: HcColors.primary),
+                const SizedBox(width: HcSpace.s2),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: HcText.body.copyWith(
+                      color: HcColors.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The deletion offered under an edit form, as the web's `.danger-link`: a
+/// line in the danger colour with a bin, centred, not a second big button.
+class HcDangerLink extends StatelessWidget {
+  const HcDangerLink({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: HcSpace.s2, bottom: HcSpace.s4),
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: HcLayout.touchTargetLg),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const HcIcon(HcIcons.trash, size: 20, color: HcColors.danger),
+              const SizedBox(width: HcSpace.s2),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: HcText.body.copyWith(
+                    color: HcColors.danger,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
