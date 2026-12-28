@@ -88,10 +88,83 @@ enum HcIcons {
     _P('M10 17.5h4'),
   ]),
 
-  /// Not in the web set, which has no icon for these two entries of More: the
-  /// same 24 px grid and 2 px stroke, in the same simple shapes.
+  /// Not in the web set, which has no icon for this entry of More: the same
+  /// 24 px grid and 2 px stroke, in the same simple shape. (The bell of the
+  /// reminders is the web's `bell`.)
   templates([_R(5, 4, 14, 17, 2), _P('M9 9h6'), _P('M9 13h6'), _P('M9 17h4')]),
-  reminders([_P('M6 17.5V11l2.5-5h7L18 11v6.5Z'), _P('M10 21h4')]),
+  reminders([
+    _P('M6 17.5V11a6 6 0 0 1 12 0v6.5'),
+    _P('M4.5 17.5h15'),
+    _P('M10 20.5h4'),
+  ]),
+
+  /// The icons of the web set that the settings and the danger links use
+  /// (`components/icon.html`), the same shapes.
+  trash([
+    _P('M4.5 7h15'),
+    _P('M9.5 7V4.5h5V7'),
+    _P('M6.5 7l1 13h9l1-13'),
+    _P('M10 11v5'),
+    _P('M14 11v5'),
+  ]),
+  sliders([
+    _P('M4 7h9'),
+    _P('M17 7h3'),
+    _C(15, 7, 2),
+    _P('M4 17h3'),
+    _P('M11 17h9'),
+    _C(9, 17, 2),
+  ]),
+  users([
+    _C(9, 8.5, 3),
+    _P('M3 19.5c.5-3.2 2.9-4.8 6-4.8s5.5 1.6 6 4.8'),
+    _P('M15.5 5.7a3 3 0 0 1 0 5.6'),
+    _P('M17 14.9c2.2.4 3.7 1.9 4 4.6'),
+  ]),
+  user([_C(12, 8, 3.5), _P('M5 20c.6-3.7 3.4-5.5 7-5.5s6.4 1.8 7 5.5')]),
+  key([
+    _C(8, 15, 3.5),
+    _P('m10.5 12.5 8-8'),
+    _P('m15.5 7.5 2.5 2.5'),
+    _P('m18 5 2 2'),
+  ]),
+  server([
+    _R(3.5, 4, 17, 6.5, 1.5),
+    _R(3.5, 13.5, 17, 6.5, 1.5),
+    _P('M7 7.25h.01'),
+    _P('M7 16.75h.01'),
+  ]),
+  shield([
+    _P('M12 3 5 6v5.5c0 4.2 2.8 7.4 7 9.5 4.2-2.1 7-5.3 7-9.5V6l-7-3z'),
+    _P('m9 12 2.2 2.2L15.5 10'),
+  ]),
+  download([_P('M12 4v11'), _P('m7.5 11 4.5 4.5 4.5-4.5'), _P('M5 19.5h14')]),
+  upload([_P('M12 15V4'), _P('m7.5 8 4.5-4.5L16.5 8'), _P('M5 19.5h14')]),
+  edit([_P('M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z'), _P('m14.5 7.5 3 3')]),
+  link([
+    _P('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'),
+    _P('M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'),
+  ]),
+  camera([_P('M4 8h3l1.5-2.5h7L17 8h3v11H4z'), _C(12, 13, 3.5)]),
+  mail([_R(3.5, 5.5, 17, 13, 2), _P('m4 7 8 6 8-6')]),
+  cloud([
+    _P('M7 18.5a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5 3.8 3.8 0 0 1-.5 7.5z'),
+  ]),
+  device([_R(3.5, 5, 17, 11, 1.5), _P('M9 20h6'), _P('M12 16v4')]),
+  history([
+    _P('M4 12a8 8 0 1 0 2.5-5.8'),
+    _P('M4 4.5v4h4'),
+    _P('M12 8v4.5l3 1.5'),
+  ]),
+  clock([_C(12, 12, 9), _P('M12 7v5l3.5 2')]),
+  list([
+    _P('M9 6.5h11'),
+    _P('M9 12h11'),
+    _P('M9 17.5h11'),
+    _P('M4.5 6.5h.01'),
+    _P('M4.5 12h.01'),
+    _P('M4.5 17.5h.01'),
+  ]),
 
   /// Not in the web set, whose list of files is of names alone: a file
   /// attached to a task that is not a photo (lot 4d), in the same stroke.

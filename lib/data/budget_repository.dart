@@ -99,10 +99,25 @@ class QuoteInput {
 
 /// A project with its amounts (the sum of its lines, `amounts_of`).
 class ProjectEntry {
-  const ProjectEntry(this.project, this.amounts);
+  const ProjectEntry(
+    this.project,
+    this.amounts, {
+    this.firstRoom,
+    this.tasksDone = 0,
+    this.tasksTotal = 0,
+  });
 
   final ProjectRow project;
   final budget.Amounts amounts;
+
+  /// The name of the first room the project concerns, for its line of the
+  /// list; null for none or when the entry is not built for a list.
+  final String? firstRoom;
+
+  /// Tasks done out of all (`task_progress` of the web): a task counts as
+  /// done when none of its occurrences is open.
+  final int tasksDone;
+  final int tasksTotal;
 }
 
 /// A line with its amounts and the quotes accepted on it (`LineSummary`).
@@ -228,10 +243,21 @@ extension BudgetRepository on Repository {
       return Uuid.parse(a.id).toString().compareTo(Uuid.parse(b.id).toString());
     });
     final totals = await _totals(homeId);
-    return [
-      for (final p in rows)
-        ProjectEntry(p, totals[p.id] ?? budget.Amounts.none),
-    ];
+    final entries = <ProjectEntry>[];
+    for (final p in rows) {
+      final tasks = await tasksOfProject(p.id);
+      final rooms = await roomsOfProject(p.id);
+      entries.add(
+        ProjectEntry(
+          p,
+          totals[p.id] ?? budget.Amounts.none,
+          firstRoom: rooms.isEmpty ? null : rooms.first.name,
+          tasksDone: tasks.where((t) => t.occurrence == null).length,
+          tasksTotal: tasks.length,
+        ),
+      );
+    }
+    return entries;
   }
 
   /// The projects of [homeId] whose ids are in [ids], side by side, in the

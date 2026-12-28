@@ -302,6 +302,7 @@ void main() {
         expect(find.text('plumber@example.com'), findsOneWidget);
         expect(find.text(l.contractorNoTasks), findsOneWidget);
         await tapKey(tester, 'contractor-call');
+        await openFold(tester, 'contractor-more-actions');
         await tapKey(tester, 'contractor-write');
         expect(opened, [
           Uri(scheme: 'tel', path: '+33 1 99 00 12 34'),
@@ -330,6 +331,7 @@ void main() {
           await tapText(tester, l.contractors);
           await tapKey(tester, 'contractor-add');
           await type(tester, 'contractor-name', 'Pool Co');
+          await openFold(tester, 'contractor-more-details');
           await type(tester, 'contractor-phone', 'call me');
           await type(tester, 'contractor-email', 'nobody');
           await tester.tap(find.text(l.save));
@@ -363,9 +365,9 @@ void main() {
           await tester.pumpAndSettle();
           await tapText(tester, l.contractors);
           await tapText(tester, 'Main plumber');
-          await tester.tap(find.text(l.edit));
-          await tester.pumpAndSettle();
-          await tapKey(tester, 'contractor-delete');
+          // As on the web, the deletion is in the fold of the card only.
+          await openFold(tester, 'contractor-more-actions');
+          await tapKey(tester, 'contractor-fold-delete');
           await tester.tap(find.widgetWithText(FilledButton, l.delete));
           await tester.pumpAndSettle();
           expect(find.text('Main plumber'), findsNothing);

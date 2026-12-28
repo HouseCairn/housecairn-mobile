@@ -492,6 +492,22 @@ class Closing {
   final List<Shortage> short;
 }
 
+/// What a postponement replaced: the date, the status and the first date
+/// the occurrence had, and the day the postponement set.
+class Postponement {
+  const Postponement({
+    required this.dueOn,
+    required this.status,
+    required this.postponedFrom,
+    required this.postedOn,
+  });
+
+  final String? dueOn;
+  final String status;
+  final String? postponedFrom;
+  final String postedOn;
+}
+
 /// A row of Today: an open occurrence, its task and its home.
 class TodayEntry {
   const TodayEntry({
@@ -2351,7 +2367,10 @@ class Repository {
 
   /// Moves the open occurrence to [to], which cannot be in the past; the
   /// first date is kept (`tasks/services.py:588-602`).
-  Future<void> postpone(String id, Day to) async {
+  ///
+  /// Returns what the postponement replaced, for the bar that takes it back
+  /// ([unpostpone]).
+  Future<Postponement> postpone(String id, Day to) async {
     final (found, owner) = await _openOccurrence(id);
     if (!openStatuses.contains(found.status)) {
       throw const Refused(Refusal.alreadyClosed);
@@ -2364,6 +2383,32 @@ class Repository {
         'due_on': to,
         'status': 'postponed',
         'visible_from': _visibleFrom(owner.hideDaysBefore, to),
+      }),
+    );
+    return Postponement(
+      dueOn: found.dueOn,
+      status: found.status,
+      postponedFrom: found.postponedFrom,
+      postedOn: to.iso,
+    );
+  }
+
+  /// Takes back a [postpone]: the date, the status and the first date come
+  /// back as they were. Only for an occurrence still postponed and still on
+  /// the day that postponement set: one closed or moved again since stays as
+  /// it is (`tasks/services.py`, `unpostpone`).
+  Future<void> unpostpone(String id, Postponement before) async {
+    final (found, owner) = await _openOccurrence(id);
+    if (found.status != 'postponed' || found.dueOn != before.postedOn) {
+      throw const Refused(Refusal.nextChanged);
+    }
+    final due = before.dueOn == null ? null : Day.parse(before.dueOn!);
+    await db.transaction(
+      () => _put('occurrences', id, {
+        'due_on': due,
+        'status': before.status,
+        'postponed_from': before.postponedFrom,
+        'visible_from': _visibleFrom(owner.hideDaysBefore, due),
       }),
     );
   }

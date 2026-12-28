@@ -400,6 +400,10 @@ Future<void> phoneB(
   // relay wakes B through ntfy, and the round of the wake-up brings the
   // task. No sync is called on B from here: only a wake-up can bring it
   // (the phone has no network, so the WorkManager job cannot run).
+  // The job forced above may still be ending, as when a person opens the app
+  // just after a background round: the first request of the registration
+  // can be lost then (never seen by ntfy, CI of 2026-12-27), and the app
+  // asks a second time (`pushRegisterAttempts`, unit-tested).
   push.armed = true;
   await state.refreshPush();
   expect(
@@ -469,6 +473,30 @@ bool _same(List<int> a, List<int> b) {
   return true;
 }
 
+/// A test run is one pass through the steps, with its state in memory: it
+/// cannot resume. When Android relaunches the activity of the app, the engine
+/// goes with it, starts again, and the test with it (CI of 2026-12-27: the
+/// app had been started while Android was still handling its installation;
+/// the overlay manager then gave the running app a new `ApplicationInfo`,
+/// and Android relaunched its activity, at once or when the app came back to
+/// the screen). tool/two_phones/run.py now starts the app only once the
+/// broadcasts of the installation are delivered. A test that starts again
+/// says so, rather than failing on a later step (`RelayRefused(not_found)`,
+/// an invitation already claimed; a `NullPointerException` in
+/// `Plugin.onMethodCall` of unifiedpush_android, a call of the first run
+/// meeting a plugin already detached).
+Future<void> _refuseRestart(String role) async {
+  final (status, _) = await _call('GET', '/get/started-$role');
+  await put('started-$role', '1');
+  if (status != 200) return;
+  throw StateError(
+    'the app started a second time on phone $role during the test: Android '
+    'relaunched its activity, which restarts the test from its first step. '
+    'The host prints, after the run, the lines of the logcat of the phone '
+    'that tell why (docs/two-phones-e2e.md).',
+  );
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -479,6 +507,7 @@ void main() {
       final address = ServerAddress.parse(_relay).$1!;
       await say('role $role');
       try {
+        await _refuseRestart(role);
         final push = role == 'b' ? ArmedPush() : null;
         final state = await openApp(
           role == 'a' ? 'Maple House' : 'Second home',

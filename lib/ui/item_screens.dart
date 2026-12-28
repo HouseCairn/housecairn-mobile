@@ -31,6 +31,7 @@ import 'report_screens.dart';
 import 'rooms.dart';
 import 'guide_screens.dart';
 import 'state.dart';
+import 'templates_screen.dart';
 import 'stock_screens.dart';
 
 /// An item (docs/spec.md, "Screens of v1", 5; `rooms/item_detail.html`):
@@ -69,6 +70,14 @@ class ItemScreen extends StatelessWidget {
         }
         final warranty = Repository.warrantyState(item, today);
         final links = Repository.linksOf(item);
+        final hasValues =
+            item.brand.isNotEmpty ||
+            item.model.isNotEmpty ||
+            item.serialNumber.isNotEmpty ||
+            item.purchasedOn != null ||
+            item.installedOn != null ||
+            warranty != 'none' ||
+            item.warrantyDuration != null;
         final hasContract =
             provider != null ||
             item.contractNumber.isNotEmpty ||
@@ -76,6 +85,7 @@ class ItemScreen extends StatelessWidget {
         return HcScaffold(
           belowTitle: ExampleHomeBanner(homeId: homeId),
           title: item.name,
+          icon: HcIcons.item,
           actions: actionsOrHelp([
             if (writable)
               HcBarAction(
@@ -102,44 +112,52 @@ class ItemScreen extends StatelessWidget {
                       [?room?.name, itemKindLabel(l10n, item.kind)].join(' · '),
                       style: HcText.rowText,
                     ),
-                    const SizedBox(height: HcSpace.s3),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: HcSpace.s3),
-                      child: HcValueList(
-                        children: [
-                          if (item.brand.isNotEmpty || item.model.isNotEmpty)
-                            HcValueRow(
-                              l10n.itemBrandModel,
-                              [
-                                item.brand,
-                                item.model,
-                              ].where((t) => t.isNotEmpty).join(' · '),
-                            ),
-                          if (item.serialNumber.isNotEmpty)
-                            HcValueRow(l10n.itemSerial, item.serialNumber),
-                          if (item.purchasedOn != null)
-                            HcValueRow(
-                              l10n.itemPurchasedOn,
-                              formatDay(context, Day.parse(item.purchasedOn!)),
-                            ),
-                          if (item.installedOn != null)
-                            HcValueRow(
-                              l10n.itemInstalledOn,
-                              formatDay(context, Day.parse(item.installedOn!)),
-                            ),
-                          if (warranty != 'none' ||
-                              item.warrantyDuration != null)
-                            HcValueRow(
-                              l10n.itemManufacturerWarranty,
-                              '',
-                              child: _WarrantyValue(
-                                item: item,
-                                state: warranty,
+                    if (hasValues) ...[
+                      const SizedBox(height: HcSpace.s3),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: HcSpace.s3),
+                        child: HcValueList(
+                          children: [
+                            if (item.brand.isNotEmpty || item.model.isNotEmpty)
+                              HcValueRow(
+                                l10n.itemBrandModel,
+                                [
+                                  item.brand,
+                                  item.model,
+                                ].where((t) => t.isNotEmpty).join(' · '),
                               ),
-                            ),
-                        ],
+                            if (item.serialNumber.isNotEmpty)
+                              HcValueRow(l10n.itemSerial, item.serialNumber),
+                            if (item.purchasedOn != null)
+                              HcValueRow(
+                                l10n.itemPurchasedOn,
+                                formatDay(
+                                  context,
+                                  Day.parse(item.purchasedOn!),
+                                ),
+                              ),
+                            if (item.installedOn != null)
+                              HcValueRow(
+                                l10n.itemInstalledOn,
+                                formatDay(
+                                  context,
+                                  Day.parse(item.installedOn!),
+                                ),
+                              ),
+                            if (warranty != 'none' ||
+                                item.warrantyDuration != null)
+                              HcValueRow(
+                                l10n.itemManufacturerWarranty,
+                                '',
+                                child: _WarrantyValue(
+                                  item: item,
+                                  state: warranty,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                     if (hasContract)
                       HcFact(
                         l10n.maintenanceContract,
@@ -170,26 +188,6 @@ class ItemScreen extends StatelessWidget {
                       ),
                     if (item.notes.isNotEmpty)
                       HcFact(l10n.fieldNotes, factText(item.notes)),
-                    // The action row (`labels/_tools.html`): Edit is the
-                    // action of the bar.
-                    RecordActions(
-                      children: [
-                        LabelButton(
-                          homeId: homeId,
-                          kind: LabelKind.item,
-                          targetId: itemId,
-                        ),
-                        OutlinedButton(
-                          key: const Key('item-report'),
-                          onPressed: () => Navigator.of(context).push(
-                            hcRoute(
-                              ReportFormScreen(homeId: homeId, itemId: itemId),
-                            ),
-                          ),
-                          child: Text(l10n.reportProblem),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
@@ -214,7 +212,52 @@ class ItemScreen extends StatelessWidget {
                 writable: writable,
               ),
               PhotoSection(homeId: homeId, itemId: itemId, writable: writable),
-              TaskRows(homeId: homeId, itemId: itemId, writable: writable),
+              TaskRows(
+                homeId: homeId,
+                itemId: itemId,
+                writable: writable,
+                withTemplates: false,
+              ),
+              // Every other gesture, in one fold, as the room's: none of
+              // them is the first thing to do with an item (Edit is the
+              // action of the bar).
+              HcFoldSection(
+                key: const Key('item-more-actions'),
+                title: l10n.moreActions,
+                children: [
+                  RecordActions(
+                    children: [
+                      if (writable)
+                        OutlinedButton(
+                          key: const Key('task-from-template'),
+                          onPressed: () => Navigator.of(context).push(
+                            hcRoute(
+                              TemplatesScreen(
+                                homeId: homeId,
+                                roomId: item.roomId,
+                              ),
+                            ),
+                          ),
+                          child: Text(l10n.addFromTemplate),
+                        ),
+                      LabelButton(
+                        homeId: homeId,
+                        kind: LabelKind.item,
+                        targetId: itemId,
+                      ),
+                      OutlinedButton(
+                        key: const Key('item-report'),
+                        onPressed: () => Navigator.of(context).push(
+                          hcRoute(
+                            ReportFormScreen(homeId: homeId, itemId: itemId),
+                          ),
+                        ),
+                        child: Text(l10n.reportProblem),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ),
         );
@@ -712,6 +755,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: widget.itemId == null ? l10n.newItem : l10n.editItem,
+      icon: HcIcons.item,
       actions: [
         Center(child: savedStatus()),
         HcBarAction(label: l10n.save, onPressed: _save),

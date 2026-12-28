@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       app: ${{ steps.detect.outputs.app }}
+      two_phones: ${{ steps.detect.outputs.two_phones }}
     steps:
       - name: Check out (full history, to compare with the base)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,6 +63,15 @@ jobs:
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             .github/scripts/app-changed.sh diff "$old" "$new"
+          fi
+          # The two phones test also runs when what it runs changes, the app
+          # unchanged: its host script, the test, the emulator set-up. Fails
+          # open (no base, or git cannot compare: it runs).
+          if [ -n "$old" ] && git diff --quiet "$old" "$new" -- tool/two_phones integration_test \
+            .github/scripts/install-android-emulator.sh 2>/dev/null; then
+            echo "two_phones=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "two_phones=true" >> "$GITHUB_OUTPUT"
           fi
           {
             echo "### Does the change touch the app?"
@@ -142,6 +152,8 @@ jobs:
         run: |
           python3 .github/scripts/check_background_tasks.py
           python3 .github/scripts/test_check_background_tasks.py
+      - name: Two phones host script tests (adb root retried, install broadcasts awaited, restart evidence; no phone)
+        run: python3 tool/two_phones/test_run.py
       - name: Release script tests (tag and version, build number, notes; no network)
         # .github/scripts/release.py is run by ios-release.yml on a version tag
         # only (docs/adr/0021-ios-release-from-a-version-tag.md).
@@ -324,10 +336,11 @@ jobs:
     # has the ntfy app as its UnifiedPush distributor, on a ntfy server in a
     # container: the relay, in its test mode, wakes B through it
     # (docs/adr/0019). Not a required check yet. Runs when the change touches
-    # the app, as the builds do.
+    # the app, as the builds do, or the test itself (tool/two_phones,
+    # integration_test, the emulator set-up).
     name: Two Android phones against the relay (e2e)
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    if: ${{ !cancelled() && (needs.changes.outputs.app != 'false' || needs.changes.outputs.two_phones == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:

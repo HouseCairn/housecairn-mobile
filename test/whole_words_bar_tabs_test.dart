@@ -85,7 +85,7 @@ void main() {
       await openSection(tester, section);
       expectBarAndTabsWhole(tester, section);
     }
-    // The rows of More (Signalements, Intervenants) and the links of About
+    // The rows of More (Signalements, Artisans) and the links of About
     // (Documentation), seen cut in two before.
     final rows = find.byType(HcRow);
     for (var i = 0; i < rows.evaluate().length; i++) {

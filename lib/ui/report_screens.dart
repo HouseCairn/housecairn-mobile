@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/photo_source.dart';
 import '../data/database.dart';
 import '../data/repository.dart' hide maxFileBytes;
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -116,6 +117,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: l10n.reports,
+      icon: HcIcons.flag,
       actions: const [HelpButton(page: HelpPages.reports)],
       body: DataView<List<ReportEntry>>(
         key: ValueKey('${widget.homeId}|$_filter'),
@@ -136,12 +138,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   for (final e in entries)
                     HcRow(
                       key: Key('report-${e.report.id}'),
+                      leading: const HcTitleIcon(HcIcons.flag, small: true),
                       title: e.report.title,
                       text: [
                         if (e.report.place.isNotEmpty) e.report.place,
-                        reportStatusLabel(l10n, e.report.status),
                         formatDay(context, _dayOf(e.report.createdAt)),
                       ].join(' · '),
+                      pills: [
+                        HcPill(
+                          reportStatusLabel(l10n, e.report.status),
+                          tone: reportStatusTone(e.report.status),
+                        ),
+                      ],
                       onTap: () => Navigator.of(context).push(
                         hcRoute(
                           ReportScreen(
@@ -228,7 +236,8 @@ class ReportScreen extends StatelessWidget {
         return HcScaffold(
           belowTitle: ExampleHomeBanner(homeId: homeId),
           title: report.title,
-          // The title is drawn under the pill, as on the web.
+          icon: HcIcons.flag,
+          // The title, with its icon, is drawn under the pill, as on the web.
           drawsTitle: false,
           actions: const [HelpButton(page: HelpPages.report)],
           body: HcScreenList(
@@ -246,9 +255,17 @@ class ReportScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: HcSpace.s2),
-                    Semantics(
-                      header: true,
-                      child: Text(report.title, style: HcText.pageTitle),
+                    Row(
+                      children: [
+                        const HcTitleIcon(HcIcons.flag),
+                        const SizedBox(width: HcSpace.s3),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(report.title, style: HcText.pageTitle),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: HcSpace.s3),
                     HcValueList(
@@ -296,45 +313,52 @@ class ReportScreen extends StatelessWidget {
                       // photo, said as such.
                       ReportPhoto(report: report),
                     ],
-                    // The action row: one primary action at most, the others
-                    // secondary, as wide as their label, on lines that wrap.
-                    if (writable)
-                      RecordActions(
-                        children: [
-                          if (report.status == reportOpen)
-                            FilledButton(
-                              key: const Key('report-make-task'),
-                              onPressed: () =>
-                                  change((r) => r.makeTask(reportId)),
-                              child: Text(l10n.makeItATask),
-                            ),
-                          if (!closed) ...[
-                            OutlinedButton(
-                              key: const Key('report-resolve'),
-                              onPressed: () => change(
-                                (r) => r.closeReport(reportId, reportResolved),
-                              ),
-                              child: Text(l10n.markResolved),
-                            ),
-                            OutlinedButton(
-                              key: const Key('report-no-action'),
-                              onPressed: () => change(
-                                (r) => r.closeReport(reportId, reportNoAction),
-                              ),
-                              child: Text(l10n.closeWithoutAction),
-                            ),
-                          ] else
-                            OutlinedButton(
-                              key: const Key('report-reopen'),
-                              onPressed: () =>
-                                  change((r) => r.reopenReport(reportId)),
-                              child: Text(l10n.reopen),
-                            ),
-                        ],
+                    // The one thing to do first, alone under the facts as
+                    // on the web (`reports/report_detail.html`): Make it a
+                    // task. Closing the report, or taking it back, is in
+                    // the fold under the card.
+                    if (writable && report.status == reportOpen)
+                      HcAddButton(
+                        key: const Key('report-make-task'),
+                        label: l10n.makeItATask,
+                        onPressed: () => change((r) => r.makeTask(reportId)),
                       ),
                   ],
                 ),
               ),
+              if (writable)
+                HcFoldSection(
+                  key: const Key('report-more-actions'),
+                  title: l10n.moreActions,
+                  children: [
+                    RecordActions(
+                      children: [
+                        if (!closed) ...[
+                          OutlinedButton(
+                            key: const Key('report-resolve'),
+                            onPressed: () => change(
+                              (r) => r.closeReport(reportId, reportResolved),
+                            ),
+                            child: Text(l10n.markResolved),
+                          ),
+                          OutlinedButton(
+                            key: const Key('report-no-action'),
+                            onPressed: () => change(
+                              (r) => r.closeReport(reportId, reportNoAction),
+                            ),
+                            child: Text(l10n.closeWithoutAction),
+                          ),
+                        ] else
+                          OutlinedButton(
+                            key: const Key('report-reopen'),
+                            onPressed: () =>
+                                change((r) => r.reopenReport(reportId)),
+                            child: Text(l10n.reopen),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
             ],
           ),
         );
@@ -493,6 +517,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: l10n.reportProblem,
+      icon: HcIcons.flag,
       actions: [HcBarAction(label: l10n.sendReport, onPressed: _save)],
       body: Form(
         key: _form,

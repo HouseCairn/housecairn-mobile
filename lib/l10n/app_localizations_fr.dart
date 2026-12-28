@@ -185,12 +185,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get linkMobile => 'Application mobile';
 
   @override
-  String get linkAndroid => 'Android';
-
-  @override
-  String get comingSoon => 'Bientôt';
-
-  @override
   String get aboutBeta => 'Bêta iPhone (TestFlight)';
 
   @override
@@ -267,6 +261,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String postponedTo(String date) {
     return 'Reportée au $date';
+  }
+
+  @override
+  String postponedMessage(String date, String title) {
+    return 'Reportée au $date : $title';
   }
 
   @override
@@ -745,7 +744,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maintenanceContract => 'Contrat d\'entretien';
 
   @override
-  String get contractProvider => 'Intervenant';
+  String get contractProvider => 'Artisan';
 
   @override
   String get contractNone => 'Aucun';
@@ -815,19 +814,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce téléphone n\'a pas d\'appareil photo utilisable. Vous pouvez choisir une photo dans la galerie.';
 
   @override
-  String get contractors => 'Intervenants';
+  String get contractors => 'Artisans';
 
   @override
-  String get contractorsEmpty => 'Pas encore d’intervenant.';
+  String get contractorsEmpty => 'Pas encore d’artisan.';
 
   @override
-  String get addContractor => 'Ajouter un intervenant';
+  String get addContractor => 'Ajouter un artisan';
 
   @override
-  String get newContractor => 'Nouvel intervenant';
+  String get newContractor => 'Nouvel artisan';
 
   @override
-  String get contractor => 'Intervenant';
+  String get contractor => 'Artisan';
 
   @override
   String get contractorTrade => 'Métier';
@@ -854,18 +853,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contractorWrite => 'Envoyer un e-mail';
 
   @override
-  String get contractorNoTasks => 'Aucune tâche n\'est liée à cet intervenant.';
+  String get contractorNoTasks => 'Aucune tâche n\'est liée à cet artisan.';
 
   @override
   String get contractorCannotOpen =>
       'Rien sur ce téléphone ne peut ouvrir cela.';
 
   @override
-  String get deleteContractor => 'Supprimer l\'intervenant';
+  String get deleteContractor => 'Supprimer l\'artisan';
 
   @override
   String get deleteContractorBody =>
-      'L’intervenant est supprimé de ce téléphone. Ses tâches et équipements restent, sans intervenant.';
+      'L’artisan est supprimé de ce téléphone. Ses tâches et équipements restent, sans artisan.';
 
   @override
   String get addFromTemplate => 'Ajouter des tâches courantes';
@@ -1150,9 +1149,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’équipement concerné, ex. la chaudière.';
 
   @override
-  String get articleNoCompatible => 'Aucun équipement compatible choisi.';
-
-  @override
   String get articleTasks => 'Demandé par des tâches';
 
   @override
@@ -1277,9 +1273,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movements => 'Mouvements';
 
   @override
-  String get movementsEmpty => 'Pas encore de mouvement.';
-
-  @override
   String get movementEntry => 'Entrée';
 
   @override
@@ -1295,9 +1288,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get suppliers => 'Fournisseurs';
-
-  @override
-  String get suppliersEmpty => 'Pas encore de fournisseur.';
 
   @override
   String get addSupplier => 'Ajouter un fournisseur';
@@ -1408,15 +1398,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wayServerTitle => 'Mon serveur HouseCairn';
 
   @override
-  String get wayServerText =>
-      'Connectez votre propre HouseCairn (web ou Home Assistant). Achat unique.';
+  String get wayServerText => 'Reliez votre propre serveur HouseCairn.';
 
   @override
   String get wayServerInfo =>
-      'Votre serveur enregistre vos logements et peut les lire, comme ses pages web. Tout ce qui est sur ce téléphone est conservé sur le serveur ; un achat unique le débloque.';
-
-  @override
-  String get wayComingLater => 'Prévu plus tard';
+      'Votre serveur garde vos logements et peut les lire, comme ses pages web. À la connexion, vous choisissez d\'y envoyer les logements du téléphone ou de garder ceux du serveur.';
 
   @override
   String get wayInUse => 'Utilisé';
@@ -1552,29 +1538,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get budgetYear => 'Année';
 
   @override
-  String envelopeOfYear(int year) {
-    return 'Budget de l’année $year';
-  }
-
-  @override
-  String get envelopeNone => 'Aucun budget fixé pour cette année.';
-
-  @override
   String get envelope => 'Budget de l’année';
-
-  @override
-  String get envelopePlannedActive => 'Prévu pour les projets en cours';
-
-  @override
-  String get envelopePaidSoFar => 'Payé jusqu\'ici';
-
-  @override
-  String get envelopeLeft => 'Reste sur l’année';
-
-  @override
-  String overTheEnvelope(String amount) {
-    return '$amount (au-delà du budget de l’année)';
-  }
 
   @override
   String get envelopeSet => 'Fixer le budget de l’année';
@@ -1592,6 +1556,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noBudgetYet => 'Pas encore de budget';
+
+  @override
+  String get tasksDoneInProject => 'Tâches faites dans ce projet';
+
+  @override
+  String get seeTheCosts => 'Voir les coûts';
 
   @override
   String get highPriority => 'Priorité haute';
@@ -1620,9 +1590,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetHeading => 'Budget';
-
-  @override
-  String get linesEmpty => 'Pas encore de poste.';
 
   @override
   String get total => 'Total';
@@ -1667,10 +1634,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quotes => 'Devis';
 
   @override
-  String get quotesEmpty => 'Pas encore de devis.';
-
-  @override
-  String get noContractor => 'Aucun intervenant';
+  String get noContractor => 'Aucun artisan';
 
   @override
   String committedOn(String line) {
@@ -1746,9 +1710,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasksHeading => 'Tâches';
 
   @override
-  String get projectTasksEmpty => 'Pas encore de tâche dans ce projet.';
-
-  @override
   String get taskDoneLabel => 'Fait';
 
   @override
@@ -1759,9 +1720,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inspiration => 'Inspiration';
-
-  @override
-  String get linksEmpty => 'Pas encore de lien.';
 
   @override
   String get addLinkButton => 'Ajouter le lien';
@@ -1827,6 +1785,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get envelopeNoneSummary => 'Pas de budget cette année.';
+
+  @override
+  String envelopeInYear(int year, String upkeep, String projects, String paid) {
+    return 'En $year : $upkeep d’entretien prévu, $projects engagés ou payés sur les projets, $paid payés.';
+  }
 
   @override
   String get spent => 'Payé ou engagé';
@@ -2346,20 +2309,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskNewItemName => 'Nom du nouvel équipement';
 
   @override
-  String get taskAddContractor => 'Ajouter un intervenant…';
+  String get taskAddContractor => 'Ajouter un artisan…';
 
   @override
-  String get taskNewContractor => 'Nouvel intervenant';
+  String get taskNewContractor => 'Nouvel artisan';
 
   @override
-  String get taskNewContractorName => 'Nom du nouvel intervenant';
+  String get taskNewContractorName => 'Nom du nouvel artisan';
 
   @override
-  String get errNewContractorName => 'Indiquez le nom du nouvel intervenant.';
+  String get errNewContractorName => 'Indiquez le nom du nouvel artisan.';
 
   @override
   String errNewContractorTaken(String name) {
-    return '$name est déjà un intervenant de ce logement : choisissez-le dans la liste.';
+    return '$name est déjà un artisan de ce logement : choisissez-le dans la liste.';
   }
 
   @override
@@ -2780,6 +2743,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get serverReadOnly => 'Consultation';
 
   @override
+  String get viewOnlyBanner =>
+      'Consultation : vous voyez ce logement sans pouvoir le modifier.';
+
+  @override
   String get serverNotEncrypted => 'Non chiffré';
 
   @override
@@ -2884,7 +2851,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errReadOnlyHome =>
-      'Consultation : vous ne pouvez pas modifier ce logement.';
+      'Vous pouvez consulter ce logement, pas le modifier. Demandez à un gestionnaire.';
 
   @override
   String get errOwnersOnly =>
@@ -4434,7 +4401,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get relaySeesCannotContent =>
-      'Vos logements : leur nombre et leurs noms, pièces, équipements, tâches, notes, budget, intervenants et photos.';
+      'Vos logements : leur nombre et leurs noms, pièces, équipements, tâches, notes, budget, artisans et photos.';
 
   @override
   String get relaySeesCannotNames => 'Les noms des membres de votre foyer.';
@@ -4706,10 +4673,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toBuyShareSend => 'Partager';
 
   @override
-  String get stockTabLow => 'Stock bas';
+  String get stockTabLow => 'Bientôt épuisé';
 
   @override
   String get taskRowLongPressHint => 'Reporter ou passer';
+
+  @override
+  String get moreDetails => 'Plus de détails';
 
   @override
   String get moreActions => 'Autres actions';

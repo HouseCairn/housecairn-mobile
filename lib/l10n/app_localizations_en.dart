@@ -183,12 +183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkMobile => 'Mobile application';
 
   @override
-  String get linkAndroid => 'Android';
-
-  @override
-  String get comingSoon => 'Coming soon';
-
-  @override
   String get aboutBeta => 'iPhone beta (TestFlight)';
 
   @override
@@ -264,6 +258,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String postponedTo(String date) {
     return 'Postponed to $date';
+  }
+
+  @override
+  String postponedMessage(String date, String title) {
+    return 'Postponed to $date: $title';
   }
 
   @override
@@ -1140,9 +1139,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get articleCompatibleHelp => 'The equipment it fits, e.g. the boiler.';
 
   @override
-  String get articleNoCompatible => 'No compatible item chosen.';
-
-  @override
   String get articleTasks => 'Needed by tasks';
 
   @override
@@ -1267,9 +1263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movements => 'Movements';
 
   @override
-  String get movementsEmpty => 'No movement yet.';
-
-  @override
   String get movementEntry => 'Entry';
 
   @override
@@ -1285,9 +1278,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suppliers => 'Suppliers';
-
-  @override
-  String get suppliersEmpty => 'No supplier yet.';
 
   @override
   String get addSupplier => 'Add a supplier';
@@ -1398,15 +1388,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wayServerTitle => 'My HouseCairn server';
 
   @override
-  String get wayServerText =>
-      'Connect your own HouseCairn (web app or Home Assistant). One-time purchase.';
+  String get wayServerText => 'Connect your own HouseCairn server.';
 
   @override
   String get wayServerInfo =>
-      'Your server stores your homes and can read them, like its web pages do. Everything on this phone is kept on the server; a one-time purchase unlocks it.';
-
-  @override
-  String get wayComingLater => 'Coming later';
+      'Your server keeps your homes and can read them, as its web pages do. When you connect, you choose to send this phone\'s homes to it or keep the server\'s.';
 
   @override
   String get wayInUse => 'In use';
@@ -1542,29 +1528,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetYear => 'Year';
 
   @override
-  String envelopeOfYear(int year) {
-    return 'Yearly budget $year';
-  }
-
-  @override
-  String get envelopeNone => 'No yearly budget set.';
-
-  @override
   String get envelope => 'Yearly budget';
-
-  @override
-  String get envelopePlannedActive => 'Planned for the projects going on';
-
-  @override
-  String get envelopePaidSoFar => 'Paid so far';
-
-  @override
-  String get envelopeLeft => 'Left this year';
-
-  @override
-  String overTheEnvelope(String amount) {
-    return '$amount (over the yearly budget)';
-  }
 
   @override
   String get envelopeSet => 'Set the yearly budget';
@@ -1582,6 +1546,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noBudgetYet => 'No budget yet';
+
+  @override
+  String get tasksDoneInProject => 'Tasks done in this project';
+
+  @override
+  String get seeTheCosts => 'See the costs';
 
   @override
   String get highPriority => 'High priority';
@@ -1610,9 +1580,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetHeading => 'Budget';
-
-  @override
-  String get linesEmpty => 'No budget line yet.';
 
   @override
   String get total => 'Total';
@@ -1655,9 +1622,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quotes => 'Quotes';
-
-  @override
-  String get quotesEmpty => 'No quote yet.';
 
   @override
   String get noContractor => 'No contractor';
@@ -1735,9 +1699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasksHeading => 'Tasks';
 
   @override
-  String get projectTasksEmpty => 'No task in this project yet.';
-
-  @override
   String get taskDoneLabel => 'Done';
 
   @override
@@ -1748,9 +1709,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspiration => 'Inspiration';
-
-  @override
-  String get linksEmpty => 'No link yet.';
 
   @override
   String get addLinkButton => 'Add the link';
@@ -1815,6 +1773,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get envelopeNoneSummary => 'No yearly budget.';
+
+  @override
+  String envelopeInYear(int year, String upkeep, String projects, String paid) {
+    return 'In $year: $upkeep of upkeep planned, $projects committed or paid on projects, $paid paid.';
+  }
 
   @override
   String get spent => 'Paid or committed';
@@ -2766,6 +2729,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverReadOnly => 'View only';
 
   @override
+  String get viewOnlyBanner =>
+      'View only: you can see this home, not change it.';
+
+  @override
   String get serverNotEncrypted => 'Not encrypted';
 
   @override
@@ -2869,7 +2836,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server did not take this phone\'s homes. Nothing has changed.';
 
   @override
-  String get errReadOnlyHome => 'View only: you can\'t change this home.';
+  String get errReadOnlyHome =>
+      'You can view this home but not change it. Ask a manager of the home.';
 
   @override
   String get errOwnersOnly =>
@@ -4663,10 +4631,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toBuyShareSend => 'Share';
 
   @override
-  String get stockTabLow => 'Low stock';
+  String get stockTabLow => 'Running low';
 
   @override
   String get taskRowLongPressHint => 'Postpone or skip';
+
+  @override
+  String get moreDetails => 'More details';
 
   @override
   String get moreActions => 'More actions';

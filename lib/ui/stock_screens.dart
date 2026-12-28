@@ -177,6 +177,10 @@ class _StockListState extends State<StockList> {
                       for (final entry in entries)
                         HcRow(
                           key: Key('article-${entry.article.id}'),
+                          leading: const HcTitleIcon(
+                            HcIcons.stock,
+                            small: true,
+                          ),
                           title: entry.article.name,
                           text: [
                             amountOf(l10n, locale, entry.article, entry.level),
@@ -550,6 +554,7 @@ class ArticleScreen extends StatelessWidget {
         void open(Widget screen) => Navigator.of(context).push(hcRoute(screen));
         return HcScaffold(
           title: a.name,
+          icon: HcIcons.stock,
           belowTitle: ExampleHomeBanner(homeId: homeId),
           actions: const [HelpButton(page: HelpPages.stockItem)],
           body: HcScreenList(
@@ -606,35 +611,6 @@ class ArticleScreen extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: HcSpace.s3),
                         child: _ArticleLabel(article: a),
                       ),
-                    // The action row (`stock/article_detail.html`): Edit,
-                    // then Report a problem (`labels/_tools.html`).
-                    RecordActions(
-                      children: [
-                        if (writable)
-                          OutlinedButton(
-                            key: const Key('article-edit'),
-                            onPressed: () => open(
-                              ArticleFormScreen(
-                                homeId: homeId,
-                                articleId: a.id,
-                              ),
-                            ),
-                            child: Text(l10n.editArticle),
-                          ),
-                        LabelButton(
-                          homeId: homeId,
-                          kind: LabelKind.article,
-                          targetId: a.id,
-                        ),
-                        OutlinedButton(
-                          key: const Key('article-report'),
-                          onPressed: () => open(
-                            ReportFormScreen(homeId: homeId, articleId: a.id),
-                          ),
-                          child: Text(l10n.reportProblem),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
@@ -642,10 +618,41 @@ class ArticleScreen extends StatelessWidget {
                 HcSectionHeading(l10n.recordMovement),
                 MovementForm(articleId: a.id),
               ],
-              HcSectionHeading(l10n.articleCompatible),
-              if (data.items.isEmpty)
-                HcEmpty(l10n.articleNoCompatible)
-              else
+              // Every other gesture, in one fold under the movement, as the
+              // web's (`stock/article_detail.html`): the movement is the main
+              // action of the page.
+              HcFoldSection(
+                key: const Key('article-more-actions'),
+                title: l10n.moreActions,
+                children: [
+                  RecordActions(
+                    children: [
+                      if (writable)
+                        OutlinedButton(
+                          key: const Key('article-edit'),
+                          onPressed: () => open(
+                            ArticleFormScreen(homeId: homeId, articleId: a.id),
+                          ),
+                          child: Text(l10n.editArticle),
+                        ),
+                      LabelButton(
+                        homeId: homeId,
+                        kind: LabelKind.article,
+                        targetId: a.id,
+                      ),
+                      OutlinedButton(
+                        key: const Key('article-report'),
+                        onPressed: () => open(
+                          ReportFormScreen(homeId: homeId, articleId: a.id),
+                        ),
+                        child: Text(l10n.reportProblem),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              if (data.items.isNotEmpty) ...[
+                HcSectionHeading(l10n.articleCompatible),
                 HcCardList(
                   children: [
                     for (final item in data.items)
@@ -657,6 +664,7 @@ class ArticleScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+              ],
               if (data.rooms.isNotEmpty) ...[
                 HcSectionHeading(l10n.navRooms),
                 HcCardList(
@@ -683,10 +691,11 @@ class ArticleScreen extends StatelessWidget {
                   ],
                 ),
               ],
-              HcSectionHeading(l10n.suppliers),
-              if (data.suppliers.isEmpty)
-                HcEmpty(l10n.suppliersEmpty)
-              else
+              // A heading only when there is something under it, or something
+              // to add (empty lists are not drawn, as on the web).
+              if (data.suppliers.isNotEmpty || writable)
+                HcSectionHeading(l10n.suppliers),
+              if (data.suppliers.isNotEmpty)
                 HcCardList(
                   children: [
                     for (final s in data.suppliers)
@@ -745,18 +754,14 @@ class ArticleScreen extends StatelessWidget {
                   ],
                 ),
               if (writable)
-                HcAddButton(
+                HcAddLink(
                   key: const Key('supplier-add'),
                   label: l10n.addSupplier,
-                  primary: false,
-                  gap: data.suppliers.isEmpty ? HcSpace.s2 : HcSpace.s3,
                   onPressed: () =>
                       open(SupplierFormScreen(homeId: homeId, articleId: a.id)),
                 ),
-              HcSectionHeading(l10n.movements),
-              if (data.movements.isEmpty)
-                HcEmpty(l10n.movementsEmpty)
-              else
+              if (data.movements.isNotEmpty) ...[
+                HcSectionHeading(l10n.movements),
                 HcCardList(
                   children: [
                     for (final m in data.movements)
@@ -782,6 +787,7 @@ class ArticleScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+              ],
             ],
           ),
         );
@@ -1209,6 +1215,7 @@ class _ArticleFormScreenState extends State<ArticleFormScreen>
     const number = TextInputType.numberWithOptions(decimal: true);
     return HcScaffold(
       title: widget.articleId == null ? l10n.addArticle : l10n.editArticle,
+      icon: HcIcons.stock,
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       actions: [
         Center(child: savedStatus()),
@@ -1253,13 +1260,6 @@ class _ArticleFormScreenState extends State<ArticleFormScreen>
                     hasPhoto: _hasLabel,
                     onFill: _fill,
                   ),
-                  hcText(l10n.articleDimensions, _dimensions),
-                  hcText(
-                    l10n.articleStorage,
-                    _storage,
-                    key: const Key('article-storage'),
-                  ),
-                  _help(l10n.articleStorageHelp),
                   hcChoice<String>(
                     l10n.articleUnit,
                     _unit,
@@ -1312,6 +1312,23 @@ class _ArticleFormScreenState extends State<ArticleFormScreen>
                   hcText(l10n.fieldNotes, _notes, minLines: 2, maxLines: 6),
                 ],
               ),
+            ),
+            // The size and the place are rarely the first thing to say: one
+            // fold, open by itself when one of them holds something (the
+            // web's `form_fields`, pull request 285).
+            HcFoldSection(
+              key: const Key('article-more-details'),
+              title: l10n.moreDetails,
+              open: _dimensions.text.isNotEmpty || _storage.text.isNotEmpty,
+              children: [
+                hcText(l10n.articleDimensions, _dimensions),
+                hcText(
+                  l10n.articleStorage,
+                  _storage,
+                  key: const Key('article-storage'),
+                ),
+                _help(l10n.articleStorageHelp),
+              ],
             ),
             if (widget.articleId != null) ...[
               HcDeleteButton(
@@ -1436,6 +1453,7 @@ class _SupplierFormScreenState extends State<SupplierFormScreen> {
     final l10n = AppLocalizations.of(context);
     return HcScaffold(
       title: widget.supplierId == null ? l10n.addSupplier : l10n.editSupplier,
+      icon: HcIcons.user,
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       actions: [HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
@@ -1877,6 +1895,7 @@ class _ItemStockLinkScreenState extends State<ItemStockLinkScreen> {
     final choices = _choices;
     return HcScaffold(
       title: l10n.itemStockLinkTitle,
+      icon: HcIcons.stock,
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       actions: [
         if (choices != null && choices.isNotEmpty)

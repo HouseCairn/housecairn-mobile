@@ -70,7 +70,9 @@ vectors, [ADR 0001](adr/0001-flutter-stack-and-packages.md)):
   day in the **time zone of the phone**, not of an instance.
 - Done in one tap, with undo; undo refused once the next occurrence was worked on
   (`tasks/services.py:563-643`, `:605-613`). Postpone keeps the original date
-  (`tasks/services.py:588-602`). A completion date cannot be in the future (`:545-546`).
+  (`tasks/services.py:588-602`) and says so with an **Undo** on the message, refused once the
+  occurrence was closed or moved since (`unpostpone`, `tasks/services.py:741-771`; "The task has
+  changed since: it cannot be undone."). A completion date cannot be in the future (`:545-546`).
 - Budget figures: planned, committed, paid, used, gap, still to pay; a project counted in the
   year it starts; upkeep is the tasks in no project; projection of repeating tasks over a
   year (web ADR 0051, `budget/services.py`; cost a year `:41`). Computed in decimal, never in
@@ -121,9 +123,9 @@ moved after the home by [ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-s
 **alone on this phone** (the default, no network but the lookup of a scanned barcode once
 allowed, [ADR 0015](adr/0015-barcode-lookup.md)), **family sync** through the end-to-end
 encrypted relay (with a subscription on the hosted relay), and **my Housecairn server** (an
-instance and a sign-in to it by OAuth 2 with PKCE; the server stores and reads all the homes of
-the phone, which then also appear in its web pages; unlocked by a single in-app purchase). A
-way whose lot is not merged yet is shown, disabled. What each way guarantees, the moves between
+instance and a sign-in to it by OAuth 2 with PKCE; the server keeps and can read the homes, as its web pages do; on connecting, the person chooses
+to send the homes of the phone or to keep the server's). Every way is available, and there is no
+purchase. What each way guarantees, the moves between
 them and what the screen says are in ADR 0010.
 
 The first start has two screens ([ADR 0022](adr/0022-navigation-bar-add-sheet-and-first-start.md)).
@@ -131,9 +133,9 @@ The first shows the promise of the app ("Your home's upkeep, remembered for you.
 lines ([ADR 0023](adr/0023-screens-of-the-validated-mock-up.md)) and one field for the name of the
 home, which starts with the default name ("My home"); Create my home stores `sync_mode` = `alone` in `local_settings` (never
 synced; absent means alone) and makes that home. The second shows the three ways, "Alone on this
-phone" selected, each with its line and its ⓘ; the third says that the server stores the homes
-and can read them, that everything of the phone is kept on it, and that a one-time purchase
-unlocks it, with no price. Continue with the first way opens the app; with the second it opens
+phone" selected, each with its line and its ⓘ; the third says that the server keeps the homes
+and can read them, and that the homes of the phone move to it, with no price and no purchase
+(none exists in the code; the text of the audit of 2026-12-27). Continue with the first way opens the app; with the second it opens
 Household sync over the app, and with the third the address of the server, which the move of More
 also opens. Going back from either leaves the phone alone, with its home; the second screen is
 not shown again, and More shows the way in use and the other two. A phone that already has homes
@@ -159,12 +161,14 @@ more (`homes/current.py:3-6`).
   ([ADR 0008](adr/0008-several-homes-one-family-space.md)).
 - The form of an existing home is titled *Edit the home*, has the help of the web under the
   currency and the hemisphere, and ends with
-  *Archive this home* (or *Bring this home back*) above *Delete this home*, each the width of
-  the column, as the web's page of a home.
+  *Archive this home* (or *Bring this home back*) above *Delete this home*, in the one fold
+  *More actions* of the page, as the web's page of a home.
 - **Delete, everywhere**: the button that deletes a record (room, item, line, quote, task,
   stock item, supplier, contractor, project, photo, home) is one component, `HcDeleteButton`,
-  filled in the danger colour and the width of the column, at the end of the form or page, as
-  the web's `.button-danger`. Not an outlined button.
+  a line in the danger colour with a bin, centred, at the end of the form or page, as the web's
+  `.danger-link` ([ADR 0025](adr/0025-the-last-screens-follow-the-mock-up.md)). The
+  confirmation it opens has the one danger button. A contractor can also be deleted from the
+  fold of its card.
 - The last active home can be neither archived nor deleted: the app always has a home to open.
   The example home of the guide (below) is not counted.
 
@@ -299,6 +303,8 @@ overdue and Stock the number of articles to buy. Projects and Budget are rows of
    photos, in the order of the web (`rooms/room_detail.html`). **Edit** in the bar opens the type, the name and
    the notes, in that order, with the help of the web; choosing a type fills the name in with the
    label of the type while the name is empty or still that of the previous type.
+   An item has the icon of an item on its title and the QR label, Report a problem and the
+   common tasks in a fold *More actions* ([ADR 0024](adr/0024-screens-the-mock-up-does-not-draw.md)).
    Its tab **Equipment** lists every item of the home, by room then name, with its next task
    and its warranty, filtered by a room and by words of the name, brand, model or serial number
    (`rooms/services.py` `item_rows`, `rooms/item_list.html`). An **Add an item** button follows
@@ -309,8 +315,8 @@ overdue and Stock the number of articles to buy. Projects and Budget are rows of
    returns to that page).
 5. **Item**: details, the manufacturer's warranty (a duration in months or years, who gives it,
    its start, else the purchase date, and its end worked out; web ADR 0080), its state,
-   contract, **Report a problem** (Where starts with the item), links, its **Materials**, photos,
-   tasks. Its Materials are the stock items that fit it (their **Compatible items**,
+   contract, links, its **Materials**, photos, tasks, and at the foot the fold *More actions*, which holds
+   **Report a problem** (Where starts with the item). Its Materials are the stock items that fit it (their **Compatible items**,
    `compatible_items`), by name, with their quantity and unit price, each opening its page;
    **Remove** ends a link and leaves the stock item in the stock; **Link a stock item…** ticks
    stock items of the same home that do not fit it yet, **New stock item…** opens the stock item
@@ -323,16 +329,24 @@ overdue and Stock the number of articles to buy. Projects and Budget are rows of
    contractor…**, one added with the item, in the fields of the task form (name, trade), checked
    as the web does (`clean_new_contractor`: a name, not one of the home whatever its case).
 
+A home where the signed-in account of a server is a read-only member shows, under every screen
+of its tabs, the note **View only: you can see this home, not change it.** (`viewOnlyBanner`, the
+web's "Consultation"); a change the server refuses with 403 says "You can view this home but not
+change it. Ask a manager of the home." (`errReadOnlyHome`, as the web does).
+
 The sheets of an existing item, room, task and stock article save themselves as they are
 changed (web ADR 0082): a choice, a date or a tick at once, a text 800 ms after the typing
 stops, one write of the fields that changed, a discreet "Saved" said by the screen reader. A
 creation and a deletion keep their button, as does a task that adds a room, an item, a
 contractor or a stock item with it, and an item that adds a contractor with it: all or none.
 6. **Stock**: articles with the **Low stock** flag (`stock/models.py:90-96`), under the tabs
-   **All** and **Low stock**, with a search field (name, manufacturer reference, supplier name
+   **All** and **Running low** (the web's tab; the section above, **To buy**, also counts the tasks of the next thirty days), with a search field (name, manufacturer reference, supplier name
    or reference; without regard to case or accents) that follows the typing; an article with its
-   movements and suppliers, add an entry, an exit or an inventory. **Edit the stock item** and
-   **Report a problem** (Where starts with the article) are the action row of its page; its
+   movements and suppliers, add an entry, an exit or an inventory, the main action of its page.
+   **Edit the stock item**, the QR label and **Report a problem** (Where starts with the
+   article) are in the one fold *More actions* under the movement; the lists with nothing in
+   them (compatible items, suppliers, movements) are not drawn, and **Add a supplier** is a
+   plain link with a plus; its
    **Compatible items** show their room under their name, and its form offers them grouped by
    room, in the order of the rooms, then by name (`stock/forms.py` `ItemChoiceField`). Saved,
    a new article opens, and Back from it returns to the list (web design guide, After a form).
@@ -346,7 +360,17 @@ contractor or a stock item with it, and an item that adds a contractor with it: 
    duration and season* (closed on a new project, open when one of its fields has a value):
    the rooms as chips, the estimated duration and the preferred season (months typed on the
    web for a custom season are kept, not edited). Saved, a new project opens, and Back from it
-   returns to the list. From two projects in the tab, **Compare projects** turns the rows into
+   returns to the list. **Add a project** is the one button of the list; **Compare projects**,
+   **See the costs** (when a yearly budget is set) and **Set the yearly budget** are in its fold
+   *More actions*, as on the web, and every row of the list starts with the icon of a project and
+   says its first room, its tasks done out of all with a thin bar, its planned amount, then its
+   pills (high priority, what is left)
+   ([ADR 0024](adr/0024-screens-the-mock-up-does-not-draw.md),
+   [0025](adr/0025-the-last-screens-follow-the-mock-up.md)). The card of the yearly budget is two
+   figures, the budget and what is left, and is drawn only when a budget is set. On a project,
+   a section with nothing in it (tasks, budget, quotes, links) is not drawn, and its add is a
+   plain link with a plus; putting an existing task in the project is in the fold.
+   From two projects in the tab, **Compare projects** turns the rows into
    boxes to tick (on an iPhone also **Select** in the bar, on Android a long press on a row; web
    `design/patterns.md`, Platform adaptations, row 12), then **Compare the ticked projects** sets
    at most six side by side (`projects/compare.html`, `projects.services.compare`): status,
@@ -356,12 +380,20 @@ contractor or a stock item with it, and an item that adds a contractor with it: 
    (read only). Each home has its own currency and envelopes (`homes/models.py:33-39`,
    `projects/models.py:355-377`), so homes are never added together. Each tab has the title and
    the note of its web page (Budget, Budget by room, Budget by project, Budget of the upkeep);
-   the details of the year are a folded section, as in the forms.
+   the details of the year are a folded section, as in the forms. The card of the year is two
+   figures (the yearly budget, or what is planned, and what is left), the gauge with its phrase
+   under it and one sentence on the year; the figures of a row of a table are two by two, the
+   label small above each, the gauge on a line of its own, as on the web
+   ([ADR 0025](adr/0025-the-last-screens-follow-the-mock-up.md)).
 9. **Report a problem**: title, place (a room, an item or a stock item), photo; the list, make a
    task from a report, close it. A report page is a record page: its state pill, its title, then
    Where (a link to the place), Reported on, Closed on and Task as lines of label and value, and
-   the action row.
-10. **Contractors**: list and card, call and e-mail from the card.
+   **Make it a task** as the one button of an open report; closing it (**Mark as resolved**,
+   **Close without action**) or taking it back (**Reopen**) is in the fold *More actions*.
+10. **Contractors**: list and card; **Call** is the one button of the card, **Write** and
+    **Delete** are in its fold *More actions*. The form is the name and the trade, then the fold
+    *More details* (phone, e-mail, address, note), open when one of them holds something or is
+    refused.
     **QR labels** (maintainer's decision of 2026-11-15, [ADR 0014](adr/0014-qr-labels.md)): on
     the record of a room, an item and a stock article, QR label (its page) or Make a QR label,
     before Report a problem, as the web; the page of a label shows its QR code, the code it holds
@@ -392,7 +424,7 @@ contractor or a stock item with it, and an item that adds a contractor with it: 
     `waiting_for`; the server sends a reader their own reports only, web ADR 0086). About is
     the card of the web: the cairn, the name, the version, the attribution, the licence and the
     link to the source code, then the links of the project (site, documentation, code, Home
-    Assistant app and integration, mobile application, Android coming soon) and the iPhone
+    Assistant app and integration, mobile application) and the iPhone
     beta, which can be opened or copied.
 13. **Guide** (web ADR 0084, the web's `docs/screens/guide.md` and `guide-scenario.md`), opened
     from **More**, **Help**, **Guide** and from the card **Guide** of an empty Today (under

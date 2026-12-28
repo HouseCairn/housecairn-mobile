@@ -24,6 +24,7 @@ import 'package:housecairn_mobile/sync/crypto/keys.dart';
 import 'package:housecairn_mobile/sync/family/family_link.dart';
 import 'package:housecairn_mobile/sync/mode.dart';
 import 'package:housecairn_mobile/ui/rooms.dart' show RoomScreen;
+import 'package:housecairn_mobile/ui/item_screens.dart' show ItemScreen;
 import 'package:housecairn_mobile/ui/sections.dart';
 import 'package:housecairn_mobile/ui/state.dart';
 import 'package:housecairn_mobile/ui/task_screen.dart';
@@ -344,5 +345,52 @@ Future<void> writeCodeDown(WidgetTester tester) async {
     await tester.enterText(field, groups[number - 1]);
   }
   await tester.tap(find.byKey(const Key('recovery-code-written')));
+  await tester.pumpAndSettle();
+}
+
+/// Unfolds the fold More actions of an item (docs/adr/0024), which starts
+/// closed: its buttons are built only when it is open.
+Future<void> openItemActions(WidgetTester tester) async {
+  if (find.byKey(const Key('item-report')).evaluate().isNotEmpty) return;
+  final fold = find.byKey(const Key('item-more-actions'));
+  await tester.scrollUntilVisible(
+    fold,
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(ItemScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.ensureVisible(fold);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(of: fold, matching: find.byType(InkWell)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Unfolds the fold More actions of a screen (docs/adr/0024, 0025) by its
+/// key; its buttons are built only when it is open. Does nothing when it is
+/// already open.
+Future<void> openFold(WidgetTester tester, String key) async {
+  final fold = find.byKey(Key(key));
+  await tester.scrollUntilVisible(
+    fold,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(fold);
+  await tester.pumpAndSettle();
+  if (find
+      .descendant(of: fold, matching: find.byIcon(Icons.arrow_drop_down))
+      .evaluate()
+      .isNotEmpty) {
+    return;
+  }
+  await tester.tap(
+    find.descendant(of: fold, matching: find.byType(InkWell)).first,
+  );
   await tester.pumpAndSettle();
 }

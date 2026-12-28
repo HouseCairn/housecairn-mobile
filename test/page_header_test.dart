@@ -112,7 +112,7 @@ void main() {
       'fr',
       'Plus',
       ['Logement', 'Moi', 'Aide', 'Synchronisation'],
-      ['Problèmes signalés', 'Intervenants', 'Étiquettes QR', 'Mes logements'],
+      ['Problèmes signalés', 'Artisans', 'Étiquettes QR', 'Mes logements'],
     ),
   ]) {
     testWidgets('More has the groups of the web, in its order ($locale)', (

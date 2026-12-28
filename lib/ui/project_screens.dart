@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/repository.dart';
 import '../design/adaptive.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/values.dart';
@@ -16,6 +17,7 @@ import '../domain/durations.dart' as durations;
 import '../domain/recurrence.dart' as recurrence;
 import '../l10n/app_localizations.dart';
 import 'budget_parts.dart';
+import 'budget_screens.dart' show BudgetScreen;
 import 'stock_format.dart';
 import 'home_selector.dart';
 import 'messages.dart';
@@ -70,20 +72,23 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (home == null) {
       return HcScaffold(
         title: l10n.navProjects,
+        icon: HcIcons.projects,
         belowTitle: const HomeSelector(),
         actions: const [HelpButton(page: HelpPages.projects)],
       );
     }
     final ios = hcCupertino(Theme.of(context).platform);
-    return DataView<(List<ProjectEntry>, Map<int, Decimal>)>(
+    return DataView<(List<ProjectEntry>, budget.Ledger)>(
       key: ValueKey('${home.id}|$_tab'),
-      load: (r) async =>
-          (await r.projects(home.id), await r.envelopesOf(home.id)),
+      load: (r) async => (await r.projects(home.id), await r.ledger(home.id)),
       builder: (context, data) {
-        final (all, envelopes) = data;
+        final (all, ledger) = data;
         final year = AppScope.of(context).repository.today().year;
-        final envelope = envelopes[year];
-        final active = _activeTotal(all);
+        // The same report as the Costs screen and the web's card
+        // (`budget_services.envelope(ledger, year)`): what is left is the
+        // budget less what the year commits or pays, projects and upkeep.
+        final report = budget.envelope(ledger, year);
+        final envelope = report.envelope;
         final shown = [
           for (final e in all)
             if (projectTabs[_tab].contains(e.project.status)) e,
@@ -97,6 +102,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         final comparing = _comparing && canCompare;
         return HcScaffold(
           title: l10n.navProjects,
+          icon: HcIcons.projects,
           belowTitle: const HomeSelector(),
           actions: [
             // iPhone: Select in the bar starts the selection (row 12).
@@ -125,52 +131,34 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   _ticked.clear();
                 }),
               ),
-              HcCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // The `h2` of the card, in small capitals as every
-                    // `h2` of the web, with its margins.
-                    HcSectionHeading(
-                      l10n.envelopeOfYear(year),
-                      key: const Key('projects-envelope-heading'),
-                    ),
-                    if (envelope == null)
-                      Text(l10n.envelopeNone, style: HcText.bodySmall)
-                    else
-                      HcValueList(
-                        children: [
-                          HcValueRow(l10n.envelope, m(envelope)),
-                          HcValueRow(
-                            l10n.envelopePlannedActive,
-                            m(active.planned),
-                          ),
-                          HcValueRow(l10n.envelopePaidSoFar, m(active.paid)),
-                          HcValueRow(
-                            l10n.envelopeLeft,
-                            envelope - active.planned < budget.zero
-                                ? l10n.overTheEnvelope(
-                                    m(envelope - active.planned),
-                                  )
-                                : m(envelope - active.planned),
+              // The budget of the year as the web's card: two figures, only
+              // when a yearly budget is set.
+              if (envelope != null)
+                HcCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // The `h2` of the card, in small capitals as every
+                      // `h2` of the web, with its margins.
+                      HcSectionHeading(
+                        l10n.envelopeYear(year),
+                        key: const Key('projects-envelope-heading'),
+                      ),
+                      HcFigureGrid(
+                        large: true,
+                        cells: [
+                          HcFigureCell(l10n.envelope, value: m(envelope)),
+                          HcFigureCell(
+                            l10n.left,
+                            value: report.left < budget.zero
+                                ? l10n.overBy(m(report.leftOver))
+                                : m(report.left),
                           ),
                         ],
                       ),
-                    if (writable)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: OutlinedButton(
-                          key: const Key('envelope-set'),
-                          onPressed: () => _open(
-                            context,
-                            EnvelopeFormScreen(homeId: home.id),
-                          ),
-                          child: Text(l10n.envelopeSet),
-                        ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
               if (shown.isEmpty)
                 HcEmpty(
                   all.isEmpty ? l10n.projectsEmpty : l10n.projectsNoneInTab,
@@ -231,21 +219,50 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       ),
                     ],
                   ),
-                )
-              else if (canCompare)
-                HcAddButton(
-                  key: const Key('projects-compare'),
-                  label: l10n.compareProjects,
-                  primary: false,
-                  onPressed: () => setState(() => _comparing = true),
                 ),
-              if (writable)
+              if (writable && !comparing)
                 HcAddButton(
                   key: const Key('project-add'),
                   label: l10n.addProject,
+                  icon: HcIcons.add,
                   primary: false,
                   gap: shown.isEmpty ? HcSpace.s2 : HcSpace.s3,
                   onPressed: () => _add(context, home.id),
+                ),
+              // Add a project is the one button; the other gestures are in
+              // one fold, as the web's (docs/screens/projects.md).
+              if (!comparing && (canCompare || writable || envelope != null))
+                HcFoldSection(
+                  key: const Key('projects-more-actions'),
+                  title: l10n.moreActions,
+                  children: [
+                    RecordActions(
+                      children: [
+                        if (canCompare)
+                          OutlinedButton(
+                            key: const Key('projects-compare'),
+                            onPressed: () => setState(() => _comparing = true),
+                            child: Text(l10n.compareProjects),
+                          ),
+                        if (envelope != null)
+                          OutlinedButton(
+                            key: const Key('projects-see-costs'),
+                            onPressed: () =>
+                                _open(context, const BudgetScreen()),
+                            child: Text(l10n.seeTheCosts),
+                          ),
+                        if (writable)
+                          OutlinedButton(
+                            key: const Key('envelope-set'),
+                            onPressed: () => _open(
+                              context,
+                              EnvelopeFormScreen(homeId: home.id),
+                            ),
+                            child: Text(l10n.envelopeSet),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -270,17 +287,31 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final ticked = _ticked.contains(e.project.id);
     final row = HcRow(
       key: Key('project-${e.project.id}'),
+      leading: const HcTitleIcon(HcIcons.projects, small: true),
       title: e.project.title,
       text: [
+        ?e.firstRoom,
+        if (e.tasksTotal > 0) '${e.tasksDone}/${e.tasksTotal}',
         if (e.amounts.planned != budget.zero ||
             e.amounts.committed != budget.zero ||
             e.amounts.paid != budget.zero)
           l10n.plannedAmount(m(e.amounts.planned))
         else
           l10n.noBudgetYet,
-        if (e.project.priority == 'high') l10n.highPriority,
       ].join(' · '),
-      pills: gapPills(e.amounts, currency),
+      bar: e.tasksTotal == 0
+          ? null
+          : HcProgress(
+              percent: (e.tasksDone * 100 / e.tasksTotal).round(),
+              text: '',
+              semanticValue: '${e.tasksDone}/${e.tasksTotal}',
+              label: l10n.tasksDoneInProject,
+            ),
+      pills: [
+        if (e.project.priority == 'high')
+          HcPill(l10n.highPriority, tone: HcPillTone.warning),
+        ...gapPills(e.amounts, currency),
+      ],
       trailing: comparing
           ? ExcludeSemantics(
               child: Checkbox.adaptive(
@@ -334,13 +365,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (id == null || !mounted) return;
     await navigator.push(hcRoute(ProjectScreen(homeId: homeId, projectId: id)));
   }
-
-  /// What the projects going on plan and paid (`envelope_summary`).
-  static budget.Amounts _activeTotal(List<ProjectEntry> all) => budget.sumOf([
-    for (final e in all)
-      if (const ['in_progress', 'planned', 'idea'].contains(e.project.status))
-        e.amounts,
-  ]);
 }
 
 /// Compare projects (`projects/compare.html`): the projects ticked in the
@@ -384,6 +408,7 @@ class ProjectCompareScreen extends StatelessWidget {
         const none = '\u2014';
         return HcScaffold(
           title: l10n.compareProjects,
+          icon: HcIcons.projects,
           actions: const [HelpButton(page: HelpPages.projects)],
           body: HcScreenList(
             children: [
@@ -509,6 +534,7 @@ class ProjectScreen extends StatelessWidget {
         return HcScaffold(
           belowTitle: ExampleHomeBanner(homeId: homeId),
           title: p.title,
+          icon: HcIcons.projects,
           // The title is drawn under the pills, as on the web.
           drawsTitle: false,
           actions: const [HelpButton(page: HelpPages.project)],
@@ -539,9 +565,17 @@ class ProjectScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: HcSpace.s2),
-                    Semantics(
-                      header: true,
-                      child: Text(p.title, style: HcText.pageTitle),
+                    Row(
+                      children: [
+                        const HcTitleIcon(HcIcons.projects),
+                        const SizedBox(width: HcSpace.s3),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(p.title, style: HcText.pageTitle),
+                          ),
+                        ),
+                      ],
                     ),
                     if (p.goal.isNotEmpty)
                       Padding(
@@ -607,10 +641,11 @@ class ProjectScreen extends StatelessWidget {
               ),
               // The sections in the order of the web: tasks, budget, quotes,
               // inspiration, then the files.
-              HcSectionHeading(l10n.tasksHeading),
-              if (data.tasks.isEmpty)
-                HcEmpty(l10n.projectTasksEmpty)
-              else
+              // A section with nothing in it is not drawn, unless there is
+              // something to add to it (as the web's).
+              if (data.tasks.isNotEmpty || writable)
+                HcSectionHeading(l10n.tasksHeading),
+              if (data.tasks.isNotEmpty)
                 HcCardList(
                   children: [
                     for (final t in data.tasks)
@@ -634,27 +669,15 @@ class ProjectScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-              if (writable) ...[
-                HcAddButton(
+              if (writable)
+                HcAddLink(
                   key: const Key('project-task-add'),
                   label: l10n.addProjectTask,
-                  primary: false,
-                  gap: HcSpace.s3,
                   onPressed: () => _addTask(context, p.id),
                 ),
-                if (data.attachable.isNotEmpty)
-                  HcAddButton(
-                    key: const Key('project-task-attach'),
-                    label: l10n.attachTask,
-                    primary: false,
-                    gap: HcSpace.s2,
-                    onPressed: () => _attach(context, p.id, data.attachable),
-                  ),
-              ],
-              HcSectionHeading(l10n.budgetHeading),
-              if (data.lines.isEmpty)
-                HcEmpty(l10n.linesEmpty)
-              else
+              if (data.lines.isNotEmpty || writable)
+                HcSectionHeading(l10n.budgetHeading),
+              if (data.lines.isNotEmpty)
                 HcCardList(
                   children: [
                     for (final line in data.lines)
@@ -691,26 +714,24 @@ class ProjectScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-              BudgetRule(
-                key: const Key('rule-committed'),
-                subject: l10n.amountCommitted,
-                text: l10n.committedInfo,
-              ),
+              if (data.lines.isNotEmpty)
+                BudgetRule(
+                  key: const Key('rule-committed'),
+                  subject: l10n.amountCommitted,
+                  text: l10n.committedInfo,
+                ),
               if (writable)
-                HcAddButton(
+                HcAddLink(
                   key: const Key('line-add'),
                   label: l10n.addLine,
-                  primary: false,
-                  gap: HcSpace.s3,
                   onPressed: () => _open(
                     context,
                     LineFormScreen(homeId: homeId, projectId: p.id),
                   ),
                 ),
-              HcSectionHeading(l10n.quotes),
-              if (data.quotes.isEmpty)
-                HcEmpty(l10n.quotesEmpty)
-              else
+              if (data.quotes.isNotEmpty || writable)
+                HcSectionHeading(l10n.quotes),
+              if (data.quotes.isNotEmpty)
                 HcCardList(
                   children: [
                     for (final q in data.quotes)
@@ -741,20 +762,17 @@ class ProjectScreen extends StatelessWidget {
               if (writable && data.lines.isEmpty)
                 smallNote(l10n.addLineToAccept),
               if (writable)
-                HcAddButton(
+                HcAddLink(
                   key: const Key('quote-add'),
                   label: l10n.addQuote,
-                  primary: false,
-                  gap: HcSpace.s3,
                   onPressed: () => _open(
                     context,
                     QuoteFormScreen(homeId: homeId, projectId: p.id),
                   ),
                 ),
-              HcSectionHeading(l10n.inspiration),
-              if (data.links.isEmpty)
-                HcEmpty(l10n.linksEmpty)
-              else
+              if (data.links.isNotEmpty || writable)
+                HcSectionHeading(l10n.inspiration),
+              if (data.links.isNotEmpty)
                 HcCardList(
                   children: [
                     for (final link in data.links)
@@ -780,11 +798,9 @@ class ProjectScreen extends StatelessWidget {
                   ],
                 ),
               if (writable)
-                HcAddButton(
+                HcAddLink(
                   key: const Key('link-add'),
                   label: l10n.addLink,
-                  primary: false,
-                  gap: HcSpace.s3,
                   onPressed: () => _addLink(context, p.id),
                 ),
               if (data.files.isNotEmpty) ...[
@@ -800,6 +816,25 @@ class ProjectScreen extends StatelessWidget {
                   ],
                 ),
               ],
+              // Putting an existing task in the project is one of the rare
+              // gestures, in the fold of the page (the web's More actions).
+              if (writable && data.attachable.isNotEmpty)
+                HcFoldSection(
+                  key: const Key('project-more-actions'),
+                  title: l10n.moreActions,
+                  children: [
+                    RecordActions(
+                      children: [
+                        OutlinedButton(
+                          key: const Key('project-task-attach'),
+                          onPressed: () =>
+                              _attach(context, p.id, data.attachable),
+                          child: Text(l10n.attachTask),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               if (writable) ...[
                 HcDeleteButton(
                   key: const Key('project-delete'),
@@ -1082,6 +1117,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: widget.projectId == null ? l10n.addProject : l10n.editProject,
+      icon: HcIcons.projects,
       actions: [HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
         key: _form,
@@ -1370,6 +1406,7 @@ class _LineFormScreenState extends State<LineFormScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: widget.lineId == null ? l10n.addLine : l10n.editLine,
+      icon: HcIcons.budget,
       actions: [HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
         key: _form,
@@ -1632,6 +1669,7 @@ class _QuoteFormScreenState extends State<QuoteFormScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: widget.quoteId == null ? l10n.addQuote : l10n.editQuote,
+      icon: HcIcons.file,
       actions: [if (_writable) HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
         key: _form,
@@ -1841,6 +1879,7 @@ class _EnvelopeFormScreenState extends State<EnvelopeFormScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: l10n.annualEnvelope,
+      icon: HcIcons.budget,
       actions: [HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
         key: _form,

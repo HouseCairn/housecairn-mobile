@@ -179,94 +179,105 @@ void main() {
     );
   });
 
+  // The budget of the year is two figures and a gauge with its phrase under
+  // it since the web's #278 (docs/adr/0025), after the pinned release: its
+  // figures are checked until the pin moves by refonte11_behaviours_test (the
+  // card of Projects shows the Left of Costs, overspend included; the phrase
+  // of the year under the gauge of Costs) and by budget_web_test.
+  const ahead = {'budget'};
+
   for (final screen in screens) {
-    testWidgets('${screen.name}: figures as the web at 390 px', (tester) async {
-      // Tall, so that a list builds every card at once; the width is the
-      // phone's.
-      await onPhone(tester, width: 390, height: 3000);
-      final demo = Demo(webToday);
-      final state = await pumpApp(
-        tester,
-        locale: 'fr',
-        seed: demo.seed,
-        notifier: FakeNotifier(),
-      );
-      await state.choose(demo.home);
-      await tester.pumpAndSettle();
-      await screen.open(tester, demo);
-      final app = results[screen.name] = measure(tester);
-      final w = web[screen.name] as Map<String, dynamic>;
-      final failures = <String>[];
+    testWidgets(
+      '${screen.name}: figures as the web at 390 px',
+      skip: ahead.contains(screen.name),
+      (tester) async {
+        // Tall, so that a list builds every card at once; the width is the
+        // phone's.
+        await onPhone(tester, width: 390, height: 3000);
+        final demo = Demo(webToday);
+        final state = await pumpApp(
+          tester,
+          locale: 'fr',
+          seed: demo.seed,
+          notifier: FakeNotifier(),
+        );
+        await state.choose(demo.home);
+        await tester.pumpAndSettle();
+        await screen.open(tester, demo);
+        final app = results[screen.name] = measure(tester);
+        final w = web[screen.name] as Map<String, dynamic>;
+        final failures = <String>[];
 
-      void compare(String key, Object? a, Object? b, double tol) {
-        if (a == null || b == null) {
-          failures.add('$key: measured on one side only (app $a, web $b)');
-          return;
+        void compare(String key, Object? a, Object? b, double tol) {
+          if (a == null || b == null) {
+            failures.add('$key: measured on one side only (app $a, web $b)');
+            return;
+          }
+          if (a is String || b is String) {
+            if (a != b) failures.add('$key: app $a, web $b');
+            return;
+          }
+          final expected = adaptations[key]?.app ?? (b as num).toDouble();
+          if (((a as num).toDouble() - expected).abs() > tol) {
+            failures.add('$key: app $a, expected $expected (web $b)');
+          }
         }
-        if (a is String || b is String) {
-          if (a != b) failures.add('$key: app $a, web $b');
-          return;
-        }
-        final expected = adaptations[key]?.app ?? (b as num).toDouble();
-        if (((a as num).toDouble() - expected).abs() > tol) {
-          failures.add('$key: app $a, expected $expected (web $b)');
-        }
-      }
 
-      void style(String key, Object? a, Object? b) {
-        final x = a as Map<String, Object?>?;
-        final y = b as Map<String, dynamic>?;
-        if (x == null || y == null) {
-          compare(key, x, y, 0);
-          return;
+        void style(String key, Object? a, Object? b) {
+          final x = a as Map<String, Object?>?;
+          final y = b as Map<String, dynamic>?;
+          if (x == null || y == null) {
+            compare(key, x, y, 0);
+            return;
+          }
+          compare('$key.font', x['font'], y['font'], fontTolerance);
+          compare('$key.weight', x['weight'], y['weight'], 0);
+          compare('$key.line', x['line'], y['line'], fontTolerance);
+          compare('$key.color', x['color'], y['color'], 0);
         }
-        compare('$key.font', x['font'], y['font'], fontTolerance);
-        compare('$key.weight', x['weight'], y['weight'], 0);
-        compare('$key.line', x['line'], y['line'], fontTolerance);
-        compare('$key.color', x['color'], y['color'], 0);
-      }
 
-      for (final part in ['facts', 'dense', 'figure', 'progress']) {
-        final a = app[part] as Map<String, Object?>?;
-        final b = w[part] as Map<String, dynamic>?;
-        if (a == null && b == null) continue;
-        if (a == null || b == null) {
-          failures.add('$part: shown on one side only');
-          continue;
+        for (final part in ['facts', 'dense', 'figure', 'progress']) {
+          final a = app[part] as Map<String, Object?>?;
+          final b = w[part] as Map<String, dynamic>?;
+          if (a == null && b == null) continue;
+          if (a == null || b == null) {
+            failures.add('$part: shown on one side only');
+            continue;
+          }
+          switch (part) {
+            case 'facts':
+              style('facts.label', a['label'], b['label']);
+              style('facts.value', a['value'], b['value']);
+              for (final k in ['value_right_gap', 'label_left_gap']) {
+                compare('facts.$k', a[k], b[k], boxTolerance);
+              }
+              // The first row, a row between two others and the last one,
+              // where both sides have such rows.
+              final ah = (a['heights']! as List).cast<num>();
+              final bh = (b['heights'] as List).cast<num>();
+              if (ah.length >= 2 && bh.length >= 2) {
+                compare('facts.first', ah.first, bh.first, boxTolerance);
+              }
+              if (ah.length >= 3 && bh.length >= 3) {
+                compare('facts.middle', ah[1], bh[1], boxTolerance);
+                compare('facts.last', ah.last, bh.last, boxTolerance);
+              }
+            case 'dense':
+              style('dense.label', a['label'], b['label']);
+              style('dense.value', a['value'], b['value']);
+              compare('dense.height', a['height'], b['height'], boxTolerance);
+            case 'figure':
+              style('figure.figure', a['figure'], b['figure']);
+              style('figure.unit', a['unit'], b['unit']);
+              compare('figure.gap', a['gap'], b['gap'], boxTolerance);
+            case 'progress':
+              compare('progress.height', a['height'], b['height'], 0);
+              style('progress.text', a['text'], b['text']);
+          }
         }
-        switch (part) {
-          case 'facts':
-            style('facts.label', a['label'], b['label']);
-            style('facts.value', a['value'], b['value']);
-            for (final k in ['value_right_gap', 'label_left_gap']) {
-              compare('facts.$k', a[k], b[k], boxTolerance);
-            }
-            // The first row, a row between two others and the last one,
-            // where both sides have such rows.
-            final ah = (a['heights']! as List).cast<num>();
-            final bh = (b['heights'] as List).cast<num>();
-            if (ah.length >= 2 && bh.length >= 2) {
-              compare('facts.first', ah.first, bh.first, boxTolerance);
-            }
-            if (ah.length >= 3 && bh.length >= 3) {
-              compare('facts.middle', ah[1], bh[1], boxTolerance);
-              compare('facts.last', ah.last, bh.last, boxTolerance);
-            }
-          case 'dense':
-            style('dense.label', a['label'], b['label']);
-            style('dense.value', a['value'], b['value']);
-            compare('dense.height', a['height'], b['height'], boxTolerance);
-          case 'figure':
-            style('figure.figure', a['figure'], b['figure']);
-            style('figure.unit', a['unit'], b['unit']);
-            compare('figure.gap', a['gap'], b['gap'], boxTolerance);
-          case 'progress':
-            compare('progress.height', a['height'], b['height'], 0);
-            style('progress.text', a['text'], b['text']);
-        }
-      }
-      expect(failures, isEmpty, reason: failures.join('\n'));
-    });
+        expect(failures, isEmpty, reason: failures.join('\n'));
+      },
+    );
   }
 
   group('a line at a large text size', () {

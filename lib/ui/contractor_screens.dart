@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/repository.dart';
+import '../design/icons.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
 import '../domain/choices.dart';
@@ -12,6 +13,7 @@ import 'help_button.dart';
 import '../l10n/app_localizations.dart';
 import 'choices.dart';
 import 'parts.dart';
+import 'rooms.dart' show RecordActions;
 import 'state.dart';
 import 'task_screen.dart';
 
@@ -36,6 +38,7 @@ class ContractorsScreen extends StatelessWidget {
     final writable = home != null && home.archivedAt == null;
     return HcScaffold(
       title: l10n.contractors,
+      icon: HcIcons.hardhat,
       actions: const [HelpButton(page: HelpPages.contractors)],
       body: home == null
           ? const SizedBox.shrink()
@@ -52,6 +55,10 @@ class ContractorsScreen extends StatelessWidget {
                       children: [
                         for (final c in contractors)
                           HcRow(
+                            leading: const HcTitleIcon(
+                              HcIcons.hardhat,
+                              small: true,
+                            ),
                             title: c.name,
                             text: [
                               contractorTrade(l10n, c),
@@ -129,6 +136,7 @@ class ContractorScreen extends StatelessWidget {
         final trade = contractorTrade(l10n, c);
         return HcScaffold(
           title: c.name,
+          icon: HcIcons.hardhat,
           belowTitle: ExampleHomeBanner(homeId: homeId),
           actions: actionsOrHelp([
             if (writable)
@@ -161,30 +169,18 @@ class ContractorScreen extends StatelessWidget {
                       HcFact(l10n.contractorAddress, factText(c.address)),
                     if (c.note.isNotEmpty)
                       HcFact(l10n.contractorNote, factText(c.note)),
-                    Wrap(
-                      spacing: HcSpace.s2,
-                      runSpacing: HcSpace.s2,
-                      children: [
-                        if (c.phone.isNotEmpty)
-                          FilledButton(
-                            key: const Key('contractor-call'),
-                            onPressed: () => _open(
-                              context,
-                              Uri(scheme: 'tel', path: c.phone),
-                            ),
-                            child: Text(l10n.contractorCall),
-                          ),
-                        if (c.email.isNotEmpty)
-                          OutlinedButton(
-                            key: const Key('contractor-write'),
-                            onPressed: () => _open(
-                              context,
-                              Uri(scheme: 'mailto', path: c.email),
-                            ),
-                            child: Text(l10n.contractorWrite),
-                          ),
-                      ],
-                    ),
+                    // One button, the first thing to do with a person:
+                    // call them. Writing and deleting are in the fold.
+                    if (c.phone.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: HcSpace.s2),
+                        child: FilledButton(
+                          key: const Key('contractor-call'),
+                          onPressed: () =>
+                              _open(context, Uri(scheme: 'tel', path: c.phone)),
+                          child: Text(l10n.contractorCall),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -203,11 +199,54 @@ class ContractorScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+              if (writable || c.email.isNotEmpty)
+                HcFoldSection(
+                  key: const Key('contractor-more-actions'),
+                  title: l10n.moreActions,
+                  children: [
+                    RecordActions(
+                      children: [
+                        if (c.email.isNotEmpty)
+                          OutlinedButton(
+                            key: const Key('contractor-write'),
+                            onPressed: () => _open(
+                              context,
+                              Uri(scheme: 'mailto', path: c.email),
+                            ),
+                            child: Text(l10n.contractorWrite),
+                          ),
+                        if (writable)
+                          FilledButton(
+                            key: const Key('contractor-fold-delete'),
+                            style: hcDangerStyle(),
+                            onPressed: () => _delete(context),
+                            child: Text(l10n.deleteContractor),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
             ],
           ),
         );
       },
     );
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    if (!await confirmDelete(
+      context,
+      title: l10n.deleteContractor,
+      body: l10n.deleteContractorBody,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
+    if (await runChange(context, (r) => r.deleteContractor(contractorId))) {
+      navigator.pop();
+    }
   }
 }
 
@@ -241,6 +280,7 @@ class _ContractorFormScreenState extends State<ContractorFormScreen> {
   final _note = TextEditingController();
   String _trade = '';
   bool _loaded = false;
+  bool _detailsOpen = false;
 
   @override
   void didChangeDependencies() {
@@ -257,6 +297,12 @@ class _ContractorFormScreenState extends State<ContractorFormScreen> {
         _email.text = c.email;
         _address.text = c.address;
         _note.text = c.note;
+        _detailsOpen = [
+          c.phone,
+          c.email,
+          c.address,
+          c.note,
+        ].any((t) => t.isNotEmpty);
       });
     });
   }
@@ -280,6 +326,16 @@ class _ContractorFormScreenState extends State<ContractorFormScreen> {
   );
 
   Future<void> _save() async {
+    // A refused field in the fold: the fold opens and shows the refusal.
+    final phone = _phone.text.trim(), email = _email.text.trim();
+    if ((phone.isNotEmpty && !phonePattern.hasMatch(phone)) ||
+        (email.isNotEmpty && !emailPattern.hasMatch(email))) {
+      setState(() => _detailsOpen = true);
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _form.currentState?.validate(),
+      );
+      return;
+    }
     if (!_form.currentState!.validate()) return;
     final navigator = Navigator.of(context);
     final saved = await runChange(
@@ -291,31 +347,12 @@ class _ContractorFormScreenState extends State<ContractorFormScreen> {
     if (saved) navigator.pop();
   }
 
-  Future<void> _delete() async {
-    final l10n = AppLocalizations.of(context);
-    final navigator = Navigator.of(context);
-    if (!await confirmDelete(
-      context,
-      title: l10n.deleteContractor,
-      body: l10n.deleteContractorBody,
-    )) {
-      return;
-    }
-    if (!mounted) return;
-    if (await runChange(
-      context,
-      (r) => r.deleteContractor(widget.contractorId!),
-    )) {
-      navigator.pop();
-      navigator.pop();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return HcScaffold(
       title: widget.contractorId == null ? l10n.newContractor : l10n.contractor,
+      icon: HcIcons.hardhat,
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       actions: [HcBarAction(label: l10n.save, onPressed: _save)],
       body: Form(
@@ -352,49 +389,52 @@ class _ContractorFormScreenState extends State<ContractorFormScreen> {
                       validator: (v) =>
                           (v ?? '').trim().isEmpty ? l10n.errTradeOther : null,
                     ),
-                  hcText(
-                    l10n.contractorPhone,
-                    _phone,
-                    key: const Key('contractor-phone'),
-                    keyboard: TextInputType.phone,
-                    sentences: false,
-                    validator: (v) {
-                      final text = (v ?? '').trim();
-                      return text.isEmpty || phonePattern.hasMatch(text)
-                          ? null
-                          : l10n.errPhoneInvalid;
-                    },
-                  ),
-                  hcText(
-                    l10n.contractorEmail,
-                    _email,
-                    key: const Key('contractor-email'),
-                    keyboard: TextInputType.emailAddress,
-                    sentences: false,
-                    validator: (v) {
-                      final text = (v ?? '').trim();
-                      return text.isEmpty || emailPattern.hasMatch(text)
-                          ? null
-                          : l10n.errEmailInvalid;
-                    },
-                  ),
-                  hcText(
-                    l10n.contractorAddress,
-                    _address,
-                    minLines: 2,
-                    maxLines: 4,
-                  ),
-                  hcText(l10n.contractorNote, _note, minLines: 2, maxLines: 6),
                 ],
               ),
             ),
-            if (widget.contractorId != null) ...[
-              HcDeleteButton(
-                key: const Key('contractor-delete'),
-                label: l10n.deleteContractor,
-                onPressed: _delete,
-              ),
-            ],
+            // The main fields in the card, the rest in one fold that opens
+            // by itself when a folded field holds something or is refused
+            // (the web's `form_fields`, pull request 285).
+            HcFoldSection(
+              key: const Key('contractor-more-details'),
+              title: l10n.moreDetails,
+              open: _detailsOpen,
+              children: [
+                hcText(
+                  l10n.contractorPhone,
+                  _phone,
+                  key: const Key('contractor-phone'),
+                  keyboard: TextInputType.phone,
+                  sentences: false,
+                  validator: (v) {
+                    final text = (v ?? '').trim();
+                    return text.isEmpty || phonePattern.hasMatch(text)
+                        ? null
+                        : l10n.errPhoneInvalid;
+                  },
+                ),
+                hcText(
+                  l10n.contractorEmail,
+                  _email,
+                  key: const Key('contractor-email'),
+                  keyboard: TextInputType.emailAddress,
+                  sentences: false,
+                  validator: (v) {
+                    final text = (v ?? '').trim();
+                    return text.isEmpty || emailPattern.hasMatch(text)
+                        ? null
+                        : l10n.errEmailInvalid;
+                  },
+                ),
+                hcText(
+                  l10n.contractorAddress,
+                  _address,
+                  minLines: 2,
+                  maxLines: 4,
+                ),
+                hcText(l10n.contractorNote, _note, minLines: 2, maxLines: 6),
+              ],
+            ),
           ],
         ),
       ),

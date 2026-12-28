@@ -342,8 +342,7 @@ class _WaysScreenState extends State<WaysScreen> {
 
 /// One way as a choice (a radio of a group): a card, selected with the
 /// border of the primary colour, and the ⓘ of its help sheet beside it. A way
-/// that is not available has no action and says "Coming later"; its ⓘ still
-/// opens.
+/// that is not available has no action; its ⓘ still opens.
 class WayCard extends StatelessWidget {
   const WayCard({
     super.key,
@@ -373,11 +372,7 @@ class WayCard extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       checked: selected,
       enabled: enabled,
-      label: [
-        words.title,
-        words.text,
-        if (!enabled) l10n.wayComingLater,
-      ].join('\n'),
+      label: [words.title, words.text].join('\n'),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: enabled ? HcColors.surface : HcColors.background,
@@ -442,13 +437,6 @@ class WayCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                          if (!enabled)
-                            ExcludeSemantics(
-                              child: HcPill(
-                                l10n.wayComingLater,
-                                tone: HcPillTone.ghost,
-                              ),
-                            ),
                         ],
                       ),
                     ),
@@ -550,9 +538,7 @@ class WaysRows extends StatelessWidget {
               text: wayWords(l10n, way).text,
               pills: [
                 if (way == inUse)
-                  HcPill(l10n.wayInUse, tone: HcPillTone.success)
-                else if (!wayAvailable(way))
-                  HcPill(l10n.wayComingLater, tone: HcPillTone.ghost),
+                  HcPill(l10n.wayInUse, tone: HcPillTone.success),
               ],
               onTap: way != inUse && wayAvailable(way)
                   ? () => _move(context, state, way)

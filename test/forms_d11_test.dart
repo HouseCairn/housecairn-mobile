@@ -136,9 +136,8 @@ void main() {
       });
 
       testWidgets('the home: the title of its form, Archive above Delete, '
-          'Delete filled in the danger colour, the help of the web', (
-        tester,
-      ) async {
+          'both in the fold, Delete a line in the danger colour, the help of '
+          'the web', (tester) async {
         await onPhone(tester);
         late Lot2b data;
         await pumpApp(
@@ -150,21 +149,25 @@ void main() {
         expect(find.text(m['editHome']!), findsOneWidget);
         await see(tester, find.text(m['homeHemisphereHelp']!));
         expect(find.text(m['homeHemisphereHelp']!), findsOneWidget);
+        expect(find.byKey(const Key('home-archive')), findsNothing);
+        await openFold(tester, 'home-more-actions');
         final archive = find.byKey(const Key('home-archive'));
-        final delete = find.byKey(const Key('home-delete'));
-        await see(tester, delete);
+        final remove = find.byKey(const Key('home-delete'));
+        await see(tester, remove);
         expect(find.text(m['homeArchive']!), findsOneWidget);
         expect(find.text(m['homeDelete']!), findsOneWidget);
-        // One under the other, the width of the column.
-        expect(top(tester, archive), lessThan(top(tester, delete)));
+        // One under the other.
+        expect(top(tester, archive), lessThan(top(tester, remove)));
+        // A line, not a second big button: no filled button, the danger
+        // colour on its label.
         expect(
-          tester.getSize(archive).width,
-          tester.getSize(find.byKey(const Key('home-delete'))).width,
+          find.descendant(of: remove, matching: find.byType(FilledButton)),
+          findsNothing,
         );
-        final button = tester.widget<FilledButton>(
-          find.descendant(of: delete, matching: find.byType(FilledButton)),
+        final label = tester.widget<Text>(
+          find.descendant(of: remove, matching: find.text(m['homeDelete']!)),
         );
-        expect(button.style?.backgroundColor?.resolve({}), HcColors.danger);
+        expect(label.style?.color, HcColors.danger);
       });
 
       testWidgets('the report: the label Photo and the help of the web, with '
@@ -315,7 +318,9 @@ void main() {
     });
   }
 
-  testWidgets('every Delete is the one filled danger button', (tester) async {
+  testWidgets('every Delete line of a form is the one danger component', (
+    tester,
+  ) async {
     final offences = <String>[];
     for (final file in Directory('lib/ui').listSync().whereType<File>()) {
       final source = file.readAsStringSync();

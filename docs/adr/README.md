@@ -30,3 +30,5 @@ repository (`docs/adr/` there).
 | [0021](0021-ios-release-from-a-version-tag.md) | The iOS release is built from a version tag, with provenance | proposed, amends 0009 |
 | [0022](0022-navigation-bar-add-sheet-and-first-start.md) | A bar of To do, Home, "+", Stock and More, a sheet of additions, and the ways after the first home | proposed, amends 0010 and 0011 |
 | [0023](0023-screens-of-the-validated-mock-up.md) | The screens follow the validated mock-up: state of the home, round Done, tiles, To buy | proposed, amends 0022 and 0011 |
+| [0024](0024-screens-the-mock-up-does-not-draw.md) | The screens the mock-up does not draw follow its language: icons, labels, one fold of other actions | proposed, amends 0023 and 0011 |
+| [0025](0025-the-last-screens-follow-the-mock-up.md) | The last screens follow the mock-up too: one main action and a fold, plain add links, two figures, the forms and the settings | proposed, amends 0024 |

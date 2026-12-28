@@ -709,7 +709,12 @@ final screens = <Screen>[
     measure: (t) => measure(
       t,
       rowTitle: "Plombier d'exemple",
-      add: 'Ajouter un intervenant',
+      // The app says Artisans since the shared lexicon; the pinned web
+      // reference (test/parity/web_fr_390.json) still says "Ajouter un
+      // intervenant". Only this finder differs: the measures are compared as
+      // before. Remove this note when the reference is measured again at a
+      // web release that says Artisans.
+      add: 'Ajouter un artisan',
     ),
   ),
   (
@@ -1081,6 +1086,16 @@ void main() {
     'stock':
         'Stock has its line of introduction and the section To buy above All '
         'stock; the pinned measure has the list only',
+    // The screens drawn as the web has drawn them since its #278 and #285
+    // (docs/adr/0025): the actions of a stock item in one fold, the empty
+    // lists not drawn. Checked until the pin moves by refonte11_behaviours_test
+    // ('no section is drawn empty': a stock item that is read only and empty
+    // has no section title, one that can be written has the movement and the
+    // suppliers with their add link) and by the tests of the screen
+    // (record_pages, screens_3a).
+    'article':
+        'A stock item has its other gestures in one fold and no empty lists; '
+        'the pinned measure has the action row and the empty lists',
   };
 
   for (final screen in screens) {

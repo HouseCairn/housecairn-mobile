@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart' show HomeRow;
 import '../design/adaptive.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -188,69 +189,67 @@ class _ServerAddressScreenState extends State<ServerAddressScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.wayServerTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(HcSpace.s4),
-          children: [
-            Text(l10n.serverAddressHelp, style: HcText.body),
-            const SizedBox(height: HcSpace.s4),
-            HcField(
-              label: l10n.serverAddressLabel,
-              child: TextField(
-                key: const Key('server-address'),
-                controller: _text,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                enableSuggestions: false,
-                textInputAction: TextInputAction.go,
-                decoration: InputDecoration(
-                  hintText: 'https://housecairn.example.com',
-                  errorText: _error,
-                  errorMaxLines: 4,
-                ),
-                onSubmitted: (_) => _continue(),
+    return HcScaffold(
+      title: l10n.wayServerTitle,
+      icon: HcIcons.server,
+      body: HcScreenList(
+        children: [
+          Text(l10n.serverAddressHelp, style: HcText.body),
+          const SizedBox(height: HcSpace.s4),
+          HcField(
+            label: l10n.serverAddressLabel,
+            child: TextField(
+              key: const Key('server-address'),
+              controller: _text,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.go,
+              decoration: InputDecoration(
+                hintText: 'https://housecairn.example.com',
+                errorText: _error,
+                errorMaxLines: 4,
               ),
+              onSubmitted: (_) => _continue(),
             ),
-            if (_plainHttp != null) ...[
-              const SizedBox(height: HcSpace.s4),
-              HcCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(HcSpace.s4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        key: const Key('server-http-warning'),
-                        l10n.serverHttpWarning,
-                        style: HcText.body,
-                      ),
-                      const SizedBox(height: HcSpace.s3),
-                      OutlinedButton(
-                        key: const Key('server-http-continue'),
-                        onPressed: _busy
-                            ? null
-                            : () => _continue(plainHttpAccepted: true),
-                        child: Text(l10n.serverHttpContinue),
-                      ),
-                    ],
-                  ),
+          ),
+          if (_plainHttp != null) ...[
+            const SizedBox(height: HcSpace.s4),
+            HcCard(
+              child: Padding(
+                padding: const EdgeInsets.all(HcSpace.s4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      key: const Key('server-http-warning'),
+                      l10n.serverHttpWarning,
+                      style: HcText.body,
+                    ),
+                    const SizedBox(height: HcSpace.s3),
+                    OutlinedButton(
+                      key: const Key('server-http-continue'),
+                      onPressed: _busy
+                          ? null
+                          : () => _continue(plainHttpAccepted: true),
+                      child: Text(l10n.serverHttpContinue),
+                    ),
+                  ],
                 ),
               ),
-            ],
-            const SizedBox(height: HcSpace.s4),
-            if (_busy) ...[
-              Text(l10n.serverSigningIn, style: HcText.body),
-              const SizedBox(height: HcSpace.s3),
-            ],
-            FilledButton(
-              key: const Key('server-sign-in'),
-              onPressed: _busy || _plainHttp != null ? null : _continue,
-              child: Text(l10n.serverSignIn),
             ),
           ],
-        ),
+          const SizedBox(height: HcSpace.s4),
+          if (_busy) ...[
+            Text(l10n.serverSigningIn, style: HcText.body),
+            const SizedBox(height: HcSpace.s3),
+          ],
+          FilledButton(
+            key: const Key('server-sign-in'),
+            onPressed: _busy || _plainHttp != null ? null : _continue,
+            child: Text(l10n.serverSignIn),
+          ),
+        ],
       ),
     );
   }

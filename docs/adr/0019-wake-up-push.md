@@ -54,7 +54,11 @@ the Android library `org.unifiedpush.android:connector` 3.3.6 under it, Apache-2
 `unifiedpush` facade: its Linux implementation brings `webcrypto`, which builds BoringSSL into
 every platform of the app. The app registers the instance `familySync` with the relay's VAPID
 key (`vapid` of `GET /v1/info`); the connector decrypts the message (RFC 8291), and the
-endpoint with its keys is sent as a Web Push subscription. The person sees the channel in
+endpoint with its keys is sent as a Web Push subscription. A registration waits 20 seconds
+for the endpoint; when the distributor says nothing it asks a second time, and not after an
+answer, a refusal included (registering is idempotent, and a request can be lost: in the CI,
+an opening of the app that overlapped the end of a background task never reached ntfy). The
+person sees the channel in
 **Settings > Sync with the family > Instant sync** (named *Wake-ups* until the writing lot T2,
 docs/writing.md) and picks the distributor there when several are installed; the one chosen
 replaces the target. No distributor: the row says it is off, and that the background sync of

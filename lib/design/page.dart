@@ -31,7 +31,12 @@ class HcScaffold extends StatefulWidget {
     this.brand = false,
     this.brandBar,
     this.belowTitle,
+    this.icon,
   });
+
+  /// The icon of what the screen is about, drawn in a square before the `h1`
+  /// (the web's title with its icon, `.page-title`); null for none.
+  final HcIcons? icon;
 
   /// The `h1` of the screen; null for a screen still loading.
   final String? title;
@@ -111,7 +116,10 @@ class _HcScaffoldState extends State<HcScaffold> {
             : title != null && cupertino
             ? AnimatedOpacity(
                 opacity: _folded ? 1 : 0,
-                duration: kThemeAnimationDuration,
+                // Nothing moves for a person who asked for no animation.
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : kThemeAnimationDuration,
                 child: Text(
                   title,
                   style: HcText.rowTitle,
@@ -145,6 +153,7 @@ class _HcScaffoldState extends State<HcScaffold> {
         onNotification: _onScroll,
         child: HcPageTitle(
           title: widget.drawsTitle ? title : null,
+          icon: widget.icon,
           belowTitle: widget.belowTitle,
           child: widget.body,
         ),
@@ -162,10 +171,14 @@ class HcPageTitle extends InheritedWidget {
     super.key,
     required this.title,
     this.belowTitle,
+    this.icon,
     required super.child,
   });
 
   final String? title;
+
+  /// The icon before the `h1` ([HcScaffold.icon]).
+  final HcIcons? icon;
 
   /// The line under the `h1` ([HcScaffold.belowTitle]).
   final Widget? belowTitle;
@@ -173,12 +186,17 @@ class HcPageTitle extends InheritedWidget {
   static String? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HcPageTitle>()?.title;
 
+  static HcIcons? iconOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HcPageTitle>()?.icon;
+
   static Widget? belowOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HcPageTitle>()?.belowTitle;
 
   @override
   bool updateShouldNotify(HcPageTitle oldWidget) =>
-      title != oldWidget.title || belowTitle != oldWidget.belowTitle;
+      title != oldWidget.title ||
+      icon != oldWidget.icon ||
+      belowTitle != oldWidget.belowTitle;
 }
 
 /// The titles of the pages of a navigator, for the back button of iOS, which
@@ -291,27 +309,41 @@ class HcBackButton extends StatelessWidget {
 /// The `h1` of a screen, at the top of its content: 24/800, wrapping, a
 /// heading for screen readers.
 class HcLargeTitle extends StatelessWidget {
-  const HcLargeTitle(this.title, {super.key});
+  const HcLargeTitle(this.title, {super.key, this.icon});
 
   final String title;
 
+  /// What stands before the title, the icon of what the screen is about.
+  final Widget? icon;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      HcSpace.s1,
-      HcSpace.s2,
-      HcSpace.s1,
-      HcSpace.s2,
-    ),
-    child: Semantics(
+  Widget build(BuildContext context) {
+    final text = Semantics(
       header: true,
       child: HcWholeWords(
         title,
         key: const Key('page-title'),
         style: HcText.pageTitle,
       ),
-    ),
-  );
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        HcSpace.s1,
+        HcSpace.s2,
+        HcSpace.s1,
+        HcSpace.s2,
+      ),
+      child: icon == null
+          ? text
+          : Row(
+              children: [
+                icon!,
+                const SizedBox(width: HcSpace.s3),
+                Expanded(child: text),
+              ],
+            ),
+    );
+  }
 }
 
 /// A text that goes to the next line between words only: when its longest

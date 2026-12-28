@@ -64,12 +64,12 @@ JOB = re.compile(
 )
 
 
-def adb(serial: str, *args: str, check: bool = True) -> str:
+def adb(serial: str, *args: str, check: bool = True, timeout: int = 120) -> str:
     done = subprocess.run(
         ["adb", "-s", serial, *args],
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=timeout,
     )
     out = (done.stdout + done.stderr).strip()
     if check and done.returncode != 0:
@@ -89,17 +89,40 @@ def ntfy_preferences(base_url: str) -> str:
     )
 
 
+def adb_root(serial: str, attempts: int = 10, rooted_within: int = 30) -> None:
+    """Restarts adbd as root on [serial] and waits for it to answer as root.
+
+    ``adb root`` restarts adbd: the connection of the command can be closed by
+    that very restart (``adb: unable to connect for root: closed``, seen in
+    the CI on a booted emulator), and the device is offline for a moment
+    after it. Neither is an error: ask again, wait for the device, and go on
+    only when a shell on it is uid 0."""
+    last = ""
+    for attempt in range(1, attempts + 1):
+        last = adb(serial, "root", check=False)
+        print(f"adb root (try {attempt}): {last}", flush=True)
+        try:
+            adb(serial, "wait-for-device")
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            last = f"{last}; wait-for-device: {type(e).__name__}"
+            continue
+        for _ in range(rooted_within):
+            try:
+                if adb(serial, "shell", "id", "-u", check=False).strip() == "0":
+                    return
+            except subprocess.TimeoutExpired:
+                pass
+            time.sleep(1)
+        # Not root after the wait: ask again.
+    raise RuntimeError(f"adb root: no root shell on {serial} after {attempts} tries; last answer: {last}")
+
+
 def setup_ntfy(serial: str, apk: Path) -> None:
     """Installs the ntfy app on [serial] and makes the ntfy server of the host
     its server, through ``adb reverse`` (the phone has no network): the
     endpoints it gives are ``http://127.0.0.1:8080/up...?up=1``, the origin
     the relay is started with (``RELAY_TEST_PUSH_ORIGINS``)."""
-    print(adb(serial, "root"), flush=True)
-    adb(serial, "wait-for-device")
-    for _ in range(30):
-        if adb(serial, "shell", "id", "-u", check=False).strip() == "0":
-            break
-        time.sleep(1)
+    adb_root(serial)
     adb(serial, "uninstall", NTFY_PACKAGE, check=False)
     print(adb(serial, "install", "-r", str(apk)), flush=True)
     adb(serial, "shell", "pm", "grant", NTFY_PACKAGE, "android.permission.POST_NOTIFICATIONS", check=False)
@@ -129,6 +152,61 @@ def setup_ntfy(serial: str, apk: Path) -> None:
     adb(serial, *launch)
     time.sleep(3)
     adb(serial, "shell", "input", "keyevent", "KEYCODE_HOME")
+
+
+def wait_for_install_broadcasts(serial: str, within: int = 300) -> str:
+    """Waits until Android has delivered the broadcasts enqueued so far on
+    [serial], ``PACKAGE_ADDED`` of the app just installed among them, and says
+    how long it took.
+
+    The overlay manager of Android takes ``PACKAGE_ADDED`` of a new app to set
+    the overlay paths of that app (``OverlayManagerServiceImpl.onPackageAdded``:
+    "Always update the overlays of newly added packages"). When the app already
+    runs, its process then gets a new ``ApplicationInfo`` and its activity is
+    relaunched (an asset paths change, which no app can declare it handles):
+    at once, or when it comes back to the screen. Its Flutter engine goes with
+    it, and the test starts again from its first step. On the emulators of the
+    CI, busy after their boot, that broadcast was delivered about 20 to 40 s
+    after ``adb install`` had said ``Success`` (docs/two-phones-e2e.md).
+
+    ``pm install`` returns before the package manager has handed the broadcast
+    to the activity manager, so this runs after both installs and the set-up of
+    the phones, seconds later, just before the app is started."""
+    started = time.monotonic()
+    try:
+        out = adb(serial, "shell", "am", "wait-for-broadcast-barrier", check=False, timeout=within)
+    except subprocess.TimeoutExpired:
+        return f"broadcasts of the install NOT all delivered after {within}s (the app may be relaunched)"
+    elapsed = time.monotonic() - started
+    if "Unknown command" in out or "Error" in out:
+        return f"am wait-for-broadcast-barrier failed: {out.splitlines()[-1] if out else ''}"
+    return f"broadcasts of the install delivered after {elapsed:.1f}s"
+
+
+# What tells, in the logcat of a phone, why the app started a second time.
+STARTED = re.compile(r"flutter \( *(?P<pid>\d+)\): two-phones: role [ab]")
+
+
+def restart_evidence(logcat: str) -> list[str]:
+    """The lines of [logcat] that say why the test started more than once: the
+    process of the app getting a new ``ApplicationInfo`` (``ClassLoader
+    referenced unknown path``, written when the paths of the app are loaded
+    again), ``PACKAGE_ADDED`` of the app still being delivered after the app
+    started, and each start of the test. Empty when the test started once."""
+    starts = list(STARTED.finditer(logcat))
+    if len(starts) < 2:
+        return []
+    pid = starts[0]["pid"]
+    process = re.search(rf"Start proc {pid}:{re.escape(PACKAGE)}", logcat)
+    after = logcat[process.start():] if process else logcat
+    keep = re.compile(
+        rf"\( *{pid}\): ClassLoader referenced unknown path"
+        rf"|onPackageAdded: {re.escape(PACKAGE)}"
+        rf"|{re.escape(PACKAGE)} is not installed"
+        r"|two-phones: role [ab]"
+        rf"|UnifiedPush\.Plugin\( *{pid}\): onDetachedFromEngine"
+    )
+    return [line for line in after.splitlines() if keep.search(line)]
 
 
 def workmanager_jobs(text: str) -> list[tuple[str | None, str]]:
@@ -307,6 +385,10 @@ def main() -> int:
         network = adb(serial, "shell", "dumpsys", "connectivity", check=False)
         active = [l.strip() for l in network.splitlines() if l.strip().startswith("Active default network")]
         print(f"phone {role.upper()} ({serial}): {active[0] if active else 'no active default network line'}", flush=True)
+    # The app is started only once Android has handled its installation:
+    # started before, it is relaunched (wait_for_install_broadcasts).
+    for role, serial in serials.items():
+        print(f"phone {role.upper()}: {wait_for_install_broadcasts(serial)}", flush=True)
 
     started = time.monotonic()
     for role, serial in serials.items():
@@ -330,8 +412,13 @@ def main() -> int:
     ok = all(v == "pass" for v in results.values())
     for role in serials:
         print(f"phone {role.upper()}: {(results[role].splitlines() or ['(empty)'])[0]}")
+        logcat = (args.logs / f"logcat-{role}.txt").read_text(errors="replace")
+        evidence = restart_evidence(logcat)
+        if evidence:
+            print(f"--- phone {role.upper()}: the test started more than once; why, in its logcat ---")
+            print("\n".join(evidence[:40]))
         if results[role] != "pass":
-            lines = (args.logs / f"logcat-{role}.txt").read_text(errors="replace").splitlines()
+            lines = logcat.splitlines()
             keep = [
                 l
                 for l in lines

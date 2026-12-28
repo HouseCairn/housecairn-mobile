@@ -29,6 +29,15 @@ Future<void> _run(
 
 /// The bar that says what was done and takes it back.
 void offerUndo(BuildContext context, String message, String occurrenceId) {
+  final state = AppScope.of(context);
+  _offer(context, message, () => state.repository.undo(occurrenceId));
+}
+
+void _offer(
+  BuildContext context,
+  String message,
+  Future<void> Function() takeBack,
+) {
   final l10n = AppLocalizations.of(context);
   final state = AppScope.of(context);
   ScaffoldMessenger.of(context)
@@ -40,8 +49,7 @@ void offerUndo(BuildContext context, String message, String occurrenceId) {
           label: l10n.undo,
           // The screen that offered it may be gone when it is pressed: only the
           // state, captured now, is used.
-          onPressed: () =>
-              _run(context, state, () => state.repository.undo(occurrenceId)),
+          onPressed: () => _run(context, state, takeBack),
         ),
       ),
     );
@@ -94,10 +102,15 @@ Future<void> markSkipped(
 }
 
 /// Postponed to a day the person chooses, tomorrow at the earliest.
+///
+/// Says where it went and offers to take it back, as the web does
+/// ("Postponed to {date}: {title}", Undo).
 Future<void> postponeOccurrence(
   BuildContext context,
   String occurrenceId,
+  String title,
 ) async {
+  final l10n = AppLocalizations.of(context);
   final state = AppScope.of(context);
   final repository = state.repository;
   final today = repository.today();
@@ -108,11 +121,19 @@ Future<void> postponeOccurrence(
     last: asDateTime(today.addYears(dateSpanYears)),
   );
   if (picked == null || !context.mounted) return;
-  await _run(
-    context,
-    state,
-    () => repository.postpone(occurrenceId, Day.of(picked)),
-  );
+  final to = Day.of(picked);
+  Postponement? before;
+  await _run(context, state, () async {
+    before = await repository.postpone(occurrenceId, to);
+  });
+  if (before != null && context.mounted) {
+    final taken = before!;
+    _offer(
+      context,
+      l10n.postponedMessage(formatDayInRow(context, to, today), title),
+      () => repository.unpostpone(occurrenceId, taken),
+    );
+  }
 }
 
 /// Takes back a done or a skip.

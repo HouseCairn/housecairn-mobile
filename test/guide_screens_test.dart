@@ -461,6 +461,7 @@ void main() {
         await tester.tap(find.text('Main house'));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('example-banner')), findsNothing);
+        await openFold(tester, 'home-more-actions');
         expect(find.byKey(const Key('home-delete')), findsOneWidget);
       },
     );

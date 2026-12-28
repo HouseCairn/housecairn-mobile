@@ -330,6 +330,36 @@ class HcRoomIcon extends StatelessWidget {
   }
 }
 
+/// The icon of what a screen is about. A title has it in the square of a
+/// tile, in the sage of a state that is fine (`.page-title .tile-icon`); a
+/// row of a list has it alone, in the primary colour, without a square
+/// (`.row-icon`).
+class HcTitleIcon extends StatelessWidget {
+  const HcTitleIcon(this.icon, {super.key, this.tone, this.small = false});
+
+  final HcIcons icon;
+  final HcPillTone? tone;
+
+  /// The icon of a row: simple, in the primary colour, no tile.
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    if (small) return HcIcon(icon, color: HcColors.primary);
+    final t = tone ?? HcPillTone.neutral;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.background,
+        borderRadius: BorderRadius.circular(HcRadius.sm),
+      ),
+      child: SizedBox.square(
+        dimension: HcLayout.touchTarget - HcSpace.s1 - HcSpace.s1,
+        child: Center(child: HcIcon(icon, color: t.foreground)),
+      ),
+    );
+  }
+}
+
 /// The tiles of Home in a grid (`.tile-grid`): two columns on a phone, one
 /// when the text is large or the screen narrow, more on a tablet. Tiles of a
 /// row share one height.

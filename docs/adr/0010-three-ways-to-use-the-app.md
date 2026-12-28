@@ -154,8 +154,8 @@ What the app still guarantees in the third way:
 ### What the screen says
 
 The first-start screen shows the three ways as three choices of equal weight, the first one
-selected. A way whose lot is not merged yet is **shown, disabled, with "Coming later"**; it
-opens nothing, asks nothing and calls no network. The texts below are the intent; the exact
+selected. Every way is available (the app no longer draws a disabled way, and no way is "Coming later"); choosing one asks
+nothing and calls no network until the person goes on. The texts below are the intent; the exact
 strings go in the ARB files with the lot that builds the screen.
 
 - **Alone on this phone**: "Your homes stay on this phone. Nothing is sent anywhere. You can
@@ -165,8 +165,9 @@ strings go in the ARB files with the lot that builds the screen.
 - **Family sync**: "Share your homes with the phones of your family. Everything is encrypted
   on your phones before it leaves them: our server cannot read it. Needs a subscription."
 - **My Housecairn server**: "Use the homes of your own Housecairn, the web application or the
-  Home Assistant add-on. **Your server stores your homes and can read them**, like its web
-  pages do. Everything of this phone is kept on the server; a one-time purchase unlocks it."
+  Home Assistant add-on. **Your server keeps your homes and can read them**, as its web
+  pages do. When you connect, you choose to send this phone's homes to it or keep the server's." (The mention of a one-time purchase was removed on
+  2026-12-27: the product does not exist in the code.)
 
 Choosing the third way leads to a second screen, the server's address, then the sign-in in the
 browser (OAuth 2 with PKCE) where the person picks the homes the access covers, then a

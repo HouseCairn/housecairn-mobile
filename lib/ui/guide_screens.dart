@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/repository.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -368,6 +369,7 @@ class _GuideScreenState extends State<GuideScreen>
     final l10n = AppLocalizations.of(context);
     return HcScaffold(
       title: l10n.guide,
+      icon: HcIcons.book,
       body: FutureBuilder<GuideView>(
         future: view,
         builder: (context, snapshot) {

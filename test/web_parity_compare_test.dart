@@ -20,7 +20,7 @@ import 'package:housecairn_mobile/design/widgets.dart';
 import 'package:housecairn_mobile/ui/project_screens.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'projects_compare_test.dart' show reveal, tapKey;
+import 'projects_compare_test.dart' show openProjectsActions, reveal, tapKey;
 import 'support/app.dart';
 import 'support/goldens.dart';
 import 'support/screens_2b.dart' show labels;
@@ -176,20 +176,18 @@ void main() {
   });
 
   testWidgets('the list: Compare projects as the web, a secondary button '
-      'the width of the column', (tester) async {
+      'in the fold of the other actions', (tester) async {
     await start(tester);
     final w = web('projects')['compare_link'] as Map<String, dynamic>;
-    final button = find.descendant(
-      of: find.byKey(const Key('projects-compare')),
-      matching: find.byType(OutlinedButton),
-    );
+    // The measure is of the web release the app is pinned on, where the link
+    // is on the page. The phone puts it in the fold More actions, as the web
+    // does since its pull request 278 (docs/adr/0024): the place and the box
+    // are not compared until the pin moves, the text and the type are.
+    await openProjectsActions(tester);
+    final button = find.byKey(const Key('projects-compare'));
     await reveal(tester, button);
     expect(textsOf(tester, button), [w['text']]);
     expect(w['secondary'], isTrue);
-    final rect = tester.getRect(button);
-    final box = w['box'] as Map<String, dynamic>;
-    expect(rect.left, closeTo((box['x'] as num).toDouble(), 1));
-    expect(rect.width, closeTo((box['w'] as num).toDouble(), 1));
     final style = drawnStyle(tester, button);
     expect(style.size, w['font']);
     expect(style.weight, w['weight']);

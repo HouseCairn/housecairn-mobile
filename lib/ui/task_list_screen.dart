@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/repository.dart';
 import '../design/filters.dart';
+import '../design/icons.dart';
 import '../design/theme.dart';
 import '../design/tokens.dart';
 import '../design/widgets.dart';
@@ -389,6 +390,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
     return HcScaffold(
       belowTitle: ExampleHomeBanner(homeId: widget.homeId),
       title: l10n.tasksTitle,
+      icon: HcIcons.tasks,
       actions: const [HelpButton(page: HelpPages.tasks)],
       body: (list == null && past == null)
           ? const SizedBox.shrink()

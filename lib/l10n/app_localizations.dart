@@ -398,18 +398,6 @@ abstract class AppLocalizations {
   /// **'Mobile application'**
   String get linkMobile;
 
-  /// The Android store on the About screen; the web writes it untranslated.
-  ///
-  /// In en, this message translates to:
-  /// **'Android'**
-  String get linkAndroid;
-
-  /// Pill of a link of the About screen without an address yet. Web catalogue (core): Bientôt.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
-
   /// Row of the About screen that gives the address of the public iPhone beta, to invite someone.
   ///
   /// In en, this message translates to:
@@ -548,11 +536,17 @@ abstract class AppLocalizations {
   /// **'Due {date}'**
   String dueOn(String date);
 
-  /// Date of a postponed task on Today, and message after postponing. Web catalogue: Reportée.
+  /// Date of a postponed task on Today. Web catalogue: Reportée.
   ///
   /// In en, this message translates to:
   /// **'Postponed to {date}'**
   String postponedTo(String date);
+
+  /// Message of the undo bar after a task was postponed. Web catalogue (tasks): Reportée au %(date)s : %(title)s.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed to {date}: {title}'**
+  String postponedMessage(String date, String title);
 
   /// Button that marks a task done in one tap. Web catalogue: Fait.
   ///
@@ -1562,7 +1556,7 @@ abstract class AppLocalizations {
   /// **'This phone has no camera to use. You can pick a photo from the gallery instead.'**
   String get photoNoCamera;
 
-  /// Entry of More and title of the screen of contractors. Web catalogue: Intervenants.
+  /// Entry of More and title of the screen of contractors. Web catalogue: Artisans.
   ///
   /// In en, this message translates to:
   /// **'Contractors'**
@@ -1574,7 +1568,7 @@ abstract class AppLocalizations {
   /// **'No contractor yet.'**
   String get contractorsEmpty;
 
-  /// Button that creates a contractor. Web catalogue: Ajouter un intervenant.
+  /// Button that creates a contractor. Web catalogue: Ajouter un artisan.
   ///
   /// In en, this message translates to:
   /// **'Add a contractor'**
@@ -1916,7 +1910,7 @@ abstract class AppLocalizations {
   /// **'Search by name, reference or supplier'**
   String get stockSearch;
 
-  /// Tab of the stock list: every article, beside Low stock. Web catalogue (stock or tasks): Tous.
+  /// Tab of the stock list: every article, beside Running low. Web catalogue (stock or tasks): Tous.
   ///
   /// In en, this message translates to:
   /// **'All'**
@@ -2047,12 +2041,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The equipment it fits, e.g. the boiler.'**
   String get articleCompatibleHelp;
-
-  /// Web catalogue (stock or tasks): Aucun élément compatible choisi.
-  ///
-  /// In en, this message translates to:
-  /// **'No compatible item chosen.'**
-  String get articleNoCompatible;
 
   /// Web catalogue (stock or tasks): Demandé par des tâches.
   ///
@@ -2204,12 +2192,6 @@ abstract class AppLocalizations {
   /// **'Movements'**
   String get movements;
 
-  /// Web catalogue (stock or tasks): Aucun mouvement pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No movement yet.'**
-  String get movementsEmpty;
-
   /// Web catalogue (stock or tasks): Entrée.
   ///
   /// In en, this message translates to:
@@ -2239,12 +2221,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suppliers'**
   String get suppliers;
-
-  /// Web catalogue (stock or tasks): Aucun fournisseur pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No supplier yet.'**
-  String get suppliersEmpty;
 
   /// Web catalogue (stock or tasks): Ajouter un fournisseur.
   ///
@@ -2435,20 +2411,14 @@ abstract class AppLocalizations {
   /// The third way (my HouseCairn server), in one line. Never a price. The detail is in wayServerInfo.
   ///
   /// In en, this message translates to:
-  /// **'Connect your own HouseCairn (web app or Home Assistant). One-time purchase.'**
+  /// **'Connect your own HouseCairn server.'**
   String get wayServerText;
 
-  /// Help sheet (ⓘ) of the third way, opened on demand. Must say that the server stores and can read the homes, that all the homes of the phone are kept on it, and that a one-time purchase unlocks the way. Never a price.
+  /// Help sheet (ⓘ) of the third way, opened on demand. Must say that the server keeps and can read the homes, and that, when connecting, the person chooses to send the homes of the phone or to keep the server's. Never a price, and no purchase until the product exists.
   ///
   /// In en, this message translates to:
-  /// **'Your server stores your homes and can read them, like its web pages do. Everything on this phone is kept on the server; a one-time purchase unlocks it.'**
+  /// **'Your server keeps your homes and can read them, as its web pages do. When you connect, you choose to send this phone\'s homes to it or keep the server\'s.'**
   String get wayServerInfo;
-
-  /// Label of a way to use the app that is not available yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming later'**
-  String get wayComingLater;
 
   /// Label of the way to use the app that this phone is in.
   ///
@@ -2690,47 +2660,11 @@ abstract class AppLocalizations {
   /// **'Year'**
   String get budgetYear;
 
-  /// Web catalogue (projects, budget or reports): Enveloppe budgétaire %(year)s.
-  ///
-  /// In en, this message translates to:
-  /// **'Yearly budget {year}'**
-  String envelopeOfYear(int year);
-
-  /// Web catalogue (projects, budget or reports): Aucune enveloppe fixée pour cette année.
-  ///
-  /// In en, this message translates to:
-  /// **'No yearly budget set.'**
-  String get envelopeNone;
-
   /// Web catalogue (projects, budget or reports): Enveloppe.
   ///
   /// In en, this message translates to:
   /// **'Yearly budget'**
   String get envelope;
-
-  /// Web catalogue (projects, budget or reports): Prévu pour les projets en cours.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned for the projects going on'**
-  String get envelopePlannedActive;
-
-  /// Web catalogue (projects, budget or reports): Payé jusqu'ici.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid so far'**
-  String get envelopePaidSoFar;
-
-  /// Web catalogue (projects, budget or reports): Reste dans l'enveloppe.
-  ///
-  /// In en, this message translates to:
-  /// **'Left this year'**
-  String get envelopeLeft;
-
-  /// Web catalogue (projects, budget or reports): %(amount)s (au-delà de l'enveloppe).
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} (over the yearly budget)'**
-  String overTheEnvelope(String amount);
 
   /// Web catalogue (projects, budget or reports): Fixer l'enveloppe.
   ///
@@ -2761,6 +2695,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No budget yet'**
   String get noBudgetYet;
+
+  /// What the thin gauge under a project of the list measures, for screen readers. Web catalogue (projects): Tasks done in this project.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done in this project'**
+  String get tasksDoneInProject;
+
+  /// In the fold More actions of Projects: opens Costs. Web catalogue (projects): See the costs.
+  ///
+  /// In en, this message translates to:
+  /// **'See the costs'**
+  String get seeTheCosts;
 
   /// Web catalogue (projects, budget or reports): Priorité haute.
   ///
@@ -2815,12 +2761,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budget'**
   String get budgetHeading;
-
-  /// Web catalogue (projects, budget or reports): (same).
-  ///
-  /// In en, this message translates to:
-  /// **'No budget line yet.'**
-  String get linesEmpty;
 
   /// Web catalogue (projects, budget or reports): Total.
   ///
@@ -2894,13 +2834,7 @@ abstract class AppLocalizations {
   /// **'Quotes'**
   String get quotes;
 
-  /// Web catalogue (projects, budget or reports): Aucun devis pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No quote yet.'**
-  String get quotesEmpty;
-
-  /// Web catalogue (projects, budget or reports): Aucun intervenant.
+  /// Web catalogue (projects, budget or reports): Aucun artisan.
   ///
   /// In en, this message translates to:
   /// **'No contractor'**
@@ -3026,12 +2960,6 @@ abstract class AppLocalizations {
   /// **'Tasks'**
   String get tasksHeading;
 
-  /// Web catalogue (projects, budget or reports): (same).
-  ///
-  /// In en, this message translates to:
-  /// **'No task in this project yet.'**
-  String get projectTasksEmpty;
-
   /// A task of a project with no open occurrence.
   ///
   /// In en, this message translates to:
@@ -3055,12 +2983,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inspiration'**
   String get inspiration;
-
-  /// Web catalogue (projects, budget or reports): Aucun lien pour l'instant.
-  ///
-  /// In en, this message translates to:
-  /// **'No link yet.'**
-  String get linksEmpty;
 
   /// Web catalogue (projects, budget or reports): Ajouter le lien.
   ///
@@ -3181,6 +3103,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No yearly budget.'**
   String get envelopeNoneSummary;
+
+  /// Under the gauge of the budget of the year, on Costs. Web catalogue (budget): In %(year)s: %(upkeep)s of upkeep planned, %(projects)s committed or paid on projects, %(paid)s paid.
+  ///
+  /// In en, this message translates to:
+  /// **'In {year}: {upkeep} of upkeep planned, {projects} committed or paid on projects, {paid} paid.'**
+  String envelopeInYear(int year, String upkeep, String projects, String paid);
 
   /// Web catalogue (projects, budget or reports): Dépensé.
   ///
@@ -3986,25 +3914,25 @@ abstract class AppLocalizations {
   /// **'Name of the new item'**
   String get taskNewItemName;
 
-  /// Last choice of the contractors of a task form: a new contractor. Web catalogue: Ajouter un intervenant….
+  /// Last choice of the contractors of a task form: a new contractor. Web catalogue: Ajouter un artisan….
   ///
   /// In en, this message translates to:
   /// **'Add a contractor…'**
   String get taskAddContractor;
 
-  /// Heading of the fields of a contractor added with a task. Web catalogue: Nouvel intervenant.
+  /// Heading of the fields of a contractor added with a task. Web catalogue: Nouvel artisan.
   ///
   /// In en, this message translates to:
   /// **'New contractor'**
   String get taskNewContractor;
 
-  /// Label of the name of a contractor added with a task. Web catalogue: Nom du nouvel intervenant.
+  /// Label of the name of a contractor added with a task. Web catalogue: Nom du nouvel artisan.
   ///
   /// In en, this message translates to:
   /// **'Name of the new contractor'**
   String get taskNewContractorName;
 
-  /// Message of a refusal: Add a contractor… chosen with no name. Web catalogue: Indiquez le nom du nouvel intervenant.
+  /// Message of a refusal: Add a contractor… chosen with no name. Web catalogue: Indiquez le nom du nouvel artisan.
   ///
   /// In en, this message translates to:
   /// **'Give the name of the new contractor.'**
@@ -4550,6 +4478,12 @@ abstract class AppLocalizations {
   /// **'View only'**
   String get serverReadOnly;
 
+  /// Note under the screens of a home where the signed-in account is a read-only member. Web catalogue (homes): Consultation : vous voyez ce logement sans pouvoir le modifier.
+  ///
+  /// In en, this message translates to:
+  /// **'View only: you can see this home, not change it.'**
+  String get viewOnlyBanner;
+
   /// Pill next to a server reached by plain http://.
   ///
   /// In en, this message translates to:
@@ -4727,7 +4661,7 @@ abstract class AppLocalizations {
   /// Error: the signed-in account is a read-only member of this home of the server (lot 4b).
   ///
   /// In en, this message translates to:
-  /// **'View only: you can\'t change this home.'**
+  /// **'You can view this home but not change it. Ask a manager of the home.'**
   String get errReadOnlyHome;
 
   /// Error: archiving a home of a server is for its owners (web ADR 0077).
@@ -7526,10 +7460,10 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get toBuyShareSend;
 
-  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock): Stock bas.
+  /// Tab of the stock list: the articles at or below their threshold, beside All. Web catalogue (stock, context stock filter): Bientôt épuisé.
   ///
   /// In en, this message translates to:
-  /// **'Low stock'**
+  /// **'Running low'**
   String get stockTabLow;
 
   /// What a long press on a row of tasks does, said by screen readers after the row ("double tap and hold to postpone or skip"). Mobile only: the web has these two actions on the page of the task.
@@ -7537,6 +7471,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Postpone or skip'**
   String get taskRowLongPressHint;
+
+  /// Title of the fold of the secondary fields of a form (a contractor, a stock item). Web catalogue: Plus de détails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get moreDetails;
 
   /// Fold of a room or of a task that holds the actions that are not the first thing to do. Web catalogue: Autres actions.
   ///

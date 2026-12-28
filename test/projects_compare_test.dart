@@ -82,7 +82,21 @@ Future<Compared> start(
   return data;
 }
 
+/// Unfolds the fold More actions of Projects (docs/adr/0024), where Compare
+/// projects and Set the yearly budget are, when it is not open yet: its
+/// buttons are built only then.
+Future<void> openProjectsActions(WidgetTester tester) async {
+  if (find.byKey(const Key('projects-compare')).evaluate().isNotEmpty) return;
+  final fold = find.byKey(const Key('projects-more-actions'));
+  await reveal(tester, fold);
+  await tester.tap(
+    find.descendant(of: fold, matching: find.byType(InkWell)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapKey(WidgetTester tester, String key) async {
+  if (key == 'projects-compare') await openProjectsActions(tester);
   final found = find.byKey(Key(key));
   await reveal(tester, found);
   await tester.tap(found);
@@ -227,6 +241,7 @@ void main() {
       testWidgets('Compare projects ticks rows, then opens them side by '
           'side; Cancel goes back to the plain list', (tester) async {
         final data = await start(tester, locale: locale);
+        await openProjectsActions(tester);
         await reveal(tester, find.text(t.compare));
         expect(find.text(t.compare), findsOneWidget);
         expect(find.byType(Checkbox), findsNothing);
@@ -249,6 +264,7 @@ void main() {
         );
         await tapKey(tester, 'projects-compare-cancel');
         expect(find.byType(Checkbox), findsNothing);
+        await openProjectsActions(tester);
         await reveal(tester, find.text(t.compare));
         expect(find.text(t.compare), findsOneWidget);
         // Ticked again: the mode starts with nothing ticked.
