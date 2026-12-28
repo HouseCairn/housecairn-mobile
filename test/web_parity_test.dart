@@ -709,7 +709,12 @@ final screens = <Screen>[
     measure: (t) => measure(
       t,
       rowTitle: "Plombier d'exemple",
-      add: 'Ajouter un intervenant',
+      // The app says Artisans since the shared lexicon; the pinned web
+      // reference (test/parity/web_fr_390.json) still says "Ajouter un
+      // intervenant". Only this finder differs: the measures are compared as
+      // before. Remove this note when the reference is measured again at a
+      // web release that says Artisans.
+      add: 'Ajouter un artisan',
     ),
   ),
   (

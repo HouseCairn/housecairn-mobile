@@ -412,7 +412,7 @@ void main() {
       await tester.tap(find.byKey(const Key('task-contractor')));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(t('Add a contractor…', 'Ajouter un intervenant…')).last,
+        find.text(t('Add a contractor…', 'Ajouter un artisan…')).last,
       );
       await tester.pumpAndSettle();
       await tester.enterText(

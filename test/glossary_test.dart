@@ -107,6 +107,10 @@ const pending = <String, String>{
   'sendReport': 'Report the problem, where the glossary says Send the report',
   'envelope': 'Yearly budget, where the glossary says Envelope',
   'spent': 'Paid or committed, where the glossary says Spent',
+  // Ahead of the web release the glossary is pinned to, which still says
+  // Intervenants. Remove it when the pin moves to the web release that says
+  // Artisans (the copy design/glossary.json then agrees with the ARB).
+  'contractors': 'Artisans, where the glossary still says Intervenants',
 };
 
 void main() {
